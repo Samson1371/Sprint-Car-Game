@@ -8,7 +8,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | Order | Seat | Sent | State |
 |---|---|---|---|
 | #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. First commit 8499684 (types, Drive, pause, C, R, stand-in car); physics next. READY aim Sun 8:00 AM |
-| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. Track sound d797d37. Race and pause screens next, then the engine and a sound sample for the owner. READY aim Sun 8:00 AM |
+| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. Track sound d797d37. Race view, both cameras, pause and steering help 290f2fb. Next: two track sound fixes, engine and a sound sample for the owner, then car light and dirt. READY aim Sun 8:00 AM |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | in progress |
 | #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
