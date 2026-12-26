@@ -474,7 +474,7 @@ wf.xform = wing_frame(FW_C, math.radians(13))
 foil(wf, .455, .61, .085, .08, .012, .02, 'fw_top', 'foil_under', 4 if LOW else 10, .030, DENTS * .5)
 for s in (1, -1):
     # 0.66 m boards. With the edge trim they stop 0.021 m past the wing's front edge
-    board(wf, s, .459, .321, -.339, .11, -.19, .09, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 7 if LOW else 14, 2 if LOW else 5,
+    board(wf, s, .459, .314, -.346, .11, -.19, .09, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 7 if LOW else 14, 2 if LOW else 5,
           DENTS * .5)
     wf.tube([(s * .18, -.05, .10), (s * .18, -.20, .08)], .009, 'steel', segs=0)
     wf.tube([(s * .18, -.05, -.12), (s * .18, -.15, -.10)], .009, 'steel', segs=0)
