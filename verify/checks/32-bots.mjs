@@ -82,6 +82,9 @@ function botRun(kind, seed) {
     }
     seen.tries = tries
   }
+  // The simulation puts a car with bad numbers back by itself, so the frames alone would hide it.
+  const recoveries = drive.simulation.recoveries ?? 0
+  if (recoveries) seen.fault ??= { why: `the car went bad and was put back by the game ${recoveries} times` }
   const { watch: _, ...rest } = seen
   return { kind, seed, resets, ...rest }
 }

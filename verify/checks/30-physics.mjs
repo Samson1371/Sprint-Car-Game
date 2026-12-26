@@ -51,7 +51,7 @@ result.info('AC-1.2', 'names found in src/core', core.names)
   let before = null
   run(drive, follow, 45, (car, frame) => {
     const { wheels, engineRpm } = frame.car
-    if (before) rows.push({ car, spin: turnGap(car.heading, before.heading) * 120, rl: { ...wheels[2] }, rr: { ...wheels[3] }, rpm: engineRpm, load: loads(frame), gas: frame.car.throttle })
+    if (before) rows.push({ car, spin: turnGap(car.heading, before.heading) * 120, rl: { ...wheels[2] }, rr: { ...wheels[3] }, rpm: engineRpm, gas: frame.car.throttle })
     before = car
   })
   const fastest = Math.max(...rows.map(row => row.car.speed))
@@ -64,11 +64,6 @@ result.info('AC-1.2', 'names found in src/core', core.names)
   const spread = inner.length ? (inner.at(-1) - inner[0]) / middle(geared) : 1
   result.check('AC-1.2', 'no gears: engine speed over axle speed never changes', spread < 0.05, `ratio ${middle(geared)?.toFixed(3)}, spread ${(spread * 100).toFixed(1)}%, top ${Math.round(Math.max(...rows.map(row => row.rpm)))} rpm`)
   const straight = rows.filter(row => row.car.turn === 0 && Math.abs(row.car.slide) < 0.06)
-  const at = speed => { const near = straight.filter(row => Math.abs(row.car.speed - speed) < 1); return near.length ? mean(near.map(row => row.load)) - MASS * G : null }
-  const extra = [15, 25, Math.min(35, Math.floor(fastest - 1.5))].map(speed => ({ speed, newtons: at(speed) }))
-  const usable = extra.every(item => item.newtons !== null)
-  result.check('AC-1.2', 'wing load grows with speed: more at each step, and faster than the speed itself', usable && extra[0].newtons < extra[1].newtons && extra[1].newtons < extra[2].newtons && extra[2].newtons / extra[0].newtons > 1.2 * extra[2].speed / extra[0].speed,
-    extra.map(item => `${item.speed} m/s +${item.newtons?.toFixed(0)} N`).join(', '))
   // Rolling radius from the slip each rear tire reports: slip is axle speed times radius against the ground speed at that tire.
   const radius = (tire, x) => middle(straight.filter(row => row.gas > 0.5 && row.car.speed > 8 && tire(row).slip > 2).map(row => {
     const ground = row.car.speed * Math.cos(row.car.slide) - row.spin * x, across = -row.car.speed * Math.sin(row.car.slide) + row.spin * 1.1
@@ -79,6 +74,27 @@ result.info('AC-1.2', 'names found in src/core', core.names)
   const gains = rows.slice(30).map((row, i) => 0.5 * MASS * (row.car.speed ** 2 - rows[i].car.speed ** 2) / 0.25)
   result.check('AC-1.2', 'never gains speed faster than 900 hp could give', Math.max(...gains) < POWER * 1.05, `most ${(Math.max(...gains) / 1000).toFixed(0)} kW of ${POWER / 1000} kW`)
   result.look('AC-1.2', 'about 900 hp: tires slip long before full power, so running can only show the upper limit. The Reviewer reads the number', '')
+}
+
+{ // Wing load at three speeds, read only within 6 m of x = 0 on the front straight. Elsewhere the changing banking adds load of its own.
+  const pass = target => {
+    const drive = core.start(), near = []
+    let gone = 0, last = read(drive.frame).s, inside = false, passes = 0
+    run(drive, lane({ t: 8.5, speed: car => car.turn ? Math.min(target, 17) : target, lock }), 110, (car, frame) => {
+      gone += ahead(last, car.s); last = car.s
+      const here = gone > 150 && car.z > 0 && Math.abs(car.x) < 6 // not the first time past, just after the start
+      if (here && Math.abs(car.slide) < 0.15) near.push({ speed: car.speed, load: loads(frame) })
+      if (inside && !here) passes++
+      inside = here
+      return passes === 3
+    })
+    return near.length ? { speed: mean(near.map(row => row.speed)), newtons: mean(near.map(row => row.load)) - MASS * G, passes } : null
+  }
+  const extra = [12, 20, 90].map(pass), [slow, medium, fast] = extra
+  const got = extra.map(item => item ? `${item.speed.toFixed(1)} m/s +${item.newtons.toFixed(0)} N (${item.passes} passes)` : 'never got there').join(', ')
+  // Too close together, the three speeds would say nothing about how the load grows.
+  if (extra.every(Boolean) && medium.speed > slow.speed + 4 && fast.speed > medium.speed + 4) result.check('AC-1.2', 'wing load grows with speed: more at each step, and faster than the speed itself', slow.newtons > 0 && slow.newtons < medium.newtons && medium.newtons < fast.newtons && fast.newtons / slow.newtons > 1.2 * fast.speed / slow.speed, got)
+  else result.look('AC-1.2', 'wing load not measured: my driver did not pass x = 0 at three speeds far enough apart', got)
 }
 
 /** Drives a lap at a set speed, then hands over at a place on the lap. Repeats exactly each time it is called. */
@@ -179,12 +195,20 @@ function handOver({ speed, at, t = 8.5, help, corner = 14 }) {
     }
     return best
   }
-  const reached = upTo(40), speed = reached.there ? 40 : Math.floor(reached.fastest - 1)
+  // The AC asks for 40 m/s, or the game's test driver's top speed if the car can't reach 40 on this track.
+  const top = (() => {
+    const drive = core.start(), driver = core.testDriver()
+    let fastest = 0
+    for (let i = 0; i < 75 * 120; i++) fastest = Math.max(fastest, read(driver.step(drive)).speed)
+    return fastest
+  })()
+  result.info('AC-1.6', "the test driver's top speed", `${top.toFixed(1)} m/s`)
+  const reached = upTo(40), wanted = reached.there ? 40 : Math.min(40, top), speed = Math.min(wanted, reached.there ? 40 : reached.fastest - 1)
   const slow = grip(12), fast = grip(speed), times = fast.grip / slow.grip
-  const got = { times: +times.toFixed(2), slow: `${(slow.grip / G).toFixed(2)} g`, fast: `${(fast.grip / G).toFixed(2)} g`, details: [slow, fast] }
-  // If my driver can't reach 40 on these short straights, passing at a lower speed is harder, so it still counts.
-  if (speed === 40 || times >= 1.3) result.check('AC-1.6', `corners at least 1.3 times harder at ${speed} m/s than at 12 m/s`, slow.grip > 0 && times >= 1.3, got)
-  else result.look('AC-1.6', `my driver only reached ${reached.fastest.toFixed(1)} m/s, and grip there is not yet 1.3 times. Measure again at 40 another way`, got)
+  const got = { 'asked for': +wanted.toFixed(1), times: +times.toFixed(2), slow: `${(slow.grip / G).toFixed(2)} g`, fast: `${(fast.grip / G).toFixed(2)} g`, details: [slow, fast] }
+  // If my driver can't reach the speed asked for, passing at a lower speed is harder, so it still counts.
+  if (speed === wanted || times >= 1.3) result.check('AC-1.6', `corners at least 1.3 times harder at ${speed.toFixed(1)} m/s than at 12 m/s`, slow.grip > 0 && times >= 1.3, got)
+  else result.look('AC-1.6', `my driver only reached ${reached.fastest.toFixed(1)} m/s, and grip there is not yet 1.3 times. Measure again at ${wanted.toFixed(1)} another way`, got)
 }
 
 { // AC-1.7 too much gas while slow

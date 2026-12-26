@@ -48,6 +48,11 @@ AC-1.42 (no errors) is a row in every browser script. AC-1.38, 1.43 and 1.44 are
 How they work, and what they can't tell:
 - `core.mjs` is the only file that knows the names in `src/core/README.md`. My drivers, lap counter, track shape and ways of
   reading the car are my own (`drivers.mjs`, `track.mjs`) and come from the contract and `track.glb`, not from the game's code.
+- Wing load is read only within 6 m of x = 0 on the front straight, at three speeds. The changing banking adds load elsewhere.
+- AC-1.6 is measured at 40 m/s, or at the test driver's top speed if the car can't reach 40. That speed is reported.
+- Lap clock against real time: a drawn frame over 0.1 s counts as 0.1 s, because the game drops the rest on purpose. Those frames
+  are listed. A loss with no long frame is a FAIL.
+- A bot run fails if the simulation had to put a bad car back by itself (`recoveries`).
 - The engine's power can't be proved by driving: the tires slip first. 30 only shows it is never more than 900 hp allows.
 - The beginner uses keys only, sees the car 0.25 s late, and presses R when lost for 2 s. It doesn't hold gas and steering together
   under 9.5 m/s, because AC-1.7 asks for a spin there.

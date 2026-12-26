@@ -3,7 +3,7 @@
 import { args, report, withGame } from './lib.mjs'
 import { DEGREES, lane, lapCounter, read, toward } from './drivers.mjs'
 import { ahead, place, turnGap } from './track.mjs'
-import { LOCK, asFrame, clockRate, hands, openDrive, pilot, press, race, record, sleep, startDrive, state, stillness, tap, until } from './drive.mjs'
+import { LOCK, asFrame, clockRate, counted, hands, openDrive, pilot, press, race, record, sleep, startDrive, state, stillness, tap, until } from './drive.mjs'
 
 const options = args()
 const result = report(options.only ? `35-drive-${options.only}` : '35-drive', options)
@@ -149,16 +149,16 @@ const parts = {
     let last = null, before = null
     const rows = await record(page, () => pilot(page, lane({ t: 8.5, speed: 15, lock }), 75, (_, frame) => frame.lap.last !== null && frame.lap.current > 1))
     for (const row of rows) {
-      mine.add(read(asFrame(row)), before === null ? 0 : (row.now - before) / 1000)
+      mine.add(read(asFrame(row)), before === null ? 0 : counted(row.now - before))
       before = row.now
       if (row.lap.last !== last) { last = row.lap.last; shown.push({ game: round(last, 3), mine: round(mine.result.last, 3) }) }
     }
     if (shown.length === 1) shown[0].mine = round(mine.result.last, 3) // my crossing may show a frame after the game's
-    result.check('AC-1.16', 'a whole lap counts, and its time matches a wall clock within 0.15 s', shown.length === 1 && Math.abs(shown[0].game - shown[0].mine) < 0.15 && rows.at(-1).lap.best === last, shown)
+    result.check('AC-1.16', 'a whole lap counts, and its time matches a wall clock within 0.15 s, long frames counted as 0.1 s', shown.length === 1 && Math.abs(shown[0].game - shown[0].mine) < 0.15 && rows.at(-1).lap.best === last, shown)
     const rate = clockRate(rows.filter(row => row.lap.last === null))
-    // Frames over a tenth of a second mean the computer stood still for a moment. Then the clock may fall behind, and the run says nothing.
+    // The Lead's ruling: time lost in a frame over 0.1 s is dropped on purpose. A loss with no long frame on record is a fault.
     const gaps = rows.slice(1).map((row, i) => ({ ms: Math.round(row.now - rows[i].now), clock: round((row.lap.current ?? 0) - (rows[i].lap.current ?? 0), 3), at: round((row.now - rows[0].now) / 1000, 1) })), long = gaps.filter(item => item.ms > 100)
-    result.check('AC-1.2', 'a second in the game is a second in the room', Math.abs(rate - 1) < 0.02, { rate: round(rate, 4), 'frames over 0.1 s, and what the lap clock counted for each': long.slice(0, 12) })
+    result.check('AC-1.2', 'a second in the game is a second in the room, long frames counted as 0.1 s', Math.abs(rate - 1) < 0.02, { rate: round(rate, 4), 'frames over 0.1 s, and what the lap clock counted for each': long.slice(0, 12) })
     await page.screenshot({ path: result.file('lap.png') })
     // A stalled page must not make the car jump or change the drive's speed.
     const far = await record(page, async () => { await page.evaluate(() => { const end = performance.now() + 1500; while (performance.now() < end); }); await sleep(500) })

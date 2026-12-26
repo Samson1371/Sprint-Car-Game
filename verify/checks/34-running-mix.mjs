@@ -98,7 +98,8 @@ await withGame(options, async ({ url, browser }) => {
     await wake(page); await startDrive(page); await sleep(3000)
     // Some sounds are only made when first heard, so slide and rub once before the tape runs.
     const slide = () => (async () => { await hands(page, { steer: 1, gas: 1 }); await sleep(2500); await hands(page); await sleep(500) })()
-    const rub = seconds => pilot(page, frame => { const car = read(frame), aim = place(car.s + 9, 18.2); return toward({ x: aim.x, z: aim.z, speed: 11, lock: LOCK })(frame) }, seconds)
+    // Along the wall at a steady 11 m/s takes little gas. With push, the gas is held well down until 18 m/s.
+    const rub = (seconds, push = false) => pilot(page, frame => { const car = read(frame), aim = place(car.s + 9, 18.2), controls = toward({ x: aim.x, z: aim.z, speed: 11, lock: LOCK })(frame); return push ? { ...controls, gas: car.speed < 18 ? 0.7 : 0, brake: 0 } : controls }, seconds)
     await slide(); await press(page, 'KeyR'); await rub(8); await press(page, 'KeyR')
     const kinds = await page.evaluate(() => window.__ears.start())
     await sleep(2000)
@@ -108,8 +109,9 @@ await withGame(options, async ({ url, browser }) => {
     let began = 0
     for (const speed of [8, 12, 16]) await pilot(page, lane({ t: 8.5, speed, lock: LOCK }), 5)
     await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 15, lock: LOCK })(frame); if (!car.turn) { began ||= Date.now(); controls.gas = (Date.now() - began) % 2400 < 1200 ? 1 : 0; controls.brake = 0 } else began = 0; return controls }, 36)
+    await rub(5); await rub(10, true)
     await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0.7 }))
-    await slide(); await press(page, 'KeyR'); await rub(9)
+    await press(page, 'KeyR'); await slide(); await press(page, 'KeyR'); await rub(9)
     await press(page, 'Escape'); await until(page, { screen: 'pause' }); await sleep(3000)
     await page.evaluate(() => window.__game.goto('race')); await sleep(1500)
     result.info('AC-1.36', 'engine speed at the end of the tape', Math.round((await race(page)).car.engineRpm))
@@ -129,6 +131,7 @@ await withGame(options, async ({ url, browser }) => {
         if (!result.check('AC-1.37', `${what} have a sound of their own`, Boolean(name), name ?? 'not found; name it with --tires= or --wall=')) continue
         const below = judgeBelow(tape, engine, name), silent = judgePause(tape, name)
         result.check('AC-1.37', `${what} stay lower than the engine`, below.ok, below.got)
+        if (!below.gasOn) result.look('AC-1.37', `${what} never heard with the gas on, so the gap there is not measured`, '')
         result.check('AC-1.37', `${what} are quiet while paused`, silent.ok, silent.got)
       }
       const menu = tape.stems[engine].subarray(-RATE)

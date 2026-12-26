@@ -84,5 +84,8 @@ const path = shift => Array.from({ length: 400 }, (_, i) => { const a = i / 60 +
 assert.ok(pathGap(path(0), path(0.004)) < 0.02, 'the same path seen at other moments')
 assert.ok(pathGap(path(0), path(0).map(item => ({ ...item, p: [item.p[0] * 1.02, 0, item.p[2]] }))) > 0.5)
 assert.ok(Math.abs(clockRate(path(0)) - 1) < 1e-9)
+const from200 = change => path(0).map((item, i) => i < 200 ? item : change(item))
+assert.ok(Math.abs(clockRate(from200(item => ({ ...item, now: item.now + 2700 }))) - 1) < 0.02, 'time lost in a recorded long frame is allowed')
+assert.ok(clockRate(from200(item => ({ ...item, lap: { current: item.lap.current - 0.5 } }))) < 0.98, 'time lost with no long frame is not')
 assert.equal(stillness([row(1, 5), row(1, 5)]), 0)
 assert.ok(stillness([row(1, 5), row(1.1, 5)]) > 0.05)

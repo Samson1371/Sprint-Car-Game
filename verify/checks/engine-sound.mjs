@@ -57,7 +57,7 @@ export function judgeBelow(tape, engine, name) {
   const all = pieces(tape).filter(item => item.screen === 'race').map(item => ({ at: item.at, gas: item.gas.mean, own: ears(item.cut(name)), engine: ears(item.cut(engine)) })).filter(item => item.own > -65)
   const over = all.filter(item => item.own >= item.engine)
   const least = list => { const close = list.toSorted((a, b) => (b.own - b.engine) - (a.own - a.engine))[0]; return close ? `${(close.engine - close.own).toFixed(1)} dB at ${close.at} s (${list.length} moments)` : 'never heard' }
-  return { count: all.length, ok: all.length > 0 && over.length / all.length <= 0.05, got: all.length ? `smallest gap under the engine: gas on ${least(all.filter(item => item.gas >= 0.5))}, gas off ${least(all.filter(item => item.gas < 0.5))}; middle ${middle(all.map(item => item.engine - item.own)).toFixed(1)} dB` : 'never heard' }
+  return { count: all.length, gasOn: all.filter(item => item.gas >= 0.5).length, ok: all.length > 0 && over.length / all.length <= 0.05, got: all.length ? `smallest gap under the engine: gas on ${least(all.filter(item => item.gas >= 0.5))}, gas off ${least(all.filter(item => item.gas < 0.5))}; middle ${middle(all.map(item => item.engine - item.own)).toFixed(1)} dB` : 'never heard' }
 }
 /** Quiet on the pause screen, from half a second after it opens. */
 export function judgePause(tape, name) {

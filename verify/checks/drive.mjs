@@ -58,11 +58,12 @@ export function stillness(rows) {
   const first = flat(rows[0])
   return Math.max(...rows.map(row => Math.max(...flat(row).map((value, i) => Math.abs(value - first[i])))))
 }
-/** Speed of the lap clock against real time: 1 is right. */
+/** Seconds the game should count for a drawn frame. It drops what goes over 0.1 s on purpose, so a stall never makes a bigger step. */
+export const counted = ms => Math.min(ms, 100) / 1000
+/** Speed of the lap clock against real time: 1 is right. Time lost in a recorded long frame is allowed; any other loss shows. */
 export function clockRate(rows) {
   const timed = rows.filter(row => row.lap.current !== null)
-  const [a, b] = [timed[0], timed.at(-1)]
-  return (b.lap.current - a.lap.current) / ((b.now - a.now) / 1000)
+  return (timed.at(-1).lap.current - timed[0].lap.current) / timed.slice(1).reduce((sum, row, i) => sum + counted(row.now - timed[i].now), 0)
 }
 /** Furthest a drive's points lie from another drive's path, in metres. */
 export function pathGap(one, two) {
