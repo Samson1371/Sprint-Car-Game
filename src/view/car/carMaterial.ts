@@ -155,9 +155,9 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
         float v = fract(uv.y * 2.0), band = mix(0.285, 0.215, rearTire);
         float wall = min(v, 1.0 - v) / band;
         float belly = wall < 1.0 ? sin(3.14159 * smoothstep(0.05, 1.0, wall)) : 0.0;
-        float near = exp(-angle * angle / 0.95);
+        float near = exp(-angle * angle / 1.25);
         float fold = sin(turn * 21.0 + around * 34.0 * sign(position.x)) * belly * rearTire * (0.05 + near * near);
-        transformed.x += sign(position.x) * (belly * near * mix(0.008, 0.024, rearTire) + fold * 0.0065);
+        transformed.x += sign(position.x) * (belly * near * mix(0.008, 0.024, rearTire) + fold * 0.0105);
         vFold = vec4(turn * 21.0 + around * 34.0 * sign(position.x), belly * rearTire * (0.05 + near * near), near, wall);
         vAround = vec3(0.0, -spoke.y, spoke.x) * (surface.a > 0.5 ? 1.0 : -1.0) * -1.0;
         vOut = vec3(0.0, spoke);`,
@@ -203,7 +203,8 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
         name = max(name, size) * outer;
         float scrub = smoothstep(0.20, 0.55, wash.r * 0.5 + drag.g * 0.55) * (1.0 - 0.75 * texture2D(uDetail, vec2(vSkin.x * 7.0, vSkin.y * 5.0)).b);
         rubber = mix(rubber, vec3(0.56, 0.535, 0.465), name * (0.35 + 0.65 * scrub));
-        dust *= 1.0 - 0.35 * name;
+        // Clay cakes over parts of the letters.
+        dust = max(dust, name * 0.90 * smoothstep(0.44, 0.66, wash.r * 0.55 + drag.r * 0.45) * (0.45 + 0.95 * uMud));
         diffuseColor.rgb = mix(rubber, clay, clamp(dust, 0.0, 0.88)) * mix(0.45, 1.0, gSurface.g) * mix(1.0, 0.42, groove * isTread);
         diffuseColor.rgb *= 1.0 - 0.60 * min(vFold.y, 1.0) * smoothstep(0.1, 1.0, sin(vFold.x + 3.14));`,
       )
@@ -215,8 +216,8 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
           vec3 carNormal = normalize(vec3(normal * normalMatrix));
           vec3 up = cross(carNormal, turnDir);
           vec2 slope = (skin.rg - 0.5) * mix(2.2, 2.7 - 0.7 * wornOut, isTread);
-          slope.x -= cos(vFold.x) * vFold.y * 0.46;
-          slope.y += cos(vFold.x) * vFold.y * 0.30;
+          slope.x -= cos(vFold.x) * vFold.y * 0.72;
+          slope.y += cos(vFold.x) * vFold.y * 0.45;
           normal = normalize(normal + normalMatrix * (turnDir * slope.x + up * slope.y) * faceDirection);
         }`,
       )

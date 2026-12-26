@@ -851,7 +851,7 @@ def mud_bias(p, n, mult, part):
     if part == 'steering_wheel':
         v = .07
     if part == 'driver':
-        v = .10 + .08 * smooth(.70, .95, p.y) * smooth(-.70, -.50, p.z)
+        v = .20 + .12 * smooth(.70, .95, p.y) * smooth(-.70, -.50, p.z)
     if part.startswith(('bumper', 'nerf')):
         v *= .62
     if part == 'frame' and p.z > .92:
