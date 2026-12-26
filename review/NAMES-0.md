@@ -1,0 +1,89 @@
+# Name search: stage 0
+
+Seat: Reviewer. Order: Work task #5. Searched 2026-12-25.
+
+**What was searched:** the working copies in the shared folder, both uncommitted at the time.
+- `tools/blender/livery/liveries.js`, sha1 `3d30a0d0449dca8bb1fed392e3a280ddc0f6f457`
+- `tools/blender/livery/world.js`, sha1 `7e4b97e261ab461b42f4f2affcfd58f2d42a7fea`. The signs must be compared again once
+  they are committed.
+
+**What a result means:** "No match found" is a search result, not proof that no such business exists. The search tool
+does not hold to exact phrases and covers small local businesses poorly. No trademark register was searched.
+
+**Rule used:** replace when a real business in the same trade shares the name's distinctive word. Keep when only common
+words are shared, or the trade is different.
+
+## Result
+
+- Replace, 6 names in 5 groups: Aunt Vesta's Lunch and Aunt Vesta's Pie, Knotty Two-By Lumber, Last Thread Tire Barn,
+  Woolly Acre Seed Co., Marguerite's Cut & Curl.
+- Lead to rule: car number 7T. I recommend replacing it.
+- Keep: everything else.
+
+## Car sponsors
+
+Each name was searched in quotes. "+" means a second, wider search.
+
+| Name | Where used | Closest match | Verdict |
+|---|---|---|---|
+| Hobnail Feed & Seed + | 63J: main sponsor, hood, wing, suit, hauler | No match found | Keep |
+| Aunt Vesta's Lunch | 63J: hood, side panels, nose wing | Vesta Lunch, a long-running diner in Toronto. https://www.blogto.com/restaurants/vestalunch/ (seen in search results; the page refused to load) | **Replace** |
+| Crooked Bead Welding | 63J: small | No match found | Keep |
+| Weeping Seal Hydraulics | 63J: small, suit | No match found | Keep |
+| Lopsided Sand & Stone | 63J: small | No match found | Keep |
+| Fourth Lug Tire | 63J: small | No match found | Keep |
+| Low Bridge Towing + | 7T: main sponsor, hood, wing, suit, hauler | No company of that name found. "Low bridge recovery" is a common towing service term | Keep |
+| Nettie & Sons | 7T: hood, side panels, nose wing | Nettie & Co., a New Zealand clothing shop in 1908-09 ads. https://paperspast.natlib.govt.nz/newspapers/PBH19090519.2.6.1 | Keep: different name, over a century old |
+| Bent Spindle Machine Co. | 7T: small | No match found | Keep |
+| The Gravel Spoon | 7T: small, suit | The Gravel Pit Cafe-Bar, Wyboston, England. https://www.opentable.co.uk/r/the-gravel-pit-cafe-bar-wyboston | Keep: different name |
+| Leaning Post Fence | 7T: small | Lean on Me Fence Post Repair, Calgary. https://www.bark.com/en/ca/b/lean-on-me---fence-post-repair/AV01Jq | Keep: different name |
+| Slow Cure Concrete | 7T: small | No match found | Keep |
+| Soggy Oar Marine + | 29H: main sponsor, hood, wing, suit, hauler | Soggy Bottom campgrounds. https://www.soggybottomtrailsok.com/ | Keep: different name and trade |
+| Lumpy Loaf Bakery | 29H: hood, side panels, nose wing | Loaf & Crumb Bakery. https://loaf-and-crumb-v3.pages.dev/ | Keep: only "loaf" is shared |
+| Loose Neutral Electric | 29H: small | No match found; it is an electrician's term for a fault | Keep |
+| Blue Whistle Propane | 29H: small, suit | Blue Rhino and Blue Flame propane. https://brookshires.com/product/blue-rhino-propane-id-00795008001004 | Keep: only "blue" is shared |
+| Wrong Bolt Auto Parts | 29H: small | No match found | Keep |
+| Knotty Two-By Lumber + | 29H: small | The Knotty Lumber Co., Hamilton, Ontario, sells lumber and furniture. https://canadianwoodworking.com/sponsor/knotty-lumber-company | **Replace** |
+
+## Car numbers
+
+Our lettering for all three is Bowlby One, a heavy slanted block with an outline, a second outer line and a drop shadow.
+
+| Number | Our look | Real cars found | How close | Verdict |
+|---|---|---|---|---|
+| 63J | Dark red with cream scallops, cream number, gold pinstripe | Chris Herbison, 358-Modified, 2016. https://dirtcar.com/points/358-modified-points/2016-358-modified-series-points/ . Also J.J. Hickle, whose sprint car is plain 63. https://ascsracing.com/series-points/ | No sprint car 63J found. No picture or color description found for either car, so the look is not compared | Keep |
+| 7T | Blue with yellow slashes and checks, yellow number, white halo | Sprint cars, both current: Landon Thompson, Fort Worth, Texas, whose team page is "Landon Thompson Racing #7T", https://www.facebook.com/7TRacing/ ; and Tyler Lee, Cedar Rapids, Iowa, listed as 7T in the 2026 ASCS points, https://ascsracing.com/series-points/ | Same number and letter, same kind of car, and a real team uses it as its name. No picture of either 7T car found, so colors and lettering are not compared. Thompson's September 2026 race photo shows a different car: 31W, white with red | **Lead to rule.** I recommend replacing: AC-0.17 bars any real team's name or branding, and I cannot show that ours looks different |
+| 29H | White with green swoop, orange number | Matt Horst, sprint car, 2013 Empire Super Sprints. https://www.selinsgrovespeedway.com/otherstatistics/empiresupersprints.html (seen in search results; the page failed to load). Cale Hartnagel, UMP Modified, 2015 to 2023. https://stlracing.com/2023/04/29/highland-speedway-results-4-29-23/ . Chris Hacker, asphalt late model, 2019. https://www.5flagsspeedway.com/press/2019/article/101070 (search results only) | Number is shared. No current sprint car and no team named for it found. No picture or color description found, so the look is not compared | Keep |
+
+## Track signs (draft, not yet committed)
+
+| Name | Where used | Closest match | Verdict |
+|---|---|---|---|
+| Red Hollow, Red Hollow Speedway | Board, name sign | Dog Hollow Speedway, Pennsylvania, https://doghollowspeedway.net/history ; Windy Hollow Speedway, Kentucky | Keep: different names |
+| Two Track Feed | Wall | No match found | Keep |
+| Orrin's Garage | Wall | No match found | Keep |
+| Muddy Lane Excavating | Wall | Muddy Trax Excavating. https://www.homeadvisor.com/rated.EXCAVATIONEXCAVATING.147940356.html | Keep: only "muddy" is shared |
+| Aunt Vesta's Pie | Wall | Vesta Lunch, as above | **Replace**, to match the car sponsor's new name |
+| Brannick Septic | Wall | Brandon Septic, Florida. https://www.zoominfo.com/c/brandon-septic/369187043 | Keep: different name |
+| Hot Slag Weld & Fab | Wall | Hot Spots Welding & Fabrication, San Antonio. https://www.thebluebook.com/iProView/1768258 | Keep: only "hot" is shared |
+| Odd Acre Sod Farm | Wall | Green Acre Sod Farms, Oklahoma. https://phoenix.aws.mapquest.com/us/oklahoma/green-acre-sod-farms-8828340 | Keep: "acre" and "sod farm" are common words |
+| Grumpy Heron Campground | Wall | Grumpy Bear Campground, North Carolina, https://thedyrt.com/camping/north-carolina/grumpy-bear-campground ; Blue Heron Campground, Arkansas | Keep: each shares one word, neither has the pair |
+| Gus & Dot Hardware | Wall | No match found | Keep |
+| Clinker Brick & Block | Wall | No match found; clinker brick is a kind of brick | Keep |
+| Turnbuckle Crane Co. | Wall | No match found | Keep |
+| Marguerite's Cut & Curl | Wall | Marguerite's Beauty Salon, Hampton, New Hampshire, in a 2004 article. https://history.lanememoriallibrary.org/node/1904 (seen in search results; the page failed to load). Not known if it is still open | **Replace** |
+| Woolly Acre Seed Co. | Wall | Woolly Acres, LLC, a farm in Glastonbury, Connecticut. https://www.localharvest.org/woolly-acres-llc-M55549 | **Replace** |
+| Twice Gone Auction | Wall | No match found | Keep |
+| Crooked Board Lumber | Wall | By The Board Lumber. https://bytheboard.squarespace.com/about-us | Keep: only "board" is shared |
+| Hattie & Lon's | Board | No match found | Keep |
+| Cold Lamp Coffee | Board | No match found | Keep |
+| Last Thread Tire Barn | Board | Tire Barn Warehouse, a tire store chain in Indiana. https://www.goodyear.com/en-us/shops/IN/Columbus/Tire-Barn-Warehouse-000131883 (seen in search results; the page refused to load) | **Replace** at least "Tire Barn" |
+
+Not searched, because they name nobody: "Your sign here", "Hot food", "Cold pop", the scoreboard's bare numbers and the
+sod farm sign's "32".
+
+## Still open
+
+- Replacement names from the Artist: search each one.
+- Lead's ruling on 7T. If it changes, search the new number.
+- Compare `liveries.js` and `world.js` with the versions above once they are committed.

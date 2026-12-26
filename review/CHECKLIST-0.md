@@ -50,8 +50,7 @@ ambience loop (assumption 2).
       tires on the ground, no axle or wheel visibly out of line.
 - [ ] [B] No placeholder shapes, holes, flipped faces, clipping parts or stretched paint from any garage angle,
       including underneath, behind and close up.
-- [ ] [B] Materials read as metal, rubber, paint and cloth. Not glossy plastic (look guide, "Never").
-- [ ] [N] Scuffed paint and mud on the front and right side.
+- [ ] [B] Materials read as metal, rubber, paint and cloth, not plastic. Paint gloss and dirt follow AC-0.21.
 
 AC-0.7 also requires everything in Part A of `docs/REAL-CAR-SPECS.md` (Lead's ruling, commit 6e4c775). The Verifier
 measures; I judge what can be seen. In the owner's order of importance:
@@ -85,8 +84,8 @@ Engine
 ### AC-0.9 Paint
 - [ ] [B] Three schemes, clearly different, not one design recolored. If the third is cut, the Lead has recorded it.
 - [ ] [B] Switching changes the whole car, wings included, with no leftovers from the last scheme.
-- [ ] [B] Every number, name and sponsor is made up. I read all lettering in the textures and search the web for
-      each sponsor name, and for each number together with its colors and style.
+- [ ] [B] Every number, name and sponsor is made up. All lettering in the committed textures matches a "Keep" line in
+      `review/NAMES-0.md`; anything new is searched.
 - [ ] [B] Lettering is not mirrored, stretched or cut across panels.
 
 ### AC-0.10 Track
@@ -123,6 +122,7 @@ Engine
 - [ ] [B] AI-made items: the tool, the plan and the right to use the result are stated.
 - [ ] [B] The ambience loop is original or licensed, with its source stated.
 - [ ] [B] Nothing copied from another game, real team, series, track or driver, in art, names or code.
+- [ ] [B] No name, logo or branding of any real series, tire maker, engine builder or team anywhere in the game.
 - [ ] [N] Licenses of the npm packages that ship in the build are compatible and noted.
 
 ### AC-0.18 Honest report
@@ -131,6 +131,19 @@ Engine
       any finding for the thing itself.
 - [ ] [B] Anything cut follows the owner's order: third paint scheme, helmet view, bleacher detail. The car's
       quality and the lighting are never cut.
+
+### AC-0.21 Owner's car notes
+The owner's six fixes of 2026-12-25 (`docs/PLAYTESTS.md`), seen in the garage. Where they and the look guide disagree on
+paint gloss or dirt, the owner's notes win.
+- [ ] [B] Tires: small, shallow, worn tread blocks with thin grooves, almost smooth from a distance. Finer pattern on
+      the fronts than the rears. Flex and wrinkle in the rear sidewalls.
+- [ ] [B] Dirt: reads as clay, not rust. Thrown back in streaks from the tires. Heavy behind the wheels and low on the
+      panels, light on the wings, almost none up high.
+- [ ] [B] Driver: in the seat, original suit and helmet, hands on the wheel, belts on.
+- [ ] [B] Wheels: polished, deep dish, bolts around the rim. Dirty, but still catching light.
+- [ ] [B] Paint: glossy clear coat with reflections, plus scuffs and small dents.
+- [ ] [B] Front end: straight axle, shocks and steering arms clearly seen behind the nose wing.
+- [ ] [B] Shape, stance, wings, intake stacks and lettering style unchanged from ef6ec84, compared side by side.
 
 ## 3. ACs the Verifier checks: what I look for in the code
 
