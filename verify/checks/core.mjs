@@ -1,0 +1,40 @@
+// The one place that knows the names in src/core/README.md. Everything else uses start(), step(), frame and reset().
+import './ts-hooks.mjs'
+import fs from 'node:fs'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+export async function loadCore(options) {
+  const folder = path.resolve(options.core ?? path.join(options.clone, 'src/core'))
+  const file = ['index.ts', 'index.mjs'].map(name => path.join(folder, name)).find(name => fs.existsSync(name))
+  if (!file) throw new Error(`No index in ${folder}`)
+  const core = await import(pathToFileURL(file).href)
+  const need = (...names) => { const name = names.find(item => core[item]); if (!name) throw new Error(`src/core has no ${names.join(' or ')}: update core.mjs from src/core/README.md`); return core[name] }
+  await (core.ready?.() ?? core.init?.())
+  const Simulation = need('Simulation'), createInput = need('createDriverInput')
+  /** A drive as the Drive button starts it. Controls: { steer, gas, brake } and { left, right, up, down } for held keys. */
+  const start = ({ seed = 1, steeringHelp, tuning } = {}) => {
+    const simulation = new Simulation({ seed, ...(steeringHelp === undefined ? {} : { steeringHelp }), ...(tuning ? { tuning } : {}) })
+    const input = createInput()
+    return {
+      simulation,
+      get frame() { return simulation.frame },
+      step({ steer = 0, gas = 0, brake = 0, left = false, right = false, up = false, down = false } = {}) {
+        Object.assign(input, { steer, gas, brake })
+        Object.assign(input.keys, { left, right, gas: up, brake: down })
+        simulation.step(input)
+        return simulation.frame
+      },
+      reset: () => simulation.reset(),
+      setHelp: value => 'steeringHelp' in simulation ? simulation.steeringHelp = value : simulation.setSteeringHelp(value),
+    }
+  }
+  /** The F8 driver: a function from the drive to controls. Its name is settled when the Developer writes it. */
+  const testDriver = () => {
+    const make = need('createTestDriver', 'TestDriver')
+    const driver = /^class/.test(String(make)) ? new make() : make()
+    const input = createInput()
+    return { step(drive) { const own = driver.drive?.(drive.simulation.frame, input) ?? input; drive.simulation.step(own); return drive.simulation.frame } }
+  }
+  return { STEP: need('STEP'), start, testDriver, names: Object.keys(core) }
+}

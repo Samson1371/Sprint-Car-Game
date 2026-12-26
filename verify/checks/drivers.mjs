@@ -1,0 +1,158 @@
+// My own drivers and ways of reading a car. They see only what the RaceFrame shows and know only the contract's track.
+import { LAP, ahead, locate, place, turnGap } from './track.mjs'
+import { seeded } from './random.mjs'
+
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
+export const DEGREES = 180 / Math.PI
+
+/** Turns a point or direction from car axes to the world. */
+export function turned({ x, y, z, w }, [a, b, c]) {
+  const u = 2 * (y * c - z * b), v = 2 * (z * a - x * c), n = 2 * (x * b - y * a)
+  return [a + w * u + y * n - z * v, b + w * v + z * u - x * n, c + w * n + x * v - y * u]
+}
+/** Plain numbers about the car, worked out from its place, rotation and velocity. */
+export function read({ car }) {
+  const nose = turned(car.rotation, [0, 0, 1]), up = turned(car.rotation, [0, 1, 0])
+  const { x, z } = car.position, speed = Math.hypot(car.velocity.x, car.velocity.z), heading = Math.atan2(nose[0], nose[2])
+  const course = speed > 1 ? Math.atan2(car.velocity.x, car.velocity.z) : heading
+  const spot = locate(x, z)
+  return { x, y: car.position.y, z, up: up[1], heading, course, speed, slide: turnGap(heading, course), along: Math.cos(turnGap(spot.heading, course)) * speed, s: spot.s, t: spot.t, turn: spot.turn, through: spot.through, trackHeading: spot.heading }
+}
+/** Every number in a frame is a real number. */
+export const sound = value => typeof value === 'number' ? Number.isFinite(value) : value === null || typeof value !== 'object' || Object.values(value).every(sound)
+
+/** Largest front wheel angle for a full steering input, measured on the car itself while it stands still. */
+export function fullLock(core) {
+  const drive = core.start()
+  for (let i = 0; i < 120; i++) drive.step({ steer: 1 })
+  return Math.abs(drive.frame.car.steer) || 0.4
+}
+
+/** Points the front wheels where the car should go, allowing for its slide. Returns -1 to 1. */
+const aim = (car, target, lock, gain = 1.6) => clamp((clamp(gain * turnGap(target, car.course), -0.3, 0.3) - car.slide) / lock, -1, 1)
+const bearing = (car, spot) => Math.atan2(spot.x - car.x, spot.z - car.z)
+
+/** Follows a lane at a set speed. speed may be a number or a function of the car. */
+export function lane({ t = 8.5, speed = 15, lock, look = 0.45 }) {
+  let push = 0.15
+  return frame => {
+    const car = read(frame), wanted = typeof speed === 'function' ? speed(car) : speed
+    const steer = aim(car, bearing(car, place(car.s + Math.max(6, look * car.speed), t)), lock)
+    const miss = wanted - car.speed
+    push = clamp(push + miss * 0.0008, 0, 0.8)
+    // Ease off when the back is a long way out, like anyone would.
+    const ease = clamp(1.6 - Math.abs(car.slide) * 1.6, 0.05, 1)
+    return { steer, gas: clamp((push + miss * 0.12) * ease, 0, Math.min(1, 0.25 + car.speed * 0.05)), brake: miss < -2.5 ? clamp(-miss * 0.08, 0, 0.6) : 0 }
+  }
+}
+/** Drives straight at a spot, however the car is turned. */
+export const toward = ({ x, z, speed, lock }) => frame => {
+  const car = read(frame), miss = speed - car.speed
+  return { steer: aim(car, Math.atan2(x - car.x, z - car.z), lock, 2), gas: clamp(0.12 + miss * 0.15, 0, 0.7), brake: miss < -2 ? 0.4 : 0 }
+}
+/** Holds a slide through the turns and gathers the car up on the straights. Steering keeps the lane, gas keeps the angle. */
+export function slider({ t = 8.5, angle = 20 / DEGREES, lock, corner = 18, straight = 22, hold = 1.5, calm = 0.25 }) {
+  let push = 0.4, before = 0
+  const follow = lane({ t, lock, speed: () => straight })
+  return frame => {
+    const car = read(frame), rate = (car.slide - before) * 120
+    before = car.slide
+    const soon = place(car.s + Math.max(4, car.speed * 0.5), t), bends = Math.abs(turnGap(soon.heading, Math.PI / 2)) > 0.05 && Math.abs(turnGap(soon.heading, -Math.PI / 2)) > 0.05
+    if (!bends) { push = 0.4; return follow(frame) }
+    const miss = angle - car.slide
+    push = clamp(push + miss * 0.006, 0.05, 0.95)
+    // Too straight: turn in a little harder to start the back moving.
+    const steer = clamp(aim(car, bearing(car, place(car.s + Math.max(6, 0.4 * car.speed), t)), lock) + clamp(miss * 0.6, 0, 0.2) / lock, -1, 1)
+    return { steer, gas: clamp(push + miss * hold - rate * calm, 0, clamp(1 - (car.speed - corner) * 0.25, 0, 1)), brake: car.speed > corner + 5 ? 0.3 : 0 }
+  }
+}
+
+/** Someone's first drive: keys only, seeing the car as it was 0.25 s ago, with clumsy aim that differs by seed. Small
+ * corrections are short taps, big ones a held key, the way people use keys. */
+export function beginner(seed) {
+  const random = seeded(seed * 7919), past = []
+  const t = 7 + random() * 3, straight = 11 + random() * 3, corner = 9 + random() * 2, strength = 0.7 + random() * 0.4
+  let side = 0, press = 0, wait = 0, up = false, down = false, lost = 0
+  return frame => {
+    past.push(read(frame))
+    const car = past.length > 30 ? past.shift() : past[0] // 30 steps are 0.25 s
+    if (wait-- <= 0) {
+      wait = 24 + Math.floor(random() * 18) // looks again every 0.2 to 0.35 s
+      const spot = place(car.s + Math.max(12, car.speed * 1.2), t + random() * 2 - 1)
+      // A beginner looks at where the car goes and at where it points.
+      const miss = turnGap(bearing(car, spot), car.course) - 0.7 * car.slide
+      side = Math.abs(miss) < 0.04 ? 0 : Math.sign(miss)
+      press = wait * clamp(Math.abs(miss) / strength, 0.1, 1)
+      const soon = place(car.s + 18, t), bends = Math.abs(turnGap(soon.heading, place(car.s, t).heading)) > 0.1
+      const limit = bends ? corner : straight
+      up = car.speed < limit && Math.abs(car.slide) < 0.3
+      down = car.speed > limit + 5
+    }
+    // Facing the wrong way or going nowhere for two seconds: press R, as the screen tells them to.
+    lost = car.speed < 2 || Math.abs(turnGap(car.heading, car.trackHeading)) > 1.8 || car.t < -3 ? lost + 1 : 0
+    const reset = lost > 240
+    if (reset) { lost = 0; past.length = 0 }
+    const held = press-- > 0
+    // AC-1.7 asks for a spin on full gas and full steering at a crawl, so this driver doesn't hold both keys there.
+    return { left: held && side > 0, right: held && side < 0, up: up && !(held && side && car.speed < 9.5), down, reset }
+  }
+}
+/** Random held controls, changed every 0.2 to 1.5 s. Keys in half the runs, analog in the rest. */
+export function wild(seed) {
+  const random = seeded(seed), analog = seed % 2 === 0
+  let now = {}, left = 0
+  return () => {
+    if (left-- <= 0) {
+      left = Math.round((0.2 + 1.3 * random()) * 120)
+      const side = random(), pedal = random()
+      now = analog ? { steer: random() * 2 - 1, gas: pedal < 0.75 ? random() : 0, brake: pedal > 0.88 ? random() : 0 }
+        : { left: side < 0.42, right: side > 0.72, up: pedal < 0.75, down: pedal > 0.88 }
+    }
+    return now
+  }
+}
+
+/** My own lap count: a lap is once round in the racing direction, with the car over the clay the whole way. */
+export function lapCounter() {
+  let last = null, gone = 0, laps = 0, open = false, off = false, time = 0, best = null, latest = null
+  return {
+    add(car, seconds) {
+      time += seconds
+      if (last !== null) {
+        const move = ahead(last, car.s)
+        gone += move
+        if (car.t < -4) off = true
+        const crossed = car.z > 0 && Math.abs(car.x) < 20 && move > 0 && last > LAP / 2 && car.s < LAP / 2
+        if (crossed) {
+          if (open && !off && gone > LAP - 30) { laps++; latest = time; best = best === null ? time : Math.min(best, time) }
+          open = true; off = false; gone = 0; time = 0
+        }
+      }
+      last = car.s
+    },
+    get result() { return { laps, last: latest, best, open } },
+  }
+}
+
+/** Drives for some seconds. watch(car, frame, step) is called after each step; return true to stop. Returns the last reading. */
+export function run(drive, driver, seconds, watch) {
+  let car = read(drive.frame)
+  for (let i = 0; i < seconds * 120; i++) {
+    const controls = driver(drive.frame)
+    if (controls.reset) drive.reset()
+    drive.step(controls)
+    car = read(drive.frame)
+    if (watch?.(car, drive.frame, i)) break
+  }
+  return car
+}
+/** Spun round: going more backwards than sideways, or turned a full circle while well sideways. */
+export function spinWatch() {
+  let last = null, turned = 0, spun = false
+  return car => {
+    if (last !== null && Math.abs(car.slide) > 0.7) turned += turnGap(car.heading, last)
+    last = car.heading
+    if ((Math.abs(car.slide) > Math.PI / 2 && car.speed > 1) || Math.abs(turned) > 2 * Math.PI) spun = true
+    return spun
+  }
+}

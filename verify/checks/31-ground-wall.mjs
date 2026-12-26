@@ -1,0 +1,194 @@
+// AC-1.10, 1.11 (which grip is read where), 1.12 and 1.13 on src/core in plain Node, against the drawn track and car.
+// node 31-ground-wall.mjs --clone=<dir> [--core=<folder>] [--only=ground|wall|solids|reset] [--out=<dir>]   The parts can run side by side.
+import path from 'node:path'
+import { HUBS, args, report } from './lib.mjs'
+import { loadCore } from './core.mjs'
+import { DEGREES, fullLock, lane, read, run, toward, turned } from './drivers.mjs'
+import { LAP, SOLIDS, ahead, carShape, locate, place, readTrack, turnGap } from './track.mjs'
+
+const options = args(), wanted = part => !options.only || options.only === part
+const result = report(options.only ? `31-ground-wall-${options.only}` : '31-ground-wall', options)
+const models = path.join(options.models ?? path.join(options.clone, 'public/models'))
+const core = await loadCore(options), lock = fullLock(core)
+const track = await readTrack(path.join(models, 'track.glb')), shape = await carShape(path.join(models, 'car.glb'))
+const corners = Object.values(HUBS)
+/** Where a point of the car is in the world. */
+const placed = (frame, point) => { const at = turned(frame.car.rotation, point), { x, y, z } = frame.car.position; return [at[0] + x, at[1] + y, at[2] + z] }
+const share = (list, part) => list.toSorted((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * part))]
+
+if (wanted('ground')) {
+  const gaps = [], bySurface = {}, worst = []
+  const expected = t => t < -2 ? 'infield' : t > 0.6 && t < 4.9 ? 'tacky' : t > 6.1 && t < 12.4 ? 'slick' : t > 13.6 && t < 16.9 ? 'loose' : null // the contract blends over about 1 m
+  for (const t of [1.8, 3.5, 5.5, 7.5, 9.5, 11.5, 13.2, 14.7, 15.7]) {
+    const drive = core.start(), follow = lane({ t, speed: 9, lock })
+    let gone = 0, last = read(drive.frame).s
+    run(drive, follow, 75, (car, frame, i) => {
+      gone += ahead(last, car.s); last = car.s
+      if (gone > 25 && i % 6 === 0) for (const [n, [x, y, z]] of corners.entries()) {
+        const wheel = frame.car.wheels[n]
+        // The middle of the tire's foot: down from the hub, which has moved up toward the body by its travel.
+        const foot = placed(frame, [x, wheel.travel, z]), ground = track.height(foot[0], foot[2])
+        if (ground === null) continue
+        const up = track.normal(foot[0], foot[2]), gap = (foot[1] - ground) * up[1], spot = locate(foot[0], foot[2])
+        if (wheel.onGround) { gaps.push(Math.abs(gap)); worst.push({ cm: +(gap * 100).toFixed(1), wheel: n, s: Math.round(spot.s), t: +spot.t.toFixed(1) }) }
+        const want = expected(spot.t)
+        if (want) { bySurface[want] ??= { right: 0, wrong: 0, saw: new Set() }; bySurface[want][wheel.surface === want ? 'right' : 'wrong']++; bySurface[want].saw.add(wheel.surface) }
+      }
+      return gone > LAP + 25
+    })
+    result.info('AC-1.10', `drove a lap at t ${t}`, `${gone.toFixed(0)} m`)
+    if (gone < LAP) result.check('AC-1.10', `my slow driver gets round at t ${t}`, false, `${gone.toFixed(0)} m`)
+  }
+  worst.sort((a, b) => Math.abs(b.cm) - Math.abs(a.cm))
+  result.check('AC-1.10', 'every tire touching the ground is within 3 cm of the drawn clay, 99% of the time', gaps.length > 1000 && share(gaps, 0.99) <= 0.03, `middle ${(share(gaps, 0.5) * 100).toFixed(1)} cm, 99% ${(share(gaps, 0.99) * 100).toFixed(1)} cm, ${gaps.length} readings`)
+  result.look('AC-1.10', 'the worst places', worst.slice(0, 6))
+  // Off the clay, onto the grass, to read the fourth surface.
+  const drive = core.start()
+  let grass = new Set()
+  run(drive, toward({ x: 0, z: 8, speed: 7, lock }), 8, (car, frame) => { if (car.t < -4) frame.car.wheels.forEach(wheel => grass.add(wheel.surface)) })
+  for (const name of ['tacky', 'slick', 'loose']) result.check('AC-1.11', `each wheel reads ${name} where the track is ${name}`, bySurface[name]?.right > 200 && bySurface[name].wrong / bySurface[name].right < 0.01, bySurface[name] && { right: bySurface[name].right, wrong: bySurface[name].wrong })
+  result.check('AC-1.11', 'and infield on the grass', grass.size === 1 && grass.has('infield'), [...grass])
+}
+
+if (wanted('wall')) {
+  /** Gap between the drawn car and the drawn wall: the point of the car furthest out, where the wall is tall enough to meet it. */
+  const gapTo = frame => {
+    let least = Infinity
+    for (const point of shape) {
+      const [x, y, z] = placed(frame, point), spot = locate(x, z)
+      if (spot.t < 14 || y > track.wallTop(spot.s)) continue
+      const wall = track.wallAt(spot.s)
+      if (wall !== null) least = Math.min(least, wall - spot.t)
+    }
+    return least
+  }
+  const rows = []
+  for (let n = 0; n < 24; n++) { // all the way round, leaning on the wall
+    const at = n * LAP / 24, drive = core.start(), follow = lane({ t: 13, speed: 12, lock })
+    let gone = 0, last = read(drive.frame).s
+    run(drive, follow, 60, car => { gone += ahead(last, car.s); last = car.s; return gone > 20 && Math.abs(ahead(car.s, at)) < 1 })
+    let deepest = Infinity, met = null, high = 0, low = 0
+    const beside = []
+    run(drive, frame => { const car = read(frame), aim = place(car.s + 8, car.turn ? 18.6 : 17.8); return toward({ x: aim.x, z: aim.z, speed: 9, lock })(frame) }, 5, (car, frame) => {
+      const ground = track.height(car.x, car.z)
+      if (ground !== null) { high = Math.max(high, car.y - ground); low = Math.min(low, car.y - ground) }
+      const gap = car.t > 12 ? gapTo(frame) : Infinity, touching = frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')
+      deepest = Math.min(deepest, gap)
+      if (touching) met ??= { s: Math.round(car.s), gap }
+      // Side by side with the wall, the car's widest point is the right rear tire, whatever simple shape the car hits with.
+      if (touching && Math.abs(turnGap(car.heading, car.trackHeading)) < 0.07) beside.push(gap)
+    })
+    rows.push({ s: met?.s ?? Math.round(at), first: met && +(met.gap * 100).toFixed(0), beside: beside.length ? +(share(beside, 0.5) * 100).toFixed(0) : null, deepest: +(deepest * 100).toFixed(0), high: +high.toFixed(2), low: +low.toFixed(2) })
+  }
+  result.check('AC-1.10', 'the wall stops the car in all 24 places', rows.every(row => row.first !== null), rows.filter(row => row.first === null).map(row => row.s))
+  result.check('AC-1.10', 'side by side with the wall, the drawn car is within 10 cm of the drawn wall', rows.filter(row => row.beside !== null).length >= 18 && rows.every(row => row.beside === null || Math.abs(row.beside) <= 10), `place:cm ${rows.map(row => `${row.s}:${row.beside}`).join(' ')}`)
+  result.check('AC-1.10', 'no part of the drawn car goes more than 10 cm into the drawn wall', rows.every(row => row.deepest >= -10), `place:cm ${rows.map(row => `${row.s}:${row.deepest}`).join(' ')}`)
+  result.info('AC-1.10', 'gap between them at the first touch, nose first; a simple car shape makes this larger', rows.map(row => `${row.s}:${row.first}`).join(' '))
+  result.check('AC-1.12', 'leaning on the wall never lifts or sinks the car', rows.every(row => row.high < 0.6 && row.low > -0.25), `up ${Math.max(...rows.map(row => row.high))} m, down ${Math.min(...rows.map(row => row.low))} m`)
+
+  // Hits at many angles and speeds. Up to 45 degrees it must drive off on gas and steering, without R.
+  const hits = []
+  for (const speed of [8, 14, 20, 26, 32]) for (const angle of [5, 12, 20, 30, 42, 60, 85]) {
+    const start = [196, 384, 60, 250][(hits.length + (hits.length / 7 | 0)) % 4], room = Math.min(12, 1.6 + angle / 5) // both straights and both turns
+    const drive = core.start(), follow = lane({ t: 15.5 - room, speed: car => car.turn ? Math.min(speed, 17) : speed, lock })
+    let gone = 0, last = read(drive.frame).s
+    run(drive, follow, 90, car => { gone += ahead(last, car.s); last = car.s; return gone > 60 && Math.abs(ahead(car.s, start)) < 1.5 })
+    // The angle of a hit is the larger of where the car was going and where its nose pointed.
+    let before = read(drive.frame), hit = null
+    run(drive, frame => {
+      const car = read(frame), steer = Math.min(1, Math.max(-1, (2 * turnGap(car.trackHeading - angle / DEGREES, car.course) - car.slide) / lock))
+      return { steer, gas: car.speed < speed ? 0.6 : 0.1 }
+    }, 5, (car, frame) => {
+      if (frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')) { hit = { angle: -Math.min(turnGap(before.course, before.trackHeading), turnGap(before.heading, before.trackHeading)) * DEGREES, speed: before.speed, after: car.speed, s: car.s }; return true }
+      before = car
+    })
+    if (!hit) { hits.push({ speed, angle, missed: true }); continue }
+    let high = 0, low = 0, tip = 1, path = 0, last2 = hit.s, off = null
+    run(drive, lane({ t: 8.5, speed: 13, lock }), 10, (car, frame, i) => {
+      const ground = track.height(car.x, car.z)
+      if (ground !== null) { high = Math.max(high, car.y - ground); low = Math.min(low, car.y - ground) }
+      tip = Math.min(tip, car.up); path += ahead(last2, car.s); last2 = car.s
+      // Away: clear of the wall, pointing the right way and rolling.
+      if (off === null && i > 60 && car.t < 14.5 && car.along > 5 && Math.abs(turnGap(car.heading, car.trackHeading)) < 0.8) off = +(i / 120).toFixed(1)
+      return off !== null && i > 360
+    })
+    const end = read(drive.frame), noseIn = Math.abs(turnGap(end.heading, end.trackHeading - Math.PI / 2)) < Math.PI / 4 && end.speed < 1.5
+    hits.push({ speed: +hit.speed.toFixed(0), angle: Math.round(hit.angle), after: +hit.after.toFixed(0), path: Math.round(path), off, noseIn, rolling: end.speed > 3 && end.t < 14.5, ended: `t ${end.t.toFixed(1)}, ${Math.round(turnGap(end.heading, end.trackHeading) * DEGREES)} deg`, high: +high.toFixed(2), low: +low.toFixed(2), tip: +tip.toFixed(2) })
+  }
+  const real = hits.filter(hit => !hit.missed), shallow = real.filter(hit => hit.angle < 45)
+  result.check('AC-1.12', 'hit the wall at least 25 times, 15 of them under 45 degrees', real.length >= 25 && shallow.length >= 15, `${real.length} and ${shallow.length}; angles ${real.map(hit => hit.angle).sort((a, b) => a - b).join(' ')}`)
+  result.check('AC-1.12', 'after a hit under 45 degrees it drives off without R', shallow.every(hit => hit.off !== null), shallow.filter(hit => hit.off === null))
+  result.check('AC-1.12', 'after a steeper hit it drives off, either way round, or stands nose in', real.every(hit => hit.off !== null || hit.noseIn || hit.rolling || hit.angle < 45), real.filter(hit => hit.off === null && !hit.noseIn && !hit.rolling && hit.angle >= 45))
+  result.check('AC-1.12', 'a hit slows it, and it never flies, sinks or tips over', real.every(hit => hit.after <= hit.speed + 1 && hit.high < 1 && hit.low > -0.25 && hit.tip > 0.7), real.filter(hit => hit.after > hit.speed + 1 || hit.high >= 1 || hit.low <= -0.25 || hit.tip <= 0.7))
+  result.info('AC-1.12', 'every hit', real.map(hit => `${hit.speed} m/s ${hit.angle} deg -> ${hit.after} m/s, ${hit.off === null ? 'nose in' : `away in ${hit.off} s`}`).join('; '))
+}
+
+if (wanted('solids')) {
+  // Each solid thing, driven at from the middle of the infield. The car's outline may never cover the thing's middle.
+  const clear = (a, b, thing, room) => SOLIDS.every(other => {
+    if (thing && Math.hypot(other.x - thing.x, other.z - thing.z) < 3) return true // the thing itself, or one standing against it
+    const long = Math.hypot(b.x - a.x, b.z - a.z), along = Math.min(1, Math.max(0, ((other.x - a.x) * (b.x - a.x) + (other.z - a.z) * (b.z - a.z)) / long ** 2))
+    return Math.hypot(a.x + (b.x - a.x) * along - other.x, a.z + (b.z - a.z) * along - other.z) > room + Math.max(...other.half)
+  })
+  const door = [{ x: 4, z: 27 }, { x: 4, z: 12 }], open = [{ x: 0, z: 0 }, { x: 30, z: 0 }, { x: -30, z: 0 }]
+  const rows = SOLIDS.map((thing, n) => {
+    // A run-up of 9 m or so from the side that is open, by way of the middle.
+    const ways = open.flatMap(hub => Array.from({ length: 24 }, (_, i) => ({ hub, from: { x: thing.x + 9 * Math.sin(i * Math.PI / 12), z: thing.z + 9 * Math.cos(i * Math.PI / 12) } })))
+      .filter(({ hub, from }) => locate(from.x, from.z).t < -4 && clear(hub, from, null, 1.6) && clear(from, thing, thing, 1.5) && clear(door[1], hub, null, 1.6))
+      .map(way => { const x1 = way.from.x - way.hub.x, z1 = way.from.z - way.hub.z, x2 = thing.x - way.from.x, z2 = thing.z - way.from.z; return { ...way, straight: (x1 * x2 + z1 * z2) / Math.hypot(x1, z1) / Math.hypot(x2, z2) } })
+      .sort((a, b) => b.straight - a.straight)
+    if (!ways.length) return { n, kind: thing.kind, x: +thing.x.toFixed(0), z: +thing.z.toFixed(0), inside: 99, touched: false, why: 'no open way' }
+    let best = null
+    for (const way of [ways[0], ways[ways.length >> 2], ways[ways.length >> 1]]) {
+    const stops = [...door, way.hub, way.from], drive = core.start()
+    let stop = 0, inside = Infinity, near = Infinity, touched = false, after = 0
+    run(drive, frame => {
+      const car = read(frame)
+      if (stop < stops.length && Math.hypot(stops[stop].x - car.x, stops[stop].z - car.z) < 3.5) stop++
+      const goal = stop < stops.length ? stops[stop] : thing
+      return toward({ x: goal.x, z: goal.z, speed: stop < stops.length ? 6.5 : 8, lock })(frame)
+    }, 60, (car, frame) => {
+      const dx = thing.x - car.x, dz = thing.z - car.z, along = dx * Math.sin(car.heading) + dz * Math.cos(car.heading), across = dx * Math.cos(car.heading) - dz * Math.sin(car.heading)
+      near = Math.min(near, Math.hypot(dx, dz))
+      // How deep the thing's middle is inside the car's outline: under zero means inside.
+      inside = Math.min(inside, Math.max(Math.abs(along) - 1.4, Math.abs(across) - 0.6))
+      touched ||= near < 6 && (frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit'))
+      if (stop < stops.length || Math.hypot(dx, dz) > 4) return false
+      return ++after > 240
+    })
+    const row = { n, kind: thing.kind, x: +thing.x.toFixed(0), z: +thing.z.toFixed(0), near: +near.toFixed(1), inside: +inside.toFixed(2), touched }
+    if (!best || row.inside < best.inside) best = row
+    if (touched || inside < 0) break
+    }
+    return best
+  })
+  const reached = rows.filter(row => row.touched || row.inside < 0)
+  result.check('AC-1.10', 'drove at every solid thing and got there', reached.length === rows.length, rows.filter(row => !reached.includes(row)))
+  result.check('AC-1.10', 'none can be driven through', rows.every(row => row.inside > 0), rows.filter(row => row.inside <= 0))
+}
+
+if (wanted('reset')) {
+  // R from many places: all over the track and infield, against the wall, spun, sideways and at speed.
+  const rows = []
+  const goals = [...[2, 8, 15.5].flatMap(t => [10, 75, 130, 200, 270, 330].map(s => ({ ...place(s, t), s, t }))), { x: 0, z: 0 }, { x: 25, z: -8 }, { x: -35, z: 6 }, { x: 60, z: 0 }]
+  for (const [n, goal] of goals.entries()) for (const how of ['rolling', 'spinning', 'wall'].slice(0, goal.t ? 3 : 2)) {
+    const drive = core.start(), drivers = goal.t ? lane({ t: goal.t, speed: 14, lock }) : toward({ ...goal, speed: 10, lock })
+    run(drive, drivers, 50, car => Math.hypot(car.x - goal.x, car.z - goal.z) < 3)
+    if (how === 'spinning') run(drive, () => ({ steer: n % 2 ? 1 : -1, gas: 1 }), 1.5)
+    if (how === 'wall') run(drive, frame => { const car = read(frame), aim = place(car.s + 5, 19); return toward({ x: aim.x, z: aim.z, speed: 12, lock })(frame) }, 3)
+    const left = read(drive.frame)
+    drive.reset()
+    let when = null, good = null
+    run(drive, () => ({}), 1, (car, frame, i) => {
+      const fine = car.t > 0.9 && car.t < 16.3 && car.up > 0.9 && car.speed < 0.5 && Math.abs(turnGap(car.heading, car.trackHeading)) < 0.2
+      if (fine && when === null) { when = (i + 1) / 120; good = car }
+    })
+    const from = read(drive.frame), moved = Math.abs(ahead(left.s, from.s))
+    const to = run(drive, lane({ t: 8.5, speed: 12, lock }), 3)
+    rows.push({ how, was: `${left.s.toFixed(0)},${left.t.toFixed(0)}`, when: when && +when.toFixed(2), gained: +ahead(left.s, good?.s ?? from.s).toFixed(1), on: +ahead(from.s, to.s).toFixed(0), moved: +moved.toFixed(0) })
+  }
+  result.check('AC-1.13', 'R puts it on the track, upright, stopped and facing the racing direction within a second', rows.every(row => row.when !== null && row.when <= 1), { tries: rows.length, bad: rows.filter(row => row.when === null || row.when > 1).slice(0, 5) })
+  result.check('AC-1.13', 'and it drives away after it', rows.every(row => row.on > 8), rows.filter(row => row.on <= 8).slice(0, 5))
+  result.info('AC-1.13', 'R never gains distance (assumption 5): most metres gained', Math.max(...rows.map(row => row.gained)))
+}
+result.save()
