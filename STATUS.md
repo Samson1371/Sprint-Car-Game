@@ -13,7 +13,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | READY at 8a3612e; N10 not done, accepted |
 | FIX attempt 1: load-failure fallback in main.ts (N2) | Developer | Dec 25 | READY at d33942f, 69 tests passed; real failed load not checked yet |
 | FIX attempt 1, part 2: top wing, 22 degrees at 2.40 m, braces (AC-0.25) | Artist | Dec 25 | READY at 8a3612e |
-| CHECK attempt 2, commit 8a3612e | Verifier | Dec 26 | open |
+| CHECK attempt 2, commit 8a3612e | Verifier | Dec 26 | VERIFY FAIL (2e7429b): AC-0.3, Reload on the failure cards works by mouse only. Ruled Dec 26: a failure card is a screen. FIX goes out after the Reviewer's verdict |
 | CHECK attempt 2, commit 8a3612e | Reviewer | Dec 26 | open |
 | PREP attempt 2: wing sizes, AC-0.25, failed loads | Verifier | Dec 25 | done, 2b6acee; script 16 and the helmet camera check not run yet, they need the machine |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
@@ -29,7 +29,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier, then Reviewer | CHECK attempt 2 | Dec 26, 00:15 |
+| Reviewer | CHECK attempt 2, look review | Dec 26, 00:48 |
 
 ## To tell the owner at READY TO PLAY
 
@@ -42,7 +42,8 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 ## Known limits to tell the owner
 
-- High draws 663,498 triangles, twice what it did in attempt 1. Its speed is not judged in stage 0.
+- High is not judged for speed in stage 0. On this laptop at 1280x720 it averaged 40 (helmet) to 59 (garage) frames a second,
+  with the slowest 1% near 30.
 - Helmet view: the driver's gloves are mostly hidden behind the buttons (N10).
 - Nearest people in the grandstand are dark, and the far fence reads as a veil (Artist's weakest parts).
 - Names: "no match found" is a web search result, not proof. Trademark registers were not searched. No pictures of real
@@ -55,7 +56,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
 | 1 | 4f8fdcf | CHANGES, 3 blocking | PASS |
-| 2 | 8a3612e | open | open |
+| 2 | 8a3612e | open | FAIL, 1 (AC-0.3 on failure cards) |
 
 ## Later-stage ideas
 
