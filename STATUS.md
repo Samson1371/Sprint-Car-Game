@@ -11,7 +11,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. Track sound d797d37. Race and pause screens next, then the engine and a sound sample for the owner. READY aim Sun 8:00 AM |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | in progress |
-| #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | sent |
+| #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
 
 ## Machine board
 
@@ -23,6 +23,10 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
+
+## To tell or ask the owner at READY TO PLAY
+
+- Does the crowd or far-off racing ever sound like the same bit again, and is there any music in it? No seat can hear.
 
 ## Known limits carried from stage 0
 
