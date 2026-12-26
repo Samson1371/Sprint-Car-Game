@@ -7,6 +7,9 @@ import { release } from '../render/release'
 import { LAMP_COLOUR, type Pole, poleStrength, strongestPoles } from './poles'
 import { createSkyMaterial } from './surfaces'
 
+/** The car stands right under a pole. At full strength its paint and rubber wash out, the way a photo of it would. */
+const HELD_BACK = 0.55
+
 /** The three nearest poles as real lights on the car. The baked track doesn't see these. */
 export class CarLight {
   readonly group = new Group()
@@ -22,9 +25,9 @@ export class CarLight {
     const total = poles.reduce((sum, pole) => sum + poleStrength(pole, at), 0)
     this.directions = near.map((pole) => pole.position.clone().sub(at).normalize())
     this.shares = near.map((pole) => (poleStrength(pole, at) / total) * 0.95)
-    this.keyStrength = total
+    this.keyStrength = total * 0.7
     const lights = near.map((pole, i) => {
-      const light = new DirectionalLight(LAMP_COLOUR, poleStrength(pole, at) * Math.PI)
+      const light = new DirectionalLight(LAMP_COLOUR, poleStrength(pole, at) * Math.PI * HELD_BACK)
       light.target.position.copy(at)
       light.position.copy(at).addScaledVector(this.directions[i]!, 12)
       this.group.add(light, light.target)
