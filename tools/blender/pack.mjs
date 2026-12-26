@@ -16,6 +16,12 @@ await MeshoptDecoder.ready
 const [src, dst] = process.argv.slice(2)
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
 const doc = await io.read(src)
+// Blender writes a blank white layer first and the baked light second. Keep only the baked one.
+for (const mesh of doc.getRoot().listMeshes()) for (const primitive of mesh.listPrimitives()) {
+  const baked = primitive.getAttribute('COLOR_1')
+  // With the light baked in, the normals have done their work.
+  if (baked) primitive.setAttribute('COLOR_0', baked).setAttribute('COLOR_1', null).setAttribute('NORMAL', null)
+}
 // Positions stay as floats: quantizing them would move every part's pivot.
 await doc.transform(weld(), reorder({ encoder: MeshoptEncoder }), quantize({ pattern: /^(NORMAL|TEXCOORD_\d|COLOR_\d)$/, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: process.argv.includes('--color16') ? 16 : 8 }))
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE })

@@ -305,12 +305,12 @@ class Part:
             self._f(tuple(reversed(ids[0])), fuv(r0))
             self._f(tuple(ids[-1]), fuv(rings[-1]))
 
-    def limb(self, pts, radii, mat='suit', sides=10):
+    def limb(self, pts, radii, mat='suit', sides=10, folds=0.0):
         """Round, tapering body shape along a path."""
         sides = max(6, sides if not self.kit.low else sides - 3)
         path = [V(p) for p in pts]
         fine, fr = [], []
-        steps = 2 if self.kit.low else 4
+        steps = 2 if self.kit.low else 4 if not folds else 7
         for i in range(len(path) - 1):
             for k in range(steps):
                 t = k / steps
@@ -332,7 +332,9 @@ class Part:
             nrm = (nrm - t * nrm.dot(t)).normalized()
             bi = t.cross(nrm)
             rings.append([self._v(p + (nrm * math.cos(2 * math.pi * s / sides) +
-                                       bi * math.sin(2 * math.pi * s / sides)) * fr[i], look) for s in range(sides)])
+                                       bi * math.sin(2 * math.pi * s / sides)) * fr[i] *
+                                  (1 + folds * math.sin(i * 1.9 + 1.6 * math.sin(2 * math.pi * s / sides)) * math.sin(math.pi * i / (len(fine) - 1))), look)
+                          for s in range(sides)])
         for i in range(len(rings) - 1):
             for s in range(sides):
                 s2 = (s + 1) % sides

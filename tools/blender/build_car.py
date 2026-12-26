@@ -128,8 +128,14 @@ def rods(s):
     for y0, y1 in ((.50, .10), (.26, -.10)):
         f.tube([(s * .335, y0, -.42), (s * .455, axle_y(s * .455) + y1, -1.09)], .0125, 'alu', segs=0)
     # front shock
-    f.tube([(s * .30, .62, 1.10), (s * .43, .47, 1.11)], .023, 'gold', segs=0)
-    f.tube([(s * .43, .47, 1.11), (s * .475, .415, 1.115)], .009, 'chrome', segs=0)
+    top, low = V((s * .265, .690, 1.215)), V((s * .455, .372, 1.150))
+    f.tube([top, top.lerp(low, .60)], .024, 'gold', segs=0)
+    f.tube([top.lerp(low, .57), top.lerp(low, .62)], .027, 'alu', segs=0)
+    f.tube([top.lerp(low, .60), low], .0095, 'chrome', segs=0)
+    for q in (top, low):
+        f.tube([q - V((0, 0, .022)), q + V((0, 0, .022))], .017, 'alu', segs=0)
+    f.tube([(s * .215, .535, 1.28), top + V((0, .012, 0))], .0125, 'frame', segs=0)       # shock mount
+    f.tube([top + V((0, .012, 0)), (s * .243, .60, 1.02)], .0125, 'frame', segs=0)
     # rear shock
     f.tube([(s * .33, .83, -1.00), (s * .42, .60, -1.03)], .025, 'gold', segs=0)
     f.tube([(s * .42, .60, -1.03), (s * .46, axle_y(s * .46), -1.05)], .009, 'chrome', segs=0)
@@ -209,8 +215,8 @@ f.tube([(-.10, .735, .25), (-.20, .72, .16), (-.27, .60, .02), (-.27, .42, -.80)
 # firewall and dash
 f.sheet(lambda u, v: (lerp(-.275, .275, u) * lerp(1, .97, v), lerp(.22, .94, v), .13), 2, 3, .004, 'alu_dull', 'alu_dull')
 f.sheet(lambda u, v: (lerp(-.262, .262, u), lerp(.80, .965, v), lerp(.035, .055, v)), 2, 1, .004, 'black', 'black',
-        back_uv=lambda u, v: kit.rect_uv('gauges', 1 - u, 1 - v) if False else kit.rect_uv('gauges', u, 1 - v))
-for x in (-.12, 0.02, .15):
+        back_uv=lambda u, v: kit.rect_uv('gauges', 1 - u, 1 - v))
+for x in (.126, -.026, -.157):
     f.lathe([(.040, 0), (.040, .022), (.034, .026), (.033, .018)], (x, .885, .042), (0, 0, -1), 'chrome', segs=10 if LOW else 24)
 # drive line and seat
 f.tube([(0, .36, .20), (0, .385, -.92)], .036, 'steel', segs=0)
@@ -229,7 +235,7 @@ def seat_pt(u, v):
 
 f.sheet(seat_pt, 8 if LOW else 16, 5 if LOW else 8, .012, 'seat', 'seat', flip=False)
 for s in (1, -1):    # head surround
-    f.sheet(lambda u, v: (s * lerp(.185, .205, u), lerp(1.10, 1.30, v), lerp(-.84, -.565, u)), 3, 2, .035, 'seat', 'seat')
+    f.sheet(lambda u, v: (s * lerp(.180, .192, u), lerp(1.08, lerp(1.27, 1.15, smooth(.1, 1, u)), v), lerp(-.84, -.70, u)), 4, 2, .032, 'seat', 'seat')
 f.box((0, 1.20, -.86), (.37, .20, .035), 'seat', bevel=.012)
 # fire bottle
 f.tube([(-.20, .27, -.20), (-.20, .27, -.42)], .042, 'anod_red', segs=0)
@@ -306,7 +312,7 @@ def hood_pt(u, v):
     z = lerp(.02, 1.42, v ** .85)
     y = hood_top(z)
     w = curve([(.02, .272), (.5, .250), (1.0, .232), (1.30, .215), (1.42, .17)], z)
-    low = curve([(.02, .79), (.5, .715), (1.0, .50), (1.25, .375), (1.42, .335)], z)
+    low = curve([(.02, .79), (.5, .715), (.95, .56), (1.20, .475), (1.42, .425)], z)
     drop = max(.01, y - .035 - low)
     a = (u - .5) * 2                                  # -1 left edge .. +1 right edge
     k = abs(a)
@@ -467,8 +473,8 @@ wf = kit.part('wing_front', (0, .66, 1.255))
 wf.xform = wing_frame(FW_C, math.radians(13))
 foil(wf, .455, .61, .085, .08, .012, .02, 'fw_top', 'foil_under', 4 if LOW else 10, .030, DENTS * .5)
 for s in (1, -1):
-    # 0.66 m boards that stop 0.02 m past the wing's front edge
-    board(wf, s, .459, .325, -.335, .11, -.19, .09, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 7 if LOW else 14, 2 if LOW else 5,
+    # 0.66 m boards. With the edge trim they stop 0.021 m past the wing's front edge
+    board(wf, s, .459, .321, -.339, .11, -.19, .09, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 7 if LOW else 14, 2 if LOW else 5,
           DENTS * .5)
     wf.tube([(s * .18, -.05, .10), (s * .18, -.20, .08)], .009, 'steel', segs=0)
     wf.tube([(s * .18, -.05, -.12), (s * .18, -.15, -.10)], .009, 'steel', segs=0)
@@ -503,15 +509,19 @@ both(nerf)
 
 # ---------------------------------------------------------------- axles
 af = kit.part('axle_front', (0, FR_Y, 1.10))
-af.tube([(-.51, FR_Y, 1.10), (.51, FR_Y, 1.10)], .031, 'steel', segs=0)
+af.tube([(-.51, FR_Y, 1.10), (.51, FR_Y, 1.10)], .0335, 'chrome', segs=0, sides=8 if LOW else 18)
 for s in (1, -1):
-    af.tube([(s * .515, .269, 1.10), (s * .505, .419, 1.095)], .018, 'alu', segs=0)
+    af.tube([(s * .515, .262, 1.10), (s * .505, .426, 1.095)], .020, 'alu', segs=0)                     # kingpin
     af.box((s * .54, FR_Y, 1.10), (.05, .10, .075), 'alu', bevel=.012)
     af.tube([(s * .55, FR_Y, 1.10), (s * .62, FR_Y, 1.10)], .022, 'steel', segs=0)
-    af.tube([(s * .515, .294, 1.09), (s * .50, .294, .97)], .013, 'alu', segs=0)
-    af.box((s * .455, FR_Y, 1.10), (.022, .15, .06), 'alu', bevel=.006)
-af.tube([(-.50, .289, .965), (.50, .289, .965)], .0125, 'alu', segs=0)
-af.tube([(.515, .394, 1.09), (.46, .43, .985)], .013, 'alu', segs=0)
+    af.box((s * .455, FR_Y, 1.10), (.024, .16, .085), 'alu', bevel=.006)                                  # radius rod and shock bracket
+    af.tube([(s * .455, .372, 1.125), (s * .455, .372, 1.165)], .012, 'bolt', segs=0)
+    # steering arm: a flat plate reaching forward from the kingpin to the tie rod
+    af.tube([(s * .512, .276, 1.11), (s * .492, .272, 1.255)], .0165, 'alu', segs=0)
+    af.ball((s * .490, .272, 1.262), .021, 'chrome', 8, 6)
+    af.tube([(s * .490, .272, 1.262), (s * .425, .272, 1.262)], .0115, 'steel', segs=0)
+af.tube([(-.43, .272, 1.262), (.43, .272, 1.262)], .0165, 'alu', segs=0)                             # tie rod
+af.tube([(.515, .400, 1.09), (.46, .43, .985)], .014, 'alu', segs=0)
 af.lathe([(.055, -.006), (.135, -.006), (.135, .006), (.055, .006), (.055, -.006)], (.505, FR_Y, 1.10), (1, 0, 0), 'steel')
 af.box((.505, .444, 1.06), (.05, .07, .09), 'gold', rx(.5), bevel=.01)
 
@@ -541,9 +551,9 @@ def wheel(key):
     R, W = TIRE[key]
     hub = HUB[key]
     w = kit.part('wheel_' + key, hub)
-    rw = W * (.90 if rear else .82) / 2          # half rim width
+    rw = W * (.868 if rear else .77) / 2          # half rim width
     rr = .1905                                   # 15 inch wheel
-    dish = {'rr': -.02, 'rl': .02, 'fl': .03, 'fr': .03}[key]     # where the centre sits, + is outboard
+    dish = {'rr': -.045, 'rl': -.035, 'fl': -.028, 'fr': -.028}[key]     # where the centre sits, + is outboard
     ax = (s, 0, 0)
     # barrel: outer lip, down the outer dish, and the back half
     w.lathe([(rr - .016, dish), (rr - .014, rw * .75), (rr + .006, rw - .012), (rr + .012, rw), (rr + .015, rw - .006),
@@ -562,77 +572,57 @@ def wheel(key):
         a = 2 * math.pi * k / nb
         c = V(hub) + V((s * (dish + .034), .082 * math.cos(a), .082 * math.sin(a)))
         w.lathe([(.009, -.01), (.009, .014), (0, .016)], c, ax, 'bolt', segs=6)
-    if rear or key == 'fr':
-        # beadlock ring and its bolts
-        o = rw + .001
-        w.lathe([(rr + .028, o - .010), (rr + .028, o + .010), (rr + .022, o + .014), (rr + .002, o + .014), (rr - .004, o + .008),
-                 (rr - .004, o - .008)], hub, ax, 'beadlock')
-        nb = 10 if LOW else 20
-        for k in range(nb):
-            a = 2 * math.pi * k / nb
-            c = V(hub) + V((s * (o + .013), (rr + .012) * math.cos(a), (rr + .012) * math.sin(a)))
-            w.lathe([(.008, 0), (.008, .006), (0, .007)], c, ax, 'bolt', segs=5 if LOW else 6)
-    if key in ('rr', 'fr'):
-        # mud cover, strapped into the outer dish
-        o = rw - .012
-        w.lathe([(rr - .008, o - .012), (rr - .010, o), (rr - .06, o + .012), (.06, o + .018), (0, o + .018)], hub, ax, 'paint',
-                disc_rect='cover_rear' if rear else 'cover_front', disc_r=rr, mirror_u=s > 0)
-        for k in range(3):
-            a = 2 * math.pi * k / 3 + .3
-            c = V(hub) + V((s * (o + .010), (rr - .035) * math.cos(a), (rr - .035) * math.sin(a)))
-            w.lathe([(.013, 0), (.013, .008), (0, .010)], c, ax, 'bolt', segs=8)
+    # outer ring and its bolts, all the way round the rim
+    o = rw + .001
+    w.lathe([(rr + .028, o - .010), (rr + .028, o + .010), (rr + .022, o + .014), (rr + .002, o + .014), (rr - .004, o + .008),
+             (rr - .004, o - .008)], hub, ax, 'beadlock')
+    nb = (12 if rear else 10) if LOW else (24 if rear else 20)
+    for k in range(nb):
+        a = 2 * math.pi * k / nb
+        c = V(hub) + V((s * (o + .013), (rr + .012) * math.cos(a), (rr + .012) * math.sin(a)))
+        w.lathe([(.0092, 0), (.0092, .007), (.004, .009), (0, .009)], c, ax, 'bolt', segs=5 if LOW else 6)
     tire(key, s, rear, R, W, hub, ax, rw, rr)
 
 
 def tire(key, s, rear, R, W, hub, ax, rw, rr):
+    """A smooth carcass. The worn, shallow tread is in the tire picture; the squat and wrinkles are added when it is drawn."""
     t = kit.part('tire_' + key, hub)
     h = W / 2
-    g = .016 if rear else .010                   # groove depth
-    b = R - g
     side = R - rr
-    prof = [(rr + .016, -rw + .012), (rr + .030, -rw + .001), (rr + side * .35, -h * .985), (rr + side * .60, -h), (b - .030, -h * .975),
-            (b - .008, -h * .90), (b, -h * .72), (b + .002, -h * .3), (b + .002, h * .3), (b, h * .72), (b - .008, h * .90), (b - .030, h * .975),
-            (rr + side * .60, h), (rr + side * .35, h * .985), (rr + .030, rw - .001), (rr + .016, rw - .012)]
-    t.lathe(prof, hub, ax, 'rubber', segs=30 if LOW else 56)
-    if not LOW:
-        for o in (-1, 1):                        # sidewall rings
-            t.lathe([(rr + side * .40, o * h * .985), (rr + side * .42, o * (h + .0005)), (rr + side * .47, o * (h + .0005)), (rr + side * .49, o * h * .992)][::o],
-                    hub, ax, 'rubber', segs=56)
-    # tread blocks
-    cols = {'rr': 6, 'rl': 5, 'fl': 4, 'fr': 4}[key]
-    n = {'rr': 40, 'rl': 36, 'fl': 38, 'fr': 38}[key]
+    rnd = .034 if rear else .022                 # shoulder radius
+    # (radius, offset), inner bead to outer bead
+    half = [(rr + .016, rw - .012), (rr + .030, rw + .001), (rr + side * .28, h * .965), (rr + side * .46, h * .995), (rr + side * .62, h),
+            (R - rnd - .006, h * .985), (R - rnd * .42, h - rnd * .32), (R - .0065, h - rnd * 1.05), (R - .002, h * .52), (R, 0)]
     if LOW:
-        n = int(n * .72)
-    gap_a, gap_x = (.24, .17) if rear else (.24, .20)
-    look, uv = t._look('tread')
-    A = V(ax)
-    up, sd = V((0, 1, 0)), A.cross(V((0, 1, 0)))
-    if key.startswith('r'):
-        pass
+        half = [half[i] for i in (0, 1, 2, 4, 5, 6, 7, 9)]
+    prof = [(r, -o) for r, o in half] + [(r, o) for r, o in half[:-1]][::-1]
+    # v across the picture: bead to shoulder is the sidewall band, shoulder to shoulder the tread band
+    lo = .215 if rear else .285
+    run = [0]
+    for (r0, o0), (r1, o1) in zip(prof, prof[1:]):
+        run.append(run[-1] + math.hypot(r1 - r0, o1 - o0))
+    k = len(half) - (4 if not LOW else 3)        # the ring where tread meets sidewall
+    a, b, total = run[k], run[-1 - k], run[-1]
 
-    def crown(x):                                # block height falls off over the shoulder
-        k = abs(x) / h
-        return R - .001 - .020 * smooth(.66, 1.0, k) - .003 * k * k
-    cw = 2 * h * .97 / cols
-    for c in range(cols):
-        x0 = -h * .97 + c * cw + cw * gap_x / 2
-        x1 = x0 + cw * (1 - gap_x)
-        for k in range(n):
-            a0 = 2 * math.pi * (k + (0, .34, .12, .52, .20, .43)[c] + gap_a / 2) / n
-            a1 = a0 + 2 * math.pi / n * (1 - gap_a)
-            sk = (.10 if rear else .06) * (1 if c < cols / 2 else -1)   # blocks lean toward the middle
-            top, bot = [], []
-            for x, a, i, j in ((x0, a0, 0, 0), (x0, a1, 0, 1), (x1, a1, 1, 1), (x1, a0, 1, 0)):
-                a += sk * (x - x0) / cw * 2 * math.pi / n
-                d = up * math.cos(a) + sd * math.sin(a)
-                rad = crown(x)
-                ins = .05
-                top.append(t._v(V(hub) + A * lerp(x, (x0 + x1) / 2, ins) + d * rad, look))
-                bot.append(t._v(V(hub) + A * x + d * (rad - g - .006), (look[0], look[1], look[2] * 1.4)))
-            t._f((top[0], top[1], top[2], top[3]), [uv] * 4, True)
-            for i in range(4):
-                j = (i + 1) % 4
-                t._f((bot[i], bot[j], top[j], top[i]), [uv] * 4, True)
+    def across(d):
+        v = d / a * lo if d < a else lo + (d - a) / (b - a) * (1 - 2 * lo) if d < b else 1 - (total - d) / (total - b) * lo
+        return min(.997, max(.003, v)) * .5 + (.5 if rear else 0)
+    segs = 60 if LOW else 108
+    if not rear:
+        segs = 40 if LOW else 72
+    A, up = V(ax), V((0, 1, 0))
+    sd = A.cross(up)
+    look = (.9, 1.0 if s < 0 else 0.0, 1.0)      # the metalness slot says which side of the car, so the tread leans the right way
+    rings = []
+    for (r, o) in prof:
+        rings.append([t._v(V(hub) + A * o + (up * math.cos(2 * math.pi * i / segs) + sd * math.sin(2 * math.pi * i / segs)) * r, look) for i in range(segs)])
+    for p in range(len(prof) - 1):
+        # glTF counts v from the top of the picture, Blender from the bottom
+        v0, v1 = across(run[p]), across(run[p + 1])
+        for i in range(segs):
+            i2 = (i + 1) % segs
+            u0, u1 = i / segs, (i + 1) / segs
+            t._f((rings[p][i], rings[p][i2], rings[p + 1][i2], rings[p + 1][i]), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
 
 
 for key in ('fl', 'fr', 'rl', 'rr'):
@@ -673,30 +663,38 @@ def chest_uv(p, nn, c):
 
 
 d.loft([torso_ring(*r) for r in ((.42, .155, .105, -.63), (.52, .165, .115, -.64), (.66, .165, .110, -.66), (.80, .178, .118, -.68),
-                                 (.92, .192, .115, -.70), (.99, .165, .098, -.71), (1.035, .10, .080, -.705), (1.07, .062, .062, -.695))],
+                                 (.90, .200, .120, -.695), (.965, .188, .108, -.70), (1.015, .135, .088, -.70), (1.05, .066, .066, -.685), (1.09, .060, .060, -.67))],
        'suit', chest_uv)
 for s in (1, -1):
-    d.limb([(s * .165, .955, -.70), (s * .245, .87, -.62), (s * .262, .775, -.47), (s * .225, .83, -.31), (s * .165, .905, -.205)],
-           [.070, .062, .052, .046, .038], 'suit', 11)
-    # glove wrapped on the rim
-    d.limb([(s * .172, .895, -.225), (s * .165, .925, -.185)], [.043, .046], 'glove', 10)
-    d.ball((s * .160, .932, -.172), (.043, .046, .042), 'glove', 10, 7)
-    for k in range(3 if LOW else 4):
-        d.limb([(s * .158 + (k - 1.5) * .0, .895 + k * .022, -.150 + k * .002), (s * .152, .897 + k * .022, -.128), (s * .132, .900 + k * .022, -.150)],
-               [.011, .0115, .010], 'glove', 6)
+    # shoulder and upper arm, then the forearm with a cuff, elbows out
+    d.limb([(s * .150, .945, -.700), (s * .222, .915, -.655), (s * .268, .835, -.560), (s * .278, .800, -.465)], [.070, .073, .060, .054], 'suit', 12, folds=.05)
+    d.limb([(s * .282, .808, -.500), (s * .270, .822, -.420), (s * .222, .880, -.300), (s * .182, .918, -.232)], [.053, .054, .047, .041], 'suit', 12, folds=.06)
+    d.limb([(s * .190, .911, -.244), (s * .174, .926, -.218)], [.044, .043], 'suit2', 12)
+    d.limb([(s * .238, .905, -.640), (s * .254, .875, -.605)], [.0725, .0690], 'suit2', 12)
+    # glove wrapped on the rim: back of the hand, four fingers over the top, thumb inside
+    d.limb([(s * .176, .924, -.222), (s * .166, .945, -.188), (s * .160, .955, -.165)], [.040, .045, .036], 'glove', 10)
+    for k in range(4):
+        y = .905 + k * .021
+        d.limb([(s * (.176 - k * .003), y + .018, -.172), (s * (.170 - k * .003), y + .014, -.128), (s * (.150 - k * .003), y + .002, -.120), (s * (.138 - k * .003), y - .002, -.146)],
+               [.0125, .0125, .0118, .010], 'glove', 7)
+    d.limb([(s * .155, .930, -.200), (s * .132, .945, -.182), (s * .124, .962, -.160)], [.017, .015, .011], 'glove', 7)
     d.limb([(s * .10, .44, -.60), (s * .135, .52, -.40), (s * .13, .57, -.22), (s * .11, .44, .0), (s * .10, .31, .08)],
-           [.088, .080, .062, .050, .042], 'suit', 10)
+           [.088, .080, .062, .050, .042], 'suit', 10, folds=.05)
     d.box((s * .10, .30, .095), (.075, .15, .05), 'shoe', bevel=.015)
-    # shoulder belts and head restraint straps
-    d.tube([(s * .085, 1.035, -.78), (s * .085, 1.052, -.705), (s * .08, .985, -.60), (s * .062, .82, -.555), (s * .035, .66, -.542)], .004, 'belt', bend=.05,
-           segs=1)
-    d.sheet(lambda u, v: (s * (.055 + .055 * u - .020 * v * 1.4), lerp(1.055, .64, v),
-                          curve([(0, -.690), (.12, -.622), (.25, -.590), (.55, -.556), (1, -.542)], v)), 1, 6 if LOW else 10, .006,
-            'belt', 'belt', flip=s < 0)
-d.tube([(-.16, .56, -.555), (0, .62, -.530), (.16, .56, -.555)], .012, 'belt', bend=.1)
-d.box((0, .635, -.528), (.055, .055, .015), 'steel', bevel=.006)
+    # shoulder belts: wide webbing from behind the seat, over the collar, down to the buckle
+    def strap(u, v, s=s):
+        y = lerp(1.050, .640, v)
+        z = curve([(0, -.745), (.05, -.690), (.13, -.628), (.25, -.588), (.55, -.553), (1, -.536)], v)
+        return (s * (lerp(.088, .030, v ** 1.2) + (u - .5) * .058), y + .012 * math.sin(min(1, v * 5) * math.pi), z)
+    d.sheet(strap, 2, 8 if LOW else 16, .005, 'belt', 'belt', flip=s < 0)
+    d.box(V(strap(.5, .46)) + V((0, 0, .008)), (.066, .036, .010), 'chrome', rx(-.08), bevel=.003)
+    # lap and leg belts
+    d.sheet(lambda u, v: (s * lerp(.195, .028, v), lerp(.545, .632, v) + (u - .5) * .050, curve([(0, -.625), (.3, -.548), (.7, -.528), (1, -.528)], v)), 1, 6, .005, 'belt', 'belt', flip=s > 0)
+    d.tube([(s * .10, .48, -.50), (s * .05, .56, -.515), (s * .012, .62, -.525)], .010, 'belt', bend=.05)
+d.lathe([(.036, 0), (.036, .012), (.026, .018), (0, .019)], (0, .635, -.528), (0, .1, 1), 'chrome', segs=10 if LOW else 20)
+d.box((0, .635, -.506), (.052, .013, .006), 'anod_red', bevel=.002)
 # helmet
-HC = V((0, 1.185, -.655))
+HC = V((0, 1.200, -.640))
 
 
 def helmet_warp(dv, p):
@@ -748,23 +746,40 @@ ao = mk.bake_ao(parts, rays=28 if LOW else 40)
 
 
 def mud_bias(p, n, mult, part):
-    """How much clay sticks here, 0..1. Front and right side get the most, tops of wings the least."""
+    """How much clay lands here, 0..1. The tires throw it back and up: thick behind each wheel and low on the panels,
+    thin on the wings, next to nothing up high."""
     if part.startswith('tire'):
-        return min(1.0, .62 * mult)
-    low = 1 - smooth(.15, .95, p.y)
-    front = max(0, n.z) * .55
-    right = max(0, -n.x) * .42 + (.12 if p.x < -.1 else 0)
-    under = max(0, -n.y) * .20
-    behind_front_tire = .45 * math.exp(-((p.z - .55) / .35) ** 2) * smooth(.12, .34, abs(p.x)) * (1 - smooth(.45, .85, p.y))
-    ahead_of_rear = .50 * math.exp(-((p.z + .85) / .30) ** 2) * smooth(.12, .30, abs(p.x)) * (1 - smooth(.5, .95, p.y))
-    v = .10 + .42 * low + front * (.45 + .55 * low) + right * (.4 + .6 * low) + under + behind_front_tire + ahead_of_rear
+        return .9
+    side = smooth(.10, .30, abs(p.x))
+    low = 1 - smooth(.16, .72, p.y)
+    high = 1 - smooth(.62, 1.15, p.y)
+    # behind the front tires: a plume that climbs as it goes back, and thins out
+    back = .95 - p.z
+    front_plume = 0
+    if back > -.05:
+        climb = .34 + .26 * back
+        front_plume = math.exp(-((p.y - climb) / (.20 + .10 * back)) ** 2) * math.exp(-max(0, back) / .85) * smooth(-.05, .15, back) * side
+    # behind the rear tires, which throw the most
+    back = -1.25 - p.z
+    rear_plume = 0
+    if back > -.12:
+        rear_plume = math.exp(-((p.y - .45) / .30) ** 2) * smooth(-.12, .10, back) * (.45 + .55 * side)
+    v = .06 + .50 * low + .88 * front_plume * high + .66 * rear_plume + .10 * max(0, -n.y) * high
+    if p.z > 1.0:                                # nothing throws clay on its own nose
+        v = .10 + .22 * low
     if part.startswith('wing_top'):
-        v = .10 + front * .5 + max(0, -n.x) * .16 + .10 * (1 - smooth(1.1, 1.6, p.y))
+        v = .035 + .11 * (1 - smooth(1.15, 1.45, p.y)) * smooth(.6, -.9, p.z)
+    if part == 'wing_front':
+        v = .10 + .10 * (1 - smooth(.55, .72, p.y))
     if part.startswith('wheel'):
-        v = .42 + (.15 if p.x < 0 else 0)
+        v = .15 + (.05 if part.startswith('wheel_r') else 0)
+    if part.startswith('axle_front'):
+        v = .16 + .10 * max(0, -n.y)
     if part in ('driver', 'steering_wheel'):
-        v = .10 + front * .35
-    return max(0.0, min(1.0, v * mult))
+        v = .07
+    if part == 'frame' and p.z > .92:
+        v = .15
+    return max(0.0, min(1.0, v * (.6 + .4 * mult)))
 
 
 scene = bpy.context.scene
@@ -777,7 +792,7 @@ mat.use_nodes = True
 objs, tris = {}, 0
 for p in parts:
     a, nrm = ao[p.name]
-    cols = [(mud_bias(v, n, m[2], p.name), o, m[0], m[1]) for v, n, m, o in zip(p.verts, nrm, p.mat, a)]
+    cols = [(mud_bias(v, n.normalized() if n.length > 1e-9 else n, m[2], p.name), o, m[0], m[1]) for v, n, m, o in zip(p.verts, nrm, p.mat, a)]
     if p.name.startswith('tire'):
         par = (objs['wheel' + p.name[4:]], kit.parts['wheel' + p.name[4:]].pivot)
     else:

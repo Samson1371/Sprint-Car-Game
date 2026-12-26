@@ -114,4 +114,62 @@ function normalFrom(height, w, h, strength) {
     return [clamp(line * 0.85 + patch(u, v) * 0.45 + streak(u, v) * 0.30), marks[y * W + x], clamp(0.45 + crumbs(u, v) * 0.9 + streak(u, v) * 0.2)]
   }, { quality: 88 })
 }
+// Thrown clay. R: how soon clay shows at this spot as more is thrown, in streaks along u. G, B: slope of small dents in sheet metal.
+{
+  const N = 512, r = rng(311), f = new Float32Array(N * N), soft = fbm(3, 14, 4, 312, 0.6), body = fbm(7, 26, 4, 315, 0.65)
+  const strokes = Array.from({ length: 5200 }, () => { const big = r() ** 5; return { x: r() * N, y: r() * N, len: 14 + 40 * r() + big * 190, wide: 0.7 + r() * 1.0 + big * 5.0, v: 0.25 + 0.75 * r(), bend: (r() - 0.5) * 0.10 } })
+  for (const s of strokes) for (let k = 0; k < s.len; k += 0.8) {
+    // Each one lands as a blob and drags out to a thin tail.
+    const t = k / s.len, half = s.wide * (t < 0.08 ? Math.sqrt(t / 0.08) : (1 - (t - 0.08) / 0.92) ** 0.8), cy = s.y + s.bend * k
+    for (let q = Math.floor(cy - half - 1); q <= cy + half + 1; q++) {
+      const e = Math.abs(q - cy) / (half + 0.35)
+      if (e > 1) continue
+      const i = ((q % N + N) % N) * N + ((Math.round(s.x + k) % N + N) % N)
+      f[i] = Math.max(f[i], s.v * (1 - e * e * 0.5) * (1 - t * 0.55))
+    }
+  }
+  const raw = new Float32Array(N * N)
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) raw[y * N + x] = f[y * N + x] * 0.75 + soft(x / N, y / N) * 0.62 + body(x / N, y / N) * 0.38
+  // Spread evenly, so "0.3 clay" covers three tenths of the metal.
+  const order = Array.from(raw.keys()).sort((a, b) => raw[a] - raw[b]), even = new Float32Array(N * N)
+  order.forEach((i, rank) => { even[i] = rank / (N * N) })
+  const ding = cells(9, 320), wave = fbm(3, 3, 3, 321, 0.45), h = new Float32Array(N * N)
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const [d, id] = ding(x / N, y / N); h[y * N + x] = wave(x / N, y / N) * 1.0 - (id > 0.70 ? 0.34 * id * step(0.34, 0, d) : 0) }
+  const at = (x, y) => h[((y + N) % N) * N + ((x + N) % N)]
+  await save('thrown.webp', N, N, (_u, _v, x, y) => [even[y * N + x], 0.5 + (at(x + 2, y) - at(x - 2, y)) * 4.2, 0.5 + (at(x, y + 2) - at(x, y - 2)) * 4.2], { quality: 90 })
+}
+// Tire skin. Top half is the rears, bottom half the fronts. Down is from the inner bead, over the tread, to the outer bead.
+// One tile along u is a twelfth of the way round. R, G: slope, B: height (1 is worn rubber, low is a groove).
+{
+  const W = 512, H = 2048, half = H / 2, h = new Float32Array(W * H), grit = fbm(24, 48, 3, 401, 0.7), wear = fbm(3, 6, 4, 402, 0.55), scuff = fbm(6, 90, 3, 403, 0.6), tear = fbm(30, 10, 3, 404, 0.6)
+  const block = (u, t, rows, along, gapMm, tileMm, wideMm, lean, seed) => {
+    // t runs 0..1 across the tread. Cross grooves lean away from the middle, like a hand-grooved dirt tire.
+    const r = t * rows, row = Math.min(rows - 1, Math.floor(r)), dr = Math.min(r - row, 1 - (r - row)) * (wideMm / rows)
+    const a = u * along + [0, 0.12, 0.05, 0.16, 0, 0.16, 0.05, 0.12, 0][row + (rows === 7 ? 1 : 0)] + Math.abs(t - 0.5) * lean, col = Math.floor(a), da = Math.min(a - col, 1 - (a - col)) * (tileMm / along)
+    const id = (Math.sin(((col % along) + along) % along * 12.9 + row * 78.2 + seed) * 43758.5) % 1
+    const edge = Math.min(row === 0 && r < 0.5 ? 99 : row === rows - 1 && r > rows - 0.5 ? 99 : dr, da)
+    // A few blocks carry a thin knife cut down the middle.
+    const cut = Math.abs(id) > 0.62 ? step(0.9, 1.5, Math.abs(a - col - 0.5) * (tileMm / along)) * 0.35 + 0.65 : 1
+    return { top: Math.min(step(gapMm * 0.42, gapMm * 0.42 + 2.4, edge), cut), id: Math.abs(id) }
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const rear = y < half, v = (y % half) / half, u = x / W, [lo, hi] = rear ? [0.215, 0.785] : [0.285, 0.715]
+    let z
+    if (v > lo && v < hi) {
+      const t = (v - lo) / (hi - lo), b = rear ? block(u, t, 9, 6, 3.2, 210, 400, 2.6, 1) : block(u, t, 7, 10, 1.9, 180, 195, 2.2, 5)
+      const shoulder = step(0, 0.05, Math.min(t, 1 - t))
+      z = 0.30 + b.top * (0.50 + (b.id - 0.5) * 0.07) * (0.35 + 0.65 * shoulder) + (1 - shoulder) * 0.32 + wear(u, v) * 0.10 + tear(u, v) * 0.05 * b.top
+    } else {
+      const s = v < lo ? v / lo : (1 - v) / (1 - hi), ring = (c, w, a) => a * step(w, w * 0.4, Math.abs(s - c))
+      z = 0.72 + ring(0.18, 0.030, 0.12) + ring(0.27, 0.012, 0.10) + ring(0.90, 0.02, 0.10) + scuff(u, v) * 0.05
+      // Ribs where the sidewall meets the shoulder.
+      if (s > 0.93) z -= 0.10 * step(0.6, 0.9, Math.abs(Math.sin(u * Math.PI * 24)))
+    }
+    h[y * W + x] = clamp(z + grit(u, v) * 0.035)
+  }
+  const at = (x, y) => h[Math.min(H - 1, Math.max(0, y)) * W + ((x + W) % W)]
+  const pack = (_u, _v, x, y) => [0.5 + (at(x - 1, y) - at(x + 1, y)) * 0.85, 0.5 + (at(x, y - 1) - at(x, y + 1)) * 0.85, at(x, y)]
+  await save('tire.webp', W, H, pack, { quality: 84 })
+  await sharp(join(out, 'tire.webp')).resize(256, 1024).webp({ quality: 84 }).toFile(join(out, 'tire-low.webp'))
+}
 console.log('textures written')

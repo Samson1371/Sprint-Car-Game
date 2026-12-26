@@ -3,21 +3,21 @@
 const SCHEMES = [
   {
     num: '63J', base: '#a81b14', second: '#efe3c4', dark: '#171311', pin: '#d9a441', numFill: '#efe3c4', numLine: '#171311',
-    style: 'scallop', frame: '#171311', accent: '#efe3c4', suit: '#7f1215', suit2: '#efe3c4', cover: '#efe3c4', coverMark: '#a3161a', helmetBase: '#efe3c4',
-    main: ['HOLLOWAY', 'FEED & SEED'], mainFont: 'Alfa Slab One', script: "Dutcher's Lunch", small: ['BENDT WELDING', 'TRI-FORK HYDRAULICS', 'PINE KNOB SAND & STONE', 'ELROY TIRE'],
-    hood: 'HOLLOWAY', wingBack: 'HOLLOWAY FEED & SEED',
+    style: 'scallop', frame: '#171311', accent: '#efe3c4', suit: '#e9dfc8', suit2: '#a3161a', suitText: '#171311', belt: '#24242a', cover: '#efe3c4', coverMark: '#a3161a', helmetBase: '#efe3c4',
+    main: ['HOBNAIL', 'FEED & SEED'], mainFont: 'Alfa Slab One', script: "Dorrit's Noon Plate", small: ['CROOKED BEAD WELDING', 'WEEPING SEAL HYDRAULICS', 'LOPSIDED SAND & STONE', 'FOURTH LUG TIRE'],
+    hood: 'HOBNAIL', wingBack: 'HOBNAIL FEED & SEED',
   },
   {
-    num: '7T', base: '#123f8f', second: '#f2b90f', dark: '#0b1226', pin: '#ffffff', numFill: '#f2b90f', numLine: '#0b1226',
-    style: 'slash', frame: '#d9d9d4', accent: '#f2b90f', suit: '#12336f', suit2: '#f2b90f', cover: '#f2b90f', coverMark: '#0b1226', helmetBase: '#123f8f',
-    main: ['LOW BRIDGE', 'TOWING'], mainFont: 'Racing Sans One', script: 'Nettie & Sons', small: ['KEMPF MACHINE CO.', 'GRAVEL PIT DINER', 'OTT-WAY FENCE', 'SADDLER CONCRETE'],
+    num: '84Q', base: '#123f8f', second: '#f2b90f', dark: '#0b1226', pin: '#ffffff', numFill: '#f2b90f', numLine: '#0b1226',
+    style: 'slash', frame: '#d9d9d4', accent: '#f2b90f', suit: '#2a62c4', suit2: '#f2b90f', suitText: '#f3efe2', belt: '#e6e4dc', cover: '#f2b90f', coverMark: '#0b1226', helmetBase: '#123f8f',
+    main: ['LOW BRIDGE', 'TOWING'], mainFont: 'Racing Sans One', script: 'Nettie & Sons', small: ['BENT SPINDLE MACHINE CO.', 'THE GRAVEL SPOON', 'LEANING POST FENCE', 'SLOW CURE CONCRETE'],
     hood: 'LOW BRIDGE', wingBack: 'LOW BRIDGE TOWING',
   },
   {
     num: '29H', base: '#e9e8e2', second: '#127a45', dark: '#111412', pin: '#e2571b', numFill: '#e2571b', numLine: '#111412',
-    style: 'swoop', frame: '#127a45', accent: '#127a45', suit: '#1c1f1d', suit2: '#127a45', cover: '#e2571b', coverMark: '#111412', helmetBase: '#111412',
-    main: ['PICKEREL LAKE', 'MARINE'], mainFont: 'Passion One', script: 'Big Oat Bakery', small: ['WENDT ELECTRIC', 'FOUR CORNERS PROPANE', 'HULL ROAD AUTO PARTS', 'MINK CREEK LUMBER'],
-    hood: 'PICKEREL LAKE', wingBack: 'PICKEREL LAKE MARINE',
+    style: 'swoop', frame: '#127a45', accent: '#127a45', suit: '#e2571b', suit2: '#f3efe2', suitText: '#111412', belt: '#1c1d1f', cover: '#e2571b', coverMark: '#111412', helmetBase: '#111412',
+    main: ['SOGGY OAR', 'MARINE'], mainFont: 'Passion One', script: 'Lumpy Loaf Bakery', small: ['LOOSE NEUTRAL ELECTRIC', 'BLUE WHISTLE PROPANE', 'WRONG BOLT AUTO PARTS', 'WARPED PLANK LUMBER'],
+    hood: 'SOGGY OAR', wingBack: 'SOGGY OAR MARINE',
   },
 ]
 
@@ -168,8 +168,8 @@ function draw(canvas, atlas, S, seed) {
   inRect('chest', (w, h) => {
     g.fillStyle = S.suit; g.fillRect(-2, -2, w + 4, h + 4)
     poly([[0, h * 0.10], [w, h * 0.10], [w, h * 0.20], [0, h * 0.20]], S.suit2)
-    text(S.main[0], w / 2, h * 0.36, w * 0.5, h * 0.10, { font: S.mainFont, fill: '#f3efe2', weight: S.mainFont === 'Passion One' ? 900 : 400 })
-    text(S.small[1], w / 2, h * 0.62, w * 0.5, h * 0.06, { font: 'Barlow Condensed', weight: 700, fill: S.suit2 === '#127a45' ? '#f3efe2' : S.suit2 })
+    text(S.main[0], w / 2, h * 0.36, w * 0.5, h * 0.10, { font: S.mainFont, fill: S.suitText, weight: S.mainFont === 'Passion One' ? 900 : 400 })
+    text(S.small[1], w / 2, h * 0.62, w * 0.5, h * 0.06, { font: 'Barlow Condensed', weight: 700, fill: S.suitText })
   })
   inRect('helmet', (w, h) => {
     // Unwrapped all the way round: the middle is the face.
@@ -197,12 +197,14 @@ function draw(canvas, atlas, S, seed) {
   inRect('gauges', (w, h) => {
     g.fillStyle = '#15161a'; g.fillRect(-2, -2, w + 4, h + 4)
     for (const [fx, lab, ang] of [[0.26, 'OIL', -0.5], [0.55, 'WATER', 0.4], [0.80, 'FUEL', -0.1]]) {
-      const x = w * fx, y = h * 0.5, r = h * 0.30
+      const x = 0, y = 0, r = h * 0.235
+      g.save(); g.translate(w * fx, h * 0.485); g.scale(0.655, 1)   // the dash is wider than this picture
       g.fillStyle = '#efece0'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
       g.strokeStyle = '#111'; g.lineWidth = 2
       for (let i = 0; i <= 8; i++) { const a = 2.4 + (i / 8) * 4.6; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.75, y + Math.sin(a) * r * 0.75); g.lineTo(x + Math.cos(a) * r * 0.93, y + Math.sin(a) * r * 0.93); g.stroke() }
       g.strokeStyle = '#b01515'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(ang) * r * 0.8, y - Math.cos(ang) * r * 0.8); g.stroke()
       text(lab, x, y + r * 0.5, r * 0.8, r * 0.28, { font: 'Barlow Condensed', weight: 700, fill: '#111' })
+      g.restore()
     }
   })
 
@@ -229,15 +231,15 @@ function draw(canvas, atlas, S, seed) {
 
   // Wear: stone chips, thick toward the nose, and long light scuffs along the car.
   const wear = (name, noseAt, count) => inRect(name, (w, h) => {
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < count * 0.6; i++) {
       const f = Math.pow(rand(), 2.2)
       const [x, y] = noseAt === 'left' ? [f * w, rand() * h] : noseAt === 'right' ? [(1 - f) * w, rand() * h] : [rand() * w, f * h]
-      const r = 0.6 + rand() * rand() * 3.0
+      const r = 0.5 + rand() * rand() * 1.5
       g.globalAlpha = 0.35 + rand() * 0.5
-      g.fillStyle = rand() > 0.35 ? '#b7b2a6' : '#3a3430'
+      g.fillStyle = rand() > 0.35 ? '#c3c0b8' : '#4a4643'
       g.beginPath(); g.ellipse(x, y, r * (1 + rand()), r, rand() * 3, 0, 7); g.fill()
     }
-    for (let i = 0; i < count / 5; i++) {
+    for (let i = 0; i < count / 4; i++) {
       const x = rand() * w, y = rand() * h, len = 20 + rand() * 130, up = noseAt === 'top'
       g.globalAlpha = 0.05 + rand() * 0.16
       g.strokeStyle = rand() > 0.4 ? '#e8e2d2' : '#241f1c'; g.lineWidth = 0.6 + rand() * 1.6
@@ -254,7 +256,7 @@ function draw(canvas, atlas, S, seed) {
   const colours = {
     paint: S.base, paint_in: S.style === 'swoop' ? '#cfcec7' : S.base, frame: S.frame, accent: S.accent, alu: '#c9cacb', alu_dull: '#9a9b9b', chrome: '#e6e6e6', steel: '#8d8c89', mag: '#6f6e68',
     black: '#17171a', rubber: '#191818', header: '#8f7a63', header_blue: '#5d6488', header_straw: '#a98a4e', blockiron: '#8c8d8e', head: '#a3a4a5', valvecover: '#4c4d51', hose: '#1a1b20', suit: S.suit, suit2: S.suit2, glove: '#1b1a1c',
-    belt: S.style === 'slash' ? '#c7b01e' : '#8e1c1c', visor: '#1b1408', anod_red: '#b3261f', anod_blue: '#2350b0', wheel: '#c4c5c7', beadlock: S.style === 'swoop' ? '#1c1d1f' : '#c9cacc', bolt: '#e2e2e2', seat: '#1d1d20',
+    belt: S.belt, visor: '#1b1408', anod_red: '#b3261f', anod_blue: '#2350b0', wheel: '#e9eaec', beadlock: '#dfe0e2', bolt: '#e2e2e2', seat: '#1d1d20',
     mesh: '#25272a', gold: '#c39a3a', tread: '#23201e', shoe: '#1c1b1d', cable: '#1d1e22',
   }
   Object.keys(sw.list).forEach((n, i) => {

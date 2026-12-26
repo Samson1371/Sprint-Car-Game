@@ -1,7 +1,7 @@
-import { Group, type MeshStandardMaterial, type Object3D, type Texture } from 'three'
+import type { Group, MeshStandardMaterial, Object3D, Texture, Vector3 } from 'three'
 import type { Quality, SchemeId } from '../../shared/view'
 import { isMesh, loadModel, loadTexture } from '../render/assets'
-import { createCarMaterial } from './carMaterial'
+import { type CarLook, type CarTextures, createBodyMaterial, createCarLook, createTireMaterial } from './carMaterial'
 
 const SCHEMES: readonly SchemeId[] = [0, 1, 2]
 
@@ -9,17 +9,21 @@ const SCHEMES: readonly SchemeId[] = [0, 1, 2]
 export class CarModel {
   private constructor(
     readonly root: Group,
-    private readonly material: ReturnType<typeof createCarMaterial>,
+    private readonly body: MeshStandardMaterial,
+    private readonly rubber: MeshStandardMaterial,
+    private readonly look: CarLook,
     private readonly liveries: readonly Texture[],
   ) {}
 
-  static async load(quality: Quality, detail: Texture): Promise<CarModel> {
+  static async load(quality: Quality, textures: CarTextures): Promise<CarModel> {
     const suffix = quality === 'high' ? '' : '-low'
     const [model, ...liveries] = await Promise.all([
       loadModel(`car${suffix}`),
       ...SCHEMES.map((id) => loadTexture(`livery-${id}${suffix}`, { colour: true, anisotropy: quality === 'high' ? 8 : 2 })),
     ])
-    const material = createCarMaterial(liveries[0]!, detail)
+    const look = createCarLook()
+    const body = createBodyMaterial(liveries[0]!, textures, look, quality)
+    const rubber = createTireMaterial(textures, look)
     model.traverse((object) => {
       if (!isMesh(object)) return
       const { geometry } = object
@@ -28,11 +32,11 @@ export class CarModel {
       geometry.deleteAttribute('color')
       geometry.setAttribute('surface', surface)
       ;(object.material as MeshStandardMaterial).dispose()
-      object.material = material
+      object.material = object.name.startsWith('tire') ? rubber : body
       object.castShadow = true
       object.receiveShadow = true
     })
-    return new CarModel(model, material, liveries)
+    return new CarModel(model, body, rubber, look, liveries)
   }
 
   part(name: string): Object3D {
@@ -42,12 +46,17 @@ export class CarModel {
   }
 
   setScheme(scheme: SchemeId): void {
-    this.material.map = this.liveries[scheme]!
+    this.body.map = this.liveries[scheme]!
   }
 
   /** 0 is washed, 1 is caked. */
   setMud(amount: number): void {
-    this.material.mud.value = amount
+    this.look.uMud.value = amount
+  }
+
+  /** Which way is up out of the ground here, so the tires flatten against a banked turn too. */
+  setGround(up: Vector3): void {
+    this.look.uGroundUp.value.copy(up)
   }
 
   /** Front wheels, in radians. Positive steers left. */
@@ -60,7 +69,8 @@ export class CarModel {
     this.root.traverse((object) => {
       if (isMesh(object)) object.geometry.dispose()
     })
-    this.material.dispose()
+    this.body.dispose()
+    this.rubber.dispose()
     for (const livery of this.liveries) livery.dispose()
     this.root.removeFromParent()
   }
