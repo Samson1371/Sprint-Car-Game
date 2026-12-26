@@ -21,7 +21,11 @@ export interface TextureOptions {
 }
 
 export async function loadTexture(name: string, options: TextureOptions = {}): Promise<Texture> {
-  const texture = await images.loadAsync(url(`textures/${name}.webp`))
+  const path = `textures/${name}.webp`
+  // The browser reports a failed picture as a bare event, with no name in it.
+  const texture = await images.loadAsync(url(path)).catch(() => {
+    throw new Error(`Could not load ${path}`)
+  })
   texture.colorSpace = options.colour ? SRGBColorSpace : LinearSRGBColorSpace
   texture.flipY = options.flipY ?? false
   texture.anisotropy = options.anisotropy ?? 1

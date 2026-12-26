@@ -1,71 +1,60 @@
 import { PerspectiveCamera } from 'three'
-import type { AppState, InputFrame, Intent, Quality, View } from '../shared/view'
+import type { AppState, InputFrame, Intent, View } from '../shared/view'
 import { Ambience } from './audio/ambience'
 import { Picture } from './render/picture'
-import { Stage } from './stage'
+import { StageSwitch } from './stageSwitch'
 import { Overlay } from './ui/overlay'
+
+const NO_INPUT: InputFrame = { actions: [], orbitX: 0, orbitY: 0, zoom: 0, device: 'keyboard' }
 
 /** Everything seen and heard. Resolves once the first picture is on screen. */
 export async function createView(host: HTMLElement, state: Readonly<AppState>, send: (intent: Intent) => void): Promise<View> {
-  const picture = new Picture(host)
   const overlay = new Overlay(host, state.buildId, send)
-  const ambience = new Ambience()
+  overlay.setCard('loading')
+  let picture: Picture
+  try {
+    picture = new Picture(host)
+  } catch (error) {
+    overlay.setCard('no-graphics')
+    throw error
+  }
   const camera = new PerspectiveCamera()
-  overlay.setBusy(true)
-  ambience.setVolume(state.settings.volume)
-  picture.setQuality(state.settings.quality)
   picture.resize(host.clientWidth, host.clientHeight)
-
-  const loadStage = async (quality: Quality, current: Readonly<AppState>): Promise<Stage> => {
-    const loaded = await Stage.load(picture.renderer, quality)
-    loaded.warmUp(picture, camera, current)
-    return loaded
+  let stages: StageSwitch
+  try {
+    ;[stages] = await Promise.all([StageSwitch.start(picture, camera, state, send), overlay.ready()])
+  } catch (error) {
+    overlay.setCard('no-files')
+    picture.dispose()
+    throw error
   }
-  const [first] = await Promise.all([loadStage(state.settings.quality, state), overlay.ready()])
-  let stage = first
-  let latest = state
-  let loading: Quality | null = null
-  let disposed = false
-
-  /** Loads the other quality while the old picture keeps running, then swaps them between two frames. */
-  async function changeQuality(quality: Quality): Promise<void> {
-    loading = quality
-    try {
-      const next = await Stage.load(picture.renderer, quality)
-      if (disposed || latest.settings.quality !== quality) {
-        next.dispose()
-        return
-      }
-      picture.setQuality(quality)
-      next.warmUp(picture, camera, latest)
-      stage.dispose()
-      stage = next
-    } finally {
-      loading = null
-    }
+  const ambience = new Ambience()
+  picture.onLost = () => overlay.setCard('lost')
+  picture.onRestored = () => {
+    stages.stage.redraw(picture.renderer)
+    overlay.setCard(null)
   }
 
-  const noInput: InputFrame = { actions: [], orbitX: 0, orbitY: 0, zoom: 0, device: 'keyboard' }
-  overlay.update(state, noInput)
-  stage.draw(picture, camera, state, noInput, 0)
-  overlay.setBusy(false)
+  const draw = (current: Readonly<AppState>, input: Readonly<InputFrame>, dt: number): void => {
+    ambience.setVolume(current.settings.volume)
+    stages.update(current)
+    overlay.setNotes({ quality: stages.note, volume: ambience.failed ? 'The track sound didn’t load.' : '' })
+    overlay.update(current, input)
+    if (!picture.lost) stages.stage.draw(picture, camera, current, input, dt)
+  }
+  // If High would not download, the app has been told so since `state` was handed over.
+  draw({ ...state, settings: { ...state.settings, quality: stages.stage.quality } }, NO_INPUT, 0)
+  overlay.setCard(null)
 
   return {
-    draw(current, input, dt) {
-      latest = current
-      ambience.setVolume(current.settings.volume)
-      if (current.settings.quality !== stage.quality && loading === null) void changeQuality(current.settings.quality)
-      overlay.update(current, input)
-      stage.draw(picture, camera, current, input, dt)
-    },
+    draw,
     resize: (width, height) => picture.resize(width, height),
     unlockAudio: () => ambience.unlock(),
     stats: () => picture.stats(),
     dispose() {
-      disposed = true
       ambience.dispose()
       overlay.dispose()
-      stage.dispose()
+      stages.dispose()
       picture.dispose()
     },
   }

@@ -71,6 +71,13 @@ export class Stage {
     picture.draw(this.track.scene, camera)
   }
 
+  /** The graphics card came back empty. Pictures and shapes return by themselves, but anything drawn once has to be drawn again. */
+  redraw(renderer: WebGLRenderer): void {
+    this.track.redraw(renderer)
+    this.garage.redraw()
+    this.place = null
+  }
+
   dispose(): void {
     this.car.dispose()
     this.track.dispose()

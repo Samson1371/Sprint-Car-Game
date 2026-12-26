@@ -1,21 +1,26 @@
 import type { AppState, InputFrame, Intent, ScreenId } from '../../shared/view'
+import { type CardId, createCard } from './card'
 import { el } from './dom'
-import { garageScreen, menuScreen, type Screen, settingsScreen, trackScreen } from './screens'
+import { garageScreen, menuScreen, type Screen, trackScreen } from './screens'
+import { type SettingsNotes, settingsScreen } from './settingsScreen'
 import './overlay.css'
 
-/** Everything drawn over the 3D picture: menu, garage plates, camera plates, settings, and the loading card. */
+/** Everything drawn over the 3D picture: menu, garage plates, camera plates, settings, and the cards that cover it all. */
 export class Overlay {
   private readonly root = el('div', 'overlay')
   private readonly visor = el('div', 'visor')
-  private readonly busy = el('div', 'busy', 'Loading')
+  private readonly cover = el('div', 'cover')
   private readonly screens: Readonly<Record<ScreenId, Screen>>
+  private readonly setSettingsNotes: (notes: Readonly<SettingsNotes>) => void
   private shown: ScreenId | null = null
   private lastState: Readonly<AppState> | null = null
   private lastDevice: InputFrame['device'] | null = null
 
   constructor(host: HTMLElement, buildId: string, send: (intent: Intent) => void) {
-    this.screens = { menu: menuScreen(send, buildId), garage: garageScreen(send), track: trackScreen(send), settings: settingsScreen(send) }
-    this.root.append(this.visor, this.busy, ...Object.values(this.screens).map((screen) => screen.element))
+    const settings = settingsScreen(send)
+    this.setSettingsNotes = settings.setNotes
+    this.screens = { menu: menuScreen(send, buildId), garage: garageScreen(send), track: trackScreen(send), settings }
+    this.root.append(this.visor, this.cover, ...Object.values(this.screens).map((screen) => screen.element))
     host.append(this.root)
   }
 
@@ -24,8 +29,14 @@ export class Overlay {
     await Promise.all(['64px "League Gothic"', '600 20px "Barlow Condensed"', '700 20px "Barlow Condensed"', '24px "Covered By Your Grace"'].map((font) => document.fonts.load(font)))
   }
 
-  setBusy(busy: boolean): void {
-    this.root.classList.toggle('loading', busy)
+  /** A card over everything while there is no picture to show, or null to take it away. */
+  setCard(card: CardId | null): void {
+    this.root.classList.toggle('covered', card !== null)
+    this.cover.replaceChildren(...(card ? [createCard(card)] : []))
+  }
+
+  setNotes(notes: Readonly<SettingsNotes>): void {
+    this.setSettingsNotes(notes)
   }
 
   update(state: Readonly<AppState>, input: Readonly<InputFrame>): void {

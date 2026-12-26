@@ -22,7 +22,7 @@ export class TrackScene {
   private readonly time = { value: 0 }
   private readonly shadow: CarShadow
   private readonly light: CarLight
-  private readonly reflections: WebGLRenderTarget<Texture>
+  private reflections: WebGLRenderTarget<Texture>
   private readonly roost: Roost
 
   private constructor(
@@ -42,8 +42,7 @@ export class TrackScene {
 
     this.shadow = new CarShadow(quality === 'high' ? 1024 : 512)
     this.light = new CarLight(this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), quality)
-    this.reflections = trackReflections(renderer, this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), textures.sky)
-    this.scene.environment = this.reflections.texture
+    this.reflections = this.reflect(renderer)
     this.scene.environmentIntensity = 1.3
 
     const dress = (name: string, material: Material, order = 0): void => {
@@ -105,6 +104,17 @@ export class TrackScene {
     this.scene.add(car.root)
     this.shadow.draw(renderer, car.root, this.light.directions, this.light.shares)
     this.light.refreshShadow()
+  }
+
+  /** After the graphics card has been lost. The car's shadows are drawn when it is put back on its mark. */
+  redraw(renderer: WebGLRenderer): void {
+    this.reflections = this.reflect(renderer)
+  }
+
+  private reflect(renderer: WebGLRenderer): WebGLRenderTarget<Texture> {
+    const target = trackReflections(renderer, this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), this.textures.sky)
+    this.scene.environment = target.texture
+    return target
   }
 
   update(dt: number): void {

@@ -6,9 +6,15 @@ const FILES = ['ambience.webm', 'ambience.m4a'] as const
 
 /** The sound of the place: crowd, crickets, a generator. One quiet loop, silent until the player's first press. */
 export class Ambience {
+  /** True once neither sound file would load or play. */
+  failed = false
   private context: AudioContext | null = null
   private gain: GainNode | null = null
   private volume = 0
+  private readonly quietWhenHidden = (): void => {
+    if (document.hidden) void this.context?.suspend()
+    else this.context?.resume().catch(() => {})
+  }
 
   setVolume(volume: number): void {
     if (volume === this.volume) return
@@ -21,6 +27,7 @@ export class Ambience {
       this.context = new AudioContext()
       this.gain = new GainNode(this.context, { gain: loudness(this.volume) })
       this.gain.connect(this.context.destination)
+      document.addEventListener('visibilitychange', this.quietWhenHidden)
       void this.start(this.context, this.gain)
     }
     // The browser may say no to this press. The app asks again on the next one.
@@ -28,6 +35,7 @@ export class Ambience {
   }
 
   dispose(): void {
+    document.removeEventListener('visibilitychange', this.quietWhenHidden)
     void this.context?.close()
     this.context = null
   }
@@ -43,9 +51,10 @@ export class Ambience {
         source.start(0, LOOP_START)
         return
       } catch {
-        // This browser can't play the format. Try the other one.
+        // Missing, or this browser can't play the format. Try the other one.
       }
     }
+    this.failed = true
   }
 }
 

@@ -122,6 +122,12 @@ export class GarageScene {
     this.key.shadow.needsUpdate = true
   }
 
+  /** After the graphics card has been lost: the reflections are made again when the car next rolls in. */
+  redraw(): void {
+    this.reflections = null
+    this.scene.environment = null
+  }
+
   dispose(): void {
     release(this.scene)
     this.shadow.dispose()

@@ -13,6 +13,10 @@ const BRIGHTEST_GLOW = 9
 /** Owns the canvas. Low draws straight to it. High draws to a deeper buffer first, so the lamps can bloom. */
 export class Picture {
   readonly renderer: WebGLRenderer
+  /** True while the graphics card has dropped out. Nothing can be drawn until it returns. */
+  lost = false
+  onLost: () => void = () => {}
+  onRestored: () => void = () => {}
   private readonly gpu: string
   private composer: EffectComposer | null = null
   private renderPass: RenderPass | null = null
@@ -27,7 +31,18 @@ export class Picture {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = PCFShadowMap
     this.renderer.info.autoReset = false
-    host.append(this.renderer.domElement)
+    const canvas = this.renderer.domElement
+    // The menus are already on the page and belong on top.
+    host.prepend(canvas)
+    canvas.addEventListener('webglcontextlost', () => {
+      this.lost = true
+      this.onLost()
+    })
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.lost = false
+      this.dropComposer()
+      this.onRestored()
+    })
     const context = this.renderer.getContext()
     const named = context.getExtension('WEBGL_debug_renderer_info')
     this.gpu = String(context.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : context.RENDERER))

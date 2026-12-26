@@ -1,8 +1,8 @@
-import type { AppState, CameraId, InputFrame, Intent, Quality, SchemeId, ScreenId } from '../../shared/view'
+import type { AppState, CameraId, InputFrame, Intent, SchemeId, ScreenId } from '../../shared/view'
 import { Choices } from './choices'
 import { button, el } from './dom'
 
-type Send = (intent: Intent) => void
+export type Send = (intent: Intent) => void
 type Device = InputFrame['device']
 
 export interface Screen {
@@ -14,10 +14,8 @@ export interface Screen {
   open(state: Readonly<AppState>): void
 }
 
-const VOLUME_STEPS = 10
-
 /** A small black pit board with chalk on it. Each line is a key and what it does. */
-function pitBoard(lines: Record<Device, readonly (readonly [string, string])[]>): { element: HTMLElement; show(device: Device): void } {
+export function pitBoard(lines: Record<Device, readonly (readonly [string, string])[]>): { element: HTMLElement; show(device: Device): void } {
   const element = el('div', 'pitboard')
   let shown: Device | null = null
   return {
@@ -115,54 +113,4 @@ export function trackScreen(send: Send): Screen {
     gamepad: [['D-pad', 'pick a view'], ['B', 'back']],
   })
   return plateScreen('track', 'Track', plates, (state) => state.camera, (camera) => send({ type: 'camera', camera }), send, board)
-}
-
-export function settingsScreen(send: Send): Screen {
-  const goBack = (): void => send({ type: 'goto', screen: 'menu' })
-  let quality: Quality = 'low'
-  let step = 0
-  const setQuality = (value: Quality): void => send({ type: 'settings', settings: { quality: value } })
-  const setVolume = (value: number): void => send({ type: 'settings', settings: { volume: Math.min(VOLUME_STEPS, Math.max(0, value)) / VOLUME_STEPS } })
-
-  const low = button('choice', 'Low')
-  const high = button('choice', 'High')
-  low.addEventListener('click', () => setQuality('low'))
-  high.addEventListener('click', () => setQuality('high'))
-  const slider = el('input', 'fader')
-  Object.assign(slider, { type: 'range', min: '0', max: String(VOLUME_STEPS), step: '1', tabIndex: -1 })
-  slider.setAttribute('aria-label', 'Volume')
-  slider.addEventListener('input', () => setVolume(Number(slider.value)))
-  const amount = el('span', 'amount')
-  const back = button('event', el('span', 'event-name', 'Back'))
-
-  const qualityRow = el('div', 'setting', el('span', 'setting-name', 'Quality'), el('span', 'setting-value', low, high))
-  const volumeRow = el('div', 'setting', el('span', 'setting-name', 'Volume'), el('span', 'setting-value', slider, amount))
-  const board = pitBoard({
-    mouse: [['Click', 'change']],
-    keyboard: [['Up  Down', 'move'], ['Left  Right', 'change'], ['Esc', 'back']],
-    gamepad: [['D-pad', 'move, change'], ['B', 'back']],
-  })
-  const choices = new Choices(
-    [
-      { element: qualityRow, adjust: () => setQuality(quality === 'low' ? 'high' : 'low') },
-      { element: volumeRow, adjust: (direction) => setVolume(step + direction) },
-      { element: back, accept: goBack },
-    ],
-    goBack,
-  )
-  return {
-    element: el('div', 'screen settings', el('section', 'paper program', el('h1', '', el('span', 'title-big', 'Settings')), qualityRow, volumeRow, el('nav', 'events', back)), board.element),
-    choices,
-    show(state, device) {
-      quality = state.settings.quality
-      step = Math.round(state.settings.volume * VOLUME_STEPS)
-      low.classList.toggle('on', quality === 'low')
-      high.classList.toggle('on', quality === 'high')
-      slider.value = String(step)
-      slider.style.setProperty('--fill', `${(step / VOLUME_STEPS) * 100}%`)
-      amount.textContent = String(step)
-      board.show(device)
-    },
-    open: () => choices.pick(0),
-  }
 }
