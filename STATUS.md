@@ -14,7 +14,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | FIX attempt 1: load-failure fallback in main.ts (N2) | Developer | Dec 25 | READY at d33942f, 69 tests passed; real failed load not checked yet |
 | FIX attempt 1, part 2: top wing, 22 degrees at 2.40 m, braces (AC-0.25) | Artist | Dec 25 | READY at 8a3612e |
 | CHECK attempt 2, commit 8a3612e | Verifier | Dec 26 | VERIFY FAIL (2e7429b): AC-0.3, Reload on the failure cards works by mouse only. Ruled Dec 26: a failure card is a screen. FIX goes out after the Reviewer's verdict |
-| CHECK attempt 2, commit 8a3612e | Reviewer | Dec 26 | open |
+| CHECK attempt 2, commit 8a3612e | Reviewer | Dec 26 | REVIEW CHANGES (5b84413): R4, same fault as the Verifier's. R1 to R3 fixed, top wing passes for look |
+| FIX attempt 2: Lights out card, N1 to N6 | Artist | Dec 26 | open; READY due Sat Dec 26, 6:00 PM Central |
+| FIX attempt 2: keyboard and controller on the start-up failure cards | Developer | Dec 26 | open |
 | PREP attempt 2: wing sizes, AC-0.25, failed loads | Verifier | Dec 25 | done, 2b6acee; script 16 and the helmet camera check not run yet, they need the machine |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
 | FIX car, owner's six notes | Artist | Dec 25 | in 4f8fdcf, under check |
@@ -29,7 +31,12 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Holder | For | Since |
 |---|---|---|
-| Reviewer | CHECK attempt 2, look review | Dec 26, 00:48 |
+| Artist | FIX attempt 2 | Dec 26, 01:00 |
+
+## For CHECK attempt 3
+
+- Send the Reviewer's order only after the frame rate test is done.
+- Verifier: machine time for the script 17 self-test before the game.
 
 ## To tell the owner at READY TO PLAY
 
@@ -56,8 +63,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
 | 1 | 4f8fdcf | CHANGES, 3 blocking | PASS |
-| 2 | 8a3612e | open | FAIL, 1 (AC-0.3 on failure cards) |
+| 2 | 8a3612e | CHANGES, 1 blocking (same as Verify) | FAIL, 1 (AC-0.3 on failure cards) |
 
 ## Later-stage ideas
 
-- Tests in `npm test` for the camera limits and the menu choices (review note N14).
+- Tests in `npm test` for the camera limits and the menu choices (review note N14), and for the fall-back to Low (N7, attempt 2).
+- Long lines and `mesh_kit.py` (N8, attempt 2).
