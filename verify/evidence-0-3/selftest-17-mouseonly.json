@@ -1,0 +1,67 @@
+{
+  "name": "17-card-buttons",
+  "time": "2026-12-26T07:32:34.343Z",
+  "failures": 9,
+  "rows": [
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: Reload works with mouse",
+      "got": "click: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: Reload works with Enter",
+      "got": "Enter: nothing happens"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: Reload works with Space",
+      "got": "Space: nothing happens"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: Reload works with Tab then Enter",
+      "got": "Tab, Enter: nothing happens; Tab, Tab, Enter: nothing happens"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: Reload works with Tab then Space",
+      "got": "Tab, Space: nothing happens; Tab, Tab, Space: nothing happens"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: Reload works with controller A",
+      "got": "pad 0: nothing happens"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: Enter held down reloads once only",
+      "got": "0 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: after holding Enter, the next fresh press reloads",
+      "got": "the held press never reloaded"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: controller A held down reloads once only",
+      "got": "0 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "failed download: after holding controller A, the next fresh press reloads",
+      "got": "the held press never reloaded"
+    }
+  ]
+}

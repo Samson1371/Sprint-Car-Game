@@ -1,0 +1,67 @@
+{
+  "name": "17-card-buttons",
+  "time": "2026-12-26T07:30:32.940Z",
+  "failures": 6,
+  "rows": [
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with mouse",
+      "got": "click: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "lost graphics: Reload works with Enter",
+      "got": "Enter: nothing happens"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with Space",
+      "got": "Space: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "lost graphics: Reload works with Tab then Enter",
+      "got": "Tab, Enter: nothing happens; Tab, Tab, Enter: nothing happens"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with Tab then Space",
+      "got": "Tab, Space: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with controller A",
+      "got": "pad 0: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "lost graphics: keyboard does not reach the menu behind the card",
+      "got": "menu: Enter changed {\"screen\":\"menu\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} to {\"screen\":\"garage\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} ; garage: Escape changed {\"screen\":\"garage\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} to {\"screen\":\"menu\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} ; turn: Escape changed {\"screen\":\"track\",\"camera\":\"turn\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} to {\"screen\":\"menu\",\"camera\":\"turn\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} ; settings: Escape changed {\"screen\":\"settings\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} to {\"screen\":\"menu\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "lost graphics: when the picture is back, the keyboard works and the pick has not moved",
+      "got": "down, accept opens garage on a fresh menu, track after the card"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "lost graphics: controller does not reach the menu behind the card",
+      "got": "garage: pad 1 changed {\"screen\":\"garage\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} to {\"screen\":\"menu\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} ; turn: pad 1 changed {\"screen\":\"track\",\"camera\":\"turn\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} to {\"screen\":\"menu\",\"camera\":\"turn\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} ; settings: pad 1 changed {\"screen\":\"settings\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"} to {\"screen\":\"menu\",\"camera\":\"grandstand\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7},\"buildId\":\"abcdef1\"}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "FAIL",
+      "what": "lost graphics: when the picture is back, the controller works and the pick has not moved",
+      "got": "down, accept opens garage on a fresh menu, track after the card"
+    }
+  ]
+}
