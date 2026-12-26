@@ -42,6 +42,8 @@ const CARRIED_DUST = 0.62
 const DUST_GLOW = 0.58
 
 const between = (low: number, high: number): number => low + Math.random() * (high - low)
+/** Metres a second to one side or the other, seldom much. Without it the trail leaves the tire with a straight edge, like a wall. */
+const billow = (): number => (Math.random() + Math.random() + Math.random() - 1.5) * 2.4
 
 /** Clay and dust off the player's tires. Each piece stays where the world left it, so the dust hangs over the track behind the car. */
 export class Dirt {
@@ -169,9 +171,9 @@ export class Dirt {
     this.place(position, tire, 0.05)
     // Pulled along in the car's wake at first, then it hangs.
     this.way.copy(this.drag).multiplyScalar(between(0.08, 0.28)).clampLength(0, 5)
-    this.way.x += velocity.x * CARRIED_DUST + (Math.random() - 0.5) * 1.1
+    this.way.x += velocity.x * CARRIED_DUST + billow()
     this.way.y += between(0.3, 1.3)
-    this.way.z += velocity.z * CARRIED_DUST + (Math.random() - 0.5) * 1.1
+    this.way.z += velocity.z * CARRIED_DUST + billow()
     const thick = 0.09 + 0.25 * slide
     this.dust.add(this.from, this.time.value - Math.random() * dt, this.way, 0, between(0.9, 1.9) * (0.55 + 0.45 * slide), between(1.1, 2.0), thick)
   }

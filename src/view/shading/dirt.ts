@@ -55,7 +55,8 @@ export const PUFF_COLOUR = /* glsl */ `
   void main() {
     float r = length(vUv);
     float ragged = 0.18 * sin(vUv.x * 5.0 + vSeed * 30.0) * sin(vUv.y * 6.0 + vSeed * 17.0) + 0.10 * sin(vUv.x * 11.0 - vUv.y * 9.0 + vSeed * 50.0);
-    float puff = smoothstep(1.0, 0.0, r + ragged * r);
+    // Ragged inside, but always gone before the edge of the square it is drawn on.
+    float puff = smoothstep(1.0, 0.0, r * (1.0 + ragged * 1.6 * max(1.0 - r, 0.0)));
     vec3 colour = vec3(0.34, 0.23, 0.155) * uLamp * uStrength * uGlow * (1.0 + 0.4 * vUv.y);
     gl_FragColor = vec4(colour, puff * puff * vFade);
     ${FINISH}
