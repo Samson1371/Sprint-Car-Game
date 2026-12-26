@@ -8,7 +8,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | Order | Seat | Sent | State |
 |---|---|---|---|
 | #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. First commit 8499684 (types, Drive, pause, C, R, stand-in car); physics next. READY aim Sun 8:00 AM |
-| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. Track sound d797d37. Race view, both cameras, pause and steering help 290f2fb. Track sound fixes 1d20a06. Engine, tire and wall sounds 32ebd09. Sound fixes and the Rapier license d60f9bb. Next: car light, then dirt. READY aim Sun 8:00 AM |
+| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. Track sound d797d37. Race view, both cameras, pause and steering help 290f2fb. Track sound fixes 1d20a06. Engine, tire and wall sounds 32ebd09. Sound fixes and the Rapier license d60f9bb. Car light and dirt 82cbfb7. Next: mouse, controller and High mid-drive, then better infield trucks (needs a bake). READY aim Sun 8:00 AM |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | scripts written, 77dedd8 and 23c719f. First browser run now |
 | #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
@@ -20,6 +20,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | Holder | For | Since |
 |---|---|---|
 | Verifier | First run of the stage 1 browser scripts, on d60f9bb. Not a check | Dec 26, 12:54 PM |
+| next: Artist | Frame rate on Low, about 5 minutes, every other seat idle | asked Dec 26, 12:54 PM |
 
 ## Check rounds
 
