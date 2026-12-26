@@ -1,0 +1,119 @@
+{
+  "name": "34-running-mix-drive",
+  "time": "2026-12-26T22:28:48.897Z",
+  "failures": 2,
+  "rows": [
+    {
+      "ac": "AC-1.36",
+      "result": "INFO",
+      "what": "engine speed at the end of the tape",
+      "got": "1700"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "INFO",
+      "what": "kinds of sound while driving, and the share of the time each is heard",
+      "got": "{\"tone\":{\"always\":0,\"calm\":0,\"sliding\":0,\"rubbing\":0,\"dB\":-66.4},\"crowd\":{\"always\":1,\"calm\":1,\"sliding\":1,\"rubbing\":1,\"dB\":-37.8},\"far-cars\":{\"always\":1,\"calm\":1,\"sliding\":1,\"rubbing\":1,\"dB\":-47.6},\"wall\":{\"always\":0.12,\"calm\":0,\"sliding\":0.22,\"rubbing\":0.92,\"dB\":-44.6},\"made\":{\"always\":0.93,\"calm\":0.89,\"sliding\":1,\"rubbing\":0.96,\"dB\":-41.8},\"engine\":{\"always\":1,\"calm\":1,\"sliding\":1,\"rubbing\":1,\"dB\":-22.2}}"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "PASS",
+      "what": "an engine is heard the whole drive",
+      "got": "{\"engine\":\"engine\",\"tires\":\"made\",\"wall\":\"wall\",\"kinds\":[\"tone\",\"crowd\",\"far-cars\",\"wall\",\"made\",\"engine\"]}"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "PASS",
+      "what": "engine: its pitch follows the engine speed",
+      "got": "51 of 60 pairs of moments within 5%"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "PASS",
+      "what": "engine: on the gas it is louder and has more bite than off it, at the same engine speed",
+      "got": "158 pairs; 6.7 dB louder, 4.8 dB more above 1 kHz"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "FAIL",
+      "what": "engine: it pops on a lift, and does not on steady gas",
+      "got": "1 lifts: 0.8 knocks a second; on the gas 0.0"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "FAIL",
+      "what": "at least 6 lifts at speed to judge the pops by",
+      "got": "1"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "PASS",
+      "what": "engine: no whine: no high tone that stays put, and no single line far above the rest",
+      "got": "none all the time; sharp in 0 of 332 steady moments"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "PASS",
+      "what": "engine is quiet while paused",
+      "got": "-200 dB at most"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "tires have a sound of their own",
+      "got": "made"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "tires stay lower than the engine",
+      "got": "smallest gap under the engine: gas on 10.3 dB at 54 s (142 moments), gas off 10.6 dB at 52 s (401 moments); middle 26.5 dB"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "tires are quiet while paused",
+      "got": "-200 dB at most"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "wall have a sound of their own",
+      "got": "wall"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "wall stay lower than the engine",
+      "got": "smallest gap under the engine: gas on 16.0 dB at 54 s (37 moments), gas off 16.6 dB at 52.5 s (32 moments); middle 23.5 dB"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "wall are quiet while paused",
+      "got": "-200 dB at most"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "PASS",
+      "what": "no engine left on the menu after quitting",
+      "got": "-200 dB"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "PASS",
+      "what": "the mix is never cut off at the top",
+      "got": "peak 0.46"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors while driving with sound",
+      "got": "none"
+    }
+  ],
+  "extra": {
+    "levels": null,
+    "plan": null
+  }
+}

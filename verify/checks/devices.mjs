@@ -3,8 +3,8 @@
 import { sleep, state } from './lib.mjs'
 
 export const DIRECTIONS = ['down', 'up', 'right', 'left']
-const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', accept: 'Enter', back: 'Escape' }
-const BUTTONS = { up: 12, down: 13, left: 14, right: 15, accept: 0, back: 1 }
+const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', accept: 'Enter', back: 'Escape', pause: 'Escape' }
+const BUTTONS = { up: 12, down: 13, left: 14, right: 15, accept: 0, back: 1, pause: 9 }
 
 export const keyboard = page => presser('keyboard', page, async action => {
   await page.keyboard.press(KEYS[action], { delay: 60 })
@@ -33,7 +33,21 @@ function presser(name, page, press) {
         await press('accept')
         const now = (await state(page)).screen
         if (now === screen) return true
-        if (now !== 'menu' && !await device.back()) return false
+        // The first item is Drive since stage 1. Its way out is the pause screen.
+        if (now === 'race' || now === 'pause') { if (!await device.quitDrive()) return false } else if (now !== 'menu' && !await device.back()) return false
+      }
+      return false
+    },
+    /** Out of a drive the way a player goes: pause, then try the items until one leads to the menu. */
+    async quitDrive() {
+      const at = async () => (await state(page)).screen
+      for (const steps of [1, 2, 3, 4, 0]) {
+        if (await at() === 'race') await press('pause') // spec 5.3: Esc or Start
+        if (await at() !== 'pause') return await at() === 'menu'
+        for (let step = 0; step < steps; step++) await press('down')
+        await press('accept')
+        if (await at() === 'menu') return true
+        if (await at() === 'settings') await press('back')
       }
       return false
     },

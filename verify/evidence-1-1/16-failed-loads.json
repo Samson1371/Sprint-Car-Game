@@ -1,0 +1,391 @@
+{
+  "name": "16-failed-loads",
+  "time": "2026-12-26T22:01:39.838Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "a normal visit has no errors and no failure message",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "files asked for at the start",
+      "got": " index-DgD-ginH.js tuning-8bOX84ND.js index-CzzCBwGn.css core-BcX4vHXJ.js CoveredByYourGrace.ttf BarlowCondensed-Bold.ttf LeagueGothic.ttf BarlowCondensed-SemiBold.ttf detail.webp thrown.webp mud.webp metal.webp tire-low.webp tire-name.webp car-low.glb track.glb garage.glb livery-0.webp livery-1.webp livery-2.webp track-light-low.webp clay.webp clods.webp groove.webp grass.webp world-low.webp fence.webp trees.webp sky.webp floor.webp"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "INFO",
+      "what": "files High adds",
+      "got": "tire.webp car.glb track-light.webp world.webp"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "the start loads at least one model file to block",
+      "got": "car-low.glb track.glb garage.glb"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, car-low.glb missing: the player is told, with the real cause (file)",
+      "got": "file after 0.1 s: Rained out / Part of the game didn’t download. / Check your connection, then reload the page. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, car-low.glb missing: the message is a styled card",
+      "got": "{\"styled\":true,\"font\":\"\\\"Barlow Condensed\\\", \\\"Arial Narrow\\\", sans-serif\",\"box\":{\"x\":420.37835693359375,\"y\":123.04269409179688,\"width\":439.23291015625,\"height\":473.9146423339844,\"top\":123.04269409179688,\"right\":859.6112670898438,\"bottom\":596.9573364257812,\"left\":420.37835693359375}}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, car-low.glb missing: the page is not blank",
+      "got": "{\"mean\":48.1,\"spread\":77.4}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, car-low.glb missing: not stuck on the loading screen",
+      "got": "no loading text left"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "LOOK",
+      "what": "first load, car-low.glb missing: open first-car-low.glb-missing.png",
+      "got": "Rained out / Part of the game didn’t download. / Check your connection, then reload the page. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "first load, car-low.glb missing: errors logged",
+      "got": "HTTP 404: http://127.0.0.1:4175/Sprint-Car-Game/models/car-low.glb ; console: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:4175/Sprint-Car-Game/models/car-low.glb ; page error: fetch for \"http://127.0.0.1:4175/Sprint-Car-Game/models/car-low.glb\" responded with 404: Not Found"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, track.glb missing: the player is told, with the real cause (file)",
+      "got": "file after 0.0 s: Rained out / Part of the game didn’t download. / Check your connection, then reload the page. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, track.glb missing: the message is a styled card",
+      "got": "{\"styled\":true,\"font\":\"\\\"Barlow Condensed\\\", \\\"Arial Narrow\\\", sans-serif\",\"box\":{\"x\":420.37835693359375,\"y\":123.04269409179688,\"width\":439.23291015625,\"height\":473.9146423339844,\"top\":123.04269409179688,\"right\":859.6112670898438,\"bottom\":596.9573364257812,\"left\":420.37835693359375}}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, track.glb missing: the page is not blank",
+      "got": "{\"mean\":48.1,\"spread\":77.4}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, track.glb missing: not stuck on the loading screen",
+      "got": "no loading text left"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "LOOK",
+      "what": "first load, track.glb missing: open first-track.glb-missing.png",
+      "got": "Rained out / Part of the game didn’t download. / Check your connection, then reload the page. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "first load, track.glb missing: errors logged",
+      "got": "HTTP 404: http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb ; console: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb ; page error: fetch for \"http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb\" responded with 404: Not Found"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, garage.glb missing: the player is told, with the real cause (file)",
+      "got": "file after 0.3 s: Rained out / Part of the game didn’t download. / Check your connection, then reload the page. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, garage.glb missing: the message is a styled card",
+      "got": "{\"styled\":true,\"font\":\"\\\"Barlow Condensed\\\", \\\"Arial Narrow\\\", sans-serif\",\"box\":{\"x\":420.37835693359375,\"y\":123.04269409179688,\"width\":439.23291015625,\"height\":473.9146423339844,\"top\":123.04269409179688,\"right\":859.6112670898438,\"bottom\":596.9573364257812,\"left\":420.37835693359375}}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, garage.glb missing: the page is not blank",
+      "got": "{\"mean\":48.1,\"spread\":77.4}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, garage.glb missing: not stuck on the loading screen",
+      "got": "no loading text left"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "LOOK",
+      "what": "first load, garage.glb missing: open first-garage.glb-missing.png",
+      "got": "Rained out / Part of the game didn’t download. / Check your connection, then reload the page. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "first load, garage.glb missing: errors logged",
+      "got": "HTTP 404: http://127.0.0.1:4175/Sprint-Car-Game/models/garage.glb ; console: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:4175/Sprint-Car-Game/models/garage.glb ; page error: fetch for \"http://127.0.0.1:4175/Sprint-Car-Game/models/garage.glb\" responded with 404: Not Found"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, car-low.glb cut off: the player is told, with the real cause (file)",
+      "got": "file after 0.3 s: Rained out / Part of the game didn’t download. / Check your connection, then reload the page. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, car-low.glb cut off: the message is a styled card",
+      "got": "{\"styled\":true,\"font\":\"\\\"Barlow Condensed\\\", \\\"Arial Narrow\\\", sans-serif\",\"box\":{\"x\":420.37835693359375,\"y\":123.04269409179688,\"width\":439.23291015625,\"height\":473.9146423339844,\"top\":123.04269409179688,\"right\":859.6112670898438,\"bottom\":596.9573364257812,\"left\":420.37835693359375}}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, car-low.glb cut off: the page is not blank",
+      "got": "{\"mean\":48.1,\"spread\":77.4}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "first load, car-low.glb cut off: not stuck on the loading screen",
+      "got": "no loading text left"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "LOOK",
+      "what": "first load, car-low.glb cut off: open first-car-low.glb-cut-off.png",
+      "got": "Rained out / Part of the game didn’t download. / Check your connection, then reload the page. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "first load, car-low.glb cut off: errors logged",
+      "got": "request failed: http://127.0.0.1:4175/Sprint-Car-Game/models/car-low.glb net::ERR_CONNECTION_FAILED ; console: Failed to load resource: net::ERR_CONNECTION_FAILED @ http://127.0.0.1:4175/Sprint-Car-Game/models/car-low.glb ; page error: Failed to fetch"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High loads a model file to block",
+      "got": "tire.webp car.glb track-light.webp world.webp"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with car.glb blocked, chosen from settings: tried twice, then left alone",
+      "got": "2 tries, seconds after the choice: 0.1, 0.1"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with car.glb blocked, chosen from settings: goes back to Low",
+      "got": "low, first seen after 0.4 s"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with car.glb blocked, chosen from settings: Settings says so",
+      "got": "High didn’t download. You’re still on Low."
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with car.glb blocked, chosen from settings: the page is not blank",
+      "got": "{\"mean\":98.2,\"spread\":81.3}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with car.glb blocked, chosen from settings: not stuck on the loading screen",
+      "got": "no loading text left"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "LOOK",
+      "what": "High with car.glb blocked, chosen from settings: open high-car.glb.png",
+      "got": "Settings / Quality / Low / High / Volume / 7 / Steering help / 80% / Back / High didn’t download. You’re still on Low. / Click / change"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with car.glb blocked, chosen from settings: Low still draws garage",
+      "got": "{\"mean\":92.8,\"spread\":59.9,\"drawCalls\":25,\"triangles\":57022,\"points\":0,\"lost\":false}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with car.glb blocked, chosen from settings: Low still draws turn",
+      "got": "{\"mean\":52.4,\"spread\":51.6,\"drawCalls\":37,\"triangles\":280864,\"points\":0,\"lost\":false}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with car.glb blocked, chosen from settings: still only two tries at the end",
+      "got": "2"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "High with car.glb blocked, chosen from settings: errors logged",
+      "got": "request failed: http://127.0.0.1:4175/Sprint-Car-Game/models/car.glb net::ERR_CONNECTION_FAILED ; console: Failed to load resource: net::ERR_CONNECTION_FAILED @ http://127.0.0.1:4175/Sprint-Car-Game/models/car.glb"
+    },
+    {
+      "ac": "extra",
+      "result": "INFO",
+      "what": "High with car.glb blocked, chosen from settings: quality after choosing High again with the file back",
+      "got": "high"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with tire.webp blocked, chosen from track: tried twice, then left alone",
+      "got": "2 tries, seconds after the choice: 0.0, 0.1"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with tire.webp blocked, chosen from track: goes back to Low",
+      "got": "low, first seen after 0.3 s"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with tire.webp blocked, chosen from track: Settings says so",
+      "got": "High didn’t download. You’re still on Low."
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with tire.webp blocked, chosen from track: the page is not blank",
+      "got": "{\"mean\":98.2,\"spread\":81.3}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with tire.webp blocked, chosen from track: not stuck on the loading screen",
+      "got": "no loading text left"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "LOOK",
+      "what": "High with tire.webp blocked, chosen from track: open high-tire.webp.png",
+      "got": "Settings / Quality / Low / High / Volume / 7 / Steering help / 80% / Back / High didn’t download. You’re still on Low. / Click / change"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with tire.webp blocked, chosen from track: Low still draws garage",
+      "got": "{\"mean\":92.8,\"spread\":59.9,\"drawCalls\":25,\"triangles\":57022,\"points\":0,\"lost\":false}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with tire.webp blocked, chosen from track: Low still draws turn",
+      "got": "{\"mean\":52.4,\"spread\":51.6,\"drawCalls\":37,\"triangles\":280864,\"points\":0,\"lost\":false}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "High with tire.webp blocked, chosen from track: still only two tries at the end",
+      "got": "2"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "High with tire.webp blocked, chosen from track: errors logged",
+      "got": "request failed: http://127.0.0.1:4175/Sprint-Car-Game/textures/tire.webp net::ERR_CONNECTION_FAILED ; console: Failed to load resource: net::ERR_CONNECTION_FAILED @ http://127.0.0.1:4175/Sprint-Car-Game/textures/tire.webp"
+    },
+    {
+      "ac": "extra",
+      "result": "INFO",
+      "what": "High with tire.webp blocked, chosen from track: quality after choosing High again with the file back",
+      "got": "high"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "start with High saved, car.glb blocked: plays on Low or says what failed",
+      "got": "quality low, 2 tries, Saturday night / Winged sprint cars / Red Hollow / Speedway / Drive / Garage / Track / Settings / Build 08f40bd / Click / pick"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "start with High saved, car.glb blocked: two tries at most",
+      "got": "2"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "start with High saved, car.glb blocked: the page is not blank",
+      "got": "{\"mean\":81.3,\"spread\":79.9}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "start with High saved, car.glb blocked: not stuck on the loading screen",
+      "got": "no loading text left"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "LOOK",
+      "what": "start with High saved, car.glb blocked: open high-saved.png",
+      "got": "Saturday night / Winged sprint cars / Red Hollow / Speedway / Drive / Garage / Track / Settings / Build 08f40bd / Click / pick"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "start with High saved, car.glb blocked: errors logged",
+      "got": "request failed: http://127.0.0.1:4175/Sprint-Car-Game/models/car.glb net::ERR_CONNECTION_FAILED ; console: Failed to load resource: net::ERR_CONNECTION_FAILED @ http://127.0.0.1:4175/Sprint-Car-Game/models/car.glb"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "WebGL is really off in this test",
+      "got": "switched off in Chrome"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "WebGL off: the player is told, with the real cause (graphics)",
+      "got": "graphics after 0.0 s: No picture / This browser can’t use 3D graphics right now. / Use an up-to-date Chrome, Edge or Firefox, and turn on graphics acceleration in its settings. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "WebGL off: styled card or plain text",
+      "got": "{\"styled\":true,\"font\":\"\\\"Barlow Condensed\\\", \\\"Arial Narrow\\\", sans-serif\",\"box\":{\"x\":419.87591552734375,\"y\":91.05706024169922,\"width\":440.23779296875,\"height\":537.8859252929688,\"top\":91.05706024169922,\"right\":860.1137084960938,\"bottom\":628.942985534668,\"left\":419.87591552734375}}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "WebGL off: the page is not blank",
+      "got": "{\"mean\":53.8,\"spread\":82}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "WebGL off: not stuck on the loading screen",
+      "got": "no loading text left"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "LOOK",
+      "what": "WebGL off: open webgl-off.png",
+      "got": "No picture / This browser can’t use 3D graphics right now. / Use an up-to-date Chrome, Edge or Firefox, and turn on graphics acceleration in its settings. / Reload"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "WebGL off: errors logged",
+      "got": "console: THREE.WebGLRenderer: A WebGL context could not be created. Reason:  disabled by enterprise policy or commandline switch @ http://127.0.0.1:4175/Sprint-Car-Game/assets/index-DgD-ginH.js ; console: THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context. @ http://127.0.0.1:4175/Sprint-Car-Game/assets/index-DgD-ginH.js ; page error: THREE.WebGLRenderer: Error creating WebGL context."
+    }
+  ]
+}

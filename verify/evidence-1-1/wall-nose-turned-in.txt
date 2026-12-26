@@ -1,0 +1,27 @@
+Commit 08f40bd. Bots that needed R after a wall hit under 45 degrees by TRAVEL. By the NOSE each is 45 or more, so the
+Lead's ruling (larger of travel and nose) excuses all of them. Listed because the Lead asked to rule again if there are many.
+17 of 110 wall stops. None drives away when it is driven off from that hit on. Half a second before the hit, it does.
+
+Replay: node verify/checks/32-bots.mjs --clone=<dir> --only=bots --run=<seed>
+
+seed      speed m/s   travel   nose
+wild:29       4.3       38      89
+wild:89       7.5       18      61
+wall:2        2.3       44      79
+wall:21       3.3        1      86
+wall:35       6.2       21      63
+wall:39      15.0       42      64
+wall:42      13.7       43      49
+wall:43       4.2        0      82
+wall:47      20.0       40      68
+wall:57       6.5        5      99
+wall:59       6.1       -1      76
+wall:59      21.3       38      63
+wall:62       7.6       21      69
+wall:73      23.7       41      63
+wall:75      17.1       43      62
+wall:76       4.5       -2      66
+wall:77      22.8       40      51
+
+9 of the 17 are at 38 degrees of travel or more, near the 45 line anyway: wild:29, wall:2, 39, 42, 47, 59 (21.3), 73, 75, 77.
+The other 8 are slow (3 to 8 m/s): the car had already turned its nose into the wall and crept on into it.

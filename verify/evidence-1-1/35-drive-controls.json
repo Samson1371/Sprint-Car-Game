@@ -1,0 +1,109 @@
+{
+  "name": "35-drive-controls",
+  "time": "2026-12-26T22:23:37.341Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "arrows: gas drives forward",
+      "got": "{\"gas\":0.69,\"speed\":5.92,\"let go\":0}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "arrows: left and right steer",
+      "got": "{\"left\":0.42,\"right\":-0.42,\"let go\":0}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "arrows: gas and left together turn it left",
+      "got": "48 degrees"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "arrows: down brakes",
+      "got": "{\"brake\":1,\"from\":10.72,\"to\":7.51}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "WASD: gas drives forward",
+      "got": "{\"gas\":0.68,\"speed\":5.78,\"let go\":0}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "WASD: left and right steer",
+      "got": "{\"left\":0.42,\"right\":-0.42,\"let go\":0}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "WASD: gas and left together turn it left",
+      "got": "43 degrees"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "WASD: down brakes",
+      "got": "{\"brake\":1,\"from\":10.11,\"to\":6.61}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "Space brakes",
+      "got": "{\"brake\":1,\"from\":10.32,\"to\":6.36}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "controller: the left stick steers by how far it is pushed, both ways",
+      "got": "{\"at 0.3, 0.6, 1\":[0.07,0.22,0.42],\"other way\":-0.42}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "controller: the triggers give gas and brake by how far they are pulled",
+      "got": "{\"gas\":[0.26,0.58,1],\"brake\":[0.26,0.58,1]}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "keys and controller take turns in one drive",
+      "got": "[1,1,1,1]"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "C changes camera and changes back",
+      "got": "[\"chase\",\"helmet\",\"chase\"]"
+    },
+    {
+      "ac": "AC-1.13",
+      "result": "PASS",
+      "what": "R on the wall: back on the track, upright, stopped, the right way round within a second, controls live",
+      "got": "{\"was\":\"t 16.2\",\"ms\":17,\"then\":\"5.83 m/s\"}"
+    },
+    {
+      "ac": "AC-1.13",
+      "result": "PASS",
+      "what": "R on the infield: back on the track, upright, stopped, the right way round within a second, controls live",
+      "got": "{\"was\":\"t -8\",\"ms\":17,\"then\":\"5.82 m/s\"}"
+    },
+    {
+      "ac": "AC-1.13",
+      "result": "PASS",
+      "what": "R spun: back on the track, upright, stopped, the right way round within a second, controls live",
+      "got": "{\"was\":\"t -0.3\",\"ms\":17,\"then\":\"6.25 m/s\"}"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the controls part",
+      "got": "none"
+    }
+  ]
+}

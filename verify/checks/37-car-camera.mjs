@@ -108,13 +108,30 @@ const parts = {
     const count = () => page.evaluate(() => window.__probe.counts())
     const rows = {}
     await sleep(1500); rows.standing = await count(); await page.screenshot({ path: result.file('dirt-0-standing.png') })
-    for (const [name, driver, seconds] of [['1-straight', lane({ t: 8.5, speed: 13, lock }), 6], ['2-slide', slider({ lock, t: 7.5 }), 14], ['3-full-gas', donut(1), 2.5]]) {
+    for (const [name, driver, seconds] of [['1-straight', lane({ t: 8.5, speed: 13, lock }), 6], ['2-full-gas', donut(1), 2.5]]) {
       const seen = await watch(page, driver, seconds, count), slid = seen.toSorted((a, b) => Math.max(...b.race.car.wheels.map(wheel => wheel.slip)) - Math.max(...a.race.car.wheels.map(wheel => wheel.slip)))[0]
       await page.screenshot({ path: result.file(`dirt-${name}.png`) })
       rows[name] = slid && { ...slid.more, slip: round(Math.max(...slid.race.car.wheels.map(wheel => wheel.slip)), 1) }
     }
+    // Up to speed on the straight, then turned in with full gas. Each picture is taken as the slide passes its angle.
+    // Steering help keeps slides small, so it is off for these.
+    await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0 }))
+    const rear = frame => round(Math.max(...frame.car.wheels.slice(2).map(wheel => Math.abs(wheel.slip))), 1)
+    for (const [name, degrees] of [['3-slide-small', 8], ['4-slide', 20], ['5-slide-big', 35]]) {
+      let shot = null
+      await press(page, 'KeyR')
+      await pilot(page, lane({ t: 8.5, speed: 15, lock }), 25, car => car.speed > 14 && !car.turn)
+      await pilot(page, donut(1), 4, async (car, frame) => {
+        if (car.slide * DEGREES < degrees || car.slide * DEGREES > degrees + 25) return false // more: it already spun
+        await page.screenshot({ path: result.file(`dirt-${name}.png`) })
+        const now = await race(page)
+        shot = { slide: [round(car.slide * DEGREES, 0), round(read(now).slide * DEGREES, 0)], speed: round(car.speed, 1), 'rear slip': [rear(frame), rear(now)] }
+        return true
+      })
+      result.check('AC-1.35', `a picture of a slide past ${degrees} degrees was taken (my driving, not the game)`, shot !== null, shot)
+    }
     result.info('AC-1.35', 'what is drawn at the most slip in each', rows)
-    result.look('AC-1.35', 'no dirt standing, a little on the straight, more in the slide: dirt-*.png', '')
+    result.look('AC-1.35', 'none standing, a little on the straight, more the bigger the slide: dirt-*.png', '')
   },
 }
 if (options.only && !parts[options.only]) throw new Error(`--only must be one of ${Object.keys(parts)}`)

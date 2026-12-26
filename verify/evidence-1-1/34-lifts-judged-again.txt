@@ -1,0 +1,4 @@
+PASS its pitch follows the engine speed | 51 of 60 pairs of moments within 5% 
+PASS on the gas it is louder and has more bite than off it, at the same engine speed | 158 pairs; 6.7 dB louder, 4.8 dB more above 1 kHz 
+PASS it pops on a lift, and does not on steady gas | 10 lifts: 0.8, 0.0, 0.0, 0.8, 3.3, 4.2, 4.2, 1.7, 4.2, 2.5 knocks a second; on the gas 0.0 10
+PASS no whine: no high tone that stays put, and no single line far above the rest | none all the time; sharp in 0 of 332 steady moments 

@@ -114,7 +114,7 @@ await withGame(options, async ({ url, browser }) => {
     await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0.7 }))
     // Lifts the way a driver does: up to speed on each straight with the tires gripping, then off the gas from the middle on.
     await press(page, 'KeyR')
-    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 16, lock: LOCK })(frame); if (!car.turn) { controls.gas = (car.z > 0 ? car.x < -5 : car.x > 5) ? 1 : 0; controls.brake = 0 } return controls }, 80)
+    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 16, lock: LOCK })(frame); if (!car.turn) { controls.gas = car.speed < 8 || (car.z > 0 ? car.x < -5 : car.x > 5) ? 1 : 0; controls.brake = 0 } return controls }, 80) // R may leave it standing past the middle, so gas when slow
     await press(page, 'KeyR'); await slide(); await press(page, 'KeyR'); await rub(9)
     await press(page, 'Escape'); await until(page, { screen: 'pause' }); await sleep(3000)
     await page.evaluate(() => window.__game.goto('race')); await sleep(1500)

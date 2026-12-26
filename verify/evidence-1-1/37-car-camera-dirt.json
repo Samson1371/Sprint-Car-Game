@@ -1,0 +1,43 @@
+{
+  "name": "37-car-camera-dirt",
+  "time": "2026-12-26T22:36:19.675Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.35",
+      "result": "PASS",
+      "what": "a picture of a slide past 8 degrees was taken (my driving, not the game)",
+      "got": "{\"slide\":[180,124],\"speed\":10.2,\"rear slip\":[66.1,60.6]}"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "PASS",
+      "what": "a picture of a slide past 20 degrees was taken (my driving, not the game)",
+      "got": "{\"slide\":[22,63],\"speed\":19.3,\"rear slip\":[33.8,45.4]}"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "PASS",
+      "what": "a picture of a slide past 35 degrees was taken (my driving, not the game)",
+      "got": "{\"slide\":[37,82],\"speed\":20.1,\"rear slip\":[37.1,51.9]}"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "INFO",
+      "what": "what is drawn at the most slip in each",
+      "got": "{\"standing\":{\"drawCalls\":80,\"triangles\":335802,\"points\":0},\"1-straight\":{\"drawCalls\":80,\"triangles\":335802,\"points\":0,\"slip\":5.9},\"2-full-gas\":{\"drawCalls\":80,\"triangles\":335802,\"points\":0,\"slip\":15.9}}"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "LOOK",
+      "what": "none standing, a little on the straight, more the bigger the slide: dirt-*.png",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the dirt part",
+      "got": "none"
+    }
+  ]
+}

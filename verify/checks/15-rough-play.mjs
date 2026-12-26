@@ -86,8 +86,12 @@ await withGame(options, async ({ url, browser }) => {
   await sleep(1500)
   result.check('AC-0.16', 'no errors after 220 mixed presses and clicks', log.problems.length === 0, log.problems.join(' ; ') || `seed ${options.seed ?? 1}`)
   const keys = keyboard(page)
-  await keys.press('back')
-  result.check('AC-0.3', 'the game still answers afterwards', await until(page, { screen: 'menu' }) && await keys.enter('garage') && await keys.back())
+  let home = false
+  for (let i = 0; i < 4 && !home; i++) { // the mashing may have ended in a drive, or in Settings behind the pause screen
+    const now = (await state(page)).screen
+    home = now === 'menu' || (['race', 'pause'].includes(now) ? await keys.quitDrive() : (await keys.press('back'), await until(page, { screen: 'menu' })))
+  }
+  result.check('AC-0.3', 'the game still answers afterwards', home && await keys.enter('garage') && await keys.back())
 
   // Flip quality again and again: the picture must survive and memory must not climb.
   const resources = []

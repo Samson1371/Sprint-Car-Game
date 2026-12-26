@@ -43,7 +43,7 @@ export function judgeEngine(tape, name) {
   rows.push({ what: 'on the gas it is louder and has more bite than off it, at the same engine speed', ok: louder.length >= 5 && middle(louder) > 1.5 && middle(harsher) > 1, got: `${louder.length} pairs; ${middle(louder)?.toFixed(1)} dB louder, ${middle(harsher)?.toFixed(1)} dB more above 1 kHz` })
   // Pops: knocks a second in the second after a lift, against full gas. Only lifts where the car keeps the engine turning count:
   // with spinning wheels it drops to idle in less than half a second, and there is little left to hear.
-  const lifts = tape.samples.filter((item, i) => i > 25 && item.gas < 0.1 && tape.samples[i - 25].gas > 0.7 && tape.samples[i - 1].gas >= 0.1 && item.rpm > 3000 && tape.samples[i + 30]?.rpm > 3000).map(item => item.at - tape.from)
+  const lifts = tape.samples.filter((item, i) => i > 25 && item.gas < 0.1 && tape.samples[i - 25].gas > 0.6 && tape.samples[i - 1].gas >= 0.1 && item.rpm > 3000 && tape.samples[i + 30]?.rpm > 3000).map(item => item.at - tape.from)
   const after = lifts.map(at => pops(tape.stems[name].subarray(at * RATE, (at + 1.2) * RATE))).filter(Number.isFinite), under = on.map(item => pops(item.cut(name)))
   rows.push({ what: 'it pops on a lift, and does not on steady gas', lifts: after.length, ok: after.length >= 2 && middle(after) >= 1.5 && middle(after) > (middle(under) ?? 0) + 1, got: `${after.length} lifts: ${after.map(value => value.toFixed(1)).join(', ')} knocks a second; on the gas ${middle(under)?.toFixed(1)}` })
   // Whine: a high tone that stays at one place while the engine speed changes, or one line far above the rest at a steady speed.

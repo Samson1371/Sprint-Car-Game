@@ -1,0 +1,325 @@
+{
+  "name": "35-drive",
+  "time": "2026-12-26T22:12:04.988Z",
+  "failures": 1,
+  "rows": [
+    {
+      "ac": "AC-1.21",
+      "result": "PASS",
+      "what": "no race state before a drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "Drive on the menu starts a drive",
+      "got": "race"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "drive 1: on the front straight, a little behind the line, facing the racing direction",
+      "got": "{\"behind\":8,\"t\":8.49,\"speed\":0.01}"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "drive 1: engine running, no lap times yet",
+      "got": "{\"rpm\":1700,\"lap\":{\"current\":null,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "drive 1: controls live at once, no countdown",
+      "got": "rolling after 217 ms"
+    },
+    {
+      "ac": "AC-1.21",
+      "result": "PASS",
+      "what": "the race state is gone after quitting",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "drive 2: on the front straight, a little behind the line, facing the racing direction",
+      "got": "{\"behind\":8,\"t\":8.5,\"speed\":0.03}"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "drive 2: engine running, no lap times yet",
+      "got": "{\"rpm\":1700,\"lap\":{\"current\":null,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "drive 2: controls live at once, no countdown",
+      "got": "rolling after 233 ms"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "the second drive starts in the same place",
+      "got": "[[-8,34.49],[-8,34.5]]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the start part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "arrows: gas drives forward",
+      "got": "{\"gas\":0.69,\"speed\":5.92,\"let go\":0}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "arrows: left and right steer",
+      "got": "{\"left\":0.42,\"right\":-0.42,\"let go\":0}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "arrows: gas and left together turn it left",
+      "got": "48 degrees"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "arrows: down brakes",
+      "got": "{\"brake\":1,\"from\":10.71,\"to\":7.37}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "WASD: gas drives forward",
+      "got": "{\"gas\":0.69,\"speed\":5.64,\"let go\":0}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "WASD: left and right steer",
+      "got": "{\"left\":0.42,\"right\":-0.42,\"let go\":0}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "WASD: gas and left together turn it left",
+      "got": "42 degrees"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "WASD: down brakes",
+      "got": "{\"brake\":1,\"from\":10.13,\"to\":6.8}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "Space brakes",
+      "got": "{\"brake\":1,\"from\":10.22,\"to\":6.48}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "controller: the left stick steers by how far it is pushed, both ways",
+      "got": "{\"at 0.3, 0.6, 1\":[0.07,0.22,0.42],\"other way\":-0.42}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "FAIL",
+      "what": "controller: the triggers give gas and brake by how far they are pulled",
+      "got": "{\"gas\":[0.26,0.58,0.62],\"brake\":[0.26,0.58,1]}"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "keys and controller take turns in one drive",
+      "got": "[1,1,1,1]"
+    },
+    {
+      "ac": "AC-1.14",
+      "result": "PASS",
+      "what": "C changes camera and changes back",
+      "got": "[\"chase\",\"helmet\",\"chase\"]"
+    },
+    {
+      "ac": "AC-1.13",
+      "result": "PASS",
+      "what": "R on the wall: back on the track, upright, stopped, the right way round within a second, controls live",
+      "got": "{\"was\":\"t 16.1\",\"ms\":17,\"then\":\"5.76 m/s\"}"
+    },
+    {
+      "ac": "AC-1.13",
+      "result": "PASS",
+      "what": "R on the infield: back on the track, upright, stopped, the right way round within a second, controls live",
+      "got": "{\"was\":\"t -8.1\",\"ms\":17,\"then\":\"5.62 m/s\"}"
+    },
+    {
+      "ac": "AC-1.13",
+      "result": "PASS",
+      "what": "R spun: back on the track, upright, stopped, the right way round within a second, controls live",
+      "got": "{\"was\":\"t -0.1\",\"ms\":17,\"then\":\"6.05 m/s\"}"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the controls part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "the lap clock runs after the first crossing",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "Esc pauses",
+      "got": "pause"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "Esc: while paused nothing moves and the lap clock stops",
+      "got": "{\"frames\":134,\"change\":0,\"lap\":{\"current\":3.9551320109638386,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "Esc: it carries on from the same spot and the same time",
+      "got": "{\"jump\":0,\"clock\":[3.9551320109638386,3.9551320109638386]}"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "Esc: a key held when it paused is not stuck afterwards",
+      "got": "0"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "Start pauses",
+      "got": "pause"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "Start: while paused nothing moves and the lap clock stops",
+      "got": "{\"frames\":136,\"change\":0,\"lap\":{\"current\":8.301932010964022,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "Start: it carries on from the same spot and the same time",
+      "got": "{\"jump\":0.23,\"clock\":[8.301932010964022,8.31863201096402]}"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "Start: a key held when it paused is not stuck afterwards",
+      "got": "0"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "losing window focus pauses",
+      "got": "pause"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "losing window focus: while paused nothing moves and the lap clock stops",
+      "got": "{\"frames\":134,\"change\":0,\"lap\":{\"current\":12.814932010963766,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "losing window focus: it carries on from the same spot and the same time",
+      "got": "{\"jump\":0,\"clock\":[12.814932010963766,12.814932010963766]}"
+    },
+    {
+      "ac": "AC-1.15",
+      "result": "PASS",
+      "what": "losing window focus: a key held when it paused is not stuck afterwards",
+      "got": "0"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the pause part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "a whole lap counts, and its time matches a wall clock within 0.15 s, long frames counted as 0.1 s",
+      "got": "[{\"game\":25.168,\"mine\":25.163}]"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "a second in the game is a second in the room, long frames counted as 0.1 s",
+      "got": "{\"rate\":1,\"frames over 0.1 s, and what the lap clock counted for each\":[]}"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "INFO",
+      "what": "after a frozen page of 1.5 s, the furthest the car moved between two drawn frames",
+      "got": "1.03 m at 10.6 m/s"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the lap part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.21",
+      "result": "PASS",
+      "what": "the race state has everything in the contract",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.21",
+      "result": "PASS",
+      "what": "writing to it does not change the drive",
+      "got": "{\"moved\":0,\"lap\":{\"current\":null,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.21",
+      "result": "PASS",
+      "what": "goto pause from race",
+      "got": "pause"
+    },
+    {
+      "ac": "AC-1.21",
+      "result": "PASS",
+      "what": "goto race from pause",
+      "got": "race"
+    },
+    {
+      "ac": "AC-1.21",
+      "result": "PASS",
+      "what": "goto menu from race",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-1.21",
+      "result": "PASS",
+      "what": "goto pause does nothing without a drive",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the hook part",
+      "got": "none"
+    }
+  ]
+}

@@ -64,13 +64,16 @@ const parts = {
     const space = await hold(['Space'], 700, 1500)
     result.check('AC-1.14', 'Space brakes', space.last.brake > 0.3 && space.last.speed < space.rows[0].speed - 1, { brake: round(space.last.brake), from: round(space.rows[0].speed), to: round(space.last.speed) })
 
-    // Controller: part way must give part of it.
+    // Controller: part way must give part of it. Steering help eases the gas when the tires spin, so it is off here.
+    const help = (await state(page)).settings.steeringHelp
+    await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0 }))
     const analog = async input => { await press(page, 'KeyR'); await sleep(400); await hands(page, input); await sleep(600); const { car } = await race(page); await hands(page); await sleep(400); return car }
     const steer = [], gas = [], brake = []
     for (const value of [0.3, 0.6, 1]) {
       steer.push(round((await analog({ steer: value })).steer)); gas.push(round((await analog({ gas: value })).throttle)); brake.push(round((await analog({ brake: value })).brake))
     }
     const other = (await analog({ steer: -1 })).steer
+    await page.evaluate(value => window.__game.setSettings({ steeringHelp: value }), help)
     const rises = list => list[0] > 0.02 && list[1] > list[0] * 1.2 && list[2] > list[1] * 1.1
     result.check('AC-1.14', 'controller: the left stick steers by how far it is pushed, both ways', rises(steer) && other < -0.05, { 'at 0.3, 0.6, 1': steer, 'other way': round(other) })
     result.check('AC-1.14', 'controller: the triggers give gas and brake by how far they are pulled', rises(gas) && rises(brake), { gas, brake })
