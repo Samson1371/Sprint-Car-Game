@@ -53,6 +53,35 @@ ambience loop (assumption 2).
 - [ ] [B] Materials read as metal, rubber, paint and cloth. Not glossy plastic (look guide, "Never").
 - [ ] [N] Scuffed paint and mud on the front and right side.
 
+AC-0.7 also requires everything in Part A of `docs/REAL-CAR-SPECS.md` (Lead's ruling, commit 6e4c775). The Verifier
+measures; I judge what can be seen. In the owner's order of importance:
+
+Tires and stance
+- [ ] [B] Fronts match each other and are clearly the smallest and narrowest. Right rear is the tallest and widest.
+      Rims all look the same 15 inch size, so the size difference is in the tire.
+- [ ] [B] Straight axle front and rear, torsion bars and quick-change rear end can be seen.
+
+Top wing
+- [ ] [B] Flat, square-cornered foil. The curve is only at the front edge, then the top goes flat.
+- [ ] [B] Side boards longer than the foil. Wicker bill stands straight up along the back edge.
+- [ ] [B] From behind and above, the wing does not stick out past the rear tires, to the sides or the back.
+- [ ] [B] Slider and its cylinder are modeled and connect the wing to the car. The wing does not float.
+
+Nose wing
+- [ ] [B] Square corners, side boards, wicker bill on the back edge.
+- [ ] [B] Front edge sits behind the front of the bumper. Side boards barely pass the wing's front edge.
+
+Both wings
+- [ ] [B] Read as thin sheet aluminum with rivets and small dents. No vents or ridges. Not a thick plastic slab.
+
+Engine
+- [ ] [B] Eight intake stacks in two rows of four, out in the open and easy to pick out in the garage.
+- [ ] [B] Headers run out both sides, with heat color.
+- [ ] [B] Small-block V8 with cast aluminum block and heads, on the car's centerline.
+- [ ] [B] Magneto, fuel lines, and dry sump tank and lines can be seen.
+- [ ] [B] No turbo, supercharger or hood scoop.
+- [ ] [B] Worn metal with some oil and dirt. Not shiny toy chrome.
+
 ### AC-0.9 Paint
 - [ ] [B] Three schemes, clearly different, not one design recolored. If the third is cut, the Lead has recorded it.
 - [ ] [B] Switching changes the whole car, wings included, with no leftovers from the last scheme.
