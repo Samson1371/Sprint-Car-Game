@@ -7,7 +7,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. Physics 64efc5c. Heights and R 4f9471d. F2 panel and F8 b54ebb2. New wall dc0d2bb: no joints, no catch, riding it takes 14.7 s at best against 13.8 s clean (own numbers). Now: steering help (1 beginner seed of 10 misses 60 s) with Steering speed on the keys. Then: F8 waits for the picked quality, full tests, 200 bots. READY aim Sun 8:00 AM |
+| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | all in, head bf4c1f3, Dec 26, 3:13 PM. Steering help 86a7040: 2 spins against 30 in 40 beginner drives, mean lap 22.1 s against 28.9. Also in: keys slider, F8 waits for the quality, harder hits, marker tires, tests and bots. Left before READY: own 200 bots and Chrome |
 | #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at 0c0a0a7, Dec 26, 2:39 PM, and accepted for the CHECK. Weakest: the engine sound and the pops, which no seat can hear |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | scripts done, f237653. Early runs on 0c0a0a7, no verdict: sound, pops on 6 of 6 lifts, controller menus and all driving controls pass; a light brush of the wall costs about 1 m/s. 200 of 200 bots pass. Left: Steering speed and the beginner after the Developer's next commit |
@@ -15,13 +15,15 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #6 Early check of the engine and wall sounds, 32ebd09 | Reviewer | Dec 26, 12:42 PM | done, 3dac341: wall hit too loud with the gas off, and the backfire recording is swapped. Both on #2 |
 | #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | done, c630070. Rights fine, nothing blocks the Artist. One blocker for the Developer: F8 pressed while High loads times part of the lap on Low. N1, N2, N4, N5 to the Artist on #2 |
 | #8 Early review of the physics, the wall and the Artist's fixes, 0c0a0a7 | Reviewer | Dec 26, 2:40 PM | done, 6716de1: no blocker. The Developer must commit tests for AC-1.2, 1.19 and 1.20 before the CHECK, and fix a light touch that hides a harder hit |
+| #9 Early review of the Developer's last commits, bf4c1f3 | Reviewer | Dec 26, 3:15 PM | sent. Reading only |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
 
 | Holder | For | Since |
 |---|---|---|
-| Developer | Node: tuning runs for the steering help and Steering speed | Dec 26, 2:37 PM, to report by 3:40 PM |
+| Developer | 200 bots, then Chrome: F8, keys slider, a plain drive | Dec 26, 3:15 PM, about 12 minutes |
+| then: CHECK, attempt 1 | Verifier: scripts, bots, frame rate alone. Reviewer: own pictures | when the Developer is READY |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
