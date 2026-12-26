@@ -25,5 +25,6 @@ export default defineConfig({
   // Fail on a busy port instead of quietly moving to another seat's port.
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+  // Some tests drive for minutes of game time, which takes a while on a busy laptop.
+  test: { environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 60_000, hookTimeout: 60_000 },
 })

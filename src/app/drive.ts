@@ -22,6 +22,7 @@ export class Drive {
     this.after = core.createRaceFrame()
     this.shown = core.createRaceFrame()
     this.jumpToNow()
+    this.cut()
   }
 
   /** Since the last frame() call that was drawn. */
@@ -29,24 +30,31 @@ export class Drive {
     return this.shown
   }
 
-  /** Runs every step that has come due in `dt` seconds. */
-  run(input: Readonly<DriverInput>, dt: number): void {
+  /** Runs every step that has come due in `dt` seconds. `nextInput` is asked before each one. Null stops the car's time. */
+  run(dt: number, nextInput: (now: Readonly<RaceFrame>) => Readonly<DriverInput> | null): void {
     const { STEP } = this.core
     this.owed += Math.min(dt, MOST_PER_FRAME)
     while (this.owed >= STEP) {
+      const input = nextInput(this.simulation.frame)
+      if (!input) break
       this.owed -= STEP
       this.copyNow(this.before)
       this.simulation.step(input)
       this.events.push(...this.simulation.frame.events)
     }
     this.copyNow(this.after)
-    this.core.blendFrames(this.before, this.after, this.owed / STEP, this.shown)
+    this.core.blendFrames(this.before, this.after, Math.min(1, this.owed / STEP), this.shown)
     this.shown.events = this.events.splice(0)
   }
 
-  /** For pictures drawn while the drive stands still: the same car, with nothing new happening. */
+  /** For pictures drawn while the drive stands still: the same car, not moving. */
   hold(): void {
-    this.shown.events.length = 0
+    this.shown.events = this.events.splice(0)
+  }
+
+  /** Tells the view that the picture jumps to this drive, so the camera doesn't fly over from another place. */
+  cut(): void {
+    this.events.push({ type: 'reset' })
   }
 
   setSteeringHelp(help: number): void {

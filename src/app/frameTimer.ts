@@ -46,6 +46,17 @@ export class FrameTimer {
     })
   }
 
+  /** Times every frame until the function it returns is called. Calling that again gives the same report. */
+  start(): () => FrameReport {
+    let report: FrameReport | null = null
+    const measurement: Measurement = { lengthMs: Number.POSITIVE_INFINITY, elapsedMs: 0, frameTimesMs: [], finish: () => {} }
+    this.running.add(measurement)
+    return () => {
+      this.running.delete(measurement)
+      return (report ??= reportFrames(measurement.frameTimesMs))
+    }
+  }
+
   recordFrame(frameTimeMs: number): void {
     for (const measurement of this.running) {
       measurement.frameTimesMs.push(frameTimeMs)

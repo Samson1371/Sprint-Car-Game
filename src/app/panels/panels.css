@@ -1,0 +1,24 @@
+/* The app's own panels. They sit in an .overlay, so paper, lettering, colors and sizes come from the view's stylesheet. */
+.overlay .paper.tuning, .overlay .paper.report { pointer-events: auto; border-top: .5em solid var(--red); box-sizing: border-box; }
+.overlay .tuning h2, .overlay .report h2 { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.7em; line-height: 1; text-transform: uppercase; }
+
+.overlay .tuning { position: absolute; right: 2.2em; top: 1.6em; width: 24em; padding: .7em 1.2em .8em; }
+.tuning-row { display: flex; align-items: center; gap: .7em; border-bottom: .08em solid rgb(29 24 20 / .4); cursor: pointer; }
+.tuning-row:hover { background: rgb(179 34 26 / .13); }
+.tuning-name { flex: 1; font-size: 1.2em; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+.overlay .tuning .fader { width: 7.6em; }
+.tuning-amount { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 1.6em; font-weight: 400; width: 2.2em; text-align: right; }
+.overlay .tuning-about { font-size: 1.1em; min-height: 2.3em; padding-top: .5em; box-sizing: border-box; }
+
+.panel-buttons { display: flex; gap: .7em; margin-top: .7em; }
+.overlay .panel-button { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 1.7em; line-height: 1; text-transform: uppercase; padding: .28em .6em .32em; border: .07em solid var(--ink); }
+.overlay .panel-button:hover { background: var(--red); border-color: var(--red); color: #fbf4e2; }
+
+.report-cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: auto; background: rgb(8 7 6 / .45); }
+.overlay .report { width: 34em; padding: 1.1em 1.7em 1.4em; user-select: text; }
+.overlay .report-row { display: flex; justify-content: space-between; gap: 2em; padding: .45em 0; border-bottom: .08em solid rgb(29 24 20 / .45); font-size: 1.35em; }
+.report-name { font-weight: 700; white-space: nowrap; }
+.report-value { text-align: right; overflow-wrap: anywhere; }
+.overlay .report .panel-buttons { margin-top: 1.1em; }
+
+.test-lap-note { position: absolute; left: 50%; top: 1.6em; transform: translateX(-50%); padding: .5em 1.1em; font-size: 1.3em; }

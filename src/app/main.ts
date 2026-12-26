@@ -62,9 +62,9 @@ function run(host: HTMLElement, activeView: View, race: RaceScreen): void {
     const dt = Math.min(frameTimeMs / 1000, MAX_STEP)
     const input = devices.read(dt)
     if (input.device === 'gamepad' && input.actions.length > 0) unlockAudio()
-    const wasDriving = state.screen === 'race'
-    race.update(dt)
-    const driving = state.screen === 'race'
+    const wasDriving = state.screen === 'race' || race.covered
+    race.update(dt, input.actions)
+    const driving = state.screen === 'race' || race.covered
     // Gas is also "up" in a menu. Without this, pausing with it held would run through the pause screen's list.
     if (wasDriving && !driving) devices.releaseHeld()
     drivingInput.device = input.device
@@ -112,7 +112,7 @@ async function start(): Promise<void> {
   try {
     // Asked for at the same time, so the loading card shows without waiting for the physics.
     const [core, loadedView] = await Promise.all([loadCore(), createView(host, state, send)])
-    race = new RaceScreen(core, () => state, send)
+    race = new RaceScreen({ core, host, getState: () => state, send, getStats: () => loadedView.stats(), frameTimer })
     raceScreen = race
     view = loadedView
   } catch (error) {

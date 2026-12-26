@@ -1,34 +1,80 @@
+import { defaultTuning } from '../../config/tuning'
 import type { DriverInput } from '../core'
 import type { RaceFrame } from '../shared/race'
-import type { AppState, Intent } from '../shared/view'
+import type { AppState, Intent, RaceCameraId, ScreenId, UiAction, ViewStats } from '../shared/view'
 import { Drive } from './drive'
+import type { FrameReport, FrameTimer } from './frameTimer'
 import { type RaceCommand, RaceKeys } from './input/raceKeys'
 import { RacePad } from './input/racePad'
+import { el } from './panels/elements'
+import './panels/panels.css'
+import { testLapReport } from './panels/testLapReport'
+import { describeTuning, TuningPanel } from './panels/tuningPanel'
+import { TestLap } from './testLap'
 
 type Core = typeof import('../core')
 
 /** Every drive gets the same bumps, so the track can be learned. */
 const DRIVE_SEED = 1
 
-/** Starts, runs, pauses and ends the drive, following the screen the player is on. */
+/** Screens F8 works on. It goes back to the same one afterward. */
+const TEST_LAP_SCREENS: readonly ScreenId[] = ['race', 'pause', 'menu']
+
+interface RunningTestLap {
+  lap: TestLap
+  /** What the player had before, to put back. */
+  screen: ScreenId
+  raceCamera: RaceCameraId
+}
+
+interface RaceScreenSources {
+  core: Core
+  host: HTMLElement
+  getState: () => Readonly<AppState>
+  send: (intent: Intent) => void
+  getStats: () => ViewStats
+  frameTimer: FrameTimer
+}
+
+/** Starts, runs, pauses and ends the drive, following the screen the player is on. Also runs F2 and F8. */
 export class RaceScreen {
+  private readonly core: Core
+  private readonly getState: () => Readonly<AppState>
+  private readonly send: (intent: Intent) => void
+  private readonly getStats: () => ViewStats
+  private readonly frameTimer: FrameTimer
   private readonly keys = new RaceKeys()
   private readonly pad = new RacePad(() => navigator.getGamepads())
   private readonly input: DriverInput
-  private readonly keyCommands: RaceCommand[] = []
+  private readonly commands: RaceCommand[] = []
   private readonly padCommands: RaceCommand[] = []
+  /** Kept from one drive to the next, until the page closes. */
+  private readonly tuning = defaultTuning()
+  private readonly panels = el('div', 'overlay')
+  private readonly tuningPanel: TuningPanel
+  private tuningOpen = false
   private drive: Drive | null = null
+  private testLap: RunningTestLap | null = null
+  private report: HTMLElement | null = null
 
-  constructor(
-    private readonly core: Core,
-    private readonly getState: () => Readonly<AppState>,
-    private readonly send: (intent: Intent) => void,
-  ) {
+  constructor({ core, host, getState, send, getStats, frameTimer }: RaceScreenSources) {
+    this.core = core
+    this.getState = getState
+    this.send = send
+    this.getStats = getStats
+    this.frameTimer = frameTimer
     this.input = core.createDriverInput()
+    this.tuningPanel = new TuningPanel(this.tuning, () => describeTuning(this.tuning, getState().buildId, getState().settings.steeringHelp))
+    host.append(this.panels)
   }
 
   get frame(): Readonly<RaceFrame> | null {
-    return this.drive?.frame ?? null
+    return this.testLap?.lap.frame ?? this.drive?.frame ?? null
+  }
+
+  /** True while the test lap's report is up, when no key or button belongs to the screen behind it. */
+  get covered(): boolean {
+    return this.report !== null
   }
 
   listen(target: Window, signal: AbortSignal): void {
@@ -39,30 +85,49 @@ export class RaceScreen {
 
   /** The next time the race screen opens, it starts a new drive. */
   endDrive(): void {
+    this.dropTestLap()
     this.drive?.dispose()
     this.drive = null
   }
 
-  /** Call once a picture, before drawing. */
-  update(dt: number): void {
+  /** Call once a picture, before drawing. `actions` are the menu presses since the last one. */
+  update(dt: number, actions: readonly UiAction[]): void {
+    this.readControls()
+    if (this.report) {
+      this.drive?.hold()
+      if (actions.includes('back') || actions.includes('accept')) this.closeReport()
+    } else if (this.testLap) {
+      this.runTestLap(this.testLap, dt)
+    } else {
+      this.runPlayer(dt)
+    }
+    this.showTuning(this.tuningOpen && !this.testLap && !this.report && this.getState().screen === 'race')
+  }
+
+  private readControls(): void {
     // Read on every screen, so a press meant for a menu is never left waiting for the next drive.
-    this.keyCommands.length = 0
+    this.commands.length = 0
     this.padCommands.length = 0
-    this.keys.drain(this.keyCommands)
+    this.keys.drain(this.commands)
     this.keys.readHeld(this.input.keys)
     this.pad.read(this.input, this.padCommands)
+  }
 
+  private runPlayer(dt: number): void {
     const { screen } = this.getState()
+    if (this.commands.includes('testLap') && TEST_LAP_SCREENS.includes(screen)) {
+      this.startTestLap()
+      return
+    }
     // The view handles Esc on the pause screen as Back. It never hears about Start, so that is handled here.
     if (screen === 'pause' && this.padCommands.includes('pause')) {
       this.send({ type: 'goto', screen: 'race' })
     } else if (screen === 'race') {
-      this.drive ??= new Drive(this.core, new this.core.Simulation({ seed: DRIVE_SEED, steeringHelp: this.getState().settings.steeringHelp }))
-      for (const command of this.keyCommands) this.obey(command, this.drive)
-      for (const command of this.padCommands) this.obey(command, this.drive)
+      this.drive ??= new Drive(this.core, new this.core.Simulation({ seed: DRIVE_SEED, steeringHelp: this.getState().settings.steeringHelp, tuning: this.tuning }))
+      for (const command of [...this.commands, ...this.padCommands]) this.obey(command, this.drive)
     }
     this.drive?.setSteeringHelp(this.getState().settings.steeringHelp)
-    if (this.getState().screen === 'race') this.drive?.run(this.input, dt)
+    if (this.getState().screen === 'race') this.drive?.run(dt, () => this.input)
     else this.drive?.hold()
   }
 
@@ -75,13 +140,70 @@ export class RaceScreen {
       case 'reset':
         return drive.reset()
       case 'tuning':
-      case 'testLap':
-        // Both come later in this stage.
-        return
+        this.tuningOpen = !this.tuningOpen
     }
   }
 
+  /** Pauses the player's drive. A test lap can't wait, so it ends without a report. */
   private pause(): void {
-    if (this.getState().screen === 'race') this.send({ type: 'goto', screen: 'pause' })
+    if (this.testLap) this.stopTestLap(this.testLap)
+    if (!this.report && this.getState().screen === 'race') this.send({ type: 'goto', screen: 'pause' })
+  }
+
+  private startTestLap(): void {
+    const { screen, raceCamera } = this.getState()
+    // The race screen comes first: anything sent from the menu ends whatever drive there is.
+    this.send({ type: 'goto', screen: 'race' })
+    this.send({ type: 'raceCamera', raceCamera: 'chase' })
+    this.testLap = { lap: new TestLap(this.core, DRIVE_SEED, this.frameTimer), screen, raceCamera }
+    this.panels.append(el('p', 'paper test-lap-note', 'Test lap. Esc stops it.'))
+  }
+
+  private runTestLap(running: RunningTestLap, dt: number): void {
+    if (this.getState().screen !== 'race') {
+      this.dropTestLap()
+      return
+    }
+    if (this.commands.includes('pause') || this.padCommands.includes('pause')) {
+      this.pause()
+      return
+    }
+    const frames = running.lap.run(dt)
+    if (frames) this.finishTestLap(running, frames)
+  }
+
+  private finishTestLap(running: RunningTestLap, frames: FrameReport): void {
+    this.stopTestLap(running)
+    const { buildId, settings } = this.getState()
+    this.report = testLapReport({ buildId, quality: settings.quality, gpu: this.getStats().gpu, frames }, () => this.closeReport())
+    this.panels.append(this.report)
+  }
+
+  /** Puts back everything the player had. */
+  private stopTestLap({ screen }: RunningTestLap): void {
+    this.dropTestLap()
+    this.send({ type: 'goto', screen })
+  }
+
+  private dropTestLap(): void {
+    if (!this.testLap) return
+    const { lap, raceCamera } = this.testLap
+    this.testLap = null
+    lap.dispose()
+    this.panels.querySelector('.test-lap-note')?.remove()
+    this.send({ type: 'raceCamera', raceCamera })
+    this.drive?.cut()
+  }
+
+  private closeReport(): void {
+    this.report?.remove()
+    this.report = null
+  }
+
+  private showTuning(show: boolean): void {
+    const { element } = this.tuningPanel
+    if (show === element.isConnected) return
+    if (show) this.panels.append(element)
+    else element.remove()
   }
 }
