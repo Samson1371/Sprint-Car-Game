@@ -11,7 +11,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | FIX car, owner's six notes | Artist | Dec 25 | built at 06114af, pictures sent to the owner; contact shadow in the garage still to add |
 | FIX realism, owner's second notes | Artist | Dec 25 | open; READY due Sat Dec 26, 10:00 PM Central |
 | FIX tires, owner's tire notes | Artist | Dec 25 | open; close-up of the right rear goes to the owner |
-| Search CLODHOPPER, then MARSH HEN | Reviewer | Dec 25 | open |
+| Tire name search | Reviewer | Dec 25 | done, 85481b6: CLODHOPPER clear, MARSH HEN out |
 | Name search (#5) | Reviewer | Dec 25 | done, d5f3bc7; new lettering needs a new search |
 | PREP stage 0 | Reviewer | Dec 25 | done, bf63e55 |
 | PREP stage 0 | Verifier | Dec 25 | done, ba151a3; frame rate script first runs in the CHECK |
