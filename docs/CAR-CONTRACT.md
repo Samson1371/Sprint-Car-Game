@@ -26,7 +26,7 @@ on the ground, midway between the axles.
 |---|---|
 | Wheelbase | 2.20 m (front hubs z = +1.10, rear hubs z = -1.10) |
 | Overall width at rear tires | 2.00 m, right rear set out further than left rear |
-| Height to top of wing | 2.10 m |
+| Height to top of wing | 2.10 m, the highest point of `wing_top` with side boards included |
 | Front tire | radius 0.32 m, width 0.22 m |
 | Left rear tire | radius 0.38 m, width 0.36 m |
 | Right rear tire | radius 0.42 m, width 0.41 m |
