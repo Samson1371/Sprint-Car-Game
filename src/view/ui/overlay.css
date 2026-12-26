@@ -1,0 +1,88 @@
+@font-face { font-family: 'League Gothic'; src: url('/fonts/LeagueGothic.ttf'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url('/fonts/BarlowCondensed-SemiBold.ttf'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('/fonts/BarlowCondensed-Bold.ttf'); }
+@font-face { font-family: 'Covered By Your Grace'; src: url('/fonts/CoveredByYourGrace.ttf'); }
+
+.overlay {
+  --paper: #e8dfc9; --ink: #1d1814; --red: #b3221a; --chalk: #ece8dc;
+  /* Everything is sized from the window, so it reads the same at 1280x720 and full screen. */
+  font-size: clamp(11px, min(1.25vw, 2.222vh), 40px);
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; color: var(--ink); line-height: 1.1;
+}
+.overlay p, .overlay h1, .overlay h2 { margin: 0; font-size: 1em; font-weight: inherit; }
+.overlay button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; pointer-events: auto; text-align: left; outline: none; }
+.screen { position: absolute; inset: 0; visibility: hidden; }
+.screen.open { visibility: visible; }
+.loading .screen { visibility: hidden; }
+
+/* Cheap off-white stock, folded once, with a little ink show-through. */
+.paper {
+  background:
+    linear-gradient(90deg, transparent 49.7%, rgb(70 50 25 / .16) 50%, rgb(255 255 255 / .20) 50.3%, transparent 51.2%),
+    radial-gradient(120% 90% at 12% 6%, rgb(255 255 255 / .22), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgb(112 72 34 / .26), transparent 65%),
+    var(--paper);
+  box-shadow: 0 .15em .3em rgb(0 0 0 / .5), 0 1.1em 2.4em rgb(0 0 0 / .55);
+}
+
+.program { position: absolute; left: 3.4em; top: 2.5em; width: 26em; bottom: 2.5em; padding: 1.5em 1.7em 1.2em; box-sizing: border-box; transform: rotate(-.9deg); display: flex; flex-direction: column; }
+/* Two staples on the fold. */
+.program::before, .program::after { content: ''; position: absolute; left: 50%; width: .16em; height: 1.1em; margin-left: -.08em; background: linear-gradient(90deg, #8f8d86, #dcdad2 45%, #77756e); box-shadow: .06em .08em .1em rgb(0 0 0 / .45); }
+.program::before { top: .9em; }
+.program::after { bottom: 1.2em; }
+.program-top { display: flex; justify-content: space-between; font-size: 1.12em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding-bottom: .5em; border-bottom: .16em solid var(--ink); }
+.overlay .program h1 { font-family: 'League Gothic', 'Arial Narrow', sans-serif; text-transform: uppercase; line-height: .84; padding: .1em 0 .12em; border-bottom: .06em double var(--ink); margin-bottom: .16em; }
+.title-small { display: block; font-size: 6.1em; color: var(--ink); letter-spacing: .012em; padding-top: .10em; }
+.title-big { display: block; font-size: 7.6em; color: var(--red); letter-spacing: -.004em; padding-top: .06em; }
+.events { display: flex; flex-direction: column; margin-top: .3em; }
+.overlay .event { position: relative; display: flex; align-items: baseline; justify-content: space-between; padding: .28em .8em .30em .7em; margin: 0 -.7em; border-bottom: .08em solid rgb(29 24 20 / .55); }
+.event-name { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 3.6em; text-transform: uppercase; line-height: 1; letter-spacing: .012em; }
+.event-note { font-size: 1.35em; font-weight: 700; }
+.off .event-name { color: rgb(29 24 20 / .40); text-decoration: line-through; text-decoration-thickness: .06em; text-decoration-color: rgb(29 24 20 / .55); }
+.off .event-note { color: rgb(29 24 20 / .82); }
+.overlay .event.picked { background: var(--red); color: #fbf4e2; border-bottom-color: var(--red); }
+.overlay .event.off.picked { background: rgb(29 24 20 / .16); color: var(--ink); border-bottom-color: rgb(29 24 20 / .55); box-shadow: inset .34em 0 0 rgb(29 24 20 / .55); }
+.overlay .program-foot { margin-top: auto; font-size: 1.12em; }
+
+/* Black board, bare aluminium frame, chalk. */
+.pitboard { position: absolute; right: 3em; bottom: 2.6em; padding: .7em 1.2em .75em; background: linear-gradient(170deg, #1b1c1b, #121312); border: .22em solid #a7a8a6; border-top-color: #c9cac7; border-bottom-color: #7c7d7a; box-shadow: 0 .8em 1.8em rgb(0 0 0 / .55); color: var(--chalk); font-family: 'Covered By Your Grace', cursive; font-size: 1.3em; font-weight: 400; }
+.overlay .pitboard p { display: flex; gap: .7em; line-height: 1.22; }
+.pitboard b { font-weight: 400; color: #f0c33c; min-width: 3.2em; }
+
+.tag { position: absolute; left: 3em; top: 2.2em; padding: .45em 1.3em .5em; transform: rotate(-1.2deg); border-top: .5em solid var(--red); }
+.tag h2 { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 3.6em; line-height: 1; text-transform: uppercase; }
+
+.plates { position: absolute; left: 3em; bottom: 2.6em; display: flex; align-items: flex-end; gap: .9em; }
+.overlay .plate, .overlay .back { font-family: 'League Gothic', 'Arial Narrow', sans-serif; text-transform: uppercase; line-height: 1; box-shadow: 0 .12em .4em rgb(0 0 0 / .6); position: relative; text-align: center; }
+.overlay .number { font-size: 3.9em; padding: .12em .42em .16em; min-width: 1.55em; border: .055em solid rgb(255 255 255 / .75); }
+.scheme-0 { background: #a81b14 !important; color: #efe3c4 !important; }
+.scheme-1 { background: #123f8f !important; color: #f2b90f !important; }
+.scheme-2 { background: #e9e8e2 !important; color: #e2571b !important; border-color: #127a45 !important; }
+.overlay .view { font-size: 2.3em; padding: .34em .6em .38em; background: var(--paper); }
+.overlay .view.on { background: var(--red); color: #fbf4e2; }
+.overlay .back { font-size: 2.3em; padding: .34em .6em .38em; background: #161716; color: var(--chalk); border: .06em solid #a7a8a6; }
+/* The one in use gets a strip of tape under it. The one picked out gets a yellow frame. */
+.plate.on::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -.36em; height: .16em; background: #f0c33c; }
+.view.on::after { bottom: -.42em; }
+.overlay .plate.picked, .overlay .back.picked { outline: .09em solid #f0c33c; outline-offset: .09em; }
+
+.setting { display: flex; align-items: center; justify-content: space-between; padding: .8em .7em; margin: 0 -.7em; border-bottom: .08em solid rgb(29 24 20 / .55); pointer-events: auto; }
+.setting.picked { background: rgb(179 34 26 / .13); box-shadow: inset .34em 0 0 var(--red); }
+.setting-name { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.7em; text-transform: uppercase; line-height: 1; }
+.setting-value { display: flex; align-items: center; gap: .5em; }
+.overlay .choice { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.2em; line-height: 1; text-transform: uppercase; padding: .2em .55em .24em; border: .06em solid var(--ink); }
+.overlay .choice.on { background: var(--red); border-color: var(--red); color: #fbf4e2; }
+.fader { appearance: none; width: 11em; height: 2.4em; margin: 0; background: none; cursor: pointer; pointer-events: auto; outline: none; font-size: 1em; }
+.fader::-webkit-slider-runnable-track { height: .5em; background: linear-gradient(90deg, var(--red) var(--fill, 50%), rgb(29 24 20 / .32) var(--fill, 50%)); }
+.fader::-moz-range-track { height: .5em; background: linear-gradient(90deg, var(--red) var(--fill, 50%), rgb(29 24 20 / .32) var(--fill, 50%)); }
+.fader::-webkit-slider-thumb { appearance: none; width: .75em; height: 1.9em; margin-top: -.7em; background: var(--ink); border: 0; border-radius: 0; }
+.fader::-moz-range-thumb { width: .75em; height: 1.9em; background: var(--ink); border: 0; border-radius: 0; }
+.amount { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.2em; width: 1.1em; text-align: right; line-height: 1; }
+
+/* The edge of the helmet's eye opening, out of focus because it is so close. */
+.visor { position: absolute; inset: 0; visibility: hidden; background: radial-gradient(ellipse 66% 74% at 50% 47%, transparent 74%, rgb(8 7 6 / .55) 86%, #080706 97%); }
+.visor.down { visibility: visible; }
+
+.busy { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: #0b0b0b; color: var(--chalk); font-family: 'Covered By Your Grace', cursive; font-size: 3em; font-weight: 400; }
+.loading .busy { display: flex; }
