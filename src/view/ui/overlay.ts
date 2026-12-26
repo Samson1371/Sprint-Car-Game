@@ -15,6 +15,7 @@ export class Overlay {
   private shown: ScreenId | null = null
   private lastState: Readonly<AppState> | null = null
   private lastDevice: InputFrame['device'] | null = null
+  private card: CardId | null = null
 
   constructor(host: HTMLElement, buildId: string, send: (intent: Intent) => void) {
     const settings = settingsScreen(send)
@@ -31,6 +32,7 @@ export class Overlay {
 
   /** A card over everything while there is no picture to show, or null to take it away. */
   setCard(card: CardId | null): void {
+    this.card = card
     this.root.classList.toggle('covered', card !== null)
     this.cover.replaceChildren(...(card ? [createCard(card)] : []))
   }
@@ -53,7 +55,14 @@ export class Overlay {
       this.lastState = state
       this.lastDevice = input.device
     }
-    for (const action of input.actions) screen.choices.act(action)
+    if (this.card === null) for (const action of input.actions) screen.choices.act(action)
+    else if (this.card === 'lost' && input.actions.includes('accept')) this.reload()
+  }
+
+  /** The one button on the card. The page takes a moment to go, so a second press in that time does nothing. */
+  private reload(): void {
+    this.card = 'loading'
+    window.location.reload()
   }
 
   dispose(): void {
