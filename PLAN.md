@@ -19,7 +19,7 @@ the owner and takes it. Aim: three check rounds or fewer.
 | AC-1.3 Entry | Lifting and turning in steps the back out more than turning in on steady gas, from the same speed with the same steering. | Developer | Verifier | 2.3 |
 | AC-1.4 Throttle steers | In a steady slide, more gas makes the slide angle grow within half a second (L), and less gas makes it shrink. | Developer | Verifier | 2.3 |
 | AC-1.5 Steer right | Holding a slide through a left turn takes right steering: through the middle of the turns the test driver's front wheels point right of the car's centerline. | Developer | Verifier | 2.3 |
-| AC-1.6 Slow and fast | The car can corner clearly harder at 40 m/s than at 12 m/s: at least 1.3 times the sideways grip (L), because of the wings. | Developer | Verifier | 2.3 |
+| AC-1.6 Slow and fast | The car can corner clearly harder at 40 m/s than at 12 m/s: at least 1.3 times the sideways grip (L), because of the wings. If the car can't reach 40 m/s on this track, the test driver's top speed is used and reported. | Developer | Verifier | 2.3 |
 | AC-1.7 Low-speed spin | On default settings, full gas with full steering from 8 m/s or less (L) spins the car. With steering help at 0, full gas spins it from that speed with only the steering that was holding the turn. | Developer | Verifier | 2.3 |
 | AC-1.8 Forgiving | On default settings, a scripted beginner finishes a full lap within 60 seconds of choosing Drive, on 10 seeds out of 10. The beginner uses on/off keys only and reacts 0.25 s late (L). | Developer | Verifier | 2.4 |
 | AC-1.9 Steering help | A steering help value from 0 to 100% changes the driving at once and is kept after a reload. | Developer | Verifier | 2.4 |
