@@ -59,7 +59,7 @@ How they work, and what they can't tell:
 - Pops count only on lifts where the engine is still over 3000 rpm 0.6 s later. After wheelspin it falls to idle too soon.
 - The wall gap is read only while the scrape signal rises or holds: it fades for a moment after the car has left the wall.
 - A hit counts as under 45 degrees only if both the car's course and its nose are.
-- Bots: stuck means it can't get 10 m away in 12 s on gas and steering, or can't after R. Only one stop may need R: the front edge of the
+- Bots: stuck means it can't get 10 m away in 12 s on gas and steering, up to full gas, or can't after R. Only one stop may need R: the front edge of the
   car (0.91 m wide) within 0.4 m of the wall or a solid thing in the last second of trying, less than 45 degrees off square. 45 is
   AC-1.12's own number. At the wall the hit that brought it there must also have been 45 degrees or more; small bounces belong to the
   same hit. Beside the nose or against a wheel doesn't count. The script lists what those cars stood against, and how squarely.

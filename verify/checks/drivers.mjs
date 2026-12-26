@@ -100,6 +100,17 @@ export function lane({ t = 8.5, speed = 15, lock, look = 0.45 }) {
     return { steer, gas: clamp((push + miss * 0.12) * ease, 0, Math.min(1, 0.25 + car.speed * 0.05)), brake: miss < -2.5 ? clamp(-miss * 0.08, 0, 0.6) : 0 }
   }
 }
+/** Drives off after a stop: like `lane`, but a car that hardly moves for a second gets more and more gas, up to all of it within two
+ * more. `lane` alone gives a quarter at a standstill, which can just hold a car still on the bank. */
+export function leave(options) {
+  const follow = lane(options)
+  let still = 0
+  return frame => {
+    const controls = follow(frame), slow = Math.hypot(frame.car.velocity.x, frame.car.velocity.z) < 2
+    still = slow ? still + 1 / 120 : Math.max(0, still - 1 / 40)
+    return still > 1 ? { ...controls, gas: Math.max(controls.gas, Math.min(1, 0.25 + 0.375 * (still - 1))), brake: 0 } : controls
+  }
+}
 /** Drives straight at a spot, however the car is turned. */
 export const toward = ({ x, z, speed, lock }) => frame => {
   const car = read(frame), miss = speed - car.speed

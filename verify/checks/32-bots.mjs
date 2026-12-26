@@ -5,7 +5,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import path from 'node:path'
 import { args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
-import { DEGREES, beginner, fullLock, lane, lapCounter, nosedIn, read, reports as touches, run, sound, spinWatch, toward, wallHitWatch, wild } from './drivers.mjs'
+import { DEGREES, beginner, fullLock, lane, lapCounter, leave, nosedIn, read, reports as touches, run, sound, spinWatch, toward, wallHitWatch, wild } from './drivers.mjs'
 import { seeded } from './random.mjs'
 import { LAP, WALL, carShape, place, readTrack, turnGap } from './track.mjs'
 
@@ -46,7 +46,7 @@ function guard() {
 function drivesOff(drive, seen, seconds = 12) {
   const from = read(drive.frame)
   let away = false, stand = null, last = -999
-  run(drive, lane({ t: 8.5, speed: 11, lock }), seconds, (car, frame, i) => {
+  run(drive, leave({ t: 8.5, speed: 11, lock }), seconds, (car, frame, i) => {
     const now = nosedIn(car, nose)
     if (now) { stand = now; last = i } else if (i - last > 120) stand = null
     return seen.watch(car, frame) || (away = Math.hypot(car.x - from.x, car.z - from.z) > 10 && car.speed > 3)

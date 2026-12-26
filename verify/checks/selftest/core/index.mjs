@@ -11,7 +11,7 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 const MASS = broken.has('mass') ? 750 : 646, POWER = broken.has('power') ? 900e3 : 670e3, YAW = 620, LOCK = 0.45, YAW_DRAG = 0.5, G = 9.81
 const WHEELS = [[0.66, 1.1, 0.344], [-0.66, 1.1, 0.344], [0.73, -1.1, 0.38], [-0.855, -1.1, 0.4245]]
 const surfaceAt = t => t < -1.6 ? 'infield' : t < 5.5 ? 'tacky' : t < 13 ? 'slick' : 'loose'
-const GRIP = broken.has('onegrip') ? { tacky: 1.2, slick: 1.2, loose: 1.2, infield: 1.2 } : { tacky: 1.45, slick: 1.2, loose: 1.05, infield: 0.7 }
+const GRIP = broken.has('onegrip') ? { tacky: 1.2, slick: 1.2, loose: 1.2, infield: 1.2 } : { tacky: 1.45, slick: 1.2, loose: 1.05, infield: 0.85 }
 
 export const createDriverInput = () => ({ steer: 0, gas: 0, brake: 0, keys: { left: false, right: false, gas: false, brake: false } })
 const wheel = () => ({ angle: 0, spinSpeed: 0, travel: 0, slip: 0, load: MASS * G / 4, surface: 'slick', onGround: true })

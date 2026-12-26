@@ -3,7 +3,7 @@
 import path from 'node:path'
 import { HUBS, args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
-import { DEGREES, fullLock, knockWatch, lane, nosedIn, read, reports, run, toward, turned } from './drivers.mjs'
+import { DEGREES, fullLock, knockWatch, lane, leave, nosedIn, read, reports, run, toward, turned } from './drivers.mjs'
 import { LAP, SOLIDS, ahead, carShape, locate, place, readTrack, turnGap } from './track.mjs'
 
 const options = args(), wanted = part => !options.only || options.only === part
@@ -116,7 +116,7 @@ if (wanted('wall')) {
     })
     if (!hit) { allKnocks.push(...knock.knocks); hits.push({ speed, angle, missed: true }); continue }
     let high = 0, low = 0, tip = 1, path = 0, last2 = hit.s, off = null
-    run(drive, lane({ t: 8.5, speed: 13, lock }), 10, (car, frame, i) => {
+    run(drive, leave({ t: 8.5, speed: 13, lock }), 10, (car, frame, i) => {
       knock.add(car, frame)
       const ground = track.height(car.x, car.z)
       if (ground !== null) { high = Math.max(high, car.y - ground); low = Math.min(low, car.y - ground) }
