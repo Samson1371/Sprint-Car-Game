@@ -1,6 +1,85 @@
 # Plan
 
-## Stage 0: look test
+## Stage 1: first drive
+
+Spec: the owner's job message of 2026-12-26, quoted by part and item number below. It is the complete spec. Anything that
+is only in `specs/stage-1.md` waits for later. Goal, in the owner's words: "I click Drive, the 410 is sitting on the track
+ready to go, and I can slide it around Red Hollow Speedway. It has to be fun with nobody else out there."
+Deadline for READY TO PLAY: Sunday, December 27, 2026, 6:00 PM Central. If it needs longer to feel right, the Lead tells
+the owner and takes it. Aim: three check rounds or fewer.
+
+### Acceptance criteria
+
+"Default settings" means a fresh start with nothing saved. Numbers marked (L) are the Lead's reading of the owner's words.
+
+| AC | What must be true | Build | Check | Spec |
+|---|---|---|---|---|
+| AC-1.1 Drive | Choosing Drive puts the car on the front straight, facing the racing direction, engine running, with the controls live at once. No countdown. Quitting to the menu and driving again works. | Developer | Verifier | 2.1 |
+| AC-1.2 Physics | The simulation is in `src/core`, runs in plain Node, and steps 120 times a second. The same seed and inputs give the same result, and a slow frame doesn't change it. 646 kg with driver, about 900 hp, no gears, both rear wheels at one axle speed, 11 inches of stagger, wing grip that grows with speed. | Developer | Verifier, Reviewer | 2.2 |
+| AC-1.3 Entry | Lifting and turning in steps the back out more than turning in on steady gas, from the same speed with the same steering. | Developer | Verifier | 2.3 |
+| AC-1.4 Throttle steers | In a steady slide, more gas makes the slide angle grow within half a second (L), and less gas makes it shrink. | Developer | Verifier | 2.3 |
+| AC-1.5 Steer right | Holding a slide through a left turn takes right steering: through the middle of the turns the test driver's front wheels point right of the car's centerline. | Developer | Verifier | 2.3 |
+| AC-1.6 Slow and fast | The car can corner clearly harder at 40 m/s than at 12 m/s: at least 1.3 times the sideways grip (L), because of the wings. | Developer | Verifier | 2.3 |
+| AC-1.7 Low-speed spin | On default settings, full gas with full steering from 8 m/s or less (L) spins the car. | Developer | Verifier | 2.3 |
+| AC-1.8 Forgiving | On default settings, a scripted beginner finishes a full lap within 60 seconds of choosing Drive, on 10 seeds out of 10. The beginner uses on/off keys only and reacts 0.25 s late (L). | Developer | Verifier | 2.4 |
+| AC-1.9 Steering help | A steering help value from 0 to 100% changes the driving at once and is kept after a reload. | Developer | Verifier | 2.4 |
+| AC-1.10 Surface and walls | The ground the car drives on is within 3 cm of the clay you see, and the wall it hits is within 10 cm of the wall you see, all the way around (L). The car can't drive through the solid things on the infield. | Developer | Verifier | 2.5 |
+| AC-1.11 Three grips | Three kinds of grip read at each wheel: tacky at the bottom, slicker in the middle, loose near the wall. | Developer | Verifier | 2.5 |
+| AC-1.12 Wall | Hitting the wall slows, scrapes or turns the car. It never sticks to the wall, sinks or flies away. No damage. | Developer | Verifier | 2.6 |
+| AC-1.13 R | R puts the car back on the track, upright and stopped, facing the racing direction, with controls live, within 1 second, from anywhere. | Developer | Verifier | 2.6 |
+| AC-1.14 Controls | Arrows or WASD, Space to brake. A standard controller has analog steering, gas and brake. C changes camera. Either device works at any time. | Developer | Verifier | 2.7 |
+| AC-1.15 Pause | Esc or Start pauses, and so does losing window focus. While paused nothing moves and the lap clock stops. | Developer | Verifier | 2.7 |
+| AC-1.16 Laps | Current, last and best lap. A lap only counts if the car goes all the way around: cutting the infield, reversing over the line or going around the wrong way never counts. | Developer | Verifier | 2.8 |
+| AC-1.17 Tuning panel | F2 opens and closes a panel with 8 to 10 plain-named sliders, including Rear grip, Slide forgiveness, Throttle bite and Steering speed. Changes work while driving, and the driving keys still drive with the panel open. Buttons reset the sliders and copy the settings. | Developer | Verifier, Reviewer (look) | 2.9 |
+| AC-1.18 Test lap | F8 runs the same 60-second automatic drive each time, then shows a report with a copy button: build, quality, graphics card, average frame rate, slowest 1%. | Developer | Verifier | 2.10 |
+| AC-1.19 Test driver | On default settings the test driver finishes 20 laps in a row without a spin or wall hit. Through the middle third of every turn its slide angle averages 12 to 35 degrees (L). | Developer | Verifier | Checks |
+| AC-1.20 Bots | 200 runs of 60 seconds: 120 wild, 80 into the wall (L). No stuck cars, bad numbers or cars under the ground. A car is stuck if it doesn't drive away after R. | Developer | Verifier | Checks |
+| AC-1.21 Test hook | `window.__game` also gives the race state in docs/CAR-CONTRACT.md, read-only, and can start a drive. | Developer | Verifier | needed to check the rest |
+| AC-1.30 Track sound | No crickets and no other high tone in their place. Nothing beeps, chirps, whines or repeats in a way people notice. Low crowd murmur and a far-off engine only, with the generator hum turned down. | Artist | Verifier (measured), Reviewer (license) | 1 |
+| AC-1.31 Same car | The car on the track is the garage car, in the paint picked there. | Artist | Verifier | 3.1 |
+| AC-1.32 Moving parts | Wheels spin and steer, the body rolls and pitches, and the suspension moves, all from the simulation's numbers. | Artist | Verifier, Reviewer (look) | 3.2 |
+| AC-1.33 Chase camera | Low and close, following where the car is going and not where it points, so a slide looks like a slide. It never goes through the wall or ground. | Artist | Verifier, Reviewer (look) | 3.3 |
+| AC-1.34 Helmet camera | The helmet camera works while driving. | Artist | Verifier, Reviewer (look) | 3.3 |
+| AC-1.35 Dirt | Dirt and dust come off the tires and grow with the slide. | Artist | Verifier, Reviewer (look) | 3.4 |
+| AC-1.36 Engine sound | Follows engine speed and throttle: harsh on the gas, popping on a lift. No whine. | Artist | Verifier (measured), Reviewer (license) | 3.5 |
+| AC-1.37 Other sounds | Tire and wall sounds stay lower than the engine. | Artist | Verifier (measured) | 3.5 |
+| AC-1.38 On screen | While driving: speed, current lap, last lap, best lap. Nothing else. | Artist | Reviewer | 3.6 |
+| AC-1.39 Screens | Drive on the menu is on. A pause screen resumes, opens Settings or quits to the menu. Settings has steering help, 0 to 100%. All work with mouse, keyboard and controller. | Artist | Verifier, Reviewer (look) | 2.1, 2.4, 2.7 |
+| AC-1.40 Low speed | On Low, on this laptop at 1280x720, the F8 drive in the chase camera averages 30 frames a second or better: one warm-up run, then the middle of three. A 30-second drive in the helmet camera also averages 30 or better. Slowest 1% is reported, not judged. | Artist (Developer if game code is the cause) | Verifier | Checks |
+| AC-1.41 High | High loads and draws correctly while driving. Its F8 numbers are reported, not judged. | Artist | Verifier, Reviewer | Checks |
+| AC-1.42 Console | No console errors, page errors or failed requests, on Low or High, in the menus or driving. | Both | Verifier | Checks |
+| AC-1.43 Rights | Every new asset, sound and library is logged with its license. Nothing copied. | Artist; Developer names any new library | Reviewer | Rules every seat follows |
+| AC-1.44 Look | The driving views follow the look guide. A blocking finding quotes the line it breaks. | Artist | Reviewer | 3 |
+| AC-1.45 Web link | After the push to `main`, the published link loads, shows the checked build, drives, and has no console errors. | Lead (push) | Verifier | Checks |
+
+Stage 0's ACs still hold, except where these replace them: Drive is now on (AC-0.6), the track sound is AC-1.30, and Rapier
+is now allowed (AC-0.1).
+
+### Assumptions
+
+1. The physics uses Rapier for the body and its contacts, and our own tire and wing forces, as the project skills set out.
+2. No gears means no reverse. A car nosed straight into the wall gets going again with R.
+3. Flips are part of wrecks, which are not in this stage, so the car stays right side up.
+4. There is no speedometer in a real car. The number on screen is miles an hour.
+5. R puts the car back beside the place it left, so it never gains distance. The lap clock keeps running.
+6. The lap clock starts the first time the car crosses the line under the flag stand.
+7. The tire sizes give 11 inches: 105 inches around the right rear, 94 around the left. The model's right rear is 4 mm
+   smaller in radius from rounding, which nobody can see.
+8. The owner put the tuning panel and test lap report in the Developer's part, so the Developer builds those two on
+   screen, in the game's lettering and colors.
+
+### Cut order if time runs short
+
+Helmet camera, tire sounds, third grip area. Never the driving feel or the tuning panel.
+
+### Owner questions (asked at READY TO PLAY)
+
+1. Is it fun with nobody else on the track?
+2. Does the back step out and come back like it should?
+3. Too easy, too hard or about right?
+4. Is the chirp gone, and does the engine sound right?
+
+## Stage 0: look test (passed 2026-12-26)
 
 Spec: the owner's job message of 2026-12-25 (quoted by item number below). Goal, in the owner's words: "I open the web
 link and can tell what this game will look like. No driving, no physics, no race."

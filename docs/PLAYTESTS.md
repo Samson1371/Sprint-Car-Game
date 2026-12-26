@@ -79,3 +79,13 @@ No angle was given. The Artist takes it from real side-on photos unless the owne
 - Lead asked how steep and how tall: 22 degrees at 2.40 m, 20 degrees at 2.30 m, or keep 2.10 m with braces only. Owner:
 
 > 22° at 2.40 m
+
+## 2026-12-26, stage 0 result (build ac825a5)
+
+> GO on stage 0. I like the look.
+
+The same message opened stage 1. About the sound, he wrote:
+
+> The background has a high-pitched chirp that is very annoying.
+
+He gave no answers to the four stage 0 questions beyond that, and no test lap report.

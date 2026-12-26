@@ -65,11 +65,90 @@ pivots are the hub positions above.
 | `steering_wheel` | 0, 0.905, -0.14 |
 | `driver` | 0, 0.36, -0.62 |
 
-**What the simulation gives the view each step:** position and rotation of the car; steer angle; each
-wheel's spin, travel, slip and load; each part's state; engine speed; throttle; speed; surface under each
-wheel; and the list of events since the last step.
+## The track
 
-Stage 0 has no simulation, so none of this is sent yet. The car is posed by the view.
+World coordinates are the ones in `public/models/track.glb`: metres, +Y up, origin in the middle of the infield. The front
+straight runs along +X at z > 0, and the infield is on the driver's left.
+
+**The model is the truth.** The driving surface is the `clay` mesh in `track.glb`. The simulation reads its heights from data
+taken out of that file, not from the formula, because the loose ridge has noise in it. If the Artist ever changes the
+clay or the wall, the data is taken again in the same commit round.
+
+| Thing | Value |
+|---|---|
+| Shape | Two straights joined by two half circles centered at x = +42 and x = -42, z = 0 |
+| t | Metres outward from the inside edge. The inside edge is 26 m from the center line of the oval (26 m radius in the turns) |
+| Lap | 384.8 m, measured at t = 8.5 |
+| Clay | t = 0 to 17, banked: 1.9 m of rise on the straights, 4.1 m in the turns |
+| Inside berm | A 0.22 m hump at t = -0.9 |
+| Loose ridge | 0.17 m, at about t = 14.7 |
+| Wall face | t = 17.3, top 0.95 m above the clay's outer edge, catch fence above it. Nothing gets past it |
+| Start/finish line | x = 0 on the front straight, under the flag stand |
+| Grip | Tacky t = 0 to 5.5, slick 5.5 to 13, loose 13 to 17, blended over about 1 m. Loose dirt is drawn from t = 12.6 to 14.4 up |
+| Infield (t < -1.6) | Thin grass over dirt, near y = 0. Drivable, with low grip |
+
+**Solid things on the infield.** Use simple round-cornered shapes, so a car slides off them.
+- Marker tires: nine in each turn at t = -1.7, one every 18 degrees starting 18 degrees into the turn. Each stands facing
+  the track, half buried: 1.56 m wide along the track, 0.52 m thick, top about 0.94 m up.
+- Push trucks, 1.95 x 5.3 m, as x, z, heading in radians: (22, 19, 1.25), (-28, 20.5, 1.9), (52, 7, 0.4), (-48, -9, -2.6).
+- Barrels, 0.29 m radius, as x, z: (14, 21.5), (15.1, 21.8), (-20, -20), (-6, 21).
+
+## Between the simulation, the app and the view
+
+The Developer writes these types in `src/shared/`. The app owns the state, the simulation and the input devices. The view
+owns everything drawn or heard, except the tuning panel and the test lap report, which are the app's.
+
+```ts
+// Changes to view.ts
+type ScreenId = 'menu' | 'garage' | 'track' | 'settings' | 'race' | 'pause'
+type RaceCameraId = 'chase' | 'helmet'
+interface Settings { quality: Quality; volume: number; steeringHelp: number }   // steeringHelp 0..1
+interface AppState { /* as before, plus */ raceCamera: RaceCameraId; settingsBack: 'menu' | 'pause' }
+interface View { draw(state, input, dt, race: Readonly<RaceFrame> | null): void /* the rest as before */ }
+
+// New
+type SurfaceId = 'tacky' | 'slick' | 'loose' | 'infield'
+interface Vec3 { x: number; y: number; z: number }
+interface WheelFrame {
+  angle: number        // radians turned about local X. Positive rolls forward. May wrap
+  spinSpeed: number    // radians a second
+  travel: number       // metres up toward the body. 0 when the car stands still
+  slip: number         // metres a second between the tire and the ground
+  load: number         // newtons
+  surface: SurfaceId
+  onGround: boolean
+}
+interface CarFrame {
+  position: Vec3                                       // the car's origin
+  rotation: { x: number; y: number; z: number; w: number }  // roll and pitch of the body included
+  velocity: Vec3                                       // metres a second. Its direction is where the car is going
+  speed: number                                        // metres a second
+  slideAngle: number   // radians from where the car goes to where it points. Positive: nose to the left, a normal slide
+  steer: number        // front wheels, radians. Positive steers left
+  throttle: number     // 0..1, after any help
+  brake: number        // 0..1
+  engineRpm: number
+  scrape: number       // 0..1, how hard it is rubbing on something right now
+  wheels: readonly [WheelFrame, WheelFrame, WheelFrame, WheelFrame]   // fl, fr, rl, rr
+}
+interface LapFrame { current: number | null; last: number | null; best: number | null }   // seconds
+type RaceEvent =
+  | { type: 'hit'; speed: number; at: Vec3 }   // metres a second into the wall or object
+  | { type: 'reset' }                          // the car jumped: cut the camera, drop the dust trail
+interface RaceFrame { car: CarFrame; lap: LapFrame; events: readonly RaceEvent[] }
+```
+
+- **Blending is the app's job.** `race` is already blended between two steps. The view draws it as it is. The app reuses the
+  object, so the view reads it during `draw()` and doesn't keep it. `events` holds what happened since the last draw.
+- `race` is null when there is no drive. It stays there, frozen, on the pause screen and in Settings opened from pause.
+- **Moving between screens:** `goto race` starts a drive from the menu and carries on from pause. `goto menu` ends the drive.
+  Settings goes back to `state.settingsBack`. During `race` the app keeps Esc, Start, C, R, F2 and F8 for itself and
+  passes the view no menu actions. On the pause screen the view handles `back` as carry on.
+- **Placing the car:** the `car` root takes `position` and `rotation`. Wheels then move by `travel` along the body's up.
+  Each axle is solid, so the view lays `axle_front` and `axle_rear` through their two hubs.
+- **Rolling radius** in the simulation: left rear 0.380 m (94 inches around), right rear 0.4245 m (105 inches around),
+  which is the owner's 11 inches of stagger. Hub heights stay as in the table above.
+- Parts coming off, and each part's state, wait for the damage stage.
 
 ## Part A, word for word
 
