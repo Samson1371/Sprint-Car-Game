@@ -46,7 +46,7 @@ Pictures: `card-files`, `card-graphics`, `card-lost`, `card-text`.
 none
 
 ## The moved light
-I looked at the menu, Turn One and helmet views in all three paint schemes on Low and High. No new hard marks, washed-out paint or lost shadows. The shadow on the clay still meets the tires. In the garage I looked at the car from the left, right, front, back, above, low front and rear three-quarter: all three schemes on Low, and 63J on High. Those cameras do not turn on the track, so the sides the track cameras never show were seen only under the garage lights.
+I looked at the menu, Turn One and helmet views in all three paint schemes on Low and High. No new hard marks, washed-out paint or lost shadows. The shadow on the clay still meets the tires. In the garage I looked at the car from the left, right, front, back, above, low front and rear three-quarter: all three schemes on Low, and 63J on High (all but above and low front). Those cameras do not turn on the track, so the sides the track cameras never show were seen only under the garage lights.
 
 ## All my ACs on this commit
 
@@ -71,4 +71,5 @@ I looked at the menu, Turn One and helmet views in all three paint schemes on Lo
 ## Limits
 - One laptop, one browser (Chrome, Intel UHD 620), on the Verifier's build of this commit. I did not run `npm test` or the Blender scripts.
 - I did not open the 84Q and 29H cars from every side on High.
+- The loading card was gone before my first picture, Low and High, so this round has no picture of it. Its text and style are unchanged.
 - License pages were opened in the earlier rounds. No outside asset changed, so I did not open them again.
