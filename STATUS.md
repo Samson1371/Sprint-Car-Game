@@ -8,12 +8,12 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | Order | Seat | Sent | State |
 |---|---|---|---|
 | #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. Physics 64efc5c. New heights, wall and R fixes 4f9471d. F2 panel and F8 b54ebb2, both worked in Chrome. Not committed: wall rebuilt as one surface (the old one could stop a car dead on a seam), some hits not reported yet, riding it now takes 15 to 17 s against 13.6 s clean; steering help damping, because 1 beginner seed of 10 misses the 60 s lap. Next: those, full tests, bots. READY aim Sun 8:00 AM |
-| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at a876ff0, Dec 26, 2:01 PM. Pictures look good to the Lead. Weakest by the Artist's own word: the engine sound, one supercharged V8 taped from a distance |
+| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at a876ff0, Dec 26, 2:01 PM. Reopened for small fixes 2:14 PM: `ViewStats.quality`, dirt that vanishes in slow spins, helmet view on Low, two tidy-ups. Due 4:00 PM. Pictures look good to the Lead. Weakest by the Artist's own word: the engine sound, one supercharged V8 taped from a distance |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | early run on a4d27f5, 1:55 PM, script fixes 0e7ec09: 30 to 32 pass on the real physics, 20 of 20 bots, tires 7.4 dB and wall 24 dB under the engine. Pops on a lift not settled. Left: 34 drive part again, 36 and 39 (never run), the full 200 bots. New wall check e6b6837: proves the old wall caught the car at every speed |
 | #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
 | #6 Early check of the engine and wall sounds, 32ebd09 | Reviewer | Dec 26, 12:42 PM | done, 3dac341: wall hit too loud with the gas off, and the backfire recording is swapped. Both on #2 |
-| #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | sent. Reading and pictures only, no machine |
+| #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | done, c630070. Rights fine, nothing blocks the Artist. One blocker for the Developer: F8 pressed while High loads times part of the lap on Low. N1, N2, N4, N5 to the Artist on #2 |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
@@ -59,3 +59,4 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 - Long lines and `mesh_kit.py` (N8, attempt 2).
 - The plain text start-up page is one small line: say which key reloads, and give it something to click (Verifier, attempt 3).
 - Grip areas that can be told apart by eye while driving, and the rest of `specs/stage-1.md` that the owner's job message left out.
+- Pause the drive if the graphics are lost: today the car and engine sound carry on behind the card (N3, early review of a876ff0).

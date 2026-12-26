@@ -154,6 +154,8 @@ interface RaceFrame { car: CarFrame; lap: LapFrame; events: readonly RaceEvent[]
 - Parts coming off, and each part's state, wait for the damage stage.
 
 **Ways in for tests.** These use the same code the player's game uses, never a copy of it.
+- `ViewStats` also has `quality`: the quality the last frame was really drawn at. It differs from `settings.quality` while High
+  is loading. The test lap waits until the two match, and its report shows this one.
 - `window.__game.race` is the `RaceFrame`, or null when there is no drive. It is read-only: changing it doesn't change the
   drive. `window.__game.goto` also takes `'race'` and `'pause'`.
 - `src/core` can be driven from Node with no browser. The Developer picks the names and lists them in `src/core/README.md`:
