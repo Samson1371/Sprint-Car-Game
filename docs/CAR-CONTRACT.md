@@ -79,7 +79,8 @@ clay or the wall, the data is taken again in the same commit round.
 | Shape | Two straights joined by two half circles centered at x = +42 and x = -42, z = 0 |
 | t | Metres outward from the inside edge. The inside edge is 26 m from the center line of the oval (26 m radius in the turns) |
 | Lap | 384.8 m, measured at t = 8.5 |
-| Clay | t = 0 to 17, banked: 1.9 m of rise on the straights, 4.1 m in the turns |
+| Clay | t = 0 to 17, banked: 1.9 m of rise in the middle of the straights, 3.8 m in the turns |
+| Change of banking | One smooth curve, level at both ends, from 20 m inside each turn's end to 35 m down the straight, measured at t = 8.5 (Lead's ruling, 2026-12-26). The first model had a kink where turn meets straight that threw the car into the air |
 | Inside berm | A 0.22 m hump at t = -0.9 |
 | Loose ridge | 0.17 m, at about t = 14.7 |
 | Wall face | t = 17.3, top 0.95 m above the clay's outer edge, catch fence above it. Nothing gets past it |
