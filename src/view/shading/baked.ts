@@ -35,7 +35,12 @@ export function createBakedMaterial(map: Texture, share: number, cheer?: { value
         #ifdef CHEER
           paint = mix(vec3(dot(paint, vec3(0.30, 0.59, 0.11))), paint, 0.68) * 0.85;
         #endif
-        vec3 colour = paint * (bakedLight(vLight) * uShare + vec3(0.022, 0.019, 0.018));
+        vec3 light = bakedLight(vLight) * uShare + vec3(0.022, 0.019, 0.018);
+        #ifdef CHEER
+          // A little fill for people with their backs to the lamps, so faces and clothes still show. The well lit ones get none.
+          light += vLight * max(1.0 - 2.0 * vLight, 0.0) * vec3(1.75, 1.45, 1.15);
+        #endif
+        vec3 colour = paint * light;
         gl_FragColor = vec4(addHaze(colour, vDistance), 1.0);
         ${FINISH}
       }`,

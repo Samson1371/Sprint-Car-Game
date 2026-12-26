@@ -10,6 +10,8 @@ import { createSkyMaterial } from './surfaces'
 
 /** The car stands right under a pole. At full strength its paint and rubber wash out, the way a photo of it would. */
 const HELD_BACK = 0.55
+/** Metres the strongest light stands to the side of its pole. Dead on, a sharp sliver of light lands on the front left tire and looks like paint. */
+const KEY_SHIFT = new Vector3(0, 0, 1.1)
 
 /** The three nearest poles as real lights on the car. The baked track doesn't see these. */
 export class CarLight {
@@ -35,6 +37,7 @@ export class CarLight {
       return light
     })
     this.key = lights[0]!
+    this.key.position.add(KEY_SHIFT)
     this.key.castShadow = true
     this.key.shadow.mapSize.setScalar(quality === 'high' ? 2048 : 1024)
     Object.assign(this.key.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 6, far: 18 })

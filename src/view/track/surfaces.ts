@@ -149,9 +149,9 @@ export function createFenceMaterial(map: Texture): ShaderMaterial {
       ${HAZE}
       void main() {
         // Double weight up close, where a thin wire would break up between pixels.
-        float wire = mix(min(texture2D(uMap, vUv).a * 1.5, 1.0), 0.42, smoothstep(14.0, 42.0, vDistance));
-        // Far off the wires run together into a pale, lamp-lit veil.
-        vec3 steel = mix(vec3(0.20, 0.187, 0.168), vec3(0.40, 0.375, 0.335), smoothstep(14.0, 42.0, vDistance));
+        float wire = mix(min(texture2D(uMap, vUv).a * 1.5, 1.0), 0.27, smoothstep(14.0, 42.0, vDistance));
+        // Far off the wires run together into a thin veil, with the clay showing through.
+        vec3 steel = mix(vec3(0.20, 0.187, 0.168), vec3(0.15, 0.14, 0.125), smoothstep(14.0, 42.0, vDistance));
         gl_FragColor = vec4(addHaze(steel, vDistance), wire * 0.62);
         ${FINISH}
       }`,
