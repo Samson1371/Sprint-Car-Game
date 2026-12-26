@@ -14,7 +14,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
 | #6 Early check of the engine and wall sounds, 32ebd09 | Reviewer | Dec 26, 12:42 PM | done, 3dac341: wall hit too loud with the gas off, and the backfire recording is swapped. Both on #2 |
 | #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | done, c630070. Rights fine, nothing blocks the Artist. One blocker for the Developer: F8 pressed while High loads times part of the lap on Low. N1, N2, N4, N5 to the Artist on #2 |
-| #8 Early review of the physics, the wall and the Artist's fixes, 0c0a0a7 | Reviewer | Dec 26, 2:40 PM | sent. Reading only |
+| #8 Early review of the physics, the wall and the Artist's fixes, 0c0a0a7 | Reviewer | Dec 26, 2:40 PM | done, 6716de1: no blocker. The Developer must commit tests for AC-1.2, 1.19 and 1.20 before the CHECK, and fix a light touch that hides a harder hit |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
@@ -43,6 +43,7 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 - Does the crowd or far-off racing ever sound like the same bit again, and is there any music in it or in the engine? No seat can hear.
 - The engine comes from a supercharged V8, not a 410. The Reviewer found no whine in the parts used.
 - The gloves are now in each suit's color instead of black, so the hands can be seen. Black again if the owner wants it.
+- After a long trip over the grass, that lap doesn't count, even if R puts the car back.
 - The pops on a lift are measured, not heard: are they too loud, too soft or right?
 
 ## Known limits carried from stage 0
@@ -64,3 +65,6 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 - The plain text start-up page is one small line: say which key reloads, and give it something to click (Verifier, attempt 3).
 - Grip areas that can be told apart by eye while driving, and the rest of `specs/stage-1.md` that the owner's job message left out.
 - Pause the drive if the graphics are lost: today the car and engine sound carry on behind the card (N3, early review of a876ff0).
+- Clods in the hardest spins at about 18 mph vanish before they land (N2, early review of 0c0a0a7).
+- Red car: wider ribs on the glove, which look a little like finger bones (N3, same review).
+- Split `src/core/car/car.ts`, 373 lines (N4, same review).
