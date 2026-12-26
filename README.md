@@ -8,14 +8,33 @@ You need an up-to-date Chrome, Edge or Firefox with graphics acceleration on. Th
 
 ## What's in it now
 
-Stage 0 is a look test. You can see the car, the track and the menus, but you can't drive yet.
+Stage 1 is the first drive: you, a winged 410 sprint car and an empty dirt track at night. There are no other cars yet.
 
+- **Drive:** slide the car around Red Hollow Speedway and beat your best lap. The dirt is tacky at the bottom, slicker in
+  the middle and loose by the wall. Lift to step the back out, then steer with the gas.
 - **Garage:** spin the car, zoom in, and switch between three paint schemes.
 - **Track:** a dirt oval at night, seen from the grandstand, low in the turn, and from inside the helmet.
-- **Settings:** Low or High quality, and volume. Both are kept for next time. Start on Low if your computer has basic
-  graphics.
+- **Settings:** Low or High quality, volume, and steering help from 0 to 100%. All are kept for next time. Start on Low if
+  your computer has basic graphics. Turn the steering help down when you want to catch every slide yourself.
 
 ## Controls
+
+Driving:
+
+| To | Keyboard | Controller |
+|---|---|---|
+| Steer | Left and Right, or A and D | Left stick |
+| Gas | Up or W | Right trigger |
+| Brake | Down, S or Space | Left trigger |
+| Change camera, chase or helmet | C | Y |
+| Put the car back on the track | R | X |
+| Pause | Esc | Start |
+| Open the tuning panel | F2 | |
+| Run the 60-second test lap and get a report | F8 | |
+
+There are no gears, so there is no reverse. If you stop nose-first against the wall, press R.
+
+Menus and garage:
 
 | To | Mouse | Keyboard | Controller |
 |---|---|---|---|
@@ -41,13 +60,15 @@ runs those checks and then publishes the game.
 
 ## How it's put together
 
-TypeScript, [three.js](https://threejs.org) and Vite. The game calls no outside service while it runs.
+TypeScript, [three.js](https://threejs.org), [Rapier](https://rapier.rs) physics and Vite. The game calls no outside service while it runs.
 
-- `src/app/`: start-up, input and saved settings
+- `src/app/`: start-up, input, saved settings, the tuning panel and the test lap
 - `src/view/`: everything you see and hear
 - `src/shared/view.ts`: the one agreement between the two
-- `src/core/`: where the driving will go
+- `src/core/`: the driving: tires, wings, engine, track surface, walls and laps, at 120 steps a second
+- `config/`: the numbers behind the car, the track and the steering help
 - `tools/blender/`: Python scripts that build the car, garage and track in Blender
+- `tools/audio/`: scripts that cut the game's sounds from free recordings
 - `docs/ASSETS.md`: where every asset came from, with its license
 - `mandates/`, `skills/`, `specs/`: how the AI seats work, and what each stage has to deliver
 
