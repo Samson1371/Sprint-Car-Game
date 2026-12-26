@@ -1,7 +1,8 @@
 // AC-0.3 on the failure cards (Lead's ruling on task #12: a failure card is a screen). HEAVY: needs the machine.
 // node 17-card-buttons.mjs --clone=<dir> [--out=<dir>]
 // On every card, Reload must work with the mouse, Enter, Space, Tab and the pretend controller, each in its own row so
-// that one good key cannot hide a dead one. While a card is up, no press may reach the menu hidden behind it.
+// that one good key cannot hide a dead one. Enter or controller A held through the reload must reload once only, and the next
+// fresh press must work (Lead, task #12). While a card is up, no press may reach the menu hidden behind it.
 import { PAD, args, openPage, ready, report, show, sleep, state, withGame } from './lib.mjs'
 
 const options = args()
@@ -74,6 +75,62 @@ async function card(name, browser, url, setup, lost = false) {
   }
 }
 
+/** After a reload the pretend controller starts again, so this presses A from the first moment if it was held before. */
+const HELD = `(() => {
+  try { if (sessionStorage.getItem('verifier-held') !== '1') return } catch { return }
+  window.__pad.button(0, 1)
+  window.__pad.plug(true)
+  addEventListener('load', () => window.__pad.plug(true))
+})()`
+const holdA = (page, on) => page.evaluate(on => {
+  sessionStorage.setItem('verifier-held', on ? '1' : '0')
+  window.__pad.button(0, on ? 1 : 0)
+}, on)
+
+/** Holds Enter or A down through the reload. The card's cause stays, so the card is back while the button is still down. */
+async function held(name, browser, url, setup) {
+  for (const device of ['Enter', 'controller A']) {
+    const { page, close } = await openPage(browser, url, { init: [PAD, HELD], probe: false, ...setup })
+    let holding = true
+    let repeats
+    try {
+      const shown = await cardShown(page)
+      if (device !== 'Enter') await plug(page)
+      const seen = reloads(page)
+      if (device === 'Enter') {
+        await page.keyboard.down('Enter')
+        // Windows repeats a held key after half a second, about 30 times a second, also into the reloaded page.
+        repeats = (async () => {
+          await sleep(500)
+          while (holding) { await page.keyboard.down('Enter').catch(() => {}); await sleep(33) }
+        })()
+      } else await holdA(page, true).catch(() => {})
+      for (let i = 0; i < 50 && !seen.loads; i++) await sleep(100)
+      const back = seen.loads > 0 && await cardShown(page)
+      await sleep(3000) // still held, with the card up again
+      holding = false
+      await repeats
+      if (device === 'Enter') await page.keyboard.up('Enter')
+      else await holdA(page, false).catch(() => sleep(1000).then(() => holdA(page, false))) // it may be reloading right now
+      await sleep(700)
+      const loads = seen.loads
+      result.check('AC-0.3', `${name}: ${device} held down reloads once only`, shown && back && loads === 1,
+        `${loads} reloads${shown ? '' : ', no card at first'}${back || !loads ? '' : ', no card after'}`)
+
+      const ready = await cardShown(page)
+      const before = seen.loads
+      await press(page, device === 'Enter' ? 'Enter' : 'pad 0')
+      await sleep(600)
+      result.check('AC-0.3', `${name}: after holding ${device}, the next fresh press reloads`, loads > 0 && ready && seen.loads === before + 1,
+        loads ? `${seen.loads - before} reloads` : 'the held press never reloaded')
+    } finally {
+      holding = false
+      await repeats
+      await close()
+    }
+  }
+}
+
 /** With the lost-graphics card up, no press may reach the menu behind it. Accept comes last because it may reload. */
 async function hiddenMenu(browser, url) {
   const places = [{ name: 'menu', screen: 'menu' }, { name: 'garage', screen: 'garage' }, { name: 'turn', screen: 'track', camera: 'turn' }, { name: 'settings', screen: 'settings' }]
@@ -136,8 +193,12 @@ async function hiddenMenu(browser, url) {
 const noFiles = { wait: false, prepare: ctx => ctx.route(address => /\/(track|car-low)\.glb$/.test(address.pathname), route => route.abort('connectionfailed')) }
 await withGame(options, async ({ url, browser }) => {
   await card('failed download', browser, url, noFiles)
+  await held('failed download', browser, url, noFiles)
   await card('lost graphics', browser, url, {}, true)
   await hiddenMenu(browser, url)
 })
-await withGame(options, async ({ url, browser }) => card('no graphics', browser, url, { wait: false }), ['--disable-3d-apis'])
+await withGame(options, async ({ url, browser }) => {
+  await card('no graphics', browser, url, { wait: false })
+  await held('no graphics', browser, url, { wait: false })
+}, ['--disable-3d-apis'])
 result.save()

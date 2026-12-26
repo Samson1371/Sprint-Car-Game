@@ -14,7 +14,8 @@ const read = () => {
 }
 const state = { screen: 'menu', camera: 'grandstand', scheme: 0, settings: read(), buildId: 'abcdef1' }
 
-/** A card with a Reload button for every device. On purpose: mouse only, or with Space, Tab or the controller dead. */
+/** A card with a Reload button for every device. On purpose: mouse only, or with Space, Tab or the controller dead,
+ * a held button reloading over and over, or every button dead after one reload. */
 let shown = null
 const showCard = text => {
   const button = Object.assign(document.createElement('button'), { textContent: 'Reload', onclick: () => location.reload() })
@@ -23,12 +24,14 @@ const showCard = text => {
   document.body.append(shown)
   if (broken.has('mouseonly')) { button.tabIndex = -1; return }
   button.focus()
+  const dead = broken.has('once') && performance.getEntriesByType('navigation')[0].type === 'reload'
   button.onkeydown = event => {
+    if (event.code === 'Enter' && (dead || event.repeat && !broken.has('repeat'))) event.preventDefault()
     if (event.code === 'Tab') { event.preventDefault(); if (broken.has('notab')) { button.tabIndex = -1; button.blur() } }
   }
   button.onkeyup = event => { if (event.code === 'Space' && broken.has('nospace')) event.preventDefault() }
-  if (broken.has('nopad')) return
-  let held = true
+  if (broken.has('nopad') || dead) return
+  let held = !broken.has('repeat')
   const poll = () => {
     if (!shown) return
     const down = Boolean(navigator.getGamepads().find(Boolean)?.buttons[0].pressed)
