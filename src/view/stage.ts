@@ -57,6 +57,7 @@ export class Stage {
   /** Draws both places once out of sight, so the graphics card builds every shader before the player can ask for it. */
   warmUp(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>): void {
     this.setScheme(state.scheme)
+    this.track.measureCover(picture.renderer, this.car)
     for (const place of ['garage', 'track'] as const) {
       this.moveCar(picture.renderer, place)
       this.aimAt(camera, place === 'garage' ? 'garage' : 'turn')
@@ -80,6 +81,7 @@ export class Stage {
       return
     }
     this.moveCar(picture.renderer, 'track')
+    this.track.lookOutOf(null)
     this.track.update(dt)
     this.aimAt(camera, state.screen === 'track' ? state.camera : state.screen === 'settings' ? 'settings' : 'menu')
     picture.draw(this.track.scene, camera)
@@ -100,12 +102,14 @@ export class Stage {
     } else if (step > 0) this.track.drive(picture.renderer, this.car, race.car, step)
     this.track.update(step)
     this.raceCamera.update(camera, state.raceCamera, race.car, step)
+    this.track.lookOutOf(state.raceCamera === 'helmet' ? this.car : null)
     picture.draw(this.track.scene, camera)
   }
 
   /** The graphics card came back empty. Pictures and shapes return by themselves, but anything drawn once has to be drawn again. */
   redraw(renderer: WebGLRenderer): void {
     this.track.redraw(renderer)
+    this.track.measureCover(renderer, this.car)
     this.garage.redraw()
     this.place = null
   }

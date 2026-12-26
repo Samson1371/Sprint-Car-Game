@@ -6,7 +6,9 @@ import { type GroundHeight, keepInside } from '../track/course'
 /** Speed at which the picture is as wide as it gets, in metres a second. */
 const FAST = 45
 const CHASE = { back: 5.3, height: 1.72, lookUp: 0.92, lookAhead: 1.6, fov: 54, fovFast: 68, follow: 4.5, fastestTurn: 2.6, lowest: 0.75, mostOut: 16.4, bank: 0.35 }
-const HELMET = { from: new Vector3(0, 1.225, -0.475), to: new Vector3(0, 1.02, 3), fov: 76, fovFast: 82, turnHead: 0.5, mostTurn: 0.42 }
+/** The driver's eye, in the car's own axes. */
+export const DRIVER_EYE: Readonly<Vector3> = new Vector3(0, 1.225, -0.475)
+const HELMET = { from: DRIVER_EYE, to: new Vector3(0, 1.02, 3), fov: 76, fovFast: 82, turnHead: 0.5, mostTurn: 0.42 }
 const MOST_STEP = 1 / 60
 
 const smoothstep = (from: number, to: number, x: number): number => {

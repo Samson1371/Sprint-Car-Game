@@ -3,6 +3,8 @@ import type { CarFrame } from '../../shared/race'
 import type { Quality } from '../../shared/view'
 import type { CarModel } from '../car/carModel'
 import { Dirt } from '../race/dirt'
+import { LampCover } from '../race/lampCover'
+import { DRIVER_EYE } from '../race/raceCamera'
 import { loadModel, loadTexture, meshNamed } from '../render/assets'
 import { loadTogether, release } from '../render/release'
 import { CarLight, trackReflections } from './carLight'
@@ -33,6 +35,7 @@ export class TrackScene {
   private reflections: Record<'mark' | 'drive', WebGLRenderTarget<Texture>>
   private readonly roost: Roost
   private readonly dirt: Dirt
+  private readonly cover = new LampCover()
   private readonly middle = new Vector3()
 
   private constructor(
@@ -87,7 +90,7 @@ export class TrackScene {
     const airLight = { key: this.light.directions[0]!, strength: this.light.air }
     this.roost = new Roost(this.spot, travel, airLight, quality)
     this.dirt = new Dirt(airLight, quality)
-    this.scene.add(track, sky, trees, createGlare(this.poles, quality), this.light.group, this.roost.group, this.dirt.group, this.spot)
+    this.scene.add(track, sky, trees, createGlare(this.poles, quality, this.cover.uniforms), this.light.group, this.roost.group, this.dirt.group, this.spot)
   }
 
   static async load(renderer: WebGLRenderer, quality: Quality, shared: { detail: Texture }): Promise<TrackScene> {
@@ -142,6 +145,16 @@ export class TrackScene {
     this.dirt.update(frame, dt)
   }
 
+  /** What the car hides from its driver. Once for each car, and again after the graphics card has been lost. */
+  measureCover(renderer: WebGLRenderer, car: CarModel): void {
+    this.cover.draw(renderer, car.root, DRIVER_EYE)
+  }
+
+  /** Call for every picture: the car the driver looks out of, or null when the camera is outside it. */
+  lookOutOf(car: CarModel | null): void {
+    this.cover.from(car?.root ?? null)
+  }
+
   /** After the graphics card has been lost. The car's shadows are drawn when it is put back on its mark. */
   redraw(renderer: WebGLRenderer): void {
     this.reflections = this.reflect(renderer)
@@ -168,6 +181,7 @@ export class TrackScene {
     release(this.scene)
     this.shadow.dispose()
     this.light.dispose()
+    this.cover.dispose()
     for (const target of Object.values(this.reflections)) target.dispose()
     const { detail: _shared, ...own } = this.textures
     for (const texture of Object.values(own)) texture.dispose()
