@@ -75,3 +75,7 @@ Not a GO. The owner's words:
 > Braces and steeper
 
 No angle was given. The Artist takes it from real side-on photos unless the owner sends a number.
+
+- Lead asked how steep and how tall: 22 degrees at 2.40 m, 20 degrees at 2.30 m, or keep 2.10 m with braces only. Owner:
+
+> 22° at 2.40 m

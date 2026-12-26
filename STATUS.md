@@ -10,10 +10,11 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | BUILD stage 0 | Artist | Dec 25 | READY at 4f8fdcf |
 | CHECK attempt 1, commit 4f8fdcf | Verifier | Dec 25 | VERIFY PASS (a3ae36f) |
 | CHECK attempt 1, commit 4f8fdcf | Reviewer | Dec 25 | REVIEW CHANGES (4373b7b): R1 floating bars, R2 striped rubber, R3 High download retry |
-| FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | R1 at 9a56f7d, R2 at 21cddff, R3 under way; READY due Sat Dec 26, 10:00 PM Central |
+| FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | R1 at 9a56f7d, R2 at 21cddff, R3 at 6150e3d, license files at a9d1baf; polish under way; READY due Sat Dec 26, 10:00 PM Central |
 | FIX attempt 1: load-failure fallback in main.ts (N2) | Developer | Dec 25 | READY at d33942f, 69 tests passed; real failed load not checked yet |
-| FIX attempt 1, part 2: top wing, braces and steeper | Artist | not sent | waits for the owner's answer on height (84619B2B): 22 degrees at 2.40 m, 20 at 2.30 m, or keep 2.10 m |
-| Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper |
+| FIX attempt 1, part 2: top wing, 22 degrees at 2.40 m, braces (AC-0.25) | Artist | Dec 25 | open; same READY as part 1 |
+| Update the wing height and pivot in the check scripts | Verifier | Dec 25 | open |
+| Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
 | FIX car, owner's six notes | Artist | Dec 25 | in 4f8fdcf, under check |
 | FIX realism, owner's second notes | Artist | Dec 25 | in 4f8fdcf, under check |
 | FIX tires, owner's tire notes | Artist | Dec 25 | in 4f8fdcf, under check |
@@ -37,10 +38,10 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 ## To tell the owner at READY TO PLAY
 
 - Any car sizes that conflicted, and the closest fit used.
-- The top wing angle the Artist used, and where it came from.
+- Top wing: 22 degrees at 2.40 m, the owner's choice. The options came from five photos read by eye, about 3 degrees either way.
 - Privacy: the first two commits on GitHub carry the owner's personal email as author, and several files show the Windows
   user name in folder paths. Changing the old commits means rewriting public history: the owner decides.
-- The Artist's guesses to correct: top wing angle 10 degrees, nose wing angle 13, oil tank on the right beside the engine,
+- The Artist's guesses to correct: nose wing angle 13, oil tank on the right beside the engine,
   frame and hood shape, wheel offsets.
 
 ## Known limits to tell the owner

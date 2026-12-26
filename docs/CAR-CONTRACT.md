@@ -27,7 +27,8 @@ file and Part A disagree, Part A wins. Updated 2026-12-25.
 |---|---|
 | Wheelbase | 2.20 m (front hubs z = +1.10, rear hubs z = -1.10) |
 | Overall width at rear tires | 1.98 m |
-| Height to top of wing | 2.10 m, the highest point of `wing_top` with side boards included (Part A gives no height) |
+| Height to top of wing | 2.40 m, the highest point of `wing_top` with side boards included (Part A gives no height; the owner chose 2.40 m on 2026-12-25) |
+| Top wing angle | 22 degrees to the ground, front edge low, back edge high (owner, 2026-12-25) |
 | Front tires, 85/8.0-15 | radius 0.344 m, width 0.20 m |
 | Left rear tire, 94/15-15 | radius 0.38 m, width 0.38 m |
 | Right rear tire, 105/16.0-15 | radius 0.42 m, width 0.41 m |
@@ -54,7 +55,7 @@ pivots are the hub positions above.
 | `frame` | 0, 0, 0 |
 | `hood` | 0, 0.52, 1.36 |
 | `panel_left` / `panel_right` | +0.325 / -0.325, 0.66, 0.14 |
-| `wing_top` | 0, 1.511, -0.47 |
+| `wing_top` | 0, 1.630, -0.45 |
 | `wing_front` | 0, 0.66, 1.255 |
 | `bumper_front` | 0, 0.36, 1.36 |
 | `bumper_rear` | 0, 0.52, -1.32 |
