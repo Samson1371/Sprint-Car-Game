@@ -12,14 +12,14 @@ sw_ax = V((0, .40, -1)).normalized()
 st = kit.part('steering_wheel', SW_C)
 sx, sy = V((1, 0, 0)), sw_ax.cross(V((1, 0, 0)))
 ring = [SW_C + sw_ax * .035 + (sx * math.cos(a) + sy * math.sin(a)) * .165 for a in [2 * math.pi * i / 32 for i in range(32)]]
-st.tube(ring, .0122, 'seat', closed=True, sides=8 if LOW else 12)
+st.tube(ring, .0122, 'seat', closed=True, sides=12)
 for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6):
     d = sx * math.cos(a) + sy * math.sin(a)
     # flat spokes: two thin rails side by side
     flat = d.cross(sw_ax) * .0085
     for q in (flat, -flat):
         st.tube([SW_C + q + d * .03, SW_C + q * .9 + d * .10 + sw_ax * .012, SW_C + q * .8 + d * .160 + sw_ax * .034], .0072, 'alu', bend=.05)
-st.lathe([(.052, -.004), (.052, .010), (.044, .030), (.018, .036), (0, .036)], SW_C, sw_ax, 'seat', segs=10 if LOW else 24)
+st.lathe([(.052, -.004), (.052, .010), (.044, .030), (.018, .036), (0, .036)], SW_C, sw_ax, 'seat', segs=24)
 # quick-release: the collar the driver pulls to take the wheel off
 st.lathe([(.010, -.053), (.030, -.050), (.030, -.036), (.024, -.032), (.024, -.004)], SW_C, sw_ax, 'anod_red', segs=10 if LOW else 20)
 for s in (1, -1):    # wing slider buttons, by the thumbs
@@ -58,17 +58,26 @@ for s in (1, -1):
     d.limb([(s * .150, .945, -.700), (s * .222, .915, -.655), (s * .268, .835, -.560), (s * .278, .800, -.465)],
            [.070, .073, .060, .054], 'suit', 12, folds=.05)
     d.limb([(s * .282, .808, -.500), (s * .270, .822, -.420), (s * .222, .880, -.300), (s * .182, .918, -.232)],
-           [.053, .054, .047, .041], 'suit', 12, folds=.06)
-    d.limb([(s * .190, .911, -.244), (s * .174, .926, -.218)], [.044, .043], 'suit2', 12)
+           [.053, .054, .047, .041], 'suit', 12, folds=.06, close_up=True)
+    d.limb([(s * .190, .911, -.244), (s * .174, .926, -.218)], [.044, .043], 'suit2', 12, close_up=True)
     d.limb([(s * .238, .905, -.640), (s * .254, .875, -.605)], [.0785, .0755], 'suit2', 12)
-    # glove wrapped on the rim: back of the hand, four fingers over the top, thumb inside
-    d.limb([(s * .176, .924, -.222), (s * .166, .945, -.188), (s * .160, .955, -.165)], [.040, .045, .036], 'glove', 10)
+    # glove wrapped on the rim: dark back of the hand, four fingers over the top and a thumb inside in the suit's colour,
+    # so they stand out against the dark rim, and a pad on each knuckle
+    d.limb([(s * .176, .924, -.222), (s * .166, .945, -.188), (s * .160, .955, -.165)], [.040, .045, .036], 'glove', 10, close_up=True)
+    along = V((-s * .24, .46, .85)).normalized()
+    out = V((-s * .43, .72, -.52)).normalized()                       # from the hand toward the driver's eyes
+    side = along.cross(out)
     for k in range(4):
-        y = .905 + k * .021
+        y = .900 + k * .0235
         d.limb([(s * (.176 - k * .003), y + .018, -.172), (s * (.170 - k * .003), y + .014, -.128), (s * (.150 - k * .003), y + .002, -.120),
                 (s * (.138 - k * .003), y - .002, -.146)],
-               [.0125, .0125, .0118, .010], 'glove', 7)
-    d.limb([(s * .155, .930, -.200), (s * .132, .945, -.182), (s * .124, .962, -.160)], [.017, .015, .011], 'glove', 7)
+               [.0108, .0106, .0100, .0085], 'suit', 8, close_up=True)
+        # a padded rib on the back of the hand, one for each finger
+        turn = math.radians(-54 + 36 * k)
+        lift = out * math.cos(turn) + side * math.sin(turn)
+        d.limb([V((s * .172, .934, -.206)) + lift * .0415, V((s * .166, .945, -.188)) + lift * .0445, V((s * .161, .954, -.168)) + lift * .0375],
+               [.0045, .0070, .0050], 'suit', 7, close_up=True)
+    d.limb([(s * .155, .930, -.200), (s * .132, .945, -.182), (s * .124, .962, -.160)], [.017, .015, .011], 'suit', 8, close_up=True)
     d.limb([(s * .10, .44, -.60), (s * .135, .52, -.40), (s * .13, .57, -.22), (s * .11, .44, .0), (s * .10, .31, .08)],
            [.088, .080, .062, .050, .042], 'suit', 10, folds=.05)
     d.box((s * .10, .30, .095), (.075, .15, .05), 'shoe', bevel=.015)

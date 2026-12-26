@@ -91,7 +91,7 @@ def board(part, s, x, front, rear, top, bot, clip, rects, nz, ny, dents):
 
 
 for s in (1, -1):
-    board(wt, s, .764, .915, -.915, .24, -.52, .20, ('sb_l', 'sb_li') if s > 0 else ('sb_r', 'sb_ri'), 14 if LOW else 34,
+    board(wt, s, .764, .915, -.915, .24, -.52, .20, ('sb_l' if s > 0 else 'sb_r', 'sb_in'), 14 if LOW else 34,
           4 if LOW else 14, DENTS)
     # four braces a side above the wing, from the top skin out to just under the board's top edge
     for z, foot_z in ((.825, .690), (.366, .366), (-.275, -.275), (-.825, -.680)):

@@ -21,7 +21,7 @@ def dash_pt(u, v):        # its top corners are cut round to sit inside the hood
 f.sheet(dash_pt, 6 if LOW else 14, 2, .004, 'black', 'black',
         back_uv=lambda u, v: kit.rect_uv('gauges', .5 - dash_pt(u, v)[0] / .524, 1 - (dash_pt(u, v)[1] - .80) / .165))
 for x in (.126, -.026, -.157):
-    f.lathe([(.040, 0), (.040, .022), (.034, .026), (.033, .018)], (x, .885, .042), (0, 0, -1), 'chrome', segs=10 if LOW else 24)
+    f.lathe([(.040, 0), (.040, .022), (.034, .026), (.033, .018)], (x, .885, .042), (0, 0, -1), 'chrome', segs=24)
 # dash switches under the gauges, brake balance knob, and the gear lever by the driver's left knee
 for k, x in enumerate((-.09, -.055, .055, .09)):
     f.lathe([(.008, 0), (.008, .004), (0, .005)], (x, .826, .036), (0, 0, -1), 'chrome', segs=8)

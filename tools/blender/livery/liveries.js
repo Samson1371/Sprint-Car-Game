@@ -38,12 +38,15 @@ function draw(canvas, atlas, S, seed) {
   g.fillStyle = S.base
   g.fillRect(0, 0, canvas.width, canvas.height)
 
+  // Seen from close by, so they get more of the sheet than the size they are drawn at.
+  const DRAWN = { sb_in: [456, 190], gauges: [250, 120] }
   function inRect(name, fn) {
-    const [x, y, w, h] = R[name]
+    const [x, y, w, h] = R[name], [dw, dh] = DRAWN[name] ?? [w, h]
     g.save()
     g.beginPath(); g.rect(x - 2, y - 2, w + 4, h + 4); g.clip()
     g.translate(x, y)
-    fn(w, h)
+    g.scale(w / dw, h / dh)
+    fn(dw, dh)
     g.restore()
   }
   function poly(pts, fill) {
@@ -131,7 +134,7 @@ function draw(canvas, atlas, S, seed) {
       text(S.small[2], at(0.42), h * 0.91, w * 0.28, h * 0.06, { font: 'Barlow Condensed', weight: 700, fill: '#ffffff', stroke: S.dark, line: 6 })
     })
   }
-  for (const r of ['sb_li', 'sb_ri']) inRect(r, (w, h) => { g.fillStyle = S.style === 'swoop' ? '#d8d7d0' : S.base; g.fillRect(-2, -2, w + 4, h + 4); text(S.main.join(' '), w / 2, h * 0.68, w * 0.72, h * 0.20, { font: S.mainFont, fill: S.style === 'swoop' ? S.second : S.second, weight: S.mainFont === 'Passion One' ? 900 : 400 }) })
+  inRect('sb_in', (w, h) => { g.fillStyle = S.style === 'swoop' ? '#d8d7d0' : S.base; g.fillRect(-2, -2, w + 4, h + 4); text(S.main.join(' '), w / 2, h * 0.68, w * 0.72, h * 0.20, { font: S.mainFont, fill: S.second, weight: S.mainFont === 'Passion One' ? 900 : 400 }) })
 
   inRect('hood', (w, h) => {
     g.save(); g.rotate(Math.PI / 2); g.translate(0, -w); field(h, w, 1, 1.05); g.restore()
@@ -224,7 +227,7 @@ function draw(canvas, atlas, S, seed) {
   rivets('foil_top', [...frameRows(0.02, 0.10), [0.02, 0.36, 0.98, 0.36], [0.02, 0.68, 0.98, 0.68], [0.34, 0.10, 0.34, 0.98], [0.66, 0.10, 0.66, 0.98]])
   rivets('foil_under', [...frameRows(0.04, 0.06), [0.5, 0.06, 0.5, 0.94]])
   for (const r of ['sb_l', 'sb_r']) rivets(r, [...frameRows(0.014, 0.034), [0.014, 0.33, 0.986, 0.33]])
-  for (const r of ['sb_li', 'sb_ri']) rivets(r, [...frameRows(0.02, 0.05), [0.02, 0.33, 0.98, 0.33]])
+  rivets('sb_in', [...frameRows(0.02, 0.05), [0.02, 0.33, 0.98, 0.33]])
   rivets('fw_top', [...frameRows(0.03, 0.10), [0.5, 0.10, 0.5, 0.95]])
   for (const r of ['fsb_l', 'fsb_r']) rivets(r, frameRows(0.035, 0.07))
   for (const r of ['panel_l', 'panel_r']) rivets(r, [[0.02, 0.92, 0.98, 0.92]])
