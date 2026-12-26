@@ -139,7 +139,7 @@ export const carConfig = {
     top: 1.0,
     /** Rounded edges slide along a wall instead of catching. */
     rounding: 0.02,
-    friction: 0.22,
+    friction: 0.3,
     bounce: 0.12,
   },
 } as const

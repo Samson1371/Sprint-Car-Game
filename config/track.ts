@@ -9,13 +9,11 @@ export const trackConfig = {
   insideRadius: 26,
   /** Metres out from the inside edge where a lap is measured. */
   lapLine: 8.5,
-  /** Rows of corner points along each straight and each turn of the model. */
-  straightStations: 16,
+  /** Rows of corner points along each straight and each turn of the model. After a change, run npm run track-data. */
+  straightStations: 34,
   turnStations: 44,
   /** Metres out from the inside edge to the outer edge of the clay. */
   clayWidth: 17,
-  /** 0 follows the flat faces of the model, 1 a smooth curve through their corners. More would leave the clay you see by over 3 cm. */
-  rounding: 0.5,
   /** Metres to each side that decide which way the ground faces. About half a tire's width. */
   normalReach: 0.2,
   /** Metres out from the inside edge where one kind of dirt gives way to the next, and how wide the change is. */
@@ -33,7 +31,7 @@ export const trackConfig = {
   dirt: {
     tacky: { grip: 1.38, slip: 0.9, drag: 0.012 },
     slick: { grip: 1.16, slip: 1, drag: 0.012 },
-    loose: { grip: 1.2, slip: 1.45, drag: 0.05 },
+    loose: { grip: 1.12, slip: 1.45, drag: 0.05 },
     infield: { grip: 0.75, slip: 1.3, drag: 0.07 },
   },
   /** Small bumps and patches that differ by seed. Bumps are in metres; patches are a share of grip. */
@@ -41,11 +39,16 @@ export const trackConfig = {
   wall: {
     /** Metres out from the inside edge to the face of the wall. */
     out: 17.3,
-    /** Straight pieces that make up each turn of the wall. */
+    /** Straight pieces that make up each straight and each turn of the wall. */
+    straightPieces: 14,
     turnPieces: 60,
     thickness: 2,
-    /** Tall enough that nothing gets over it. */
-    top: 14,
+    /** Metres above and below the place the car touches. Tall enough that nothing gets over it. */
+    halfHeight: 4,
+    /** Metres above the clay where the face stands exactly at `out`: the middle of a tire. */
+    touchHeight: 0.42,
+    /** The slope of the banking is taken between these two places, metres in from the face. */
+    leanOver: [0.2, 1.8],
   },
   infield: {
     markerTires: { count: 9, firstDegrees: 18, stepDegrees: 18, out: -1.7, width: 1.56, thickness: 0.52 },

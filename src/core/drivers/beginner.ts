@@ -7,7 +7,7 @@ import { createRandom } from '../random'
 import { STEP } from '../step'
 import { locate, placeAt, type TrackSpot, wrapAngle } from '../track/shape'
 
-const { reaction, lookAhead, foresight, aim, steadyHand, comfortable, scared, nearWall, lostBelow, patience } = beginnerConfig
+const { reaction, lookAhead, foresight, aim, steadyHand, comfortable, scared, nearWall, lostBelow, lostInside, patience } = beginnerConfig
 
 /** Radians a second. A hit turns the car faster than anyone can follow. */
 const MOST_BENDING = 2
@@ -47,10 +47,10 @@ export class Beginner {
     return this.givesUp(frame)
   }
 
-  /** Going nowhere or pointing the wrong way for a while: press R, as the screen says. */
+  /** Going nowhere, off in the grass or pointing the wrong way for a while: press R, as the screen says. */
   private givesUp({ car }: Readonly<RaceFrame>): boolean {
-    const { heading } = locate(car.position.x, car.position.z, this.spot)
-    const lost = car.speed < lostBelow || Math.abs(wrapAngle(headingOf(car.rotation) - heading)) > Math.PI / 2
+    const { heading, out } = locate(car.position.x, car.position.z, this.spot)
+    const lost = car.speed < lostBelow || out < lostInside || Math.abs(wrapAngle(headingOf(car.rotation) - heading)) > Math.PI / 2
     this.lostFor = lost ? this.lostFor + STEP : 0
     if (this.lostFor < patience) return false
     this.lostFor = 0

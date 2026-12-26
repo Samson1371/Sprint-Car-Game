@@ -37,7 +37,8 @@ export const beginnerConfig = {
   scared: 30,
   /** Metres from the wall that make them brake. */
   nearWall: 3,
-  /** Slower than this, metres a second, or pointing the wrong way, for this many seconds: they press R. */
+  /** Slower than this, metres a second, this far out on the grass, or pointing the wrong way, for so many seconds: they press R. */
   lostBelow: 1,
+  lostInside: -3,
   patience: 2.5,
 } as const

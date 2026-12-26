@@ -1,5 +1,7 @@
 import RAPIER, { type World } from '@dimforge/rapier3d-compat'
 import { trackConfig } from '../../../config/track'
+import { heightAt, heightOnTrack } from './ground'
+import { LAP_LENGTH, placeAt } from './shape'
 
 const { halfStraight, insideRadius, wall, infield } = trackConfig
 /** Bottom of everything solid. Below the lowest ground, so nothing slips under. */
@@ -16,23 +18,40 @@ function box(width: number, length: number, top: number, rounding: number): RAPI
   return RAPIER.ColliderDesc.roundCuboid(width / 2 - rounding, (top - BOTTOM) / 2 - rounding, length / 2 - rounding, rounding)
 }
 
-/** The outside wall: one long slab down each straight and a ring of short ones around each turn. */
+/**
+ * The outside wall, in short pieces. Each one leans in until it stands square to the banking in front of it. A car
+ * that runs up the banking has upward speed, and an upright wall would stop everything but that and throw it into the air.
+ */
 function addWall(world: World): void {
-  const radius = insideRadius + wall.out
-  const slab = (x: number, z: number, heading: number, length: number): void => {
-    // Slabs run a little past each other. Inside a curve the extra length is always behind the next one.
-    const shape = RAPIER.ColliderDesc.cuboid(wall.thickness / 2, (wall.top - BOTTOM) / 2, length / 2 + 0.3)
-    stand(world, shape, x, z, heading, wall.top)
+  const straight = 2 * halfStraight
+  const half = LAP_LENGTH / 2
+  for (const start of [0, half]) {
+    addWallPieces(world, start, straight, wall.straightPieces)
+    addWallPieces(world, start + straight, half - straight, wall.turnPieces)
   }
-  for (const side of [1, -1]) {
-    slab(0, side * (radius + wall.thickness / 2), Math.PI / 2, 2 * halfStraight)
-    const step = Math.PI / wall.turnPieces
-    // Corners sit on the wall's circle, so the middle of each piece is a touch closer in.
-    const middle = radius * Math.cos(step / 2) + wall.thickness / 2
-    for (let i = 0; i < wall.turnPieces; i++) {
-      const angle = (i + 0.5) * step
-      slab(side * (halfStraight + Math.sin(angle) * middle), side * Math.cos(angle) * middle, angle + Math.PI / 2, 2 * radius * Math.sin(step / 2))
-    }
+}
+
+function addWallPieces(world: World, start: number, length: number, count: number): void {
+  for (let i = 0; i < count; i++) {
+    const from = placeAt(start + (i * length) / count, wall.out)
+    const to = placeAt(start + ((i + 1) * length) / count, wall.out)
+    const along = start + ((i + 0.5) * length) / count
+    // The ends sit on the wall's line, so the middle of a piece in a turn is a touch closer in.
+    const x = (from.x + to.x) / 2
+    const z = (from.z + to.z) / 2
+    const { heading } = placeAt(along, wall.out)
+    const inward = { x: Math.cos(heading), z: -Math.sin(heading) }
+    // The slope a car beside the wall stands on, from one of its tires to the other.
+    const [near, far] = wall.leanOver
+    const lean = Math.atan2(heightOnTrack(along, wall.out - near) - heightOnTrack(along, wall.out - far), far - near)
+    // Turned to the heading, then leaned in about its own length.
+    const turn = { sin: Math.sin(heading / 2), cos: Math.cos(heading / 2) }
+    const tip = { sin: Math.sin(-lean / 2), cos: Math.cos(-lean / 2) }
+    const shape = RAPIER.ColliderDesc.cuboid(wall.thickness / 2, wall.halfHeight, Math.hypot(to.x - from.x, to.z - from.z) / 2 + 0.3)
+    const back = wall.thickness / 2
+    shape.setTranslation(x - inward.x * back * Math.cos(lean), heightAt(x, z) + wall.touchHeight + back * Math.sin(lean), z - inward.z * back * Math.cos(lean))
+    shape.setRotation({ x: turn.sin * tip.sin, y: turn.sin * tip.cos, z: turn.cos * tip.sin, w: turn.cos * tip.cos })
+    world.createCollider(shape)
   }
 }
 

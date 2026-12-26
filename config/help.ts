@@ -10,10 +10,11 @@ export const helpConfig = {
   followFull: 7,
   /**
    * A driver who boots the gas and holds the steering over from below this speed, metres a second, may spin the car,
-   * as in a real one. The help lets go of a held slide at this much a second, so a short jab is still forgiven.
+   * as in a real one. The help stays for the first `jab` seconds, so a short one is forgiven, and is gone `letGo` seconds later.
    */
   spinBelow: 10,
-  letGo: 0.5,
+  jab: 0.5,
+  letGo: 0.9,
   /** How far over the steering and the gas have to be, 0 to 1, and the slide that counts as going the other way. */
   heldSteer: 0.6,
   heldGas: 0.6,

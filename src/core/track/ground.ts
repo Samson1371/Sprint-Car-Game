@@ -3,7 +3,7 @@ import type { Vec3 } from '../../shared/race'
 import heights from './heights.json'
 import { locate, stationAt, type TrackSpot } from './shape'
 
-const { straightStations, turnStations, halfStraight, insideRadius, lapLine, rounding, normalReach } = trackConfig
+const { straightStations, turnStations, halfStraight, insideRadius, lapLine, normalReach } = trackConfig
 const { out: COLUMNS, rows: ROWS } = heights
 const STATIONS = ROWS.length - 1
 const LAST_COLUMN = COLUMNS.length - 1
@@ -35,10 +35,9 @@ export function heightOnTrack(along: number, out: number): number {
   const u = station - row
   const here = heightIn(row, column, share)
   const next = heightIn(row + 1, column, share)
-  const straight = here + (next - here) * u
 
   // The model is flat between its corner points, which are metres apart. At 40 m/s each corner would kick the
-  // car like a curb, so most of the way is taken along a curve through the same points.
+  // car like a curb, so the ground follows a curve through the same points. It stays within 2 cm of the clay.
   const before = heightIn(row - 1, column, share)
   const after = heightIn(row + 2, column, share)
   const step = stepAfter(row)
@@ -46,8 +45,7 @@ export function heightOnTrack(along: number, out: number): number {
   const slopeNext = ((after - here) / (step + stepAfter(row + 1))) * step
   const u2 = u * u
   const u3 = u2 * u
-  const curve = (2 * u3 - 3 * u2 + 1) * here + (u3 - 2 * u2 + u) * slopeHere + (3 * u2 - 2 * u3) * next + (u3 - u2) * slopeNext
-  return straight + (curve - straight) * rounding
+  return (2 * u3 - 3 * u2 + 1) * here + (u3 - 2 * u2 + u) * slopeHere + (3 * u2 - 2 * u3) * next + (u3 - u2) * slopeNext
 }
 
 export function heightAt(x: number, z: number): number {
