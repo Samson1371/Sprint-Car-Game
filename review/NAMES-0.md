@@ -114,3 +114,15 @@ Compared at commit 06114af: `liveries.js` as committed in 18e0cc9 and `world.js`
 - The garage menu shows 63J, 84Q and 29H. The main menu shows Red Hollow Speedway.
 
 Not covered: the track model was not committed yet. Any lettering added after 06114af has to be searched.
+
+## Tire sidewall lettering
+
+Asked by the Artist for AC-0.17, before anything was rendered. Searched against tire makers, race parts makers, series and
+teams.
+
+| Name | Closest match | Verdict |
+|---|---|---|
+| CLODHOPPER | No match found. Clodbuster is a remote-control truck by Tamiya. https://teamcpe.com/index.php?path=139&route=product%2Fcategory | **Pass, use** |
+| LOAMSTAR | Spawn Loamstar, a mountain bike tire for kids. https://rascalrides.com/ultimate-guide-kids-bicycle-tires/ | Fail |
+| BOGTROTTER | No tire found, but it is an offensive word for an Irish person. https://www.dictionary.com/browse/bogtrotter | Fail |
+| MARSH HEN | Marsh, a former racing tire brand. https://www.jalopyjournal.com/forum/threads/vintage-marsh-racing-tires.107882/ | Fail |
