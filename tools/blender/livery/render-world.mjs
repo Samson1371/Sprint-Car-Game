@@ -16,7 +16,7 @@ const html = `<style>${css}</style>${Object.keys(fonts).map((n) => `<p style="fo
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage()
 await page.setContent(html)
-await page.addScriptTag({ path: join(here, 'world.js') })
+for (const script of ['trucks.js', 'world.js']) await page.addScriptTag({ path: join(here, script) })
 const atlas = JSON.parse(readFileSync(join(here, '..', 'world-atlas.json'), 'utf8'))
 // CC0 photos (see fetch_photos.py), made small enough to hand to the page.
 const photo = async (name, map, size) => `data:image/png;base64,${(await sharp(join(photoDir, name, `${map}.jpg`)).resize(size, size).png().toBuffer()).toString('base64')}`

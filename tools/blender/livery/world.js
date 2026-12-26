@@ -105,6 +105,7 @@ window.drawWorld = async (atlas, photos) => {
   at('tools', (w, h) => { fill(w, h, '#7d1916'); for (let i = 0; i < 4; i++) { g.fillStyle = '#5a110f'; g.fillRect(8, 6 + i * 31, w - 16, 27); g.fillStyle = '#c9c4b8'; g.fillRect(w * 0.3, 12 + i * 31, w * 0.4, 5) } })
   const sw = atlas.swatches
   Object.values(sw.list).forEach((col, i) => { g.fillStyle = col; g.fillRect(sw.origin[0] + (i % sw.cols) * sw.cell, sw.origin[1] + Math.floor(i / sw.cols) * sw.cell, sw.cell, sw.cell) })
+  window.drawTrucks({ g, at, fill, text, lay, rand })
   return c.toDataURL('image/png')
 }
 window.drawTrees = async () => {

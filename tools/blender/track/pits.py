@@ -11,7 +11,7 @@ from track.base import R_IN, WIDTH, kit, rnd, rx, ry
 from track.ground import scene
 from track.parts import crowd, glow, panel, props, quad
 from track.stands import PX0, PX1, PY, PZ
-from track.infield import truck
+from track.pickup import truck
 
 # --- pits behind the back straight: haulers with their awnings lit
 WARM = []
@@ -32,7 +32,7 @@ for i, x in enumerate((-46, -29, -11, 7, 25, 43)):
     WARM.append(V((x - .5, 2.8, z + 2.2)))
     props.box((x + 2.5, .5, z + 2.2), (1.2, 1.0, .6), 'red', bevel=.03)
     if i % 2 == 0:
-        truck(V((x + 9.5, 0, z + 3.5)), .4 + i, ('grey', 'black', 'green')[i // 2])
+        truck(V((x + 9.5, 0, z + 3.5)), .4 + i, (3, 0, 1)[i // 2])
 # --- billboards on posts behind the back straight and in turns 3 and 4
 for i, (x, z, a) in enumerate(((-21, -52, 0), (18, -52, 0), (92, -14, -math.pi / 2), (-92, 12, math.pi / 2))):
     R = ry(a)

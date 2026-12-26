@@ -3,8 +3,9 @@ import math
 
 from mathutils import Vector as V
 
-from track.base import HALF, R_IN, ry
-from track.parts import glow, props
+from track.base import HALF, R_IN, height
+from track.parts import props
+from track.pickup import truck
 
 # --- infield: marker tires half buried on the inside of the turns, push trucks, a water barrel or two
 for c, a0 in ((HALF, 0), (-HALF, math.pi)):
@@ -18,27 +19,14 @@ for c, a0 in ((HALF, 0), (-HALF, math.pi)):
                     V((math.sin(a), 0, math.cos(a))), 'white' if i % 2 else 'rubber', segs=16)
 
 
-def truck(p, face, col):
-    R = ry(face)
-
-    def b(c, size, mat, bev=.08):
-        props.box(p + R @ V(c), size, mat, R, bevel=bev)
-    b((0, .82, 0), (1.95, .62, 5.3), col, .14)
-    b((0, 1.42, .35), (1.72, .66, 1.75), 'glass', .2)
-    b((0, 1.76, .32), (1.62, .08, 1.45), col, .03)
-    b((0, 1.16, -1.62), (1.70, .10, 1.95), 'black', .02)
-    b((0, .62, 2.75), (1.95, .30, .20), 'chrome', .04)
-    b((0, .72, 3.05), (1.5, .55, .12), 'black', .03)       # push bumper
-    for sx in (-1, 1):
-        for z in (-1.65, 1.65):
-            props.lathe([(0, -.14), (.24, -.14), (.40, -.12), (.42, 0), (.40, .12), (.24, .14), (0, .14)],
-                        p + R @ V((sx * .86, .42, z)), R @ V((1, 0, 0)), 'rubber', segs=12)
-        glow.lathe([(.12, 0), (0, .01)], p + R @ V((sx * .72, .92, 2.67)), R @ V((0, 0, 1)), 'warm', segs=8)
-
-
-truck(V((22, 0, 19)), 1.25, 'white')
-truck(V((-28, 0, 20.5)), 1.9, 'red')
-truck(V((52, 0, 7)), .4, 'yellow')
-truck(V((-48, 0, -9)), -2.6, 'blue')
+GRASS = height(0, -7)                      # the infield lies a little below the inside edge of the clay
+truck(V((22, GRASS, 19)), 1.25, 0)
+truck(V((-28, GRASS, 20.5)), 1.9, 1)
+truck(V((52, GRASS, 7)), .4, 2)
+truck(V((-48, GRASS, -9)), -2.6, 3)
 for x, z in ((14, 21.5), (15.1, 21.8), (-20, -20), (-6, 21)):
-    props.lathe([(.29, 0), (.29, .88), (0, .88)], (x, 0, z), (0, 1, 0), 'blue', segs=10)
+    # an oil drum: rolled hoops, a rim standing round the lid, and clay caked on the bottom
+    hoops = [q for y in (.30, .59) for q in ((.275, y - .03), (.29, y - .012), (.29, y + .012), (.275, y + .03))]
+    props.lathe([(.283, .10), (.275, .12), *hoops, (.275, .85), (.288, .865), (.288, .885), (.268, .885), (.268, .862), (0, .862)], (x, GRASS, z), (0, 1, 0), 'blue', segs=14)
+    props.lathe([(.290, 0), (.292, .06), (.283, .10)], (x, GRASS, z), (0, 1, 0), 'dirt', segs=14)
+    props.lathe([(.035, .862), (.035, .88), (0, .88)], (x + .17, GRASS, z), (0, 1, 0), 'galv', segs=8)
