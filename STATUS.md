@@ -10,7 +10,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. Physics 64efc5c. Next: take the new heights, then wall hits, R, F2 panel, F8, tests, bots. READY aim Sun 8:00 AM |
 | #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. Track sound d797d37. Race view, both cameras, pause and steering help 290f2fb. Track sound fixes 1d20a06. Engine, tire and wall sounds 32ebd09. Sound fixes and the Rapier license d60f9bb. Car light and dirt 82cbfb7. Smoother banking 0a2d7c6 (shape only, light still from the old bake). Mouse, controller and High mid-drive 6a9ff23. Trucks built, waiting for the bake. READY aim Sun 8:00 AM |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
-| #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | scripts written, 77dedd8 and 23c719f. First browser run now |
+| #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | scripts 34, 35, 37 and 38 run in Chrome, dd2735c. Left: 34 again, 30 to 32 on the real physics, 39, and 36 once the panel and F8 are in |
 | #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
 | #6 Early check of the engine and wall sounds, 32ebd09 | Reviewer | Dec 26, 12:42 PM | done, 3dac341: wall hit too loud with the gas off, and the backfire recording is swapped. Both on #2 |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
@@ -19,9 +19,9 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | First run of the stage 1 browser scripts, on d60f9bb, then driving scripts on 64efc5c. Not a check | Dec 26, 12:54 PM |
-| next: Artist | Track bake with the new trucks, 3 to 5 minutes by the Artist's estimate | asked Dec 26, 1:09 PM |
-| then: Artist | Frame rate on Low, about 5 minutes, every other seat idle | after the bake |
+| Artist | Track bake with the new trucks | Dec 26, 1:21 PM |
+| next: Artist | Frame rate on Low, about 5 minutes, every other seat idle | after the bake |
+| then: Verifier | Script 34 in Chrome, then 30 to 32 in Node on the real physics | after the frame rate run |
 
 ## Check rounds
 
