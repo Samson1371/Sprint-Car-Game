@@ -1,0 +1,160 @@
+{
+  "name": "39-drive-frame-rate",
+  "time": "2026-12-26T22:49:57.765Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "laptop is plugged in",
+      "got": "Online"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "LOOK",
+      "what": "CPU seconds used in 3 s before the test, top 5",
+      "got": "[\"msedgewebview2 2.41\",\"claude 2.2\",\"msedgewebview2 0.39\",\"jamd 0.28\",\"powershell 0.22\"]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the frame rate runs",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "real graphics card, not software",
+      "got": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "INFO",
+      "what": "warm-up run, not counted",
+      "got": "average 60, slowest 1% 59.2, longest frame 17 ms, under 30 for 0 s, 57 draw calls, 295298 triangles"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "F8 on Low in the chase camera: the middle of three averages 30 or better",
+      "got": "60 / 60 / 60; middle: average 60, slowest 1% 59.2, longest frame 17 ms, under 30 for 0 s, 57 draw calls, 295298 triangles"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "and never stays below 30 for 3 s or longer",
+      "got": "[\"0 s\",\"0 s\",\"0 s\"]"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "INFO",
+      "what": "slowest 1%, reported and not judged",
+      "got": "[59.2,59.2,59.1]"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "helmet camera for 30 s: averages 30 or better, and never below it for 3 s",
+      "got": "average 59.8, slowest 1% 44.8, longest frame 33.4 ms, under 30 for 0 s, - draw calls, - triangles"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "the helmet run really drove in the helmet camera",
+      "got": "{\"camera\":\"helmet\",\"speed\":12.3}"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "the test was fair: window visible, no stray input, runs within 10%",
+      "got": "a FAIL here means measure again, not a slow game"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "the report agrees with my own count within 5%",
+      "got": "[\"60 and 60\",\"60 and 60\",\"60 and 60\"]"
+    }
+  ],
+  "extra": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "runs": [
+      {
+        "average": 60,
+        "slowest1": 59.2,
+        "longestMs": 17,
+        "slowSeconds": 0,
+        "frames": 3541,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 295298,
+        "reported": {
+          "average": 59.8,
+          "slowest1": 40.4
+        }
+      },
+      {
+        "average": 60,
+        "slowest1": 59.2,
+        "longestMs": 17,
+        "slowSeconds": 0,
+        "frames": 3541,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 295298,
+        "reported": {
+          "average": 60,
+          "slowest1": 59.2
+        }
+      },
+      {
+        "average": 60,
+        "slowest1": 59.2,
+        "longestMs": 17,
+        "slowSeconds": 0,
+        "frames": 3541,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 295298,
+        "reported": {
+          "average": 60,
+          "slowest1": 59.2
+        }
+      },
+      {
+        "average": 60,
+        "slowest1": 59.1,
+        "longestMs": 17.2,
+        "slowSeconds": 0,
+        "frames": 3541,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 295298,
+        "reported": {
+          "average": 60,
+          "slowest1": 59.1
+        }
+      }
+    ],
+    "helmet": {
+      "average": 59.8,
+      "slowest1": 44.8,
+      "longestMs": 33.4,
+      "slowSeconds": 0,
+      "frames": 1795,
+      "stray": 0,
+      "hidden": false,
+      "view": "helmet",
+      "speed": 12.348573377916903,
+      "moved": 9.417028858536362
+    }
+  }
+}
