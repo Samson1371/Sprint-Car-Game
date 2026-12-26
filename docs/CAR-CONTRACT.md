@@ -104,13 +104,14 @@ type ScreenId = 'menu' | 'garage' | 'track' | 'settings' | 'race' | 'pause'
 type RaceCameraId = 'chase' | 'helmet'
 interface Settings { quality: Quality; volume: number; steeringHelp: number }   // steeringHelp 0..1
 interface AppState { /* as before, plus */ raceCamera: RaceCameraId; settingsBack: 'menu' | 'pause' }
+type Intent = /* as before, plus */ { type: 'raceCamera'; raceCamera: RaceCameraId }   // sent by C; the view may send it too
 interface View { draw(state, input, dt, race: Readonly<RaceFrame> | null): void /* the rest as before */ }
 
 // New
 type SurfaceId = 'tacky' | 'slick' | 'loose' | 'infield'
 interface Vec3 { x: number; y: number; z: number }
 interface WheelFrame {
-  angle: number        // radians turned about local X. Positive rolls forward. May wrap
+  angle: number        // radians turned about local X. Positive rolls forward. Keeps counting past a full turn
   spinSpeed: number    // radians a second
   travel: number       // metres up toward the body. 0 when the car stands still
   slip: number         // metres a second between the tire and the ground
@@ -143,7 +144,8 @@ interface RaceFrame { car: CarFrame; lap: LapFrame; events: readonly RaceEvent[]
 - `race` is null when there is no drive. It stays there, frozen, on the pause screen and in Settings opened from pause.
 - **Moving between screens:** `goto race` starts a drive from the menu and carries on from pause. `goto menu` ends the drive.
   Settings goes back to `state.settingsBack`. During `race` the app keeps Esc, Start, C, R, F2 and F8 for itself and
-  passes the view no menu actions. On the pause screen the view handles `back` as carry on.
+  passes the view no menu actions, only `device`. On the pause screen Start carries on by itself, and the view handles
+  `back` as carry on.
 - **Placing the car:** the `car` root takes `position` and `rotation`. Wheels then move by `travel` along the body's up.
   Each axle is solid, so the view lays `axle_front` and `axle_rear` through their two hubs.
 - **Rolling radius** in the simulation: left rear 0.380 m (94 inches around), right rear 0.4245 m (105 inches around),
