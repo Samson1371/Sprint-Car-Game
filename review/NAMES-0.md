@@ -101,8 +101,9 @@ same number and letter. The Artist sent a first choice and a spare for each.
 | Woolly Acre Seed Co. | Crow Got It Seed Co. | Crow's Seed. https://www.crowsseed.com/ | Fail |
 | Marguerite's Cut & Curl | Ottiline's Cut & Curl | Ottilie Hair, a salon in Sydney. https://www.instagram.com/ottiliehair/ . Nearly the same name, same trade | Fail |
 | Marguerite's Cut & Curl | Verbena's Cut & Curl | Several salons named Verbena. https://www.verbenathesalon.com/ | Fail |
+| Marguerite's Cut & Curl | Nine Rollers Hair Shop | Rollers Inc., a salon in Spokane, https://www.spokanejournal.com/articles/10735-rollers-salon-brings-cuts-to-homebound-clients ; Rockin' Rollers, a salon in California | Fail |
+| Marguerite's Cut & Curl | Left Dryer Hair Shop | No match found | **Pass, use** |
 
 ## Still open
 
-- Two new choices from the Artist for the salon sign.
 - Compare `liveries.js` and `world.js` with this file once they are committed.
