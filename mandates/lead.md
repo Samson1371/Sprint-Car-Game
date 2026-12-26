@@ -1,5 +1,5 @@
 Harness: Claude Code
-Model: claude-opus-5-5
+Model: claude-opus-5-6
 Effort: high
 
 # Lead - standing mandate
