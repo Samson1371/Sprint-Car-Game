@@ -11,7 +11,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | CHECK attempt 1, commit 4f8fdcf | Verifier | Dec 25 | VERIFY PASS (a3ae36f) |
 | CHECK attempt 1, commit 4f8fdcf | Reviewer | Dec 25 | REVIEW CHANGES (4373b7b): R1 floating bars, R2 striped rubber, R3 High download retry |
 | FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | R1 at 9a56f7d, R2 at 21cddff, R3 under way; READY due Sat Dec 26, 10:00 PM Central |
-| FIX attempt 1: load-failure fallback in main.ts (N2) | Developer | Dec 25 | open |
+| FIX attempt 1: load-failure fallback in main.ts (N2) | Developer | Dec 25 | READY at d33942f, 69 tests passed; real failed load not checked yet |
 | FIX attempt 1, part 2: top wing, braces and steeper | Artist | not sent | waits for the owner's answer on height (84619B2B): 22 degrees at 2.40 m, 20 at 2.30 m, or keep 2.10 m |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper |
 | FIX car, owner's six notes | Artist | Dec 25 | in 4f8fdcf, under check |
@@ -27,6 +27,12 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | Holder | For | Since |
 |---|---|---|
 | Artist | FIX attempt 1 | Dec 25, 23:20 |
+
+## Add to CHECK attempt 2
+
+- Verifier: block a model file on first load and look for the styled card with the real cause. Turn WebGL off and look for
+  the card or the plain text. Never a blank page, and never stuck on the loading screen.
+- Verifier: block a High file and look for a message, with no endless retry (R3).
 
 ## To tell the owner at READY TO PLAY
 
