@@ -1,0 +1,109 @@
+{
+  "name": "20-web-link",
+  "time": "2026-12-26T08:05:14.425Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.20",
+      "result": "INFO",
+      "what": "first load, empty cache, until the menu is ready",
+      "got": "3.4 s, 8.8 MB"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "shows the checked build id",
+      "got": "ac825a5, commit ac825a5a9a8687d4aa820b2aa1e43ae496ee1acc"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "menu loads and draws (low)",
+      "got": "{\"mean\":81.9,\"spread\":80.2,\"triangles\":235392}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "garage loads and draws (low)",
+      "got": "{\"mean\":92.8,\"spread\":59.9,\"triangles\":53124}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "grandstand loads and draws (low)",
+      "got": "{\"mean\":64.7,\"spread\":58.6,\"triangles\":235392}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "turn loads and draws (low)",
+      "got": "{\"mean\":52.2,\"spread\":51.6,\"triangles\":235392}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "helmet loads and draws (low)",
+      "got": "{\"mean\":67.7,\"spread\":57,\"triangles\":227304}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "settings loads and draws (low)",
+      "got": "{\"mean\":100.1,\"spread\":82.2,\"triangles\":235392}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "High arrives from the link",
+      "got": "1.8 s, 235392 to 664038 triangles"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "menu loads and draws (high)",
+      "got": "{\"mean\":90.8,\"spread\":78.1,\"triangles\":535690}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "garage loads and draws (high)",
+      "got": "{\"mean\":103.4,\"spread\":56.1,\"triangles\":107350}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "grandstand loads and draws (high)",
+      "got": "{\"mean\":68.1,\"spread\":56.9,\"triangles\":664038}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "turn loads and draws (high)",
+      "got": "{\"mean\":64.7,\"spread\":51.9,\"triangles\":535690}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "helmet loads and draws (high)",
+      "got": "{\"mean\":70.3,\"spread\":57.3,\"triangles\":517900}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "settings loads and draws (high)",
+      "got": "{\"mean\":110.8,\"spread\":75.2,\"triangles\":664038}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "no console errors, page errors or failed requests",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "no request to any other host",
+      "got": "none"
+    }
+  ]
+}

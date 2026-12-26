@@ -1,0 +1,17 @@
+Chrome PID 22928
+visit 1: page open 1715 ms, menu ready 4096 ms, problems 0, other hosts 0
+visit 2: page open 638 ms, menu ready 2014 ms, problems 0, other hosts 0
+visit 3: page open 868 ms, menu ready 1641 ms, problems 0, other hosts 0
+menu text: SATURDAY NIGHT WINGED SPRINT CARS RED HOLLOW SPEEDWAY DRIVE Coming in stage 1 GARAGE TRACK SETTINGS Build ac825a5 Click pick
+low garage {"screen":"garage","camera":"grandstand","scheme":1,"settings":{"quality":"low","volume":0.7},"buildId":"ac825a5"}
+low grandstand true
+low turn true
+low helmet true
+Esc back to menu true
+high garage {"screen":"garage","camera":"helmet","scheme":1,"settings":{"quality":"high","volume":0.7},"buildId":"ac825a5"}
+high grandstand true
+high turn true
+high helmet true
+after a reload: {"screen":"menu","camera":"grandstand","scheme":0,"settings":{"quality":"high","volume":0.7},"buildId":"ac825a5"}
+keys open track true
+requests 66 hosts [ 'samson1371.github.io' ] problems [] warnings [] outside []
