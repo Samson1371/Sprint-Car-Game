@@ -10,9 +10,11 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | BUILD stage 0 | Artist | Dec 25 | READY at 4f8fdcf |
 | CHECK attempt 1, commit 4f8fdcf | Verifier | Dec 25 | VERIFY PASS (a3ae36f) |
 | CHECK attempt 1, commit 4f8fdcf | Reviewer | Dec 25 | REVIEW CHANGES (4373b7b): R1 floating bars, R2 striped rubber, R3 High download retry |
-| FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | R1 at 9a56f7d, R2 at 21cddff, R3 at 6150e3d, license files at a9d1baf; polish at 5b09da7 and 8338ce2; READY due Sat Dec 26, 10:00 PM Central |
+| FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | READY at 8a3612e; N10 not done, accepted |
 | FIX attempt 1: load-failure fallback in main.ts (N2) | Developer | Dec 25 | READY at d33942f, 69 tests passed; real failed load not checked yet |
-| FIX attempt 1, part 2: top wing, 22 degrees at 2.40 m, braces (AC-0.25) | Artist | Dec 25 | committed at ea03364; Verifier's early reading of scripts 02 and 04: 0 FAIL on both models; Artist measures 19 degrees of helmet view; same READY as part 1 |
+| FIX attempt 1, part 2: top wing, 22 degrees at 2.40 m, braces (AC-0.25) | Artist | Dec 25 | READY at 8a3612e |
+| CHECK attempt 2, commit 8a3612e | Verifier | Dec 26 | open |
+| CHECK attempt 2, commit 8a3612e | Reviewer | Dec 26 | open |
 | PREP attempt 2: wing sizes, AC-0.25, failed loads | Verifier | Dec 25 | done, 2b6acee; script 16 and the helmet camera check not run yet, they need the machine |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
 | FIX car, owner's six notes | Artist | Dec 25 | in 4f8fdcf, under check |
@@ -27,16 +29,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Holder | For | Since |
 |---|---|---|
-| Artist | FIX attempt 1 | Dec 25, 23:20 |
-
-## Add to CHECK attempt 2
-
-- Verifier: block a model file on first load and look for the styled card with the real cause. Turn WebGL off and look for
-  the card or the plain text. Never a blank page, and never stuck on the loading screen.
-- Verifier: block a High file and look for a message, with no endless retry (R3).
-- Verifier: after the frame rate test, a few extra minutes to try script 16 and the helmet camera check on the stand-in.
-- Limits ruled Dec 25: wing angle 22 +/- 0.5 along the side boards; brace gap to the board's top edge 0.10 m at most; helmet
-  view fails under 5 degrees above level. Report the measured view, and tell the Lead if it is under 15.
+| Verifier, then Reviewer | CHECK attempt 2 | Dec 26, 00:15 |
 
 ## To tell the owner at READY TO PLAY
 
@@ -49,6 +42,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 ## Known limits to tell the owner
 
+- High draws 663,498 triangles, twice what it did in attempt 1. Its speed is not judged in stage 0.
+- Helmet view: the driver's gloves are mostly hidden behind the buttons (N10).
+- Nearest people in the grandstand are dark, and the far fence reads as a veil (Artist's weakest parts).
 - Names: "no match found" is a web search result, not proof. Trademark registers were not searched. No pictures of real
   63J or 29H cars were found, so their look is not compared with ours.
 - A real controller has not been tested, only a simulated one.
@@ -59,6 +55,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
 | 1 | 4f8fdcf | CHANGES, 3 blocking | PASS |
+| 2 | 8a3612e | open | open |
 
 ## Later-stage ideas
 
