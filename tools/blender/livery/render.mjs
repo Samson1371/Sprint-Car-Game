@@ -21,6 +21,5 @@ const atlas = JSON.parse(readFileSync(join(here, '..', 'atlas.json'), 'utf8'))
 for (const i of [0, 1, 2]) {
   const png = Buffer.from((await page.evaluate(([a, n]) => window.drawLivery(a, n), [atlas, i])).split(',')[1], 'base64')
   await sharp(png).webp({ quality: 84, smartSubsample: true }).toFile(join(outDir, `livery-${i}.webp`))
-  await sharp(png).resize(1024).webp({ quality: 84, smartSubsample: true }).toFile(join(outDir, `livery-${i}-low.webp`))
 }
 await browser.close()

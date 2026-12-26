@@ -4,7 +4,7 @@ import type { CarModel } from '../car/carModel'
 import { loadModel, loadTexture, meshNamed } from '../render/assets'
 import { release } from '../render/release'
 import { CarShadow } from '../track/carShadow'
-import { type CarShadowUniforms, createBakedMaterial, createGlowMaterial } from '../track/surfaces'
+import { CAR_SHADOW, type CarShadowUniforms, createBakedMaterial, createGlowMaterial } from '../track/surfaces'
 import { Orbit } from './orbit'
 
 const TUBE_COLOUR = new Color(1, 0.93, 0.8)
@@ -22,13 +22,8 @@ function createFloorMaterial(world: Texture, detail: Texture, shadow: CarShadowU
     fragmentShader: /* glsl */ `
       #include <common>
       uniform sampler2D uMap; uniform sampler2D uDetail; uniform vec3 uTube;
-      uniform sampler2D uShadowMap; uniform mat4 uShadowMatrix[4]; uniform vec3 uShadowShare;
       varying vec2 vUv; varying vec3 vLight; varying vec3 vWorld;
-      float tile(int i, vec2 corner) {
-        vec3 q = (uShadowMatrix[i] * vec4(vWorld, 1.0)).xyz * 0.5 + 0.5;
-        if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return 0.0;
-        return texture2D(uShadowMap, (corner + q.xy) * 0.5).r;
-      }
+      ${CAR_SHADOW}
       void main() {
         vec3 toEye = normalize(cameraPosition - vWorld);
         vec3 stain = texture2D(uDetail, vWorld.xz * 0.21).rgb;
@@ -41,8 +36,7 @@ function createFloorMaterial(world: Texture, detail: Texture, shadow: CarShadowU
         base *= 1.0 - 0.62 * smoothstep(0.016, 0.006, min(joint.x, joint.y));
         base = mix(base, base * 0.42, oil);
         base = mix(base, vec3(0.30, 0.19, 0.125), clay * 0.55);
-        float shade = 1.0 - dot(vec3(tile(0, vec2(0.0, 0.0)), tile(1, vec2(1.0, 0.0)), tile(2, vec2(0.0, 1.0))), uShadowShare);
-        shade *= 1.0 - 0.72 * tile(3, vec2(1.0, 1.0));
+        float shade = carShade(vWorld);
         vec3 colour = base * vLight * vLight * 6.0 * shade;
         // Long, broken reflections of the tubes in the worn-smooth concrete.
         vec3 bounce = reflect(-toEye, normalize(vec3((fine.r - 0.5) * 0.10, 1.0, (fine.g - 0.5) * 0.10)));
@@ -119,7 +113,7 @@ export class GarageScene {
     car.setSteer(0)
     car.setMud(0.5)
     this.scene.add(car.root)
-    this.shadow.draw(renderer, car.root, TUBES, [0.34, 0.27, 0.15])
+    this.shadow.draw(renderer, car.root, TUBES, [0.38, 0.31, 0.19])
     this.key.shadow.needsUpdate = true
   }
 

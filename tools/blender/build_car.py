@@ -633,8 +633,8 @@ SW_C = V((0, .905, -.14))
 sw_ax = V((0, .40, -1)).normalized()
 st = kit.part('steering_wheel', SW_C)
 sx, sy = V((1, 0, 0)), sw_ax.cross(V((1, 0, 0)))
-ring = [SW_C + sw_ax * .035 + (sx * math.cos(a) + sy * math.sin(a)) * .165 for a in [2 * math.pi * i / (16 if LOW else 32) for i in range(16 if LOW else 32)]]
-st.tube(ring, .0145, 'black', closed=True, sides=6 if LOW else 10)
+ring = [SW_C + sw_ax * .035 + (sx * math.cos(a) + sy * math.sin(a)) * .165 for a in [2 * math.pi * i / 32 for i in range(32)]]
+st.tube(ring, .0145, 'black', closed=True, sides=8 if LOW else 10)
 for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6):
     d = sx * math.cos(a) + sy * math.sin(a)
     st.tube([SW_C + d * .03, SW_C + d * .10 + sw_ax * .012, SW_C + d * .160 + sw_ax * .034], .010, 'alu', bend=.05)
@@ -792,6 +792,10 @@ mat.use_nodes = True
 objs, tris = {}, 0
 for p in parts:
     a, nrm = ao[p.name]
+    if p.name in ('driver', 'steering_wheel') or p.name.startswith('axle_front'):
+        a = [1 - .45 * (1 - o) for o in a]       # tucked away, but the owner wants to see them
+    if p.name == 'frame':                        # the front shocks, up behind the nose wing
+        a = [1 - .35 * (1 - o) if v.z > .90 and v.y > .36 and abs(v.x) > .15 else o for v, o in zip(p.verts, a)]
     cols = [(mud_bias(v, n.normalized() if n.length > 1e-9 else n, m[2], p.name), o, m[0], m[1]) for v, n, m, o in zip(p.verts, nrm, p.mat, a)]
     if p.name.startswith('tire'):
         par = (objs['wheel' + p.name[4:]], kit.parts['wheel' + p.name[4:]].pivot)

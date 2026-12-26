@@ -6,7 +6,9 @@ const CENTRE = new Vector3(0, 0.82, -0.12)
 /** Closer than this could touch a wing corner, further could touch a wall. */
 const NEAREST = 2.75
 const FURTHEST = 4.3
-/** Radians above and below level. The low end keeps the camera clear of the floor, the high end clear of the lamps. */
+/** The lamps hang just above this. */
+const CEILING = 3.1
+/** Radians above and below level. The low end keeps the camera clear of the floor. */
 const LOWEST = -0.17
 const HIGHEST = 0.72
 const LONG_LENS = 15
@@ -48,7 +50,8 @@ export class Orbit {
   place(camera: PerspectiveCamera): void {
     const { turn, rise, zoom } = this.shown
     const walk = Math.min(1, zoom / 0.5)
-    const distance = FURTHEST + (NEAREST - FURTHEST) * walk
+    const wanted = FURTHEST + (NEAREST - FURTHEST) * walk
+    const distance = Math.min(wanted, (CEILING - CENTRE.y) / Math.max(Math.sin(rise), 0.01))
     const flat = Math.cos(rise) * distance
     camera.position.set(CENTRE.x + Math.sin(turn) * flat, CENTRE.y + Math.sin(rise) * distance, CENTRE.z + Math.cos(turn) * flat)
     const close = Math.max(0, (zoom - 0.45) / 0.55)

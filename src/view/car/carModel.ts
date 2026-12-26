@@ -19,7 +19,7 @@ export class CarModel {
     const suffix = quality === 'high' ? '' : '-low'
     const [model, ...liveries] = await Promise.all([
       loadModel(`car${suffix}`),
-      ...SCHEMES.map((id) => loadTexture(`livery-${id}${suffix}`, { colour: true, anisotropy: quality === 'high' ? 8 : 2 })),
+      ...SCHEMES.map((id) => loadTexture(`livery-${id}`, { colour: true, anisotropy: 8 })),
     ])
     const look = createCarLook()
     const body = createBodyMaterial(liveries[0]!, textures, look, quality)
