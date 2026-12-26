@@ -30,7 +30,7 @@ function openGame() {
     host: page as unknown as HTMLElement,
     getState: () => state,
     send,
-    getStats: () => ({ drawCalls: 1, triangles: 1, gpu: 'Test card' }),
+    getStats: () => ({ drawCalls: 1, triangles: 1, gpu: 'Test card', quality: 'high' }),
     frameTimer,
   })
   const target = { addEventListener: (type: string, listener: (event: object) => void) => heard.set(`${type}${heard.has(type) ? '2' : ''}`, listener), document: { addEventListener: () => {}, hidden: false } }

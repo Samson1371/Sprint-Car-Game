@@ -13,7 +13,7 @@ function createHook(race: RaceFrame | null = null) {
     send: (intent) => {
       state = applyIntent(state, intent)
     },
-    getStats: () => ({ drawCalls: 1, triangles: 2, gpu: 'test' }),
+    getStats: () => ({ drawCalls: 1, triangles: 2, gpu: 'test', quality: 'low' }),
     measure: () => Promise.reject(new Error('not used here')),
     getRace: () => race,
   })
