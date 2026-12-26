@@ -30,6 +30,7 @@ Deadline for READY TO PLAY: Sunday, December 27, 2026, 6:00 PM Central.
 | AC-0.18 Honest report | Anything that looks unfinished is named in the builder's report. | Both | Reviewer | Rules |
 | AC-0.19 Look | "Follow skills\look-guide. Full 3D. It must not look like a template or a cheap web game." A blocking finding quotes the look guide line it breaks. Haulers and wooden signs are not in the spec's track list, so missing ones do not block. | Artist | Reviewer | Rules |
 | AC-0.20 Web link | After the push to `main`, the published link loads, shows the checked build id, and has no console errors. | Lead (push) | Verifier | Goal; Rules |
+| AC-0.21 Owner's car notes | All six car fixes in the owner's notes of 2026-12-25 (docs/PLAYTESTS.md) can be seen in the garage. The shape, stance, wings, intake stacks and lettering style stay as they were in ef6ec84. | Artist | Reviewer | Owner's notes |
 
 ### Assumptions
 
