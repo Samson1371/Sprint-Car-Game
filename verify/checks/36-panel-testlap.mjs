@@ -51,21 +51,33 @@ await withGame(options, async ({ url, browser }) => {
     const shown = async () => (await sliders(page)).map(item => item.value)
     if (result.check('AC-1.17', 'there is a button that resets the sliders', Boolean(reset))) { await reset.click(); await sleep(200); result.check('AC-1.17', 'reset puts every slider back', JSON.stringify(await shown()) === JSON.stringify(start), await shown()) }
 
-    // The same short drive with each named slider at both ends, next to itself run twice.
-    const trial = async () => {
-      await press(page, 'KeyR'); await sleep(500)
-      const rows = await record(page, async () => { await page.keyboard.down('ArrowUp'); await sleep(900); await page.keyboard.down('ArrowLeft'); await sleep(1300); await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowUp') })
-      const from = rows[0].p, at = rows.at(-1), most = Math.max(...rows.map(row => row.steer))
-      // How fast the front wheels turn: from a tenth to six tenths of the most they reach.
-      const [low, high] = [0.1, 0.6].map(part => rows.find(row => row.steer >= most * part)), rise = most > 0.02 && high.now > low.now ? (high.steer - low.steer) / (high.now - low.now) * 1000 : 0
-      return { gone: Math.hypot(at.p[0] - from[0], at.p[2] - from[2]), slide: Math.max(...rows.map(row => row.slide)), slip: Math.max(...rows.map(row => Math.max(row.wheels[2][2], row.wheels[3][2]))), rise }
+    // The same short drive from the start line with each named slider at both ends, twice each. Everything is timed from the frame where
+    // the gas or the steering first shows, so a late key press doesn't count as a difference.
+    const trial = async stick => {
+      await page.evaluate(() => window.__game.goto('menu')); await sleep(150); await startDrive(page); await sleep(350)
+      const rows = await record(page, async () => {
+        if (stick) { await hands(page, { gas: 1 }); await sleep(900); await hands(page, { gas: 1, steer: 1 }); await sleep(1300); await hands(page) }
+        else { await page.keyboard.down('ArrowUp'); await sleep(900); await page.keyboard.down('ArrowLeft'); await sleep(1300); await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowUp') }
+      })
+      const go = rows.findIndex(row => row.gas > 0.01), turn = rows.findIndex(row => row.steer > 0.005), most = Math.max(...rows.map(row => row.steer))
+      const near = (from, seconds) => rows.slice(from).find(row => row.now - rows[from].now >= seconds * 1000) ?? rows.at(-1)
+      const end = near(turn, 1.1), there = rows.findIndex(row => row.steer >= most * 0.6), before = rows[there - 1]
+      const reached = before.now + (rows[there].now - before.now) * (most * 0.6 - before.steer) / (rows[there].steer - before.steer)
+      return { launch: near(go, 0.25).speed, slide: Math.max(...rows.slice(turn, rows.indexOf(end) + 1).map(row => row.slide)), gone: Math.hypot(end.p[0] - rows[turn].p[0], end.p[2] - rows[turn].p[2]), turnIn: (reached - rows[turn].now) / 1000 }
     }
-    const apart = (a, b) => Math.max(...['gone', 'slide', 'slip', 'rise'].map(key => Math.abs(a[key] - b[key]) / (Math.abs(a[key]) + Math.abs(b[key]) + 0.1)))
-    const same = apart(await trial(), await trial())
-    for (const name of PLAIN) {
-      const low = await setSlider(page, name, 0), one = await trial(), high = await setSlider(page, name, 1), two = await trial()
-      result.check('AC-1.17', `${name} changes the driving at once`, low !== null && high > low && apart(one, two) > Math.max(0.05, 1.5 * same), { from: low, to: high, difference: round(apart(one, two)), 'same setting twice': round(same) })
+    // What each slider's name promises to change.
+    const plans = [['Rear grip', false, ['slide', 'gone']], ['Slide forgiveness', false, ['slide', 'gone']], ['Throttle bite', false, ['launch']], ['Steering speed', false, ['turnIn']], ['Steering speed', true, ['turnIn']]], tried = []
+    for (const [name, stick, keys] of plans) {
+      const low = await setSlider(page, name, 0), one = [await trial(stick), await trial(stick)], high = await setSlider(page, name, 1), two = [await trial(stick), await trial(stick)]
+      tried.push({ name, stick, keys, low, high, one, two })
       if (reset) await reset.click()
+    }
+    const mean = (list, key) => (list[0][key] + list[1][key]) / 2
+    /** How far two runs at one setting usually differ. */
+    const noise = Object.fromEntries(Object.keys(tried[0].one[0]).map(key => [key, tried.flatMap(({ one, two }) => [one, two]).map(([a, b]) => Math.abs(a[key] - b[key])).sort((a, b) => a - b)[tried.length]]))
+    for (const { name, stick, keys, low, high, one, two } of tried) {
+      const got = keys.map(key => ({ key, low: mean(one, key), high: mean(two, key) })), works = got.some(item => Math.abs(item.high - item.low) > Math.max(3 * noise[item.key], 0.05 * Math.abs(item.high + item.low) / 2))
+      result.check('AC-1.17', `${name} changes the driving at once, ${stick ? 'with the stick' : 'on the keys'}`, low !== null && high > low && works, got.map(item => `${item.key} ${round(item.low, 3)} at ${low}, ${round(item.high, 3)} at ${high}, two runs alike differ ${round(noise[item.key], 3)}`))
     }
     // Changing one while moving must not restart or move the car.
     const rows = await record(page, async () => { await hands(page, { gas: 0.6 }); await sleep(600); await setSlider(page, PLAIN[0], 0.9); await sleep(500); await hands(page) })
@@ -121,7 +133,9 @@ await withGame(options, async ({ url, browser }) => {
       result.check('AC-1.18', `${name}: F8 drives for 60 seconds by itself, then shows a report`, run.shown && Math.abs(seconds - 60) < 3, { seconds: round(seconds, 1), report: run.shown, frames: moving.length, 'frames a second': round(moving.length / seconds, 1) })
     }
     if (mine.moving.length > 100 && slow.moving.length > 100) {
-      result.check('AC-1.18', 'the same path both times, with other settings and at another frame rate (AC-1.2)', pathGap(mine.moving, slow.moving) < 0.15 && pathGap(slow.moving, mine.moving) < 0.15, `furthest apart ${round(pathGap(mine.moving, slow.moving), 3)} m`)
+      // Every place the slow page showed has to lie on the other's path. The other way round says nothing: at 13 frames a second the slow
+      // page's points are metres apart, and a straight line between them cuts the corner.
+      result.check('AC-1.18', 'the same path both times, with other settings and at another frame rate (AC-1.2)', pathGap(mine.moving, slow.moving) < 0.15, `furthest apart ${round(pathGap(mine.moving, slow.moving), 3)} m`)
       const laps = [mine, slow].map(run => [...new Set(run.rows.map(row => row.lap.last).filter(value => value !== null))])
       result.check('AC-1.18', 'the same lap times to the last digit', laps[0].length > 0 && JSON.stringify(laps[0]) === JSON.stringify(laps[1]), laps)
     }

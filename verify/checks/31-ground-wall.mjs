@@ -183,16 +183,18 @@ if (wanted('rub')) {
       return gone > 2 * LAP
     })
     allKnocks.push(...knock.knocks)
-    // Pressing without a report, found from where the car is: as close as it gets when it does report, or into the drawn wall
-    // where it never reports. Each sixteenth of a lap has its own closest place, because the drawn and the solid wall differ by some cm.
-    const part = mark => Math.floor(mark.s / LAP * 16), closest = Array.from({ length: 16 }, (_, n) => { const list = marks.filter(mark => mark.pressing && mark.gap < 0.3 && part(mark) === n).map(mark => mark.gap); return list.length >= 10 ? share(list, 0.25) : 0 })
+    // Pressing without a report, found from where the car is: as close as it gets when it does report. Where it never
+    // reports, the usual closest place on the rest of the lap counts. Each sixteenth of a lap has its own closest place, because the drawn and the solid wall differ by some cm.
+    const part = mark => Math.floor(mark.s / LAP * 16), known = Array.from({ length: 16 }, (_, n) => { const list = marks.filter(mark => mark.pressing && mark.gap < 0.3 && part(mark) === n).map(mark => mark.gap); return list.length >= 10 ? share(list, 0.25) : null })
+    const usual = known.filter(gap => gap !== null), closest = known.map(gap => gap ?? (usual.length ? share(usual, 0.5) : 0))
     let silent = 0, longest = { steps: 0, s: null }
-    for (const mark of marks) { silent = !mark.said && mark.gap <= closest[part(mark)] ? silent + 1 : 0; if (silent > longest.steps) longest = { steps: silent, s: Math.round(mark.s) } }
+    // A car rubbing along bounces off by a centimetre or so, so the touching steps add up until a report comes or it is 10 cm away.
+    for (const mark of marks) { const near = closest[part(mark)]; if (mark.said || mark.gap > near + 0.1) silent = 0; else if (mark.gap <= near) silent++; if (silent > longest.steps) longest = { steps: silent, s: Math.round(mark.s) } }
     return { speed, fastest: +fastest.toFixed(1), laps: +(gone / LAP).toFixed(1), 'lap time': +(seconds / gone * LAP).toFixed(1), 'at the wall': +(marks.filter(mark => mark.gap < 0.1).length / marks.length).toFixed(2), worst: +worst.toFixed(2), 'most lost in 0.1 s': +slowest.toFixed(1), caught, silent: +(longest.steps / 120).toFixed(2), where: longest.s }
   })
   result.check('AC-1.12', 'leaned on the wall on the gas for a whole lap at every speed', rows.every(row => row.laps >= 1 && row['at the wall'] > 0.3), rows.map(({ caught, silent, where, ...row }) => row))
   result.check('AC-1.12', `only rubbing never takes off more than ${STEADY} m/s in one step, on top of the speed into the wall`, rows.every(row => row.caught.length === 0), rows.map(row => `${row.speed}: ${row.caught.length} times, worst ${row.worst} m/s${row.caught.length ? ` ${row.caught.toSorted((a, b) => (b.from - b.to) - (a.from - a.to)).slice(0, 4).map(item => `s ${item.s} ${item.from}->${item.to}`).join(', ')}` : ''}`))
-  result.check('AC-1.37', 'pressed on the wall, the race state is never silent for more than 0.1 s', rows.every(row => row.silent <= 0.1), rows.map(row => `${row.speed}: ${row.silent} s${row.silent ? ` at s ${row.where}` : ''}`))
+  result.check('AC-1.37', 'the car never touches the wall for more than 0.1 s in all without a word from the race state', rows.every(row => row.silent <= 0.1), rows.map(row => `${row.speed}: ${row.silent} s${row.silent ? ` at s ${row.where}` : ''}`))
   judgeKnocks()
 }
 
