@@ -108,7 +108,8 @@ async function hiddenMenu(browser, url) {
     result.check('AC-0.3', `lost graphics: ${device} does not reach the menu behind the card`, !leaks.length,
       leaks.join(' ; ') || `${places.map(place => place.name).join(', ')}: ${moves.join(', ')}`)
 
-    // The picked item is not in the state. So: accept on a fresh menu, then again after "down" under a card that went away.
+    // The picked item is not in the state. So: "down, accept" on a fresh menu, then the same after an extra "down" under a
+    // card that went away. If the card let that one through, a different item opens.
     const accepted = []
     for (const lost of [false, true]) {
       const { page, close } = await open()
@@ -120,13 +121,14 @@ async function hiddenMenu(browser, url) {
           await page.evaluate(() => window.__lost.restoreContext())
           if (!await cardGone(page)) { accepted.push('the card stays'); continue }
         }
+        await press(page, down)
         await press(page, accept)
         await sleep(500)
         accepted.push((await state(page)).screen)
       } finally { await close() }
     }
     result.check('AC-0.3', `lost graphics: when the picture is back, the ${device} works and the pick has not moved`,
-      accepted[0] !== 'menu' && accepted[0] === accepted[1], `accept opens ${accepted[0]} on a fresh menu, ${accepted[1]} after the card`)
+      accepted[0] !== 'menu' && accepted[0] === accepted[1], `down, accept opens ${accepted[0]} on a fresh menu, ${accepted[1]} after the card`)
   }
 }
 
