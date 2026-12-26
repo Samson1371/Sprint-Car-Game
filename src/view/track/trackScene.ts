@@ -2,7 +2,7 @@ import { CylinderGeometry, Group, type Material, Mesh, Scene, SphereGeometry, ty
 import type { Quality } from '../../shared/view'
 import type { CarModel } from '../car/carModel'
 import { loadModel, loadTexture, meshNamed } from '../render/assets'
-import { release } from '../render/release'
+import { loadTogether, release } from '../render/release'
 import { CarLight, trackReflections } from './carLight'
 import { createBakedMaterial, createGlowMaterial } from '../shading/baked'
 import { CarShadow } from '../shading/carShadow'
@@ -80,7 +80,7 @@ export class TrackScene {
   static async load(renderer: WebGLRenderer, quality: Quality, shared: { detail: Texture }): Promise<TrackScene> {
     const low = quality === 'low'
     const suffix = low ? '-low' : ''
-    const [track, light, clay, clods, groove, grass, world, fence, trees, sky] = await Promise.all([
+    const [track, light, clay, clods, groove, grass, world, fence, trees, sky] = await loadTogether([
       loadModel('track'),
       loadTexture(`track-light${suffix}`),
       loadTexture('clay', { repeat: true, anisotropy: low ? 4 : 12 }),

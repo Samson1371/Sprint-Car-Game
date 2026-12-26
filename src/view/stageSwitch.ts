@@ -74,16 +74,27 @@ export class StageSwitch {
         next.dispose()
         return
       }
-      this.picture.setQuality(quality)
-      next.warmUp(this.picture, this.camera, this.latest)
-      this.stage.dispose()
-      this.stage = next
+      this.swap(next)
     } catch {
       this.note = ''
       if (!this.disposed && this.latest.settings.quality === quality) this.giveUp(quality)
     } finally {
       this.loading = false
     }
+  }
+
+  /** If the new stage can't be drawn, it is freed and the old one stays on screen as it was. */
+  private swap(next: Stage): void {
+    try {
+      this.picture.setQuality(next.quality)
+      next.warmUp(this.picture, this.camera, this.latest)
+    } catch (error) {
+      next.dispose()
+      this.picture.setQuality(this.stage.quality)
+      throw error
+    }
+    this.stage.dispose()
+    this.stage = next
   }
 
   /** Puts the setting back to what is really on screen, so nothing asks for the missing files again. */

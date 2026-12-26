@@ -1,6 +1,7 @@
 import type { Group, MeshStandardMaterial, Object3D, Texture, Vector3 } from 'three'
 import type { Quality, SchemeId } from '../../shared/view'
 import { isMesh, loadModel, loadTexture } from '../render/assets'
+import { loadTogether } from '../render/release'
 import { type CarLook, type CarTextures, createBodyMaterial, createCarLook, createTireMaterial } from './carMaterial'
 
 const SCHEMES: readonly SchemeId[] = [0, 1, 2]
@@ -17,7 +18,7 @@ export class CarModel {
 
   static async load(quality: Quality, textures: CarTextures): Promise<CarModel> {
     const suffix = quality === 'high' ? '' : '-low'
-    const [model, ...liveries] = await Promise.all([
+    const [model, ...liveries] = await loadTogether([
       loadModel(`car${suffix}`),
       ...SCHEMES.map((id) => loadTexture(`livery-${id}`, { colour: true, anisotropy: 8 })),
     ])

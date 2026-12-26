@@ -2,7 +2,7 @@ import { Color, DirectionalLight, type Group, type Material, PMREMGenerator, Sce
 import type { Quality } from '../../shared/view'
 import type { CarModel } from '../car/carModel'
 import { loadModel, loadTexture, meshNamed } from '../render/assets'
-import { release } from '../render/release'
+import { loadTogether, release } from '../render/release'
 import { createBakedMaterial, createGlowMaterial } from '../shading/baked'
 import { CAR_SHADOW, CarShadow, type CarShadowUniforms } from '../shading/carShadow'
 import { Orbit } from './orbit'
@@ -94,7 +94,7 @@ export class GarageScene {
 
   static async load(quality: Quality, detail: Texture): Promise<GarageScene> {
     const low = quality === 'low'
-    const [shop, world, concrete] = await Promise.all([
+    const [shop, world, concrete] = await loadTogether([
       loadModel('garage'),
       loadTexture(`world${low ? '-low' : ''}`, { colour: true, anisotropy: low ? 2 : 8 }),
       loadTexture('floor', { colour: true, repeat: true, anisotropy: low ? 4 : 12 }),

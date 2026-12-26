@@ -4,6 +4,7 @@ import { CarModel } from './car/carModel'
 import { GarageScene } from './garage/garageScene'
 import { loadTexture } from './render/assets'
 import type { Picture } from './render/picture'
+import { loadTogether } from './render/release'
 import { SHOTS, type ShotId, aim } from './track/shots'
 import { TrackScene } from './track/trackScene'
 
@@ -27,7 +28,7 @@ export class Stage {
   static async load(renderer: WebGLRenderer, quality: Quality): Promise<Stage> {
     const low = quality === 'low'
     const tiling = { repeat: true, anisotropy: low ? 2 : 8 }
-    const [detail, thrown, mud, metal, tire, tireName] = await Promise.all([
+    const shared = await loadTogether([
       loadTexture('detail', tiling),
       loadTexture('thrown', tiling),
       loadTexture('mud', tiling),
@@ -35,13 +36,17 @@ export class Stage {
       loadTexture(low ? 'tire-low' : 'tire', { repeat: true, anisotropy: low ? 4 : 12 }),
       loadTexture('tire-name', { repeat: true, anisotropy: 4 }),
     ])
-    const [car, track, garage] = await Promise.all([
+    const [detail, thrown, mud, metal, tire, tireName] = shared
+    const [car, track, garage] = await loadTogether([
       CarModel.load(quality, { detail, thrown, mud, metal, tire, tireName }),
       TrackScene.load(renderer, quality, { detail }),
       GarageScene.load(quality, detail),
-    ])
+    ]).catch((error: unknown) => {
+      for (const texture of shared) texture.dispose()
+      throw error
+    })
     track.update(HEAD_START)
-    return new Stage(quality, car, track, garage, [detail, thrown, mud, metal, tire, tireName])
+    return new Stage(quality, car, track, garage, shared)
   }
 
   /** Draws both places once out of sight, so the graphics card builds every shader before the player can ask for it. */
