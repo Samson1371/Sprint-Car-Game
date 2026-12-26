@@ -1,0 +1,90 @@
+import type { CarFrame, LapFrame, Quat, RaceEvent, Vec3, WheelFrame } from '../shared/race'
+
+type Writable<T> = { -readonly [K in keyof T]: T[K] }
+
+/** The simulation's own copy of a RaceFrame, which it writes into every step. */
+export interface MutableRaceFrame {
+  car: Writable<CarFrame>
+  lap: LapFrame
+  events: RaceEvent[]
+}
+
+function createWheel(): WheelFrame {
+  return { angle: 0, spinSpeed: 0, travel: 0, slip: 0, load: 0, surface: 'slick', onGround: true }
+}
+
+export function createRaceFrame(): MutableRaceFrame {
+  return {
+    car: {
+      position: { x: 0, y: 0, z: 0 },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+      velocity: { x: 0, y: 0, z: 0 },
+      speed: 0,
+      slideAngle: 0,
+      steer: 0,
+      throttle: 0,
+      brake: 0,
+      engineRpm: 0,
+      scrape: 0,
+      wheels: [createWheel(), createWheel(), createWheel(), createWheel()],
+    },
+    lap: { current: null, last: null, best: null },
+    events: [],
+  }
+}
+
+function mix(a: number, b: number, share: number): number {
+  return a + (b - a) * share
+}
+
+function mixVec(from: Readonly<Vec3>, to: Readonly<Vec3>, share: number, out: Vec3): void {
+  out.x = mix(from.x, to.x, share)
+  out.y = mix(from.y, to.y, share)
+  out.z = mix(from.z, to.z, share)
+}
+
+function mixQuat(from: Readonly<Quat>, to: Readonly<Quat>, share: number, out: Quat): void {
+  // A rotation and its negative are the same pose. Blending the near pair avoids spinning the long way around.
+  const sign = from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0 ? -1 : 1
+  mixVec({ x: from.x * sign, y: from.y * sign, z: from.z * sign }, to, share, out)
+  out.w = mix(from.w * sign, to.w, share)
+  const length = Math.hypot(out.x, out.y, out.z, out.w)
+  out.x /= length
+  out.y /= length
+  out.z /= length
+  out.w /= length
+}
+
+/** Writes the car and lap clock between two steps into `out`, so motion stays smooth at any frame rate. Leaves events alone. */
+export function blendFrames(from: Readonly<MutableRaceFrame>, to: Readonly<MutableRaceFrame>, share: number, out: MutableRaceFrame): void {
+  const a = from.car
+  const b = to.car
+  const car = out.car
+  mixVec(a.position, b.position, share, car.position)
+  mixQuat(a.rotation, b.rotation, share, car.rotation)
+  mixVec(a.velocity, b.velocity, share, car.velocity)
+  car.speed = mix(a.speed, b.speed, share)
+  // The slide angle jumps from PI to -PI when the car goes backward, and the middle of that jump means nothing.
+  car.slideAngle = Math.abs(b.slideAngle - a.slideAngle) > Math.PI ? b.slideAngle : mix(a.slideAngle, b.slideAngle, share)
+  car.steer = mix(a.steer, b.steer, share)
+  car.throttle = mix(a.throttle, b.throttle, share)
+  car.brake = mix(a.brake, b.brake, share)
+  car.engineRpm = mix(a.engineRpm, b.engineRpm, share)
+  car.scrape = mix(a.scrape, b.scrape, share)
+  for (const [i, wheel] of car.wheels.entries()) {
+    const before = a.wheels[i]!
+    const after = b.wheels[i]!
+    wheel.angle = mix(before.angle, after.angle, share)
+    wheel.spinSpeed = mix(before.spinSpeed, after.spinSpeed, share)
+    wheel.travel = mix(before.travel, after.travel, share)
+    wheel.slip = mix(before.slip, after.slip, share)
+    wheel.load = mix(before.load, after.load, share)
+    wheel.surface = after.surface
+    wheel.onGround = after.onGround
+  }
+  // The clock starts, stops and drops back to zero between steps. Only a running clock can be blended.
+  const ran = from.lap.current !== null && to.lap.current !== null && to.lap.current > from.lap.current
+  out.lap.current = ran ? mix(from.lap.current!, to.lap.current!, share) : to.lap.current
+  out.lap.last = to.lap.last
+  out.lap.best = to.lap.best
+}

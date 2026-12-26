@@ -1,16 +1,23 @@
-import type { AppState, Intent, Settings } from '../shared/view'
+import type { AppState, Intent, ScreenId, Settings } from '../shared/view'
 
 export function createAppState(settings: Settings, buildId: string): AppState {
-  return { screen: 'menu', camera: 'grandstand', scheme: 0, settings, buildId }
+  return { screen: 'menu', camera: 'grandstand', raceCamera: 'chase', scheme: 0, settings, settingsBack: 'menu', buildId }
+}
+
+/** A drive is kept while the player is on the track, on the pause screen, or in Settings opened from there. */
+export function hasDrive(state: Readonly<AppState>): boolean {
+  return state.screen === 'race' || state.screen === 'pause' || (state.screen === 'settings' && state.settingsBack === 'pause')
 }
 
 /** Returns a new state and leaves the old one alone, so the view can compare the two. */
 export function applyIntent(state: Readonly<AppState>, intent: Intent): AppState {
   switch (intent.type) {
     case 'goto':
-      return { ...state, screen: intent.screen }
+      return goTo(state, intent.screen)
     case 'camera':
       return { ...state, camera: intent.camera }
+    case 'raceCamera':
+      return { ...state, raceCamera: intent.raceCamera }
     case 'scheme':
       return { ...state, scheme: intent.scheme }
     case 'settings':
@@ -18,11 +25,21 @@ export function applyIntent(state: Readonly<AppState>, intent: Intent): AppState
   }
 }
 
+function goTo(state: Readonly<AppState>, screen: ScreenId): AppState {
+  if (screen === 'pause' && !hasDrive(state)) return { ...state }
+  const settingsBack = screen === 'settings' && hasDrive(state) ? 'pause' : 'menu'
+  return { ...state, screen, settingsBack }
+}
+
+/** Stepping a slider in tenths can land just past either end. */
+function share(asked: number | undefined, current: number): number {
+  return asked !== undefined && Number.isFinite(asked) ? Math.min(1, Math.max(0, asked)) : current
+}
+
 function changeSettings(current: Readonly<Settings>, change: Partial<Settings>): Settings {
-  const volume = change.volume ?? current.volume
   return {
     quality: change.quality ?? current.quality,
-    // Stepping a slider in tenths can land just past either end.
-    volume: Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : current.volume,
+    volume: share(change.volume, current.volume),
+    steeringHelp: share(change.steeringHelp, current.steeringHelp),
   }
 }

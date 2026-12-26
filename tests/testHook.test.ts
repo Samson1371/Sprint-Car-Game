@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { applyIntent, createAppState } from '../src/app/appState'
 import { createTestHook } from '../src/app/testHook'
+import { createRaceFrame } from '../src/core'
+import type { RaceFrame } from '../src/shared/race'
 import type { CameraId, SchemeId, ScreenId } from '../src/shared/view'
 
-function createHook() {
-  let state = createAppState({ quality: 'low', volume: 0.5 }, 'abc1234')
+function createHook(race: RaceFrame | null = null) {
+  let state = createAppState({ quality: 'low', volume: 0.5, steeringHelp: 0.7 }, 'abc1234')
   return createTestHook({
     isReady: () => true,
     getState: () => state,
@@ -13,6 +15,7 @@ function createHook() {
     },
     getStats: () => ({ drawCalls: 1, triangles: 2, gpu: 'test' }),
     measure: () => Promise.reject(new Error('not used here')),
+    getRace: () => race,
   })
 }
 
@@ -26,8 +29,10 @@ describe('test hook', () => {
     expect(game.state).toEqual({
       screen: 'track',
       camera: 'helmet',
+      raceCamera: 'chase',
       scheme: 2,
-      settings: { quality: 'high', volume: 0.5 },
+      settings: { quality: 'high', volume: 0.5, steeringHelp: 0.7 },
+      settingsBack: 'menu',
       buildId: 'abc1234',
     })
     expect(game.buildId).toBe('abc1234')
@@ -36,10 +41,20 @@ describe('test hook', () => {
   it('refuses values that do not exist, and leaves the game alone', () => {
     const game = createHook()
     const before = game.state
-    expect(() => game.goto('drive' as ScreenId)).toThrow(/menu, garage, track, settings/)
+    expect(() => game.goto('drive' as ScreenId)).toThrow(/menu, garage, track, settings, race, pause/)
     expect(() => game.setCamera('roof' as CameraId)).toThrow(RangeError)
     expect(() => game.setScheme(3 as SchemeId)).toThrow(RangeError)
     expect(() => game.setSettings({ volume: 2 })).toThrow(RangeError)
+    expect(() => game.setSettings({ steeringHelp: 70 })).toThrow(RangeError)
     expect(game.state).toBe(before)
+  })
+
+  it('gives a copy of the race, so writing to it changes nothing', () => {
+    expect(createHook().race).toBeNull()
+    const race = createRaceFrame()
+    const game = createHook(race)
+    game.race!.car.speed = 99
+    expect(race.car.speed).toBe(0)
+    expect(game.race!.car.speed).toBe(0)
   })
 })

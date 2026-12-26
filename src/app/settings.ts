@@ -9,7 +9,8 @@ export function isQuality(value: unknown): value is Quality {
   return value === 'low' || value === 'high'
 }
 
-export function isVolume(value: unknown): value is number {
+/** Volume and steering help both run from 0 to 1. */
+export function isShare(value: unknown): value is number {
   return typeof value === 'number' && value >= 0 && value <= 1
 }
 
@@ -18,7 +19,8 @@ function readSettings(saved: unknown): Settings {
   const fields: Partial<Record<keyof Settings, unknown>> = typeof saved === 'object' && saved !== null ? saved : {}
   return {
     quality: isQuality(fields.quality) ? fields.quality : defaultSettings.quality,
-    volume: isVolume(fields.volume) ? fields.volume : defaultSettings.volume,
+    volume: isShare(fields.volume) ? fields.volume : defaultSettings.volume,
+    steeringHelp: isShare(fields.steeringHelp) ? fields.steeringHelp : defaultSettings.steeringHelp,
   }
 }
 

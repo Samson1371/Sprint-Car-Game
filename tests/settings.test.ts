@@ -16,8 +16,8 @@ function storageHolding(text: string | null) {
 describe('saved settings', () => {
   it('come back the same after a reload', () => {
     const storage = storageHolding(null)
-    saveSettings(storage, { quality: 'high', volume: 0.25 })
-    expect(loadSettings(storage)).toEqual({ quality: 'high', volume: 0.25 })
+    saveSettings(storage, { quality: 'high', volume: 0.25, steeringHelp: 0.4 })
+    expect(loadSettings(storage)).toEqual({ quality: 'high', volume: 0.25, steeringHelp: 0.4 })
   })
 
   it.each([
@@ -30,6 +30,7 @@ describe('saved settings', () => {
     ['wrong types', '{"quality":3,"volume":"loud"}'],
     ['out of range', '{"quality":"ultra","volume":1.5}'],
     ['negative volume', '{"volume":-0.1}'],
+    ['too much steering help', '{"steeringHelp":70}'],
   ])('fall back to the defaults for %s', (_name, text) => {
     expect(loadSettings(storageHolding(text))).toEqual(defaultSettings)
   })
@@ -38,6 +39,7 @@ describe('saved settings', () => {
     expect(loadSettings(storageHolding('{"quality":"high","volume":9}'))).toEqual({
       quality: 'high',
       volume: defaultSettings.volume,
+      steeringHelp: defaultSettings.steeringHelp,
     })
   })
 

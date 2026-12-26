@@ -1,9 +1,10 @@
-import type { AppState, Intent, View } from '../shared/view'
+import type { AppState, InputFrame, Intent, View } from '../shared/view'
 import { createView } from '../view'
-import { applyIntent, createAppState } from './appState'
+import { applyIntent, createAppState, hasDrive } from './appState'
 import { unlockAudioOnPress } from './audioUnlock'
 import { FrameTimer } from './frameTimer'
 import { InputDevices } from './input/inputDevices'
+import { RaceScreen } from './raceScreen'
 import { browserStorage, loadSettings, saveSettings } from './settings'
 import { reloadOnAccept, showStartFailure } from './startFailure'
 import { createTestHook } from './testHook'
@@ -15,9 +16,11 @@ const storage = browserStorage()
 const frameTimer = new FrameTimer()
 let state: AppState = createAppState(loadSettings(storage), __BUILD_ID__)
 let view: View | null = null
+let raceScreen: RaceScreen | null = null
 
 function send(intent: Intent): void {
   state = applyIntent(state, intent)
+  if (!hasDrive(state)) raceScreen?.endDrive()
   if (intent.type === 'settings') saveSettings(storage, state.settings)
 }
 
@@ -32,19 +35,23 @@ window.__game = createTestHook({
   send,
   getStats: () => requireView().stats(),
   measure: (seconds) => frameTimer.measure(seconds),
+  getRace: () => raceScreen?.frame ?? null,
 })
 
-function run(host: HTMLElement, activeView: View): void {
+function run(host: HTMLElement, activeView: View, race: RaceScreen): void {
   const closing = new AbortController()
   const { signal } = closing
   const devices = new InputDevices()
   devices.listen(window, signal)
+  race.listen(window, signal)
   const unlockAudio = unlockAudioOnPress(() => activeView.unlockAudio(), signal)
 
   const resize = (): void => activeView.resize(host.clientWidth, host.clientHeight)
   window.addEventListener('resize', resize, { signal })
   resize()
 
+  /** What the view gets while the player drives, when every key and button belongs to the car. */
+  const drivingInput: InputFrame = { actions: [], orbitX: 0, orbitY: 0, zoom: 0, device: 'keyboard' }
   let lastTime: number | null = null
   function frame(now: number): void {
     if (signal.aborted) return
@@ -55,7 +62,13 @@ function run(host: HTMLElement, activeView: View): void {
     const dt = Math.min(frameTimeMs / 1000, MAX_STEP)
     const input = devices.read(dt)
     if (input.device === 'gamepad' && input.actions.length > 0) unlockAudio()
-    activeView.draw(state, input, dt)
+    const wasDriving = state.screen === 'race'
+    race.update(dt)
+    const driving = state.screen === 'race'
+    // Gas is also "up" in a menu. Without this, pausing with it held would run through the pause screen's list.
+    if (wasDriving && !driving) devices.releaseHeld()
+    drivingInput.device = input.device
+    activeView.draw(state, wasDriving || driving ? drivingInput : input, dt, race.frame)
   }
   requestAnimationFrame(frame)
 
@@ -89,14 +102,19 @@ function waitForReload(): void {
 async function start(): Promise<void> {
   const host = document.getElementById('game')
   if (!host) throw new Error('index.html has no #game element')
+  let race: RaceScreen
   try {
-    view = await createView(host, state, send)
+    // Asked for at the same time, so the loading card shows without waiting for the physics.
+    const [core, loadedView] = await Promise.all([import('../core'), createView(host, state, send)])
+    race = new RaceScreen(core, () => state, send)
+    raceScreen = race
+    view = loadedView
   } catch (error) {
     showStartFailure(host)
     waitForReload()
     throw error
   }
-  run(host, view)
+  run(host, view, race)
 }
 
 await start()

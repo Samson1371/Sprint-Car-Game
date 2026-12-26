@@ -105,6 +105,11 @@ export class GamepadInput {
     return acted || orbitX !== 0 || orbitY !== 0 || zoom !== 0
   }
 
+  /** Stops held directions repeating. Each has to be let go before it counts again. */
+  releaseHeld(): void {
+    this.repeater.releaseAll()
+  }
+
   private hasRested(index: number, pad: Pad): boolean {
     if (!this.restedPads.has(index) && !ACTION_BUTTONS.some(([button]) => pad.buttons[button]?.pressed)) {
       this.restedPads.add(index)

@@ -6,4 +6,6 @@ export const defaultSettings: Readonly<Settings> = {
   quality: 'low',
   // 0 to 1.
   volume: 0.7,
+  // 0 to 1. High enough that someone who has never driven a sprint car can hold a slide.
+  steeringHelp: 0.7,
 }

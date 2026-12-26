@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { applyIntent, createAppState } from '../src/app/appState'
+import { applyIntent, createAppState, hasDrive } from '../src/app/appState'
+import type { ScreenId } from '../src/shared/view'
 
-const start = createAppState({ quality: 'low', volume: 0.5 }, 'abc1234')
+const start = createAppState({ quality: 'low', volume: 0.5, steeringHelp: 0.7 }, 'abc1234')
 
 describe('app state', () => {
   it('starts on the menu with the saved settings and build id', () => {
     expect(start).toEqual({
       screen: 'menu',
       camera: 'grandstand',
+      raceCamera: 'chase',
       scheme: 0,
-      settings: { quality: 'low', volume: 0.5 },
+      settings: { quality: 'low', volume: 0.5, steeringHelp: 0.7 },
+      settingsBack: 'menu',
       buildId: 'abc1234',
     })
   })
@@ -17,6 +20,7 @@ describe('app state', () => {
   it('changes only what the intent names', () => {
     expect(applyIntent(start, { type: 'goto', screen: 'garage' })).toEqual({ ...start, screen: 'garage' })
     expect(applyIntent(start, { type: 'camera', camera: 'helmet' })).toEqual({ ...start, camera: 'helmet' })
+    expect(applyIntent(start, { type: 'raceCamera', raceCamera: 'helmet' })).toEqual({ ...start, raceCamera: 'helmet' })
     expect(applyIntent(start, { type: 'scheme', scheme: 2 })).toEqual({ ...start, scheme: 2 })
   })
 
@@ -30,7 +34,24 @@ describe('app state', () => {
     expect(applyIntent(start, { type: 'settings', settings: { quality: 'high' } }).settings).toEqual({
       quality: 'high',
       volume: 0.5,
+      steeringHelp: 0.7,
     })
+  })
+
+  it('keeps the drive through the pause screen and its Settings, and ends it at the menu', () => {
+    const go = (from: typeof start, ...screens: ScreenId[]) => screens.reduce((state, screen) => applyIntent(state, { type: 'goto', screen }), from)
+    const paused = go(start, 'race', 'pause')
+    expect(hasDrive(paused)).toBe(true)
+    const settings = go(paused, 'settings')
+    expect(settings.settingsBack).toBe('pause')
+    expect(hasDrive(settings)).toBe(true)
+    expect(hasDrive(go(settings, 'pause', 'race'))).toBe(true)
+    expect(hasDrive(go(settings, 'menu'))).toBe(false)
+    expect(go(settings, 'menu', 'settings').settingsBack).toBe('menu')
+  })
+
+  it("won't pause when there is no drive", () => {
+    expect(applyIntent(start, { type: 'goto', screen: 'pause' }).screen).toBe('menu')
   })
 
   it.each([
@@ -39,5 +60,10 @@ describe('app state', () => {
     [Number.NaN, 0.5],
   ])('turns a volume of %s into %s', (asked, expected) => {
     expect(applyIntent(start, { type: 'settings', settings: { volume: asked } }).settings.volume).toBe(expected)
+  })
+
+  it('keeps steering help between 0 and 1', () => {
+    expect(applyIntent(start, { type: 'settings', settings: { steeringHelp: 1.1 } }).settings.steeringHelp).toBe(1)
+    expect(applyIntent(start, { type: 'settings', settings: { steeringHelp: Number.NaN } }).settings.steeringHelp).toBe(0.7)
   })
 })

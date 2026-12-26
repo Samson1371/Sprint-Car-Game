@@ -21,6 +21,12 @@ export class InputDevices {
     this.mouse.listen(target, signal)
   }
 
+  /** Forgets held directions, so they stop repeating until pressed again. */
+  releaseHeld(): void {
+    this.keyboard.releaseAll()
+    this.gamepad.releaseHeld()
+  }
+
   /** Everything the player did since the last call. */
   read(dt: number): Readonly<InputFrame> {
     const { frame } = this
