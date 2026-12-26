@@ -1,0 +1,82 @@
+"""The wing slider's cylinder and the tail tank."""
+import math
+
+import mesh_kit as mk
+from mathutils import Vector as V
+from mesh_kit import curve, smooth
+
+from car.base import LOW, RAM, TOP_A, both, f, from_wing, kit, rail_x, rail_y, rear_brace, rx
+
+# wing slider ram
+# It pushes from a bar across the two rear posts to a bracket under the wing.
+ram_z = -.205
+bar = from_wing(0, RAM, ram_z)
+f.tube([(-.25, bar.y, bar.z), (.25, bar.y, bar.z)], .0125, 'steel', segs=0)
+f.box(bar, (.036, .040, .044), 'alu', rx(TOP_A), bevel=.004)
+f.tube([from_wing(0, RAM, ram_z + .015), from_wing(0, RAM, .06)], .020, 'alu', segs=0)
+for z in (ram_z + .035, .05):
+    f.tube([from_wing(0, RAM, z - .010), from_wing(0, RAM, z + .010)], .024, 'black', segs=0)
+f.tube([from_wing(0, RAM, .05), from_wing(0, RAM, .235)], .009, 'chrome', segs=0)
+for k, z in enumerate((ram_z + .035, .05)):         # its two hoses, down the left rear post and the cage
+    d = .012 * k
+    f.tube([from_wing(.018, RAM, z), from_wing(.055, RAM - .012, z - .02), (.20, bar.y - .022 - d, bar.z - .012),
+            (.232 - d, 1.56, -.752 - d), (.226 - d, 1.37, -.830 - d),
+            (.268 - d / 2, 1.05, -.885 - d), (.288, .80, -.70 - d), (rail_x(-.70 - d), rail_y(-.70 - d), -.70 - d)], .006, 'cable', bend=.05)
+
+
+# --- tail tank
+def tank_ring(z):
+    top = curve([(-1.80, .70), (-1.72, .80), (-1.50, .895), (-1.20, .955), (-.95, .99)], z)
+    bot = curve([(-1.80, .585), (-1.72, .49), (-1.45, .445), (-1.20, .475), (-1.02, .50), (-.95, .46)], z)
+    w = curve([(-1.80, .15), (-1.72, .225), (-1.45, .285), (-1.15, .292), (-.95, .27)], z)
+    n = 14 if LOW else 28
+    c, h = (top + bot) / 2, (top - bot) / 2
+    out = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        ca, sa = math.cos(a), math.sin(a)
+        e = 2 / 3.6
+        px = math.copysign(abs(sa) ** e, sa) * w
+        py = math.copysign(abs(ca) ** e, ca) * h
+        px *= 1 - .26 * smooth(-.1, 1, py / h)            # narrower on top
+        out.append(V((px, c + py, z)))
+    return out
+
+
+def tank_uv(p, nn, c):
+    vv = (1.02 - p.y) / .62
+    ring = [q.y for q in tank_ring(c.z)]
+    # Side or top goes by height round the ring, so the paint changes along one straight row of faces.
+    level = (2 * c.y - max(ring) - min(ring)) / (max(ring) - min(ring))
+    if abs(level) < .77 and nn.z > -.8:
+        if c.x > 0:
+            return kit.rect_uv('tank_l', (-.93 - p.z) / .89, vv)
+        return kit.rect_uv('tank_r', 1 - (-.93 - p.z) / .89, vv)
+    if nn.y > -.2:
+        return kit.rect_uv('tank_top', .5 - p.x / .56, (-.93 - p.z) / .72 if nn.y > .5 else .82 + (.8 - p.y) * .5)
+    return kit.swatch['paint_in']['uv']
+
+
+zs = (-.95, -1.05, -1.2, -1.35, -1.5, -1.62, -1.72, -1.77, -1.80) if not LOW else (-.95, -1.15, -1.4, -1.6, -1.74, -1.80)
+f.loft([tank_ring(z) for z in zs], 'paint', tank_uv)
+f.lathe([(.045, 0), (.045, .02), (.036, .028), (0, .028)], (.11, .925, -1.28), (.12, 1, -.18), 'alu', segs=10 if LOW else 20)
+f.tube([(-.12, .955, -1.02), (-.12, 1.03, -1.05), (-.12, 1.03, -1.12)], .009, 'steel', bend=.03, free=True)      # tank vent
+
+
+
+def in_tank(p):
+    ring, hit = tank_ring(p.z), False
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a.y > p.y) != (b.y > p.y) and p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y):
+            hit = not hit
+    return hit
+
+
+def brace_flange(s):
+    """A bolted collar where the cage's rear brace goes down into the tail tank."""
+    bar = mk.fillet_path(rear_brace(s), .12, 8)
+    at, a, b = next((a.lerp(b, k / 40), a, b) for a, b in zip(bar, bar[1:]) for k in range(41) if in_tank(a.lerp(b, k / 40)))
+    f.lathe([(.012, -.006), (.036, -.006), (.036, .008), (.022, .014), (.022, .026), (.012, .026)], at, a - b, 'black', segs=8 if LOW else 18)
+
+
+both(brace_flange)
