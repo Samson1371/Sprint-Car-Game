@@ -52,8 +52,10 @@ def path(s):
 
 
 def rise(s):
-    _, _, kind, d = path(s)
-    return lerp(4.1, 1.9, smooth(-6, 20, 0 if kind == 'turn' else d))
+    """How much higher the wall side is than the inside edge. One curve from turn to straight, level at both ends, so no car is thrown off it."""
+    d = s % (2 * HALF + ARC) - 2 * HALF        # metres past the end of the straight
+    into_turn = min(d, ARC - d) if d > 0 else -min(-d, d + 2 * HALF)
+    return lerp(1.9, 3.8, smooth(-35, 20, into_turn))
 
 
 def height(s, t):
@@ -87,7 +89,7 @@ def frame_at(s, t):
 
 
 SS = []
-for a, b, n in ((0, 2 * HALF, 16), (2 * HALF, 2 * HALF + ARC, 44), (2 * HALF + ARC, 4 * HALF + ARC, 16), (4 * HALF + ARC, LAP, 44)):
+for a, b, n in ((0, 2 * HALF, 34), (2 * HALF, 2 * HALF + ARC, 44), (2 * HALF + ARC, 4 * HALF + ARC, 34), (4 * HALF + ARC, LAP, 44)):
     SS += [lerp(a, b, i / n) for i in range(n)]
 SS.append(LAP)
 
