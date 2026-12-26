@@ -5,6 +5,7 @@ import { unlockAudioOnPress } from './audioUnlock'
 import { FrameTimer } from './frameTimer'
 import { InputDevices } from './input/inputDevices'
 import { browserStorage, loadSettings, saveSettings } from './settings'
+import { showStartFailure } from './startFailure'
 import { createTestHook } from './testHook'
 
 /** Longest step passed on, in seconds. Keeps a stall or a hidden tab from making things jump. */
@@ -76,9 +77,7 @@ async function start(): Promise<void> {
   try {
     view = await createView(host, state, send)
   } catch (error) {
-    // Without this the player is left looking at a black page.
-    host.textContent = 'The game could not start. Try an up-to-date Chrome, Edge or Firefox with graphics acceleration on.'
-    host.style.color = '#fff'
+    showStartFailure(host)
     throw error
   }
   run(host, view)
