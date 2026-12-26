@@ -16,16 +16,16 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | done, c630070. Rights fine, nothing blocks the Artist. One blocker for the Developer: F8 pressed while High loads times part of the lap on Low. N1, N2, N4, N5 to the Artist on #2 |
 | #8 Early review of the physics, the wall and the Artist's fixes, 0c0a0a7 | Reviewer | Dec 26, 2:40 PM | done, 6716de1: no blocker. The Developer must commit tests for AC-1.2, 1.19 and 1.20 before the CHECK, and fix a light touch that hides a harder hit |
 | #9 Early review of the Developer's last commits, bf4c1f3 | Reviewer | Dec 26, 3:15 PM | done, 7b6001e. Game code clean. One blocker in a test: the Developer's bots excuse stuck cars (AC-1.20). Wall sound still hides a quick harder hit, to the Artist |
-| #10 CHECK attempt 1, 08f40bd | Verifier | Dec 26, 3:45 PM | parts 2 and 3 done, 4:37 PM: no game failure found, 96b2d37. Part 5, frame rates, is left |
-| #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:45 PM | reading part done, 3:47 PM: no blocker. Has the machine for its pictures since 4:37 PM |
+| #10 CHECK attempt 1, 08f40bd | Verifier | Dec 26, 3:45 PM | done, 4:54 PM: VERIFY PASS, 888a371 (verify/VERIFY-1-1.md) |
+| #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:45 PM | done, 4:44 PM: REVIEW FIX, e818853 (review/REVIEW-1-1.md). One blocker, for the Artist |
+| #12 FIX attempt 1: lamp glow shines through the car in the helmet view | Artist | Dec 26, 4:55 PM | sent |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
 
 | Holder | For | Since |
 |---|---|---|
-| Reviewer | CHECK part 4: own pictures in Chrome | Dec 26, 4:37 PM |
-| then: Verifier, alone | CHECK part 5: frame rates | after the Reviewer. Everyone else stopped |
+| Artist | FIX #12: dev server and one Chrome window, no frame rates | Dec 26, 4:55 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -35,11 +35,19 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 | Dec 26, 1:57 PM, new dust, a876ff0 | 60.0 | 51.3 | 38.0 | 0.8 s |
 | Dec 26, 2:35 PM, dirt fix and new car models, 0c0a0a7 without the wall | 60.0 | 56.5 | 49.6 | 0.1 s |
 
+Verifier's frame rates on 08f40bd, machine alone, Intel UHD 620, 1280x720:
+
+| Drive | Average | Slowest 1% | Under 30 |
+|---|---|---|---|
+| Low, F8 chase, three runs | 60, 60, 60 | 59.2 | never |
+| Low, helmet, 30 s | 59.8 | 44.8 | never |
+| High, F8, one run, reported only | 37.9 | 19.7 | 0.5 s |
+
 ## Check rounds
 
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
-| 1, Dec 26, 3:45 PM | 08f40bd | waiting | waiting |
+| 1, Dec 26, 3:45 PM | 08f40bd | REVIEW FIX: R1, lamp glow shines through the wing and cage in the helmet view (AC-1.44, 1.41) | VERIFY PASS |
 
 ## To tell or ask the owner at READY TO PLAY
 
@@ -50,6 +58,9 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 - After a long trip over the grass, that lap doesn't count, even if R puts the car back.
 - On the keys, does the car swing too much from side to side on the straights? A script that taps full left and right swings it 20 degrees each way.
 - The pops on a lift are measured, not heard: are they too loud, too soft or right?
+
+- With the default steering help an ordinary slide throws only a few clods. The big clouds come with the help at 0. Enough dirt?
+- In a slide the right hand drops out of the helmet picture. It is still on the wheel.
 
 ## Known limits carried from stage 0
 
@@ -73,3 +84,6 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 - Clods in the hardest spins at about 18 mph vanish before they land (N2, early review of 0c0a0a7).
 - Red car: wider ribs on the glove, which look a little like finger bones (N3, same review).
 - Split `src/core/car/car.ts`, 373 lines (N4, same review).
+- Chase camera on the grass can end up right against a parked truck (N1, review 1-1).
+- High: motion blur shows as stripes on the wall close up (N2, review 1-1).
+- F2: all sliders read 100% but four knobs sit in other places, because their ranges differ (N4, review 1-1).
