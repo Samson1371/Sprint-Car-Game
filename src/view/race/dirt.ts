@@ -26,6 +26,12 @@ const POOLS = {
   low: { clods: 1300, dust: 130, clodRate: 2000, dustRate: 95 },
   high: { clods: 4000, dust: 300, clodRate: 5200, dustRate: 200 },
 }
+/** Seconds a piece has to stay before nobody would miss it, standing still. The faster the car, the sooner its dirt is behind the camera. */
+const STAYS = { clods: 0.78, dust: 2.0 }
+/** Metres a second at which half that time is enough. */
+const LEFT_BEHIND = 14
+/** Every tire digging as hard as it can in the loosest ground, next to one good tire. */
+const HARDEST = { clods: 3.1, dust: 2.6 }
 /** Metres a second of sliding: below the first a tire throws nothing, and at the second it throws all it can. */
 const LEAST_SLIP = 1.5
 const MOST_SLIP = 15
@@ -45,15 +51,25 @@ const between = (low: number, high: number): number => low + Math.random() * (hi
 /** Metres a second to one side or the other, seldom much. Without it the trail leaves the tire with a straight edge, like a wall. */
 const billow = (): number => (Math.random() + Math.random() + Math.random() - 1.5) * 2.4
 
+/**
+ * Share of the wanted dirt to make, so no piece has to go while it can still be seen. A harder slide still makes more:
+ * the room there is gets shared out over the whole range, not used up by a small slide. All in pieces a second.
+ */
+function share(wanted: number, most: number, room: number): number {
+  return wanted > 0 ? Math.min(1, (room * Math.min(1, wanted / most) ** 0.34) / wanted) : 1
+}
+
 /** Clay and dust off the player's tires. Each piece stays where the world left it, so the dust hangs over the track behind the car. */
 export class Dirt {
   readonly group = new Group()
   private readonly time = { value: 0 }
   private readonly clods: Pool
   private readonly dust: Pool
-  private readonly rates: { clods: number; dust: number }
+  private readonly pool: (typeof POOLS)[Quality]
   /** Parts of a piece still owed by each tire. */
   private readonly owed = TIRES.map(() => ({ clods: 0, dust: 0 }))
+  /** What each tire would throw this frame, in pieces a second, and how hard it slides, 0 to 1. */
+  private readonly wants = TIRES.map(() => ({ clods: 0, dust: 0, slide: 0 }))
   private readonly up = new Vector3()
   private readonly nose = new Vector3()
   private readonly turn = new Quaternion()
@@ -63,8 +79,7 @@ export class Dirt {
   private readonly way = new Vector3()
 
   constructor(light: { key: Vector3; strength: { value: number } }, quality: Quality) {
-    const pool = POOLS[quality]
-    this.rates = { clods: pool.clodRate, dust: pool.dustRate }
+    const pool = this.pool = POOLS[quality]
     const lump = new IcosahedronGeometry(1, quality === 'high' ? 1 : 0), square = new PlaneGeometry(1, 1)
     this.clods = new Pool(lump, pool.clods, new ShaderMaterial({
       uniforms: { uTime: this.time, uKey: { value: light.key }, uStrength: light.strength, uLamp: lampUniform },
@@ -128,18 +143,28 @@ export class Dirt {
     this.turn.set(rotation.x, rotation.y, rotation.z, rotation.w)
     this.up.set(0, 1, 0).applyQuaternion(this.turn)
     this.nose.set(0, 0, 1).applyQuaternion(this.turn)
+    let clods = 0, dust = 0
     wheels.forEach((wheel, i) => {
-      const tire = TIRES[i]!, owed = this.owed[i]!
-      if (!wheel.onGround) return
-      const slide = Math.min(1, Math.max(0, (Math.abs(wheel.slip) - LEAST_SLIP) / (MOST_SLIP - LEAST_SLIP)))
-      const pressed = Math.min(1.4, wheel.load / RATED_LOAD), ground = GROUND[wheel.surface]
-      const work = slide * pressed * tire.digs
-      owed.clods += work * ground.clods * this.rates.clods * dt
-      owed.dust += (work + ROLLING_DUST * tire.digs * Math.min(1, speed / 40) ** 2) * ground.dust * this.rates.dust * dt
+      const tire = TIRES[i]!, wants = this.wants[i]!, ground = GROUND[wheel.surface]
+      wants.slide = Math.min(1, Math.max(0, (Math.abs(wheel.slip) - LEAST_SLIP) / (MOST_SLIP - LEAST_SLIP)))
+      const work = wheel.onGround ? wants.slide * Math.min(1.4, wheel.load / RATED_LOAD) * tire.digs : 0
+      const rolling = wheel.onGround ? ROLLING_DUST * tire.digs * Math.min(1, speed / 40) ** 2 : 0
+      clods += wants.clods = work * ground.clods * this.pool.clodRate
+      dust += wants.dust = (work + rolling) * ground.dust * this.pool.dustRate
+    })
+    const hurry = 1 + speed / LEFT_BEHIND
+    const clodShare = share(clods, HARDEST.clods * this.pool.clodRate, (this.pool.clods / STAYS.clods) * hurry)
+    const dustShare = share(dust, HARDEST.dust * this.pool.dustRate, (this.pool.dust / STAYS.dust) * hurry)
+    // Fewer puffs, each a little thicker, hide about as much.
+    const thicker = Math.min(1.5, dustShare ** -0.5)
+    wheels.forEach((wheel, i) => {
+      const tire = TIRES[i]!, owed = this.owed[i]!, { clods, dust, slide } = this.wants[i]!
+      owed.clods += clods * clodShare * dt
+      owed.dust += dust * dustShare * dt
       if (owed.clods < 1 && owed.dust < 1) return
       this.drag.set(velocity.x, velocity.y, velocity.z).addScaledVector(this.nose, -wheel.spinSpeed * tire.radius)
       for (; owed.clods >= 1; owed.clods--) this.throwClod(position, tire, velocity, 0.35 + 0.65 * slide, dt)
-      for (; owed.dust >= 1; owed.dust--) this.liftDust(position, tire, velocity, slide, dt)
+      for (; owed.dust >= 1; owed.dust--) this.liftDust(position, tire, velocity, slide, thicker, dt)
     })
     this.clods.send()
     this.dust.send()
@@ -167,14 +192,14 @@ export class Dirt {
     this.clods.add(this.from, this.time.value - Math.random() * dt, this.way, z / y, size, between(0.6, 1.2), x / y)
   }
 
-  private liftDust(position: Readonly<CarFrame['position']>, tire: (typeof TIRES)[number], velocity: Readonly<CarFrame['velocity']>, slide: number, dt: number): void {
+  private liftDust(position: Readonly<CarFrame['position']>, tire: (typeof TIRES)[number], velocity: Readonly<CarFrame['velocity']>, slide: number, thicker: number, dt: number): void {
     this.place(position, tire, 0.05)
     // Pulled along in the car's wake at first, then it hangs.
     this.way.copy(this.drag).multiplyScalar(between(0.08, 0.28)).clampLength(0, 5)
     this.way.x += velocity.x * CARRIED_DUST + billow()
     this.way.y += between(0.3, 1.3)
     this.way.z += velocity.z * CARRIED_DUST + billow()
-    const thick = 0.09 + 0.25 * slide
+    const thick = (0.09 + 0.25 * slide) * thicker
     this.dust.add(this.from, this.time.value - Math.random() * dt, this.way, 0, between(0.9, 1.9) * (0.55 + 0.45 * slide), between(1.1, 2.0), thick)
   }
 }
