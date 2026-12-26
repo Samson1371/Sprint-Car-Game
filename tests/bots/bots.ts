@@ -44,15 +44,23 @@ function tryToDriveOff(simulation: Simulation, guard: Guard, seconds: number): {
 /**
  * After whatever happened, the car has to drive on. It may take R only with its nose square against something, and at
  * the wall only after a hit of 45 degrees or more. Returns what it stood against if it did.
+ *
+ * A random driver can also hit the wall at less and then steer the nose into it. `fromTheHit` settles who did it: it
+ * gives the same drive back at the moment of the hit, and from there the car has to drive off.
  */
-function driveOn(simulation: Simulation, guard: Guard): Stand | null {
+function driveOn(simulation: Simulation, guard: Guard, fromTheHit?: (step: number) => Simulation): Stand | null {
   const { away, stand } = tryToDriveOff(simulation, guard, 12)
   if (away) return null
   const car = read(simulation.frame)
   const place = `${car.along.toFixed(0)} m around, ${car.out.toFixed(1)} m out, pointing ${(car.pointing * DEGREES).toFixed(0)} degrees off`
   if (!stand) guard.fail(`stuck ${place}`)
-  const angle = guard.wallHits.hit?.angle ?? 0
-  if (stand.what === 'wall' && angle < 45) guard.fail(`stuck nose in after a hit at ${angle.toFixed(0)} degrees, ${place}`)
+  const { angle, step } = guard.wallHits.hit ?? { angle: 0, step: Infinity }
+  if (stand.what === 'wall' && angle < 45) {
+    const again = step <= SECONDS / STEP && fromTheHit?.(step)
+    if (!again || !tryToDriveOff(again, new Guard(again), 12).away) guard.fail(`stuck nose in after a hit at ${angle.toFixed(0)} degrees, ${place}`)
+    again.dispose()
+    stand.steeredIn = true
+  }
   simulation.reset()
   if (!tryToDriveOff(simulation, guard, 8).away) guard.fail(`does not drive off after R, ${place}`)
   return stand
@@ -73,7 +81,11 @@ export function wildRun(seed: number): BotResult {
     guard.check(car, frame)
     return false
   })
-  const stand = driveOn(simulation, guard)
+  const stand = driveOn(simulation, guard, (step) => {
+    const again = newDrive({ seed })
+    drive(again, step * STEP, wildDriver(createRandom(seed)))
+    return again
+  })
   simulation.dispose()
   return { highest: guard.highest, hits: guard.hits, stands: stand ? [stand] : [] }
 }
@@ -122,5 +134,6 @@ export function describeWorst(kind: string, results: readonly BotResult[]): stri
     const list = results.flatMap((result) => result.stands).filter((stand) => stand.what === what)
     return `${list.length} times against the ${what}${list.length ? `, at most ${Math.max(...list.map((stand) => stand.off)).toFixed(0)} degrees off square` : ''}`
   }
-  return `${kind}: ${results.length} runs, ${hits} hits, highest ${highest.toFixed(2)} m. R needed ${against('wall')}; ${against('infield')}`
+  const steeredIn = results.flatMap((result) => result.stands).filter((stand) => stand.steeredIn).length
+  return `${kind}: ${results.length} runs, ${hits} hits, highest ${highest.toFixed(2)} m. R needed ${against('wall')} (${steeredIn} steered in after a hit under 45 degrees, and drove off when replayed from it); ${against('infield')}`
 }

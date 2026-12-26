@@ -10,12 +10,16 @@ const NOSE = 1.64
 const NOSE_HALF = 0.455
 /** Metres between the front edge and a thing that still count as standing against it. */
 const ROOM = 0.4
+/** Looked at from this far behind the front edge, so a thing the edge touches lies ahead and not underfoot. */
+const SET_BACK = 0.3
 const SQUARE_ENOUGH = 45
 
 export interface Stand {
   what: 'wall' | 'infield'
   /** Degrees between where the nose points and straight into the thing. */
   off: number
+  /** The driver, not the hit, turned the nose into the wall. */
+  steeredIn?: boolean
 }
 
 let infield: World | null = null
@@ -42,15 +46,18 @@ export function noseAgainst(car: Reading): Stand | null {
     if (off < SQUARE_ENOUGH) found.push({ what, off })
   }
   for (const side of [-1, -0.5, 0, 0.5, 1]) {
-    const x = car.x + NOSE * Math.sin(nose) + side * NOSE_HALF * Math.cos(nose)
-    const z = car.z + NOSE * Math.cos(nose) - side * NOSE_HALF * Math.sin(nose)
-    const spot = locate(x, z, { along: 0, out: 0, heading: 0 })
+    const point = (ahead: number): { x: number; z: number } => ({
+      x: car.x + ahead * Math.sin(nose) + side * NOSE_HALF * Math.cos(nose),
+      z: car.z + ahead * Math.cos(nose) - side * NOSE_HALF * Math.sin(nose),
+    })
+    const edge = point(NOSE)
+    const spot = locate(edge.x, edge.z, { along: 0, out: 0, heading: 0 })
     if (spot.out > trackConfig.wall.out - ROOM) add('wall', spot.heading - Math.PI / 2)
-    const nearest = infieldAlone().projectPoint({ x, y: 0.5, z }, false)
-    if (!nearest) continue
-    const [dx, dz] = [nearest.point.x - x, nearest.point.z - z]
-    if (nearest.isInside) add('infield', Math.atan2(-dx, -dz))
-    else if (Math.hypot(dx, dz) < ROOM) add('infield', Math.atan2(dx, dz))
+    const eye = point(NOSE - SET_BACK)
+    const nearest = infieldAlone().projectPoint({ ...eye, y: 0.5 }, true)
+    if (!nearest || nearest.isInside) continue
+    const [dx, dz] = [nearest.point.x - eye.x, nearest.point.z - eye.z]
+    if (Math.hypot(dx, dz) < SET_BACK + ROOM) add('infield', Math.atan2(dx, dz))
   }
   return found.sort((a, b) => a.off - b.off)[0] ?? null
 }
@@ -59,6 +66,8 @@ export interface WallHit {
   /** Degrees to the wall: the larger of where the car went and where its nose pointed. */
   angle: number
   along: number
+  /** Steps into the drive. */
+  step: number
 }
 
 /** Remembers the hit that brought the car to the wall. The small bounces after it belong to the same hit. */
@@ -66,8 +75,10 @@ export class WallHitWatch {
   hit: WallHit | null = null
   private before: Reading | null = null
   private scrape = 0
+  private steps = 0
 
   check(car: Reading, { car: { scrape }, events }: Readonly<RaceFrame>): void {
+    this.steps++
     // The scrape fades for a moment after a touch, so only one that holds or grows is a touch.
     const touching = events.some((event) => event.type === 'hit') || (scrape > 0 && scrape >= this.scrape)
     this.scrape = scrape
@@ -75,7 +86,7 @@ export class WallHitWatch {
     if (!near || (this.hit && Math.abs(ahead(this.hit.along, car.along)) > 10)) this.hit = null
     if (near && touching) {
       const from = this.before ?? car
-      this.hit ??= { angle: Math.max(-from.going, -from.pointing) * DEGREES, along: car.along }
+      this.hit ??= { angle: Math.max(-from.going, -from.pointing) * DEGREES, along: car.along, step: this.steps }
     }
     this.before = car
   }
