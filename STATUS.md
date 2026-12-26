@@ -1,6 +1,6 @@
 # Status
 
-Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central.
+Owner: Lead. Stage 0 (look test) is READY TO PLAY at ac825a5 (tag `stage-0-ready`, on `main`) and waits for the owner's notes or GO. Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central.
 
 ## Open orders
 
@@ -18,6 +18,8 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | FIX attempt 2: Lights out card, N1 to N6 | Artist | Dec 26 | READY at ac825a5 |
 | CHECK attempt 3, commit ac825a5 | Verifier | Dec 26 | VERIFY PASS (8ff6289) |
 | CHECK attempt 3, commit ac825a5 | Reviewer | Dec 26 | REVIEW OK (5616943) |
+| CHECK AC-0.20, the published link | Verifier | Dec 26 | VERIFY PASS (7378bba) |
+| READY TO PLAY stage 0 | Owner | Dec 26 | waiting for notes or GO |
 | FIX attempt 2: keyboard and controller on the start-up failure cards | Developer | Dec 26 | READY at 3b9ed96, 77 tests passed; script 17 passes on both start-up cards |
 | PREP attempt 2: wing sizes, AC-0.25, failed loads | Verifier | Dec 25 | done, 2b6acee; script 16 and the helmet camera check not run yet, they need the machine |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
@@ -53,7 +55,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 - Names: "no match found" is a web search result, not proof. Trademark registers were not searched. No pictures of real
   63J or 29H cars were found, so their look is not compared with ours.
 - A real controller has not been tested, only a simulated one. On a start-up failure card it may need two presses of A.
-- The browser may keep sound off until a key or click, so a controller-only player may hear nothing at first (being measured).
+- The browser may keep sound off until a key or click, so a controller-only player may hear nothing at first.
 
 ## Check rounds
 
