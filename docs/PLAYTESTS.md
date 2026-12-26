@@ -15,3 +15,30 @@ Three test pictures on a plain background. No play, no test lap. Not a GO. The o
 > 6. Front end: make sure the straight axle, shocks and steering arms can be clearly seen behind the nose wing.
 > Reviewer: search the web for every sponsor name, and for the car number with its lettering, to make sure none match a real business, team or driver. Replace any that do.
 > Then show me the car at dusk or under the track lights, not on a plain background.
+
+## 2026-12-25, stage 0, after the pictures under the lights (car at 06114af, not a build)
+
+No play, no test lap. Not a GO. The owner's words:
+
+> I want the car and track as realistic as possible. Send this to the Artist now, to work into the current rebuild. The deadline stays the same.
+> 1. FIND REFERENCE PHOTOS ON THE WEB
+> Look at real photos of full-size winged 410 sprint cars. Get at least two good ones of each:
+> - Full car: front, back, left side, right side, and front three-quarter
+> - On track in a slide, at dusk and at night under lights
+> - Cockpit: seat, belts, steering wheel, dash, roll cage, and the view from the driver's eyes
+> - Engine: injection stacks, magneto, headers, both sides
+> - Front end: straight axle, torsion arms, shocks, steering, nose wing mounts
+> - Rear end: quick-change, axle, torsion arms, shocks, tail tank, rear bumper
+> - Top wing: mounts, slider, cylinder, rivets, side boards, wicker bill
+> - Tires: tread up close when new and worn, sidewall wrinkle, wheels with the ring of bolts
+> - Dirt: how clay sticks to panels, wings, wheels and the driver after a race
+> - Track: wet clay, dry slick, the cushion at the wall, catch fence, light poles, small-town bleachers
+> - Driver: suit, helmet, visor with tear-offs, arm restraints
+> Do not use toys, micro sprints, midgets, simulator rigs, or pictures from other video games.
+> Save any copies in C:\Users\bradl\band\sprint-scratch\reference\look-only. They are for looking at only. Never commit them, trace them, use them as textures or feed them to a generator.
+> 2. USE REAL PHOTO TEXTURES THAT ARE FREE TO USE
+> Get CC0 textures from ambientCG (ambientcg.com) and Poly Haven (polyhaven.com) for: clay and dirt, wet mud, rubber, scratched aluminum, bare and painted steel, chain-link, wood and concrete, plus night and dusk skies for reflections. Check that each one says CC0 on its own page. Log every one in docs\ASSETS.md with its link.
+> 3. COMPARE AND FIX
+> Put our car next to the real photos from the same angle. List the ten biggest differences, worst first. Fix them in that order, and stop when time runs short.
+> 4. SHOW ME
+> Send four pictures: front three-quarter, side, cockpit, and rear, under the track lights. Include the list of what is still different.

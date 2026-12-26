@@ -31,6 +31,8 @@ Deadline for READY TO PLAY: Sunday, December 27, 2026, 6:00 PM Central.
 | AC-0.19 Look | "Follow skills\look-guide. Full 3D. It must not look like a template or a cheap web game." A blocking finding quotes the look guide line it breaks. Haulers and wooden signs are not in the spec's track list, so missing ones do not block. | Artist | Reviewer | Rules |
 | AC-0.20 Web link | After the push to `main`, the published link loads, shows the checked build id, and has no console errors. | Lead (push) | Verifier | Goal; Rules |
 | AC-0.21 Owner's car notes | All six car fixes in the owner's notes of 2026-12-25 (docs/PLAYTESTS.md) can be seen in the garage. The shape, stance, wings, intake stacks and lettering style stay as they were in ef6ec84. | Artist | Reviewer | Owner's notes |
+| AC-0.22 Real textures | The clay, mud, rubber, metal, chain-link, wood, concrete and sky pictures the game uses come from ambientCG or Poly Haven where one fits. Each says CC0 on its own page and has a row in docs/ASSETS.md with that link. No reference photo, or anything traced or generated from one, is in the repository. | Artist | Reviewer | Owner's second notes, 1 and 2 |
+| AC-0.23 Photo comparison | A list of the ten biggest differences between our car and real photos from the same angles, worst first, marked fixed or still different. Pictures under the track lights: front three-quarter, side, cockpit, rear. | Artist | Reviewer | Owner's second notes, 3 and 4 |
 
 ### Assumptions
 
