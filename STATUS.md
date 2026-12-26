@@ -8,11 +8,13 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 |---|---|---|---|
 | BUILD stage 0 | Developer | Dec 25 | READY at e2d60e8 |
 | BUILD stage 0 | Artist | Dec 25 | READY at 4f8fdcf |
-| CHECK attempt 1, commit 4f8fdcf | Reviewer, Verifier | Dec 25 | open |
-| Question 73E2A672: side panels, top wing | Owner | Dec 25 | waiting for the answer |
-| FIX car, owner's six notes | Artist | Dec 25 | built at 06114af, pictures sent to the owner; contact shadow in the garage still to add |
-| FIX realism, owner's second notes | Artist | Dec 25 | open; READY due Sat Dec 26, 10:00 PM Central |
-| FIX tires, owner's tire notes | Artist | Dec 25 | built, not committed yet; close-up sent to the owner; Low frame rate not measured |
+| CHECK attempt 1, commit 4f8fdcf | Verifier | Dec 25 | VERIFY PASS (a3ae36f) |
+| CHECK attempt 1, commit 4f8fdcf | Reviewer | Dec 25 | open |
+| FIX wing: braces and steeper | Artist | after the review verdict | photo study first, no Blender yet |
+| Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper |
+| FIX car, owner's six notes | Artist | Dec 25 | in 4f8fdcf, under check |
+| FIX realism, owner's second notes | Artist | Dec 25 | in 4f8fdcf, under check |
+| FIX tires, owner's tire notes | Artist | Dec 25 | in 4f8fdcf, under check |
 | Tire name search | Reviewer | Dec 25 | done, 85481b6: CLODHOPPER clear, MARSH HEN out |
 | Name search (#5) | Reviewer | Dec 25 | done, d5f3bc7; new lettering needs a new search |
 | PREP stage 0 | Reviewer | Dec 25 | done, bf63e55 |
@@ -22,13 +24,14 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | CHECK 1: clean build, frame rate, scripts, play. Then Reviewer for pictures | Dec 25, 22:50 |
+| Reviewer | CHECK 1: browser pictures | Dec 25, 23:11 |
 
 ## To tell the owner at READY TO PLAY
 
 - Any car sizes that conflicted, and the closest fit used.
-- Ask with the realism pictures: real cars have long side panels from the cockpit to the nose, over the valve covers. Ours
-  has none, so the engine shows. Add them or not?
+- The top wing angle the Artist used, and where it came from.
+- Privacy: the first two commits on GitHub carry the owner's personal email as author, and several files show the Windows
+  user name in folder paths. Changing the old commits means rewriting public history: the owner decides.
 - The Artist's guesses to correct: top wing angle 10 degrees, nose wing angle 13, oil tank on the right beside the engine,
   frame and hood shape, wheel offsets.
 
@@ -43,7 +46,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
-| 1 | 4f8fdcf | open | open |
+| 1 | 4f8fdcf | open | PASS |
 
 ## Later-stage ideas
 

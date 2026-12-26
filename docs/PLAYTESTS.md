@@ -63,3 +63,15 @@ Not a GO. The owner's words:
 > - Off-white lettering, scuffed and partly covered in clay.
 > - No Hoosier name, logo, colors, compound names or lettering style. Model the tread ourselves. Do not trace it from a photo.
 > Send me one close-up of the right rear when it's done.
+
+## 2026-12-25, stage 0, two answers after the realism pictures (car at dd3ef71)
+
+- Lead: "Should we add the long side panels that run from the cockpit to the nose?" Owner:
+
+> Leave them off
+
+- Lead: "Should we change the top wing to match the photos?" Owner:
+
+> Braces and steeper
+
+No angle was given. The Artist takes it from real side-on photos unless the owner sends a number.
