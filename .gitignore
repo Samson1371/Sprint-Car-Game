@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.blend
+*.blend1
+scratch/
+renders/
+test-results/
+playwright-report/
+.env
+.env.*
+*.log
