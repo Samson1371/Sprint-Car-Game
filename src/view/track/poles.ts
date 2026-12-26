@@ -31,15 +31,10 @@ export function readPoles(track: Group): Pole[] {
 }
 
 /** Light falling straight onto a surface at this point from one pole. */
-export function poleStrength(pole: Pole, point: Vector3): number {
-  const toPoint = point.clone().sub(pole.position)
-  const distance = toPoint.length()
-  const spread = toPoint.divideScalar(distance).dot(pole.direction)
-  const edge = Math.min(1, Math.max(0, (spread - pole.cosOuter) / (pole.cosInner - pole.cosOuter)))
-  return (pole.power * edge * edge * (3 - 2 * edge)) / (distance * distance)
-}
-
-/** The poles that matter most at a point, strongest first. */
-export function strongestPoles(poles: readonly Pole[], point: Vector3, count: number): Pole[] {
-  return [...poles].sort((a, b) => poleStrength(b, point) - poleStrength(a, point)).slice(0, count)
+export function poleStrength({ position, direction, power, cosInner, cosOuter }: Pole, point: Vector3): number {
+  const x = point.x - position.x, y = point.y - position.y, z = point.z - position.z
+  const squared = x * x + y * y + z * z
+  const spread = (x * direction.x + y * direction.y + z * direction.z) / Math.sqrt(squared)
+  const edge = Math.min(1, Math.max(0, (spread - cosOuter) / (cosInner - cosOuter)))
+  return (power * edge * edge * (3 - 2 * edge)) / squared
 }

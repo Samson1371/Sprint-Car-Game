@@ -108,15 +108,15 @@ export function createClayMaterial(textures: GroundTextures, poles: readonly Pol
 }
 
 /** Infield and the ground outside the wall: thin grass over packed dirt, worn where trucks drive. */
-export function createSoilMaterial(textures: GroundTextures): ShaderMaterial {
+export function createSoilMaterial(textures: GroundTextures, shadow: CarShadowUniforms): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { ...haze, uLight: { value: textures.light }, uClay: { value: textures.clods }, uGrass: { value: textures.grass }, uDetail: { value: textures.detail } },
+    uniforms: { ...haze, ...shadow, uLight: { value: textures.light }, uClay: { value: textures.clods }, uGrass: { value: textures.grass }, uDetail: { value: textures.detail } },
     vertexShader: GROUND_VERTEX,
     fragmentShader: /* glsl */ `
       #include <common>
       uniform sampler2D uLight; uniform sampler2D uClay; uniform sampler2D uGrass; uniform sampler2D uDetail;
       varying vec2 vGroove; varying vec2 vLightUv; varying vec3 vWorld; varying vec3 vNormalW;
-      ${HAZE} ${DECODE}
+      ${HAZE} ${DECODE} ${CAR_SHADOW}
       void main() {
         float distance = length(cameraPosition - vWorld);
         vec3 clay = texture2D(uClay, vWorld.xz * 0.45).rgb;
@@ -126,7 +126,7 @@ export function createSoilMaterial(textures: GroundTextures): ShaderMaterial {
         vec3 dirt = mix(vec3(0.062, 0.045, 0.034), vec3(0.135, 0.092, 0.062), smoothstep(0.30, 0.70, big.g * 0.6 + big.r * 0.5)) * (0.45 + 0.95 * clay.b);
         vec3 green = blades * vec3(1.55, 1.70, 1.60) * (0.70 + 0.6 * big.g);
         vec2 inside = step(vec2(0.0), vLightUv) * step(vLightUv, vec2(1.0));
-        vec3 light = bakedLight(texture2D(uLight, vLightUv).rgb) * inside.x * inside.y;
+        vec3 light = bakedLight(texture2D(uLight, vLightUv).rgb) * inside.x * inside.y * carShade(vWorld);
         gl_FragColor = vec4(addHaze(mix(dirt, green, grass) * light, distance), 1.0);
         ${FINISH}
       }`,

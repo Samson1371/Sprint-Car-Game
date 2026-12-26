@@ -97,7 +97,7 @@ export class Stage {
       this.raceCamera.cut()
       this.track.startDrive(picture.renderer, this.car, race.car)
       this.place = 'race'
-    } else if (step > 0) this.track.drive(picture.renderer, this.car, race.car)
+    } else if (step > 0) this.track.drive(picture.renderer, this.car, race.car, step)
     this.track.update(step)
     this.raceCamera.update(camera, state.raceCamera, race.car, step)
     picture.draw(this.track.scene, camera)

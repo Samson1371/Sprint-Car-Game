@@ -1,10 +1,9 @@
 import { Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, NormalBlending, type Object3D, PlaneGeometry, ShaderMaterial, Vector3 } from 'three'
 import type { Quality } from '../../shared/view'
-import { LAMP_COLOUR } from '../shading/common'
+import { CLOD_COLOUR, CLOD_SHAPE, GRAVITY, lampUniform, PUFF_COLOUR, PUFF_SHAPE } from '../shading/dirt'
 
 /** The still car, moving dirt: thrown clay runs slower than life so the shape of the spray can be read. */
 const PACE = 0.55
-const GRAVITY = 9.8
 
 interface Throw {
   /** Where on the car it leaves from, in car space. */
@@ -34,7 +33,7 @@ function random(seed: number): () => number {
 export interface RoostLight {
   /** Toward the strongest pole. */
   key: Vector3
-  strength: number
+  strength: { value: number }
 }
 
 /** Clay coming off the tires: hard clods and a sheet of crumbs, with dust hanging behind them. */
@@ -89,12 +88,12 @@ export class Roost {
     geometry.setAttribute('shape', new InstancedBufferAttribute(shape, 4))
     geometry.instanceCount = index
     const material = new ShaderMaterial({
-      uniforms: { uTime: this.time, uKey: { value: light.key }, uStrength: { value: light.strength }, uLamp: { value: LAMP_COLOUR }, uUp: { value: up } },
+      uniforms: { uTime: this.time, uKey: { value: light.key }, uStrength: light.strength, uLamp: lampUniform, uUp: { value: up } },
       vertexShader: /* glsl */ `
         attribute vec3 start; attribute vec3 velocity; attribute vec4 shape;
-        uniform float uTime; uniform vec3 uKey; uniform vec3 uUp; varying float vLit; varying float vTone; varying vec3 vPiece;
+        uniform float uTime; uniform vec3 uKey; uniform vec3 uUp;
+        ${CLOD_SHAPE}
         void main() {
-          vPiece = position + shape.w * 7.0;
           float t = fract(uTime / shape.z + shape.y) * shape.z;
           // Air slows the small pieces first.
           float drag = mix(2.2, 0.55, clamp(shape.x * 60.0, 0.0, 1.0));
@@ -102,32 +101,9 @@ export class Roost {
           vec3 v = velocity * exp(-drag * t); v.y -= ${GRAVITY.toFixed(1)} * t;
           vec3 centre = start + velocity * run; centre.y -= ${(GRAVITY / 2).toFixed(1)} * t * t;
           float height = dot(centre - start, uUp);
-          float size = shape.x * step(-0.10, height);
-          float a = uTime * (6.0 + 9.0 * shape.w) + shape.w * 40.0, c = cos(a), s = sin(a);
-          mat3 tumble = mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0) * mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c);
-          // No two lumps alike: each is pinched and torn its own way, never a cut stone.
-          vec3 k = position * 2.3 + shape.w * 41.0;
-          float lump = 1.0 + 0.30 * sin(k.x + 1.9 * sin(k.y)) + 0.22 * sin(k.z * 1.7 + k.x);
-          vec3 p = tumble * (position * lump * vec3(1.0, 0.62 + 0.3 * shape.w, 1.25)) * size;
-          // Fast pieces smear along the way they fly.
-          vec3 way = normalize(v);
-          p += way * dot(p, way) * length(v) * 0.16;
-          vLit = 0.36 + 0.95 * max(dot(tumble * normalize(normal * 0.25 + position), uKey), 0.0);
-          vTone = shape.w;
-          gl_Position = projectionMatrix * viewMatrix * vec4(centre + p, 1.0);
+          gl_Position = projectionMatrix * viewMatrix * vec4(flyingClod(centre, v, shape.x * step(-0.10, height), shape.w, uTime, uKey), 1.0);
         }`,
-      fragmentShader: /* glsl */ `
-        #include <common>
-        uniform float uStrength; uniform vec3 uLamp; varying float vLit; varying float vTone; varying vec3 vPiece;
-        void main() {
-          // Crumbly, not carved: pits and damp spots break up the flat sides.
-          vec3 q = vPiece * 3.1;
-          float crumb = 0.5 + 0.25 * (sin(q.x * 2.3 + 1.7 * sin(q.y * 1.9)) + sin(q.z * 2.9 + 1.3 * sin(q.x * 3.7 + q.y)));
-          vec3 clay = mix(vec3(0.095, 0.050, 0.029), vec3(0.27, 0.165, 0.100), vTone * vTone) * (0.45 + 0.85 * crumb);
-          gl_FragColor = vec4(clay * uLamp * vLit * uStrength, 1.0);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`,
+      fragmentShader: CLOD_COLOUR,
     })
     const mesh = new Mesh(geometry, material)
     mesh.frustumCulled = false
@@ -164,35 +140,20 @@ export class Roost {
       transparent: true,
       depthWrite: false,
       blending: NormalBlending,
-      uniforms: { uTime: this.time, uStrength: { value: light.strength }, uLamp: { value: LAMP_COLOUR } },
+      uniforms: { uTime: this.time, uStrength: light.strength, uLamp: lampUniform, uGlow: { value: 0.3 } },
       vertexShader: /* glsl */ `
         attribute vec3 start; attribute vec3 velocity; attribute vec4 shape;
-        uniform float uTime; varying vec2 vUv; varying float vAge; varying float vSeed;
+        uniform float uTime; varying float vFade; varying float vSeed;
+        ${PUFF_SHAPE}
         void main() {
-          float t = fract(uTime / shape.z + shape.y) * shape.z;
-          vAge = t / shape.z; vSeed = shape.w;
+          float t = fract(uTime / shape.z + shape.y) * shape.z, age = t / shape.z;
+          vFade = smoothstep(0.0, 0.06, age) * pow(1.0 - age, 1.4) * 0.42; vSeed = shape.w;
           vec3 centre = start + velocity * (1.0 - exp(-1.5 * t)) / 1.5;
-          float size = shape.x * (0.35 + 2.7 * sqrt(vAge));
+          float size = shape.x * (0.35 + 2.7 * sqrt(age));
           centre.y += size * 0.22;
-          float a = shape.w * 6.28 + t * (shape.w - 0.5) * 0.7, c = cos(a), s = sin(a);
-          vUv = uv * 2.0 - 1.0;
-          vec4 view = viewMatrix * vec4(centre, 1.0);
-          view.xy += mat2(c, s, -s, c) * position.xy * size;
-          gl_Position = projectionMatrix * view;
+          gl_Position = dustPuff(viewMatrix * vec4(centre, 1.0), size, shape.w * 6.28 + t * (shape.w - 0.5) * 0.7);
         }`,
-      fragmentShader: /* glsl */ `
-        #include <common>
-        uniform float uStrength; uniform vec3 uLamp; varying vec2 vUv; varying float vAge; varying float vSeed;
-        void main() {
-          float r = length(vUv);
-          float ragged = 0.18 * sin(vUv.x * 5.0 + vSeed * 30.0) * sin(vUv.y * 6.0 + vSeed * 17.0) + 0.10 * sin(vUv.x * 11.0 - vUv.y * 9.0 + vSeed * 50.0);
-          float puff = smoothstep(1.0, 0.0, r + ragged * r);
-          float alpha = puff * puff * smoothstep(0.0, 0.06, vAge) * pow(1.0 - vAge, 1.4) * 0.42;
-          vec3 colour = vec3(0.34, 0.23, 0.155) * uLamp * uStrength * (0.30 + 0.12 * vUv.y);
-          gl_FragColor = vec4(colour, alpha);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`,
+      fragmentShader: PUFF_COLOUR,
     })
     const mesh = new Mesh(geometry, material)
     mesh.frustumCulled = false

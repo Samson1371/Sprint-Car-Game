@@ -64,7 +64,8 @@ The code here is our own. Where it uses a texture, that file is logged above. Al
 
 | Where | What it makes |
 |---|---|
-| `src/view/track/roost.ts` | Thrown clay and dust |
+| `src/view/track/roost.ts`, `src/view/shading/dirt.ts` | Thrown clay and dust round the still car |
+| `src/view/race/dirt.ts` | Clay and dust off the tires while driving. Added 2026-12-26 |
 | `src/view/track/glare.ts` | Glow round the lamps and the shafts of light under them |
 | `src/view/track/surfaces.ts`, `src/view/shading/baked.ts` | Clay, soil, sky, fence and crowd shading |
 | `src/view/shading/carShadow.ts`, `src/view/track/carLight.ts` | The car's shadows on the ground, and what its paint reflects |

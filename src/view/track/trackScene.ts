@@ -2,6 +2,7 @@ import { CylinderGeometry, Group, type Material, Mesh, Scene, SphereGeometry, ty
 import type { CarFrame } from '../../shared/race'
 import type { Quality } from '../../shared/view'
 import type { CarModel } from '../car/carModel'
+import { Dirt } from '../race/dirt'
 import { loadModel, loadTexture, meshNamed } from '../render/assets'
 import { loadTogether, release } from '../render/release'
 import { CarLight, trackReflections } from './carLight'
@@ -13,6 +14,8 @@ import { type Pole, readPoles } from './poles'
 import { Roost } from './roost'
 import { createClayMaterial, createFenceMaterial, createSkyMaterial, createSoilMaterial, createTreeMaterial } from './surfaces'
 
+/** From the ground up to the middle of the car, where its light is worked out. */
+const CAR_MIDDLE = 0.8
 /** Front wheels turned to the right, against the slide. */
 const COUNTER_STEER = -0.42
 
@@ -26,8 +29,11 @@ export class TrackScene {
   private readonly time = { value: 0 }
   private readonly shadow: CarShadow
   private readonly light: CarLight
-  private reflections: WebGLRenderTarget<Texture>
+  /** What the paint reflects on the car's mark, and out on a drive. */
+  private reflections: Record<'mark' | 'drive', WebGLRenderTarget<Texture>>
   private readonly roost: Roost
+  private readonly dirt: Dirt
+  private readonly middle = new Vector3()
 
   private constructor(
     renderer: WebGLRenderer,
@@ -46,7 +52,8 @@ export class TrackScene {
     const travel = travelMark.position.clone().sub(mark.position).normalize()
 
     this.shadow = new CarShadow(quality === 'high' ? 1024 : 512)
-    this.light = new CarLight(this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), quality)
+    this.light = new CarLight(this.poles, quality)
+    this.light.pose(this.above(this.spot.position))
     this.reflections = this.reflect(renderer)
     this.scene.environmentIntensity = 1.3
 
@@ -57,7 +64,7 @@ export class TrackScene {
       mesh.renderOrder = order
       mesh.matrixAutoUpdate = false
     }
-    const soil = createSoilMaterial(textures)
+    const soil = createSoilMaterial(textures, this.shadow.uniforms)
     // Big, near things first, so the graphics card can skip what they hide.
     dress('props', createBakedMaterial(textures.world, 0.72), -3)
     const people = createBakedMaterial(textures.world, 0.5, this.time)
@@ -77,8 +84,10 @@ export class TrackScene {
     const trees = new Mesh(new CylinderGeometry(118, 118, 15, 48, 1, true), createTreeMaterial(textures.trees))
     trees.position.y = 6.2
     trees.renderOrder = 2
-    this.roost = new Roost(this.spot, travel, { key: this.light.directions[0]!, strength: this.light.keyStrength }, quality)
-    this.scene.add(track, sky, trees, createGlare(this.poles, quality), this.light.group, this.roost.group, this.spot)
+    const airLight = { key: this.light.directions[0]!, strength: this.light.air }
+    this.roost = new Roost(this.spot, travel, airLight, quality)
+    this.dirt = new Dirt(airLight, quality)
+    this.scene.add(track, sky, trees, createGlare(this.poles, quality), this.light.group, this.roost.group, this.dirt.group, this.spot)
   }
 
   static async load(renderer: WebGLRenderer, quality: Quality, shared: { detail: Texture }): Promise<TrackScene> {
@@ -107,25 +116,30 @@ export class TrackScene {
     car.stand(COUNTER_STEER)
     car.setMud(0.55)
     this.scene.add(car.root)
+    this.scene.environment = this.reflections.mark.texture
+    this.light.pose(this.above(this.spot.position))
     this.shadow.draw(renderer, car.root, this.light.directions, this.light.shares)
-    this.light.refreshShadow()
     this.roost.group.visible = true
+    this.dirt.clear()
   }
 
   /** The player's drive begins, or the car has jumped: everything about it is drawn fresh. */
   startDrive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>): void {
     this.roost.group.visible = false
+    this.dirt.clear()
     car.setMud(0.55)
     this.scene.add(car.root)
+    this.scene.environment = this.reflections.drive.texture
     car.follow(frame)
+    this.light.follow(this.above(car.root.position))
     this.shadow.draw(renderer, car.root, this.light.directions, this.light.shares)
-    this.light.refreshShadow()
   }
 
-  drive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>): void {
+  drive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>, dt: number): void {
     car.follow(frame)
+    this.light.follow(this.above(car.root.position))
     this.shadow.follow(renderer, car.root, this.light.directions, this.light.shares)
-    this.light.refreshShadow()
+    this.dirt.update(frame, dt)
   }
 
   /** After the graphics card has been lost. The car's shadows are drawn when it is put back on its mark. */
@@ -133,10 +147,16 @@ export class TrackScene {
     this.reflections = this.reflect(renderer)
   }
 
-  private reflect(renderer: WebGLRenderer): WebGLRenderTarget<Texture> {
-    const target = trackReflections(renderer, this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), this.textures.sky)
-    this.scene.environment = target.texture
-    return target
+  private reflect(renderer: WebGLRenderer): Record<'mark' | 'drive', WebGLRenderTarget<Texture>> {
+    const from = (at: Vector3): WebGLRenderTarget<Texture> => trackReflections(renderer, this.poles, at, this.textures.sky)
+    // On a drive the lamps are seen from the middle of the oval: all round the car, each on its true side of the track.
+    const reflections = { mark: from(this.above(this.spot.position)), drive: from(new Vector3(0, CAR_MIDDLE, 0)) }
+    this.scene.environment = reflections.mark.texture
+    return reflections
+  }
+
+  private above(ground: Vector3): Vector3 {
+    return this.middle.copy(ground).setY(ground.y + CAR_MIDDLE)
   }
 
   update(dt: number): void {
@@ -148,7 +168,7 @@ export class TrackScene {
     release(this.scene)
     this.shadow.dispose()
     this.light.dispose()
-    this.reflections.dispose()
+    for (const target of Object.values(this.reflections)) target.dispose()
     const { detail: _shared, ...own } = this.textures
     for (const texture of Object.values(own)) texture.dispose()
   }
