@@ -2,7 +2,7 @@ import { type PerspectiveCamera, Vector3 } from 'three'
 import type { InputFrame } from '../../shared/view'
 
 /** The middle of the car. The camera circles this. */
-const CENTRE = new Vector3(0, 0.82, -0.12)
+const CENTRE = new Vector3(0, 0.98, -0.12)
 /** Closer than this could touch a wing corner, further could touch a wall. */
 const NEAREST = 2.75
 const FURTHEST = 4.3
@@ -12,7 +12,7 @@ const CEILING = 3.1
 const LOWEST = -0.17
 const HIGHEST = 0.72
 const LONG_LENS = 15
-const WIDE_LENS = 50
+const WIDE_LENS = 54
 const START = { turn: 0.72, rise: 0.13, zoom: 0.12 }
 const ZOOM_STEP = 0.09
 const EASE = 9
@@ -54,7 +54,7 @@ export class Orbit {
     // The nearest corner of the car, or the wing from above.
     this.target.set(Math.sin(turn) * 0.78, 0.46 + Math.max(0, rise) * 1.7, Math.cos(turn) * 1.45 - 0.05).sub(CENTRE).multiplyScalar(aside).add(CENTRE)
     // Further out, aim a little low so the paint plates don't cover the car.
-    this.target.y -= 0.17 * (1 - walk)
+    this.target.y -= 0.25 * (1 - walk)
     camera.up.set(0, 1, 0)
     camera.lookAt(this.target)
     camera.fov = WIDE_LENS + (LONG_LENS - WIDE_LENS) * close ** 0.8

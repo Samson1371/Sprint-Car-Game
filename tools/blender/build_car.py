@@ -66,13 +66,20 @@ def low_y(z):
     return curve([(-1.30, .32), (-0.80, .205), (0.9, .165), (1.32, .20)], z)
 
 
-TOP_A = math.radians(10)
-TOP_C = (1.6992, -.47)           # top wing centre height and z, set so the highest point is 2.10 m
+TOP_A = math.radians(22)
+TOP_C = (1.8300, -.45)           # top wing centre height and z, set so the highest point is 2.40 m
 RAIL = -.185                     # slider rails, below the wing's chord line
+RAM = -.222                      # slider cylinder, between the rails and lined up with them
 
 
 def slider_y(z):
     return TOP_C[0] + RAIL / math.cos(TOP_A) - math.tan(TOP_A) * (z - TOP_C[1])
+
+
+def from_wing(x, y, z):
+    """A point given on the top wing's own axes, in car coordinates."""
+    c, sn = math.cos(TOP_A), math.sin(TOP_A)
+    return V((x, TOP_C[0] + y * c - z * sn, TOP_C[1] + y * sn + z * c))
 
 
 def rear_brace(s):
@@ -100,7 +107,7 @@ def frame_side(s):
     for z in (-.32, -.72):                                              # posts and slider blocks
         f.tube([(s * .25, 1.40, z), (s * .25, slider_y(z) - .02, z)], .0125, 'steel', segs=0)
         f.box((s * .25, slider_y(z) - .010, z), (.045, .034, .07), 'alu', rx(TOP_A), bevel=.005)
-    f.tube([(s * .25, 1.40, -.56), (s * .25, slider_y(-.70) - .03, -.71)], .009, 'steel', segs=0)
+    f.tube([(s * .25, 1.40, -.36), (s * .25, slider_y(-.72) - .045, -.72)], .009, 'steel', segs=0)
     # gussets
     f.box((s * .252, 1.355, -.262), (.006, .06, .06), 'frame')
     f.box((s * .256, 1.35, -.80), (.006, .07, .06), 'frame')
@@ -301,13 +308,19 @@ f.tube([(.399, .565, .0), (.46, .43, .985)], .0125, 'alu', segs=0)
 f.ball((.399, .565, .0), .018, 'steel', 6, 4)
 f.ball((.46, .43, .985), .018, 'steel', 6, 4)
 # wing slider ram
-f.box((0, 1.425, -.80), (.05, .05, .03), 'alu', bevel=.004)
-f.tube([(0, 1.445, -.80), (0, 1.455, -.52)], .020, 'alu', segs=0)
-f.tube([(0, 1.4445, -.805), (0, 1.4455, -.785)], .024, 'black', segs=0)
-f.tube([(0, 1.4545, -.535), (0, 1.4555, -.515)], .024, 'black', segs=0)
-f.tube([(0, 1.455, -.52), (0, 1.468, -.24)], .009, 'chrome', segs=0)
-f.tube([(.02, 1.447, -.77), (.10, 1.43, -.80), (.23, 1.37, -.82), (.27, 1.05, -.88), (.29, .80, -.70), (rail_x(-.70), rail_y(-.70), -.70)], .006, 'cable', bend=.05)
-f.tube([(.02, 1.455, -.55), (.12, 1.425, -.70), (.225, 1.36, -.835), (.262, 1.05, -.895), (.285, .80, -.72), (rail_x(-.72), rail_y(-.72), -.72)], .006, 'cable', bend=.05)
+# It pushes from a bar across the two rear posts to a bracket under the wing.
+ram_z = -.205
+bar = from_wing(0, RAM, ram_z)
+f.tube([(-.25, bar.y, bar.z), (.25, bar.y, bar.z)], .0125, 'steel', segs=0)
+f.box(bar, (.036, .040, .044), 'alu', rx(TOP_A), bevel=.004)
+f.tube([from_wing(0, RAM, ram_z + .015), from_wing(0, RAM, .06)], .020, 'alu', segs=0)
+for z in (ram_z + .035, .05):
+    f.tube([from_wing(0, RAM, z - .010), from_wing(0, RAM, z + .010)], .024, 'black', segs=0)
+f.tube([from_wing(0, RAM, .05), from_wing(0, RAM, .235)], .009, 'chrome', segs=0)
+for k, z in enumerate((ram_z + .035, .05)):         # its two hoses, down the left rear post and the cage
+    d = .012 * k
+    f.tube([from_wing(.018, RAM, z), from_wing(.055, RAM - .012, z - .02), (.20, bar.y - .022 - d, bar.z - .012), (.232 - d, 1.56, -.752 - d), (.226 - d, 1.37, -.830 - d),
+            (.268 - d / 2, 1.05, -.885 - d), (.288, .80, -.70 - d), (rail_x(-.70 - d), rail_y(-.70 - d), -.70 - d)], .006, 'cable', bend=.05)
 
 
 # --- tail tank
@@ -331,7 +344,10 @@ def tank_ring(z):
 
 def tank_uv(p, nn, c):
     vv = (1.02 - p.y) / .62
-    if abs(nn.x) > .62:
+    ring = [q.y for q in tank_ring(c.z)]
+    # Side or top goes by height round the ring, so the paint changes along one straight row of faces.
+    level = (2 * c.y - max(ring) - min(ring)) / (max(ring) - min(ring))
+    if abs(level) < .77 and nn.z > -.8:
         if c.x > 0:
             return kit.rect_uv('tank_l', (-.93 - p.z) / .89, vv)
         return kit.rect_uv('tank_r', 1 - (-.93 - p.z) / .89, vv)
@@ -460,7 +476,7 @@ def wing_frame(center, attack):
 
 
 EDGE = .005
-wt = kit.part('wing_top', (0, slider_y(TOP_C[1]), TOP_C[1]))
+wt = kit.part('wing_top', (0, 1.630, -.45))
 wt.xform = wing_frame((0, *TOP_C), TOP_A)
 DENTS = 0 if LOW else 1
 
@@ -513,7 +529,7 @@ def foil(part, half_span, chord, thick, nose, dish, kick, rect, under, spans, wi
     return top, bottom
 
 
-foil(wt, .76, 1.52, .165, .14, .022, .05, 'foil_top', 'foil_under', 6 if LOW else 20, .038, DENTS)
+wt_skin, wt_belly = foil(wt, .76, 1.52, .165, .14, .022, .05, 'foil_top', 'foil_under', 6 if LOW else 20, .038, DENTS)
 
 
 def board(part, s, x, front, rear, top, bot, clip, rects, nz, ny, dents):
@@ -539,14 +555,30 @@ def board(part, s, x, front, rear, top, bot, clip, rects, nz, ny, dents):
 for s in (1, -1):
     board(wt, s, .764, .915, -.915, .24, -.52, .20, ('sb_l', 'sb_li') if s > 0 else ('sb_r', 'sb_ri'), 14 if LOW else 34,
           4 if LOW else 14, DENTS)
-    # braces from foil to board
+    # four braces a side above the wing, from the top skin out to just under the board's top edge
+    for z, foot_z in ((.825, .690), (.366, .366), (-.275, -.275), (-.825, -.680)):
+        t = .5 - foot_z / 1.52
+        foot = V((s * .56, wt_skin(t) + DENTS * min(1, t * 6) * dent(s * .56, foot_z, .006, 3), foot_z))
+        head = V((s * .757, .196, z))
+        way = (head - foot).normalized()
+        wt.tube([foot + way * .003, head], .009, 'alu', segs=0)
+        wt.box(foot + V((-s * .012, .0015, 0)), (.066, .004, .034), 'alu')
+        wt.box(head + V((s * .004, -.012, 0)), (.004, .060, .034), 'alu')
+        if not LOW:
+            for q in (-.036, .013):                                     # rivets
+                wt.lathe([(.0045, 0), (.0045, .002), (0, .004)], foot + V((s * q, .003, 0)), (0, 1, 0), 'bolt', segs=6)
+            for q in (-.034, .012):
+                wt.lathe([(.0045, 0), (.0045, .002), (0, .004)], head + V((s * .002, q, 0)), (-s, 0, 0), 'bolt', segs=6)
+    # rods below, from belly to board
     for z in (.42, -.05, -.52):
-        wt.tube([(s * .47, -.13, z), (s * .760, -.42, z)], .0085, 'steel', segs=0)
+        foot = V((s * .47, wt_belly(.5 - z / 1.52) + .006, z))
+        wt.tube([foot, (s * .760, -.42, z)], .0085, 'steel', segs=0)
+        wt.box(foot + V((s * .010, -.009, 0)), (.050, .004, .034), 'alu')
     # slider rails, hung off the belly on brackets
     wt.box((s * .25, RAIL + .014, -.06), (.026, .022, .92), 'alu', bevel=.004)
     for z in (.36, .10, -.18, -.46):
         wt.box((s * .25, RAIL + .045, z), (.006, .055, .05), 'alu')
-wt.box((0, RAIL + .030, .235), (.05, .07, .02), 'alu', bevel=.003)      # where the cylinder's rod pins on
+wt.box((0, RAM + .034, .235), (.05, .096, .02), 'alu', bevel=.003)      # where the cylinder's rod pins on
 
 FW_C = (0, .725, 1.255)
 wf = kit.part('wing_front', (0, .66, 1.255))
@@ -853,6 +885,8 @@ parts = list(kit.parts.values())
 loose = loose_ends.report(parts, '--check' in argv)
 if '--check' in argv:
     sys.exit(0)
+if loose:
+    sys.exit('A bar ends in open air. Nothing was exported.')
 print('AO...')
 ao = mk.bake_ao(parts, rays=28 if LOW else 40)
 
