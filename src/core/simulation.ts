@@ -66,7 +66,7 @@ export class Simulation {
 
   step(input: Readonly<DriverInput>): void {
     this.current.events.length = 0
-    this.keys.step(input.keys, STEP)
+    this.keys.step(input.keys, this.tuning.steeringSpeed, STEP)
     const pedals: Pedals = {
       steer: clamp(input.steer + this.keys.steer, -1, 1),
       gas: clamp(Math.max(input.gas, this.keys.gas), 0, 1),

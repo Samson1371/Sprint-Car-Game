@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Pad } from '../src/app/input/gamepadInput'
 import { type RaceCommand, RaceKeys } from '../src/app/input/raceKeys'
 import { RacePad } from '../src/app/input/racePad'
-import { createDriverInput } from '../src/core'
+import { defaultTuning } from '../config/tuning'
+import { createDriverInput, loadPhysics, Simulation, STEP } from '../src/core'
 import { KeyRamp } from '../src/core/keyRamp'
 
 const key = (code: string, extra = {}) => ({ code, repeat: false, ctrlKey: false, altKey: false, metaKey: false, ...extra })
@@ -70,15 +71,45 @@ describe('driving on keys (AC-1.14)', () => {
   it('ramps a held key up and lets go faster than it came', () => {
     const ramp = new KeyRamp()
     const left = { ...none, left: true }
-    ramp.step(left, 0.1)
+    ramp.step(left, 1, 0.1)
     expect(ramp.steer).toBeGreaterThan(0.1)
     expect(ramp.steer).toBeLessThan(1)
     const { steer } = ramp
-    ramp.step(none, 0.1)
+    ramp.step(none, 1, 0.1)
     expect(ramp.steer).toBe(0)
-    for (let i = 0; i < 10; i++) ramp.step(left, 0.1)
+    for (let i = 0; i < 10; i++) ramp.step(left, 1, 0.1)
     expect(ramp.steer).toBe(1)
     expect(steer).toBeLessThan(0.5)
+  })
+
+  // AC-1.17. Seconds a key takes to turn the front wheels of a rolling car 90% of the way, and to straighten them.
+  it('turns in and straightens faster or slower with the Steering speed slider', async () => {
+    await loadPhysics()
+    const times = [0.5, 1, 2].map((steeringSpeed) => {
+      const simulation = new Simulation({ seed: 1, steeringHelp: 0, tuning: { ...defaultTuning(), steeringSpeed } })
+      const input = createDriverInput()
+      const stepsUntil = (done: (steer: number) => boolean): number => {
+        let steps = 0
+        do simulation.step(input)
+        while (++steps < 600 && !done(simulation.frame.car.steer))
+        return steps * STEP
+      }
+      input.keys = { ...none, left: true }
+      stepsUntil(() => false)
+      const full = simulation.frame.car.steer
+      input.keys = none
+      const straighten = stepsUntil((angle) => angle < 0.1 * full)
+      stepsUntil(() => false)
+      input.keys = { ...none, left: true }
+      const turnIn = stepsUntil((angle) => angle > 0.9 * full)
+      simulation.dispose()
+      return { turnIn, straighten }
+    })
+    const [slow, normal, fast] = times as [(typeof times)[0], (typeof times)[0], (typeof times)[0]]
+    for (const way of ['turnIn', 'straighten'] as const) {
+      expect(slow[way]).toBeGreaterThan(1.5 * normal[way])
+      expect(fast[way]).toBeLessThan(normal[way] / 1.5)
+    }
   })
 })
 

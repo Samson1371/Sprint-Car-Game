@@ -13,10 +13,11 @@ export class KeyRamp {
   gas = 0
   brake = 0
 
-  step(keys: Readonly<HeldKeys>, dt: number): void {
+  /** `steeringSpeed` is the F2 slider. A key's own ramp is slower than the wheels, so the slider has to move it too. */
+  step(keys: Readonly<HeldKeys>, steeringSpeed: number, dt: number): void {
     const wanted = Number(keys.left) - Number(keys.right)
     const comingBack = wanted === 0 || wanted * this.steer < 0
-    this.steer = approach(this.steer, wanted, (comingBack ? steerOut : steerIn) * dt)
+    this.steer = approach(this.steer, wanted, (comingBack ? steerOut : steerIn) * steeringSpeed * dt)
     this.gas = approach(this.gas, Number(keys.gas), (keys.gas ? gasOn : gasOff) * dt)
     this.brake = approach(this.brake, Number(keys.brake), (keys.brake ? brakeOn : brakeOff) * dt)
   }
