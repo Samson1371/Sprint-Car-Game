@@ -1,5 +1,5 @@
 // AC-1.10, 1.11 (which grip is read where), 1.12 and 1.13 on src/core in plain Node, against the drawn track and car.
-// node 31-ground-wall.mjs --clone=<dir> [--core=<folder>] [--only=ground|wall|rub|solids|reset] [--speed=26 for one rub] [--out=<dir>]   The parts can run side by side.
+// node 31-ground-wall.mjs --clone=<dir> [--core=<folder>] [--only=ground|wall|rub|brush|solids|reset] [--speed=26 for one rub] [--out=<dir>]   The parts can run side by side.
 import path from 'node:path'
 import { HUBS, args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
@@ -196,6 +196,44 @@ if (wanted('rub')) {
   result.check('AC-1.12', `only rubbing never takes off more than ${STEADY} m/s in one step, on top of the speed into the wall`, rows.every(row => row.caught.length === 0), rows.map(row => `${row.speed}: ${row.caught.length} times, worst ${row.worst} m/s${row.caught.length ? ` ${row.caught.toSorted((a, b) => (b.from - b.to) - (a.from - a.to)).slice(0, 4).map(item => `s ${item.s} ${item.from}->${item.to}`).join(', ')}` : ''}`))
   result.check('AC-1.37', 'the car never touches the wall for more than 0.1 s in all without a word from the race state', rows.every(row => row.silent <= 0.1), rows.map(row => `${row.speed}: ${row.silent} s${row.silent ? ` at s ${row.where}` : ''}`))
   judgeKnocks()
+}
+
+if (wanted('brush')) {
+  // What a light brush costs, for the Lead to judge. Down the back straight at racing speed, into the wall at a small angle and off it
+  // again, on a steady gas. The same drive straight on, over the same moment, is taken off, so only the wall's part is left.
+  const rows = []
+  for (const speed of [20, 26, 32]) for (const angle of [2, 4, 6, 8]) {
+    const drive = (run_up, turning) => { // run_up: metres before the wall where it starts to turn
+      const car = core.start(), follow = lane({ t: 16.1 - run_up * Math.tan(angle / DEGREES), speed: now => now.turn ? Math.min(speed, 20) : speed, lock }), speeds = []
+      let gone = 0, last = read(car.frame).s, hit = null, before = null, off = 0
+      run(car, follow, 60, now => { gone += ahead(last, now.s); last = now.s; return gone > 150 && now.turn === 0 && now.z < 0 && now.speed > speed - 0.7 && Math.abs(now.slide) < 0.06 })
+      run(car, frame => {
+        const now = read(frame), aim = now.trackHeading + (!turning ? 0 : hit ? 3 : -angle) / DEGREES
+        return { steer: Math.min(1, Math.max(-1, (3 * turnGap(aim, now.course) - now.slide) / lock)), gas: 0.3 }
+      }, 3, (now, frame, i) => {
+        speeds.push(now.speed)
+        if (reports(frame)) { hit ??= { step: i, s: Math.round(now.s), turn: now.turn, speed: before?.speed ?? now.speed, course: -turnGap(before?.course ?? now.course, now.trackHeading) * DEGREES, nose: -turnGap(before?.heading ?? now.heading, now.trackHeading) * DEGREES }; off = i }
+        before = now
+        return hit !== null && i > off + 24
+      })
+      return { hit, off, speeds }
+    }
+    let best = null
+    for (const run_up of [12, 7, 18]) { // the first that touches on the straight at about the angle asked for, or else the nearest
+      const got = drive(run_up, true)
+      if (!got.hit || got.hit.turn) continue
+      const miss = Math.abs(got.hit.course - angle)
+      if (!best || miss < best.miss) best = { ...got, miss, run_up }
+      if (miss < 1) break
+    }
+    if (!best) { rows.push({ asked: `${speed} m/s, ${angle} deg`, got: 'never touched on the straight' }); continue }
+    const { hit, off, speeds } = best, plain = drive(best.run_up, false)
+    // The scrape signal fades for 0.15 s, so the touch itself ends about 18 steps before the last report.
+    const end = Math.max(hit.step + 2, off - 18), clean = plain.speeds.length > end ? plain.speeds[Math.max(0, hit.step - 1)] - plain.speeds[end] : null
+    rows.push({ speed: +hit.speed.toFixed(1), course: +hit.course.toFixed(1), nose: +hit.nose.toFixed(1), s: hit.s, 'touching s': +((end - hit.step + 1) / 120).toFixed(2), 'lost in the first 3 steps': +(hit.speed - speeds[hit.step + 2]).toFixed(2), 'lost while touching': +(hit.speed - speeds[end]).toFixed(2), 'of it without the wall': clean === null || plain.hit ? null : +clean.toFixed(2) })
+  }
+  result.look('AC-1.12', 'what a light brush costs in m/s, reported for the Lead and not judged', rows)
+  for (const row of rows) console.log(JSON.stringify(row))
 }
 
 if (wanted('solids')) {
