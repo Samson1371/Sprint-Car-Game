@@ -37,9 +37,9 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
   }
 
   const draw = (current: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null): void => {
-    sound.update(current.settings.volume)
+    sound.update(current.settings.volume, current.screen === 'race' ? race : null)
     stages.update(current)
-    overlay.setNotes({ quality: stages.note, volume: sound.failed ? 'The track sound didn’t load.' : '' })
+    overlay.setNotes({ quality: stages.note, volume: sound.failed ? 'Some of the sound didn’t load.' : '' })
     overlay.update(current, input, race)
     if (!picture.lost) stages.stage.draw(picture, camera, current, input, dt, race)
   }

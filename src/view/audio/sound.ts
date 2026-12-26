@@ -1,14 +1,21 @@
+import type { RaceFrame } from '../../shared/race'
 import { Ambience } from './ambience'
+import { DrivingSounds } from './drivingSounds'
 
 const FADE_SECONDS = 0.08
+/** The stands sit further back while the player's own engine is running, and take this many seconds to get there. */
+const BEHIND_ENGINE = 0.55
+const STEP_BACK_SECONDS = 0.5
 
 /** Everything heard. Silent until the player's first press, because browsers insist on it. */
 export class Sound {
-  /** True once the track sound would not load or play. */
+  /** True once a sound would not load or play. */
   failed = false
   private context: AudioContext | null = null
   private master: GainNode | null = null
+  private stands: GainNode | null = null
   private ambience: Ambience | null = null
+  private driving: DrivingSounds | null = null
   private volume = 0
   private readonly quietWhenHidden = (): void => {
     if (document.hidden) void this.context?.suspend()
@@ -27,13 +34,16 @@ export class Sound {
     if (this.context.state === 'suspended') this.context.resume().catch(() => {})
   }
 
-  /** Call every frame. */
-  update(volume: number): void {
+  /** Call every frame. `race` is null whenever no drive is running, the pause screen included. */
+  update(volume: number, race: Readonly<RaceFrame> | null): void {
     if (volume !== this.volume) {
       this.volume = volume
       if (this.context && this.master) this.master.gain.setTargetAtTime(loudness(volume), this.context.currentTime, FADE_SECONDS)
     }
-    if (this.context?.state === 'running') this.ambience?.update()
+    if (this.context?.state !== 'running') return
+    this.stands?.gain.setTargetAtTime(race ? BEHIND_ENGINE : 1, this.context.currentTime, STEP_BACK_SECONDS)
+    this.ambience?.update()
+    this.driving?.update(race)
   }
 
   dispose(): void {
@@ -41,15 +51,19 @@ export class Sound {
     void this.context?.close()
     this.context = null
     this.ambience = null
+    this.driving = null
   }
 
+  /** Each part plays as soon as it is in, and one that won't load doesn't silence the other. */
   private async load(context: AudioContext, out: AudioNode): Promise<void> {
-    try {
-      const ambience = await Ambience.load(context, out)
-      if (context.state !== 'closed') this.ambience = ambience
-    } catch {
-      if (context.state !== 'closed') this.failed = true
-    }
+    this.stands = new GainNode(context)
+    this.stands.connect(out)
+    const parts = [
+      Ambience.load(context, this.stands).then((ambience) => void (this.ambience = ambience)),
+      DrivingSounds.load(context, out).then((driving) => void (this.driving = driving)),
+    ]
+    const results = await Promise.allSettled(parts)
+    if (context.state !== 'closed') this.failed = results.some(({ status }) => status === 'rejected')
   }
 }
 

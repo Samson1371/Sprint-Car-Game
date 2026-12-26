@@ -7,6 +7,11 @@ import { pathToFileURL } from 'node:url'
 export const SOURCES = {
   crowd: 'https://cdn.freesound.org/previews/360/360703_3471835-hq.mp3',
   farCars: 'https://cdn.freesound.org/previews/260/260886_3354618-hq.mp3',
+  engine: 'https://cdn.freesound.org/previews/213/213976_2214631-hq.mp3',
+  backfire: 'https://cdn.freesound.org/previews/385/385935_7097737-hq.mp3',
+  scrape: 'https://cdn.freesound.org/previews/321/321488_5485024-hq.mp3',
+  thump: 'https://cdn.freesound.org/previews/340/340539_4959511-hq.mp3',
+  clang: 'https://cdn.freesound.org/previews/321/321482_5485024-hq.mp3',
 }
 
 export const sourcePath = (dir, name) => join(resolve(dir), new URL(SOURCES[name]).pathname.split('/').pop())
