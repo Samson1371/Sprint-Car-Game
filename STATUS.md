@@ -16,16 +16,15 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | done, c630070. Rights fine, nothing blocks the Artist. One blocker for the Developer: F8 pressed while High loads times part of the lap on Low. N1, N2, N4, N5 to the Artist on #2 |
 | #8 Early review of the physics, the wall and the Artist's fixes, 0c0a0a7 | Reviewer | Dec 26, 2:40 PM | done, 6716de1: no blocker. The Developer must commit tests for AC-1.2, 1.19 and 1.20 before the CHECK, and fix a light touch that hides a harder hit |
 | #9 Early review of the Developer's last commits, bf4c1f3 | Reviewer | Dec 26, 3:15 PM | done, 7b6001e. Game code clean. One blocker in a test: the Developer's bots excuse stuck cars (AC-1.20). Wall sound still hides a quick harder hit, to the Artist |
-| #10 CHECK attempt 1, 08f40bd | Verifier | Dec 26, 3:45 PM | started 3:45 PM, parts 2 and 3 |
-| #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:45 PM | reading part done, 3:47 PM: no blocker. Waits for the machine to take its pictures |
+| #10 CHECK attempt 1, 08f40bd | Verifier | Dec 26, 3:45 PM | parts 2 and 3 done, 4:37 PM: no game failure found, 96b2d37. Part 5, frame rates, is left |
+| #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:45 PM | reading part done, 3:47 PM: no blocker. Has the machine for its pictures since 4:37 PM |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | CHECK parts 2 and 3: build, tests, physics, 200 bots, then Chrome | Dec 26, 3:45 PM |
-| then: Reviewer | CHECK part 4: own pictures in Chrome | after the Verifier's part 3 |
+| Reviewer | CHECK part 4: own pictures in Chrome | Dec 26, 4:37 PM |
 | then: Verifier, alone | CHECK part 5: frame rates | after the Reviewer. Everyone else stopped |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
@@ -47,6 +46,7 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 - Does the crowd or far-off racing ever sound like the same bit again, and is there any music in it or in the engine? No seat can hear.
 - The engine comes from a supercharged V8, not a 410. The Reviewer found no whine in the parts used.
 - The gloves are now in each suit's color instead of black, so the hands can be seen. Black again if the owner wants it.
+- The car has no reverse. Nose first into the wall or a marker tire, it needs R.
 - After a long trip over the grass, that lap doesn't count, even if R puts the car back.
 - On the keys, does the car swing too much from side to side on the straights? A script that taps full left and right swings it 20 degrees each way.
 - The pops on a lift are measured, not heard: are they too loud, too soft or right?
