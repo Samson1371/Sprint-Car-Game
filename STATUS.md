@@ -9,8 +9,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | BUILD stage 0 | Developer | Dec 25 | READY at e2d60e8 |
 | BUILD stage 0 | Artist | Dec 25 | READY at 4f8fdcf |
 | CHECK attempt 1, commit 4f8fdcf | Verifier | Dec 25 | VERIFY PASS (a3ae36f) |
-| CHECK attempt 1, commit 4f8fdcf | Reviewer | Dec 25 | open |
-| FIX wing: braces and steeper | Artist | after the review verdict | photo study first, no Blender yet |
+| CHECK attempt 1, commit 4f8fdcf | Reviewer | Dec 25 | REVIEW CHANGES (4373b7b): R1 floating bars, R2 striped rubber, R3 High download retry |
+| FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | open; READY due Sat Dec 26, 10:00 PM Central |
+| FIX attempt 1, part 2: top wing, braces and steeper | Artist | not sent | waits for the owner's answer on height (84619B2B): 22 degrees at 2.40 m, 20 at 2.30 m, or keep 2.10 m |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper |
 | FIX car, owner's six notes | Artist | Dec 25 | in 4f8fdcf, under check |
 | FIX realism, owner's second notes | Artist | Dec 25 | in 4f8fdcf, under check |
@@ -24,7 +25,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Holder | For | Since |
 |---|---|---|
-| Reviewer | CHECK 1: browser pictures | Dec 25, 23:11 |
+| Artist | FIX attempt 1 | Dec 25, 23:20 |
 
 ## To tell the owner at READY TO PLAY
 
@@ -46,8 +47,8 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
-| 1 | 4f8fdcf | open | PASS |
+| 1 | 4f8fdcf | CHANGES, 3 blocking | PASS |
 
 ## Later-stage ideas
 
-None yet.
+- Tests in `npm test` for the camera limits and the menu choices (review note N14).

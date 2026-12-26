@@ -17,7 +17,7 @@ jobs:
       name: github-pages
     steps:
       - uses: actions/checkout@v7
-      # Before stage 1 there is no game yet, so the steps below are skipped.
+      # Without a package-lock.json there is no game to build, so the steps below are skipped.
       - id: game
         run: if [ -f package-lock.json ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.game.outputs.ready == 'true'
