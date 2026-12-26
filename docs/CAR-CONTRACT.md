@@ -150,6 +150,17 @@ interface RaceFrame { car: CarFrame; lap: LapFrame; events: readonly RaceEvent[]
   which is the owner's 11 inches of stagger. Hub heights stay as in the table above.
 - Parts coming off, and each part's state, wait for the damage stage.
 
+**Ways in for tests.** These use the same code the player's game uses, never a copy of it.
+- `window.__game.race` is the `RaceFrame`, or null when there is no drive. It is read-only: changing it doesn't change the
+  drive. `window.__game.goto` also takes `'race'` and `'pause'`.
+- `src/core` can be driven from Node with no browser. The Developer picks the names and lists them in `src/core/README.md`:
+  - start a drive from a seed, the steering help and the tuning, with the car placed where Drive places it
+  - take one step of 1/120 s with steering -1 to 1 (positive is left), gas 0 to 1 and brake 0 to 1, or with keys held down,
+    which go through the same ramp the player's keys do
+  - read the `RaceFrame` after a step
+  - R
+  - the F8 test driver
+
 ## Part A, word for word
 
 The car is a modern winged 410 sprint car.
