@@ -8,7 +8,8 @@
     <link rel="icon" href="data:," />
     <style>
       html, body, #game { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; }
-      #game { position: relative; }
+      /* Without this, dragging to spin the car also selects the menu text. */
+      #game { position: relative; user-select: none; }
       #game canvas { display: block; }
     </style>
   </head>

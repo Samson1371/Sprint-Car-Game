@@ -1,28 +1,87 @@
-import type { AppState, InputFrame, Intent } from '../shared/view'
+import type { AppState, Intent, View } from '../shared/view'
 import { createView } from '../view'
 import { applyIntent, createAppState } from './appState'
+import { unlockAudioOnPress } from './audioUnlock'
+import { FrameTimer } from './frameTimer'
+import { InputDevices } from './input/inputDevices'
 import { browserStorage, loadSettings, saveSettings } from './settings'
+import { createTestHook } from './testHook'
 
-const host = document.getElementById('game')
-if (!host) throw new Error('index.html has no #game element')
+/** Longest step passed on, in seconds. Keeps a stall or a hidden tab from making things jump. */
+const MAX_STEP = 0.1
 
 const storage = browserStorage()
+const frameTimer = new FrameTimer()
 let state: AppState = createAppState(loadSettings(storage), __BUILD_ID__)
+let view: View | null = null
 
 function send(intent: Intent): void {
   state = applyIntent(state, intent)
   if (intent.type === 'settings') saveSettings(storage, state.settings)
 }
 
-const view = await createView(host, state, send)
-view.resize(host.clientWidth, host.clientHeight)
-window.addEventListener('resize', () => view.resize(host.clientWidth, host.clientHeight))
-
-const noInput: InputFrame = { actions: [], orbitX: 0, orbitY: 0, zoom: 0, device: 'mouse' }
-let last = performance.now()
-function frame(now: number): void {
-  requestAnimationFrame(frame)
-  view.draw(state, noInput, (now - last) / 1000)
-  last = now
+function requireView(): View {
+  if (!view) throw new Error('The game is still loading. Wait for window.__game.ready.')
+  return view
 }
-requestAnimationFrame(frame)
+
+window.__game = createTestHook({
+  isReady: () => view !== null,
+  getState: () => state,
+  send,
+  getStats: () => requireView().stats(),
+  measure: (seconds) => frameTimer.measure(seconds),
+})
+
+function run(host: HTMLElement, activeView: View): void {
+  const closing = new AbortController()
+  const { signal } = closing
+  const devices = new InputDevices()
+  devices.listen(window, signal)
+  const unlockAudio = unlockAudioOnPress(() => activeView.unlockAudio(), signal)
+
+  const resize = (): void => activeView.resize(host.clientWidth, host.clientHeight)
+  window.addEventListener('resize', resize, { signal })
+  resize()
+
+  let lastTime: number | null = null
+  function frame(now: number): void {
+    if (signal.aborted) return
+    requestAnimationFrame(frame)
+    const frameTimeMs = lastTime === null ? 0 : now - lastTime
+    if (lastTime !== null) frameTimer.recordFrame(frameTimeMs)
+    lastTime = now
+    const dt = Math.min(frameTimeMs / 1000, MAX_STEP)
+    const input = devices.read(dt)
+    if (input.device === 'gamepad' && input.actions.length > 0) unlockAudio()
+    activeView.draw(state, input, dt)
+  }
+  requestAnimationFrame(frame)
+
+  window.addEventListener(
+    'pagehide',
+    (event) => {
+      // A persisted page can come back with the Back button, so it has to stay whole.
+      if (event.persisted) return
+      closing.abort()
+      activeView.dispose()
+    },
+    { signal },
+  )
+}
+
+async function start(): Promise<void> {
+  const host = document.getElementById('game')
+  if (!host) throw new Error('index.html has no #game element')
+  try {
+    view = await createView(host, state, send)
+  } catch (error) {
+    // Without this the player is left looking at a black page.
+    host.textContent = 'The game could not start. Try an up-to-date Chrome, Edge or Firefox with graphics acceleration on.'
+    host.style.color = '#fff'
+    throw error
+  }
+  run(host, view)
+}
+
+await start()
