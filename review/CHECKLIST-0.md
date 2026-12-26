@@ -172,7 +172,7 @@ paint gloss or dirt, the owner's notes win.
 The owner's tire notes of 2026-12-25 (`docs/PLAYTESTS.md`). Contract sizes in the model file; the squash is added in the view.
 - [ ] [B] Three sizes read at a glance: fronts smallest, left rear bigger, right rear clearly the biggest.
 - [ ] [B] Small size lettering on each sidewall, right for that tire: 85/8.0-15 fronts, 94/15-15 left rear, 105/16.0-15 right
-      rear.
+      rear. In our own lettering and layout. No other words on the sidewall (Lead's ruling).
 - [ ] [B] Tread: small, shallow blocks, thin grooves, rounded shoulders and block edges, fine scuffing. More wear on the
       right rear.
 - [ ] [B] Rubber is dull dark gray-black, not shiny. Clay packed in the grooves and smeared on the sidewalls.
