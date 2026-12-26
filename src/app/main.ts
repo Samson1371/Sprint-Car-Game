@@ -99,13 +99,19 @@ function waitForReload(): void {
   requestAnimationFrame(frame)
 }
 
+async function loadCore(): Promise<typeof import('../core')> {
+  const core = await import('../core')
+  await core.loadPhysics()
+  return core
+}
+
 async function start(): Promise<void> {
   const host = document.getElementById('game')
   if (!host) throw new Error('index.html has no #game element')
   let race: RaceScreen
   try {
     // Asked for at the same time, so the loading card shows without waiting for the physics.
-    const [core, loadedView] = await Promise.all([import('../core'), createView(host, state, send)])
+    const [core, loadedView] = await Promise.all([loadCore(), createView(host, state, send)])
     race = new RaceScreen(core, () => state, send)
     raceScreen = race
     view = loadedView

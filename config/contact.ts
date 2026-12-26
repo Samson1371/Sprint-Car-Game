@@ -1,0 +1,11 @@
+/** What counts as a hit or a scrape, for sound and dust. These change nothing about how the car moves. */
+export const contactConfig = {
+  /** Metres a second into something before it counts as a hit. */
+  hitSpeed: 1.2,
+  /** Seconds between two hits, so one bounce along the wall isn't ten. */
+  hitGap: 0.2,
+  /** Newtons against the wall, and metres a second along it, that make a full scrape. */
+  fullScrape: { force: 5000, speed: 12 },
+  /** Seconds a full scrape takes to fade out. */
+  scrapeFade: 0.15,
+} as const

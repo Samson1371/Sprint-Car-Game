@@ -1,4 +1,5 @@
 import type { CarFrame, LapFrame, Quat, RaceEvent, Vec3, WheelFrame } from '../shared/race'
+import { mix } from './math'
 
 type Writable<T> = { -readonly [K in keyof T]: T[K] }
 
@@ -33,10 +34,6 @@ export function createRaceFrame(): MutableRaceFrame {
   }
 }
 
-function mix(a: number, b: number, share: number): number {
-  return a + (b - a) * share
-}
-
 function mixVec(from: Readonly<Vec3>, to: Readonly<Vec3>, share: number, out: Vec3): void {
   out.x = mix(from.x, to.x, share)
   out.y = mix(from.y, to.y, share)
@@ -46,7 +43,9 @@ function mixVec(from: Readonly<Vec3>, to: Readonly<Vec3>, share: number, out: Ve
 function mixQuat(from: Readonly<Quat>, to: Readonly<Quat>, share: number, out: Quat): void {
   // A rotation and its negative are the same pose. Blending the near pair avoids spinning the long way around.
   const sign = from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0 ? -1 : 1
-  mixVec({ x: from.x * sign, y: from.y * sign, z: from.z * sign }, to, share, out)
+  out.x = mix(from.x * sign, to.x, share)
+  out.y = mix(from.y * sign, to.y, share)
+  out.z = mix(from.z * sign, to.z, share)
   out.w = mix(from.w * sign, to.w, share)
   const length = Math.hypot(out.x, out.y, out.z, out.w)
   out.x /= length

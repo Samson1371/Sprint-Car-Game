@@ -49,6 +49,14 @@ export class Drive {
     this.shown.events.length = 0
   }
 
+  setSteeringHelp(help: number): void {
+    this.simulation.steeringHelp = help
+  }
+
+  dispose(): void {
+    this.simulation.dispose()
+  }
+
   reset(): void {
     this.simulation.reset()
     this.events.push(...this.simulation.frame.events)

@@ -7,6 +7,9 @@ import { RacePad } from './input/racePad'
 
 type Core = typeof import('../core')
 
+/** Every drive gets the same bumps, so the track can be learned. */
+const DRIVE_SEED = 1
+
 /** Starts, runs, pauses and ends the drive, following the screen the player is on. */
 export class RaceScreen {
   private readonly keys = new RaceKeys()
@@ -36,6 +39,7 @@ export class RaceScreen {
 
   /** The next time the race screen opens, it starts a new drive. */
   endDrive(): void {
+    this.drive?.dispose()
     this.drive = null
   }
 
@@ -53,10 +57,11 @@ export class RaceScreen {
     if (screen === 'pause' && this.padCommands.includes('pause')) {
       this.send({ type: 'goto', screen: 'race' })
     } else if (screen === 'race') {
-      this.drive ??= new Drive(this.core, new this.core.Simulation())
+      this.drive ??= new Drive(this.core, new this.core.Simulation({ seed: DRIVE_SEED, steeringHelp: this.getState().settings.steeringHelp }))
       for (const command of this.keyCommands) this.obey(command, this.drive)
       for (const command of this.padCommands) this.obey(command, this.drive)
     }
+    this.drive?.setSteeringHelp(this.getState().settings.steeringHelp)
     if (this.getState().screen === 'race') this.drive?.run(this.input, dt)
     else this.drive?.hold()
   }

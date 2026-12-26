@@ -1,32 +1,60 @@
+import RAPIER, { type World } from '@dimforge/rapier3d-compat'
 import { trackConfig } from '../../config/track'
-import type { RaceFrame, Vec3 } from '../shared/race'
+import { defaultTuning, type Tuning } from '../../config/tuning'
+import type { RaceFrame } from '../shared/race'
+import { Car, type Pedals } from './car/car'
+import { Touch } from './car/touch'
 import type { DriverInput } from './controls'
 import { createRaceFrame } from './frame'
 import { KeyRamp } from './keyRamp'
-import { heightAt, normalAt } from './track/ground'
-import { FINISH_LINE, locate, placeAt, wrapAngle } from './track/shape'
+import { LapClock } from './laps'
+import { clamp } from './math'
+import { STEP } from './step'
+import { FINISH_LINE, locate, type TrackSpot } from './track/shape'
+import { addSolids } from './track/solids'
+import { Roughness } from './track/surface'
 
-/** Seconds in one step of the simulation. Never changes, whatever the frame rate. */
-export const STEP = 1 / 120
+const { start } = trackConfig
 
-const TOP_SPEED = 38
-const WHEELBASE = 2.2
-const MOST_STEER = 0.35
-const FRONT_RADIUS = 0.344
-const REAR_RADII = [0.38, 0.4245] as const
+export interface SimulationOptions {
+  /** Lays out the small bumps and patches in the dirt. The same seed and inputs give the same drive. */
+  seed: number
+  /** 0 to 1. */
+  steeringHelp: number
+  tuning?: Tuning
+}
 
-/** Stand-in car: it rolls where it is steered and sits on the real ground. The real physics replaces it. */
+/** Loads the physics engine. Wait for it once before the first `new Simulation()`. */
+export async function loadPhysics(): Promise<void> {
+  await RAPIER.init()
+}
+
+/** One drive: the car, the track and the lap clock. */
 export class Simulation {
-  private readonly current = createRaceFrame()
+  steeringHelp: number
+  tuning: Tuning
+  /** Times the car went bad and was put back by itself. Should stay 0. */
+  recoveries = 0
+  private readonly world: World
+  private readonly car: Car
+  private readonly touch: Touch
+  private readonly laps: LapClock
   private readonly keys = new KeyRamp()
-  private readonly up: Vec3 = { x: 0, y: 1, z: 0 }
-  private x = 0
-  private z = 0
-  private heading = 0
-  private speed = 0
+  private readonly current = createRaceFrame()
+  private readonly spot: TrackSpot = { along: 0, out: 0, heading: 0 }
 
-  constructor() {
-    this.putAt(FINISH_LINE - trackConfig.start.beforeLine, trackConfig.start.out)
+  constructor({ seed, steeringHelp, tuning = defaultTuning() }: SimulationOptions) {
+    this.steeringHelp = steeringHelp
+    this.tuning = tuning
+    this.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 })
+    this.world.timestep = STEP
+    addSolids(this.world)
+    this.car = new Car(this.world, new Roughness(seed))
+    this.touch = new Touch(this.world, this.car)
+    const along = FINISH_LINE - start.beforeLine
+    this.laps = new LapClock(along)
+    this.car.putAt(along, start.out)
+    this.write()
   }
 
   get frame(): Readonly<RaceFrame> {
@@ -36,59 +64,48 @@ export class Simulation {
   step(input: Readonly<DriverInput>): void {
     this.current.events.length = 0
     this.keys.step(input.keys, STEP)
-    const steer = MOST_STEER * Math.min(1, Math.max(-1, input.steer + this.keys.steer))
-    const gas = Math.max(input.gas, this.keys.gas)
-    const brake = Math.max(input.brake, this.keys.brake)
-    this.speed = Math.max(0, this.speed + (gas * 12 * (1 - this.speed / TOP_SPEED) - brake * 14 - this.speed * 0.05) * STEP)
-    this.heading += ((this.speed * Math.tan(steer)) / WHEELBASE / (1 + this.speed / 12)) * STEP
-    const x = this.x + Math.sin(this.heading) * this.speed * STEP
-    const z = this.z + Math.cos(this.heading) * this.speed * STEP
-    const { out } = locate(x, z, { along: 0, out: 0, heading: 0 })
-    if (out < trackConfig.clayWidth - 1 && out > -20) {
-      this.x = x
-      this.z = z
-    } else this.speed = 0
-    this.write(steer, gas, brake)
+    const pedals: Pedals = {
+      steer: clamp(input.steer + this.keys.steer, -1, 1),
+      gas: clamp(Math.max(input.gas, this.keys.gas), 0, 1),
+      brake: clamp(Math.max(input.brake, this.keys.brake), 0, 1),
+    }
+    this.car.push(pedals, this.steeringHelp, this.tuning, STEP)
+    this.touch.before()
+    this.world.step()
+    this.touch.after(STEP, this.current.events)
+    if (!this.car.isSound()) {
+      this.recoveries++
+      this.putBack()
+    }
+    const { x, z } = this.car.body.translation()
+    locate(x, z, this.spot)
+    this.laps.step(this.spot.along, this.spot.out, STEP)
+    this.write()
   }
 
+  /** R: stands the car up on the track beside where it is, or where it left the clay. The lap clock keeps running. */
   reset(): void {
-    const spot = locate(this.x, this.z, { along: 0, out: 0, heading: 0 })
-    this.putAt(spot.along, trackConfig.start.out)
+    this.current.events.length = 0
+    this.putBack()
+    this.write()
+  }
+
+  /** Frees the physics engine's memory. The simulation can't be used after this. */
+  dispose(): void {
+    this.world.free()
+  }
+
+  private putBack(): void {
+    const along = this.laps.returnTo
+    this.laps.putBack()
+    this.car.putAt(along, start.out)
+    this.touch.reset()
     this.current.events.push({ type: 'reset' })
   }
 
-  private putAt(along: number, out: number): void {
-    const place = placeAt(along, out)
-    this.x = place.x
-    this.z = place.z
-    this.heading = place.heading
-    this.speed = 0
-    this.keys.reset()
-    this.write(0, 0, 0)
-  }
-
-  private write(steer: number, gas: number, brake: number): void {
-    const { car } = this.current
-    const ground = normalAt(this.x, this.z, this.up)
-    Object.assign(car.position, { x: this.x, y: heightAt(this.x, this.z), z: this.z })
-    // Turn to the heading, then tip from upright to the way the ground faces.
-    const half = this.heading / 2
-    const tip = { x: ground.z, y: 0, z: -ground.x, w: 1 + ground.y }
-    const size = Math.hypot(tip.x, tip.z, tip.w)
-    const [tx, tz, tw] = [tip.x / size, tip.z / size, tip.w / size]
-    const [hy, hw] = [Math.sin(half), Math.cos(half)]
-    Object.assign(car.rotation, { x: tx * hw - tz * hy, y: tw * hy, z: tx * hy + tz * hw, w: tw * hw })
-    Object.assign(car.velocity, { x: Math.sin(this.heading) * this.speed, y: 0, z: Math.cos(this.heading) * this.speed })
-    car.speed = this.speed
-    car.slideAngle = wrapAngle(0)
-    car.steer = steer
-    car.throttle = gas
-    car.brake = brake
-    car.engineRpm = 1500 + (this.speed / TOP_SPEED) * 7500
-    for (const [i, wheel] of car.wheels.entries()) {
-      wheel.spinSpeed = this.speed / (i < 2 ? FRONT_RADIUS : REAR_RADII[i - 2]!)
-      wheel.angle += wheel.spinSpeed * STEP
-      wheel.load = 1580
-    }
+  private write(): void {
+    this.car.write(this.current)
+    this.current.car.scrape = this.touch.scrape
+    this.laps.write(this.current.lap)
   }
 }
