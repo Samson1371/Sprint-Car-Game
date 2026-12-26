@@ -42,3 +42,24 @@ No play, no test lap. Not a GO. The owner's words:
 > Put our car next to the real photos from the same angle. List the ten biggest differences, worst first. Fix them in that order, and stop when time runs short.
 > 4. SHOW ME
 > Send four pictures: front three-quarter, side, cockpit, and rear, under the track lights. Include the list of what is still different.
+
+## 2026-12-25, stage 0, tires (no new build)
+
+Not a GO. The owner's words:
+
+> Tires, for the Artist and Reviewer. Make ours match real 410 sprint car tires in everything except the branding.
+> MATCH THE REAL SPECS
+> - Fronts: 85/8.0-15. 27 inches tall, 8 inches wide.
+> - Left rear: 94/15-15. About 30 inches tall, 15 inches wide.
+> - Right rear: 105/16.0-15. About 33 inches tall, 16 inches wide.
+> - Print the size on the sidewall in small lettering, like real ones have.
+> MATCH THE REAL LOOK
+> - Study photos of the Hoosier dirt tires that 410 sprint cars run: block size, groove width and depth, rounded shoulders, and how the rear sidewalls bulge and wrinkle under load.
+> - Rears: wide, soft and slightly squashed at the bottom, with the right rear clearly bigger.
+> - Wear: rounded block edges, fine scuffing across the tread, and more wear on the right rear.
+> - Rubber is dull dark gray-black, not shiny. Clay packed in the grooves and smeared on the sidewalls.
+> OUR OWN BRANDING
+> - Big sidewall name: CLODHOPPER if the Reviewer finds it clear. MARSH HEN is the backup. Drop BOGTROTTER and LOAMSTAR.
+> - Off-white lettering, scuffed and partly covered in clay.
+> - No Hoosier name, logo, colors, compound names or lettering style. Model the tread ourselves. Do not trace it from a photo.
+> Send me one close-up of the right rear when it's done.

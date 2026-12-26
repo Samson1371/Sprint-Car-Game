@@ -5,6 +5,8 @@ and only with the owner's words.
 
 The message arrived in two pieces, split at "Tires grow". They are joined here.
 
+The owner's later tire notes (sizes in inches, look, wear, our own branding) are in `docs/PLAYTESTS.md`, 2026-12-25, tires.
+
 ---
 
 @bradley121388/lead REAL SPRINT CAR SPECS, from the owner. This replaces every size, wing or engine message I sent before it.
