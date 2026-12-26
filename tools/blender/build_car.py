@@ -231,9 +231,20 @@ f.tube([(.20, .28, .60), (.32, .30, .40), (.31, .42, -.05)], .010, 'cable', bend
 f.tube([(-.20, .30, .50), (-.31, .30, .30), (-.30, .34, -.20), (-.25, .40, -.90)], .009, 'cable', bend=.10)
 f.tube([(-.10, .735, .25), (-.20, .72, .16), (-.27, .60, .02), (-.27, .42, -.80), (-.18, .50, -1.0)], .008, 'cable', bend=.08)
 # firewall and dash
-f.sheet(lambda u, v: (lerp(-.275, .275, u) * lerp(1, .97, v), lerp(.22, .94, v), .13), 2, 3, .004, 'alu_dull', 'alu_dull')
-f.sheet(lambda u, v: (lerp(-.262, .262, u), lerp(.80, .965, v), lerp(.035, .055, v)), 2, 1, .004, 'black', 'black',
-        back_uv=lambda u, v: kit.rect_uv('gauges', 1 - u, 1 - v))
+def firewall_pt(u, v):    # narrower where the hood wraps over it
+    y = lerp(.22, .935 - .075 * smooth(.5, 1, abs(u - .5) * 2), v)
+    return (lerp(-1, 1, u) * lerp(.275, .226, smooth(.66, .76, y)), y, .13)
+
+
+f.sheet(firewall_pt, 6 if LOW else 12, 6 if LOW else 10, .004, 'alu_dull', 'alu_dull')
+def dash_pt(u, v):        # its top corners are cut round to sit inside the hood
+    x = lerp(-.236, .236, u)
+    y = lerp(.80, .960 - .095 * smooth(.45, 1, abs(x) / .236), v)
+    return (x, y, lerp(.035, .055, (y - .80) / .165))
+
+
+f.sheet(dash_pt, 6 if LOW else 14, 2, .004, 'black', 'black',
+        back_uv=lambda u, v: kit.rect_uv('gauges', .5 - dash_pt(u, v)[0] / .524, 1 - (dash_pt(u, v)[1] - .80) / .165))
 for x in (.126, -.026, -.157):
     f.lathe([(.040, 0), (.040, .022), (.034, .026), (.033, .018)], (x, .885, .042), (0, 0, -1), 'chrome', segs=10 if LOW else 24)
 # dash switches under the gauges, brake balance knob, and the gear lever by the driver's left knee
@@ -719,7 +730,7 @@ for s in (1, -1):
     d.limb([(s * .150, .945, -.700), (s * .222, .915, -.655), (s * .268, .835, -.560), (s * .278, .800, -.465)], [.070, .073, .060, .054], 'suit', 12, folds=.05)
     d.limb([(s * .282, .808, -.500), (s * .270, .822, -.420), (s * .222, .880, -.300), (s * .182, .918, -.232)], [.053, .054, .047, .041], 'suit', 12, folds=.06)
     d.limb([(s * .190, .911, -.244), (s * .174, .926, -.218)], [.044, .043], 'suit2', 12)
-    d.limb([(s * .238, .905, -.640), (s * .254, .875, -.605)], [.0725, .0690], 'suit2', 12)
+    d.limb([(s * .238, .905, -.640), (s * .254, .875, -.605)], [.0785, .0755], 'suit2', 12)
     # glove wrapped on the rim: back of the hand, four fingers over the top, thumb inside
     d.limb([(s * .176, .924, -.222), (s * .166, .945, -.188), (s * .160, .955, -.165)], [.040, .045, .036], 'glove', 10)
     for k in range(4):
