@@ -16,10 +16,19 @@ const BRIGHTEST = 12000
 const RPM_LAG = 0.02
 const GAS_ON = 0.035
 const GAS_OFF = 0.07
-/** Bangs a second right after a lift from full gas, and while the car coasts at speed. */
-const LIFT_POPS = 26
-const COAST_POPS = 2.5
-const POP_LEVEL = 0.5
+const POP_LEVEL = 0.54
+/** Every lift bangs this many times, at least and at most, after enough gas. The first ones are the hard ones. */
+const FEWEST_BANGS = 4
+const MOST_BANGS = 7
+const HARD_BANGS = 3
+/** Seconds from the lift to the first bang, and from one bang to the next. */
+const FIRST_BANG = [0.05, 0.16] as const
+const NEXT_BANG = [0.10, 0.32] as const
+/** Soft crackle under the bangs, in pops a second: right after a lift from full gas, and while the car coasts at speed. */
+const LIFT_CRACKLE = 14
+const COAST_CRACKLE = 2.5
+/** Below this much charge a lift is only a breath off the gas, and nothing bangs. */
+const LEAST_CHARGE = 0.2
 /** Seconds of gas that load the exhaust with something to burn, and seconds for it to clear. */
 const CHARGE = 0.6
 const CLEAR = 0.45
@@ -43,6 +52,12 @@ export class Engine {
   private readonly tone: BiquadFilterNode
   private readonly pops: GainNode
   private charge = 0
+  /** Bangs of this lift: how many so far, how many are still to come, and seconds to the next. */
+  private banged = 0
+  private bangsLeft = 0
+  private untilBang = 0
+  private onGas = false
+  private lastPop = 0
   private last: number
 
   private constructor(private readonly context: BaseAudioContext, private readonly buffer: AudioBuffer, out: AudioNode) {
@@ -96,23 +111,46 @@ export class Engine {
     })
   }
 
-  /** Fuel left in hot pipes when the gas shuts goes off at random, thick at first and then thinning out. */
+  /** Fuel left in hot pipes when the gas shuts goes off: a few hard bangs at uneven moments, with crackle between them. */
   private backfire(rpm: number, throttle: number, dt: number, now: number): void {
     if (throttle > 0.4) {
       this.charge = Math.min(1, this.charge + (dt / CHARGE) * throttle * Math.min(1, rpm / 6000))
+      this.onGas = true
+      this.bangsLeft = 0
       return
     }
+    if (throttle > 0.15) return
+    if (this.onGas) {
+      this.onGas = false
+      this.banged = 0
+      this.bangsLeft = this.charge < LEAST_CHARGE ? 0 : Math.ceil(this.charge * between(FEWEST_BANGS - 1, MOST_BANGS))
+      this.untilBang = between(...FIRST_BANG)
+    }
     this.charge *= Math.exp(-dt / CLEAR)
-    if (throttle > 0.15 || rpm < 3000) return
-    const rate = LIFT_POPS * this.charge + COAST_POPS * Math.min(1, (rpm - 3000) / 3000)
-    if (Math.random() >= rate * dt) return
-    const strength = 0.25 + 0.75 * Math.random() ** 2
-    const source = new AudioBufferSourceNode(this.context, { buffer: this.buffer, playbackRate: 0.7 + Math.random() * 0.9 })
+    this.untilBang -= dt
+    if (this.bangsLeft > 0 && this.untilBang <= 0) {
+      this.pop(this.banged < HARD_BANGS ? between(0.88, 1) : between(0.5, 0.9), now)
+      this.banged++
+      this.bangsLeft--
+      this.untilBang = between(...NEXT_BANG)
+    }
+    if (rpm < 3000) return
+    const crackle = LIFT_CRACKLE * this.charge + COAST_CRACKLE * Math.min(1, (rpm - 3000) / 3000)
+    if (Math.random() < crackle * dt) this.pop(0.12 + 0.25 * Math.random() ** 2, now + Math.random() * dt)
+  }
+
+  /** Never the same recording twice in a row, and each time at another pitch. */
+  private pop(strength: number, at: number): void {
+    const { starts, seconds } = enginePops
+    this.lastPop = (this.lastPop + 1 + Math.floor(Math.random() * (starts.length - 1))) % starts.length
+    const source = new AudioBufferSourceNode(this.context, { buffer: this.buffer, playbackRate: between(0.65, 1.5) })
     const gain = new GainNode(this.context, { gain: strength })
     source.connect(gain).connect(this.pops)
-    source.start(now + Math.random() * dt, enginePops.starts[Math.floor(Math.random() * enginePops.starts.length)], enginePops.seconds)
+    source.start(at, starts[this.lastPop], seconds)
   }
 }
+
+const between = (low: number, high: number): number => low + Math.random() * (high - low)
 
 /** 1 at the loop's own engine speed, falling to 0 at its neighbours. */
 function nearness({ rpm: own, below, above }: Voice, rpm: number): number {
