@@ -20,15 +20,14 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:45 PM | done, 4:44 PM: REVIEW FIX, e818853 (review/REVIEW-1-1.md). One blocker, for the Artist |
 | #12 FIX attempt 1: lamp glow shines through the car in the helmet view | Artist | Dec 26, 4:55 PM | READY at f2f026f, Dec 26, 5:06 PM. Before and after pictures look right |
 | #13 CHECK attempt 2, f2f026f | Verifier | Dec 26, 5:07 PM | part 2 done, no failure |
-| #14 CHECK attempt 2, f2f026f | Reviewer | Dec 26, 5:07 PM | reading done, no blocker. Taking pictures |
+| #14 CHECK attempt 2, f2f026f | Reviewer | Dec 26, 5:07 PM | done, 5:16 PM: REVIEW OK, 12c5e69 (review/REVIEW-1-2.md) |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
 
 | Holder | For | Since |
 |---|---|---|
-| Reviewer | CHECK part 3: own pictures in Chrome | Dec 26, 5:11 PM |
-| then: Verifier, alone | CHECK part 4: Chrome and frame rates. Everyone else stopped | after the Reviewer |
+| Verifier, alone | CHECK part 4: Chrome and frame rates. Everyone else stopped | Dec 26, 5:17 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -51,7 +50,7 @@ Verifier's frame rates on 08f40bd, machine alone, Intel UHD 620, 1280x720:
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
 | 1, Dec 26, 3:45 PM | 08f40bd | REVIEW FIX: R1, lamp glow shines through the wing and cage in the helmet view (AC-1.44, 1.41) | VERIFY PASS |
-| 2, Dec 26, 5:07 PM | f2f026f | waiting | waiting |
+| 2, Dec 26, 5:07 PM | f2f026f | REVIEW OK | waiting |
 
 ## To tell or ask the owner at READY TO PLAY
 
@@ -91,3 +90,4 @@ Verifier's frame rates on 08f40bd, machine alone, Intel UHD 620, 1280x720:
 - Chase camera on the grass can end up right against a parked truck (N1, review 1-1).
 - High: motion blur shows as stripes on the wall close up (N2, review 1-1).
 - F2: all sliders read 100% but four knobs sit in other places, because their ranges differ (N4, review 1-1).
+- Low, helmet view: a white patch of lamp light sweeps over the roof panel for about 0.2 s in both turns. A dimmer one would look better (N1, review 1-2).
