@@ -23,8 +23,8 @@ export class Ambience {
       tone.start()
     }
     return new Ambience([
-      new Drift(context, crowd, level(CROWD), { slice: [14, 24], fade: 5, spread: 0.15, quietest: 0.85 }),
-      new Drift(context, farCars, level(FAR_CARS), { slice: [16, 34], fade: 7, spread: 0.7, quietest: 0.45 }),
+      new Drift(context, crowd, level(CROWD), { slice: [13, 18], fade: 5, spread: 0.15, quietest: 0.85 }),
+      new Drift(context, farCars, level(FAR_CARS), { slice: [16, 32], fade: 7, spread: 0.7, quietest: 0.45 }),
     ])
   }
 

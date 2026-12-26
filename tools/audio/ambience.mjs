@@ -13,7 +13,7 @@ mkdirSync(to, { recursive: true })
 const SOUNDS = [
   {
     // About a thousand people talking. Night air takes the treble off, which also takes off a faint 5.3 kHz tone in the recording.
-    name: 'crowd', source: 'crowd', start: 1, seconds: 55, channels: 2, opus: '56k', aac: '72k',
+    name: 'crowd', source: 'crowd', start: 0.1, seconds: 57, channels: 2, opus: '56k', aac: '72k',
     filters: 'highpass=f=140,lowpass=f=1700,lowpass=f=2100,lowpass=f=2600,loudnorm=I=-23:TP=-3:LRA=5',
   },
   {
