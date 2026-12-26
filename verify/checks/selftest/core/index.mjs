@@ -102,11 +102,13 @@ export class Simulation {
     const hit = (nx, nz, deep, grab) => {
       this.x += nx * deep; this.z += nz * deep
       const into = this.vx * nx + this.vz * nz
+      if (broken.has('seam') && Math.floor(this.s / 15) !== this.seam) { this.seam = Math.floor(this.s / 15); if (this.seam % 4 === 0) { this.vx *= 0.55; this.vz *= 0.55 } }
       if (into > 0) return
-      if (into < -1) this.frame.events.push({ type: 'hit', speed: -into, at: { x: this.x, y: 0, z: this.z } })
+      const silent = broken.has('silent') && this.x > 40
+      if (into < -1 && !silent) this.frame.events.push({ type: 'hit', speed: -into, at: { x: this.x, y: 0, z: this.z } })
       this.vx -= 1.2 * into * nx; this.vz -= 1.2 * into * nz
       this.vx *= grab; this.vz *= grab
-      this.scrape = Math.min(1, Math.hypot(this.vx, this.vz) / 10)
+      if (!silent) this.scrape = Math.min(1, Math.hypot(this.vx, this.vz) / 10)
     }
     const wall = 17.3 + (broken.has('wall') ? 0.3 : 0) - (broken.has('wallpart') && this.x > 60 ? 0.4 : 0)
     let worst = null

@@ -32,7 +32,7 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 | Script | ACs | Heavy |
 |---|---|---|
 | `30-physics.mjs --clone=<dir>` | 1.1 to 1.7, 1.9, 1.11 on `src/core` in Node | no, 20 s |
-| `31-ground-wall.mjs --clone=<dir> [--only=<part>]` | 1.10, 1.12, 1.13; parts: `ground wall solids reset` | no, 10 s each |
+| `31-ground-wall.mjs --clone=<dir> [--only=<part>]` | 1.10, 1.12, 1.13, touches reported for 1.37; parts: `ground wall rub solids reset`. `--speed=26` for one rub | no, 10 s each |
 | `32-bots.mjs --clone=<dir> [--only=<part>]` | 1.5, 1.8, 1.16, 1.19, 1.20; parts: `beginner test laps bots`. `--share=0.1` for a small batch, `--run=wild:17` to replay one | only `bots` in full |
 | `33-sound-files.mjs --clone=<dir>` | 1.30 on the files | no, 10 s |
 | `34-running-mix.mjs --clone=<dir> [--only=<part>]` | 1.30, 1.36, 1.37 on what is played; parts: `background plan drive` | yes, 4 min |
@@ -66,12 +66,16 @@ How they work, and what they can't tell:
 - Engine limits, all mine: pitch within 5% of the engine speed, 1.5 dB louder and 1 dB brighter on the gas, 1.5 knocks a second after
   a lift, no steady high tone. They show that it changes the right way. Whether it sounds like a sprint car is for the owner.
 - Chase camera "low and close" is under 3 m up and 8 m away: my limits.
-- 36 runs two test laps side by side, one with every choice changed and one on a slowed page. They must drive the same path.
+- Rubbing along the wall may take off, in one step, the speed into the wall plus 0.5 m/s (6 g). Friction can't take much more than
+  what presses the car on, and the tires do at most 2.3 g. Anything over it is an edge that catches the car.
+- Touches are found without the race state: by the car's speed toward the wall stopping short (over 6 g), and by the drawn car being
+  as close to the drawn wall as it gets. Then the race state must show a hit or scrape.
+- 36 runs two test laps side by side, one with every choice changed and one from the menu on a slowed page. They must drive the same path.
 - Not checked by a script: how the dirt looks and whether handling is fun. `LOOK` rows give the pictures.
 
 Self-tests: `selftest/core/index.mjs` is a stand-in car with the same way in as `src/core`. Run 30 to 32 on it with
 `--core=selftest/core --models=../../public/models`, and break it with `BREAK=<name>`: `mass onegrip pastline nohelp nowing openaxle
-surface nan` (30), `wall wallpart nowall sticky fly sink ghosts ground noreset resetback` (31), `laps steersign nan sticky fly sink
+surface nan` (30), `wall wallpart nowall sticky fly sink ghosts ground noreset resetback seam silent` (31), `laps steersign nan sticky fly sink
 nowall noreset` (32). `selftest/sound.mjs` proves the stage 0 loop fails, `selftest/pure-race.mjs` tests the engine, repeat and path rules,
 `selftest/pure-view.mjs` the camera and wheel readings.
 

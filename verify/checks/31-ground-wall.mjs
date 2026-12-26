@@ -1,5 +1,5 @@
 // AC-1.10, 1.11 (which grip is read where), 1.12 and 1.13 on src/core in plain Node, against the drawn track and car.
-// node 31-ground-wall.mjs --clone=<dir> [--core=<folder>] [--only=ground|wall|solids|reset] [--out=<dir>]   The parts can run side by side.
+// node 31-ground-wall.mjs --clone=<dir> [--core=<folder>] [--only=ground|wall|rub|solids|reset] [--speed=26 for one rub] [--out=<dir>]   The parts can run side by side.
 import path from 'node:path'
 import { HUBS, args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
@@ -15,6 +15,38 @@ const corners = Object.values(HUBS)
 /** Where a point of the car is in the world. */
 const placed = (frame, point) => { const at = turned(frame.car.rotation, point), { x, y, z } = frame.car.position; return [at[0] + x, at[1] + y, at[2] + z] }
 const share = (list, part) => list.toSorted((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * part))]
+
+/** Gap between the drawn car and the drawn wall: the point of the car furthest out, where the wall is tall enough to meet it. */
+const gapTo = frame => {
+  let least = Infinity
+  for (const point of shape) {
+    const [x, y, z] = placed(frame, point), spot = locate(x, z)
+    if (spot.t < 14 || y > track.wallTop(spot.s)) continue
+    const wall = track.wallAt(spot.s)
+    if (wall !== null) least = Math.min(least, wall - spot.t)
+  }
+  return least
+}
+/** The race state says the car touches something. */
+const reports = frame => frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')
+/** Speed toward the wall. */
+const outward = car => -Math.sin(turnGap(car.course, car.trackHeading)) * car.speed
+/** Finds knocks from the car's movement alone: near the wall, over 0.5 m/s of its speed toward the wall gone in one step. That is
+ * 6 g, and the tires can't do half of it. Then looks whether the race state reported a touch, from 2 steps before to 2 after. */
+function knockWatch() {
+  const knocks = []
+  let step = 0, said = -99, was = 0
+  return { knocks, add(car, frame) {
+    step++
+    if (reports(frame)) said = step
+    const out = outward(car)
+    if (car.t > 13.5 && was > 0 && was - out > 0.5) knocks.push({ step, s: Math.round(car.s), stopped: +(was - out).toFixed(1), speed: +car.speed.toFixed(0), seen: false })
+    for (const knock of knocks.slice(-3)) if (step - knock.step <= 2 && said >= knock.step - 2) knock.seen = true
+    was = out
+  } }
+}
+const allKnocks = []
+const judgeKnocks = () => result.check('AC-1.37', 'every knock against the wall shows as a hit or a scrape in the race state', allKnocks.length > 0 && allKnocks.every(knock => knock.seen), { knocks: allKnocks.length, silent: allKnocks.filter(knock => !knock.seen).length, such: allKnocks.filter(knock => !knock.seen).slice(0, 6).map(({ s, stopped, speed }) => `s ${s}: ${stopped} m/s stopped, at ${speed} m/s`) })
 
 if (wanted('ground')) {
   const gaps = [], bySurface = {}, worst = []
@@ -51,17 +83,6 @@ if (wanted('ground')) {
 }
 
 if (wanted('wall')) {
-  /** Gap between the drawn car and the drawn wall: the point of the car furthest out, where the wall is tall enough to meet it. */
-  const gapTo = frame => {
-    let least = Infinity
-    for (const point of shape) {
-      const [x, y, z] = placed(frame, point), spot = locate(x, z)
-      if (spot.t < 14 || y > track.wallTop(spot.s)) continue
-      const wall = track.wallAt(spot.s)
-      if (wall !== null) least = Math.min(least, wall - spot.t)
-    }
-    return least
-  }
   const rows = []
   for (let n = 0; n < 24; n++) { // all the way round, leaning on the wall
     const at = n * LAP / 24, drive = core.start(), follow = lane({ t: 13, speed: 12, lock })
@@ -69,11 +90,13 @@ if (wanted('wall')) {
     run(drive, follow, 60, car => { gone += ahead(last, car.s); last = car.s; return gone > 20 && Math.abs(ahead(car.s, at)) < 1 })
     let deepest = Infinity, met = null, high = 0, low = 0
     const beside = [], fading = []
+    const knock = knockWatch()
     let scraped = 0
     run(drive, frame => { const car = read(frame), aim = place(car.s + 8, car.turn ? 18.6 : 17.8); return toward({ x: aim.x, z: aim.z, speed: 9, lock })(frame) }, 5, (car, frame) => {
+      knock.add(car, frame)
       const ground = track.height(car.x, car.z)
       if (ground !== null) { high = Math.max(high, car.y - ground); low = Math.min(low, car.y - ground) }
-      const gap = car.t > 12 ? gapTo(frame) : Infinity, touching = frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')
+      const gap = car.t > 12 ? gapTo(frame) : Infinity, touching = reports(frame)
       deepest = Math.min(deepest, gap)
       if (touching) met ??= { s: Math.round(car.s), gap }
       // The scrape signal fades for a moment after the car has left the wall, so a falling one is not a touch.
@@ -81,6 +104,7 @@ if (wanted('wall')) {
       scraped = frame.car.scrape
       if (touching) (pressing ? beside : fading).push(gap)
     })
+    allKnocks.push(...knock.knocks)
     rows.push({ s: met?.s ?? Math.round(at), first: met && +(met.gap * 100).toFixed(0), beside: beside.length ? +(share(beside, 0.5) * 100).toFixed(0) : null, fading: fading.length ? +(share(fading, 0.5) * 100).toFixed(0) : null, readings: beside.length, deepest: +(deepest * 100).toFixed(0), high: +high.toFixed(2), low: +low.toFixed(2) })
   }
   result.check('AC-1.10', 'the wall stops the car in all 24 places', rows.every(row => row.first !== null), rows.filter(row => row.first === null).map(row => row.s))
@@ -98,17 +122,20 @@ if (wanted('wall')) {
     let gone = 0, last = read(drive.frame).s
     run(drive, follow, 90, car => { gone += ahead(last, car.s); last = car.s; return gone > 60 && Math.abs(ahead(car.s, start)) < 1.5 })
     // The angle of a hit is the larger of where the car was going and where its nose pointed.
+    const knock = knockWatch()
     let before = read(drive.frame), hit = null
     run(drive, frame => {
       const car = read(frame), steer = Math.min(1, Math.max(-1, (2 * turnGap(car.trackHeading - angle / DEGREES, car.course) - car.slide) / lock))
       return { steer, gas: car.speed < speed ? 0.6 : 0.1 }
     }, 5, (car, frame) => {
-      if (frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')) { hit = { angle: -Math.min(turnGap(before.course, before.trackHeading), turnGap(before.heading, before.trackHeading)) * DEGREES, speed: before.speed, after: car.speed, s: car.s }; return true }
+      knock.add(car, frame)
+      if (reports(frame)) { hit = { angle: -Math.min(turnGap(before.course, before.trackHeading), turnGap(before.heading, before.trackHeading)) * DEGREES, speed: before.speed, after: car.speed, s: car.s }; return true }
       before = car
     })
-    if (!hit) { hits.push({ speed, angle, missed: true }); continue }
+    if (!hit) { allKnocks.push(...knock.knocks); hits.push({ speed, angle, missed: true }); continue }
     let high = 0, low = 0, tip = 1, path = 0, last2 = hit.s, off = null
     run(drive, lane({ t: 8.5, speed: 13, lock }), 10, (car, frame, i) => {
+      knock.add(car, frame)
       const ground = track.height(car.x, car.z)
       if (ground !== null) { high = Math.max(high, car.y - ground); low = Math.min(low, car.y - ground) }
       tip = Math.min(tip, car.up); path += ahead(last2, car.s); last2 = car.s
@@ -116,6 +143,7 @@ if (wanted('wall')) {
       if (off === null && i > 60 && car.t < 14.5 && car.along > 5 && Math.abs(turnGap(car.heading, car.trackHeading)) < 0.8) off = +(i / 120).toFixed(1)
       return off !== null && i > 360
     })
+    allKnocks.push(...knock.knocks)
     const end = read(drive.frame), noseIn = Math.abs(turnGap(end.heading, end.trackHeading - Math.PI / 2)) < Math.PI / 4 && end.speed < 1.5
     hits.push({ speed: +hit.speed.toFixed(0), angle: Math.round(hit.angle), after: +hit.after.toFixed(0), path: Math.round(path), off, noseIn, rolling: end.speed > 3 && end.t < 14.5, ended: `t ${end.t.toFixed(1)}, ${Math.round(turnGap(end.heading, end.trackHeading) * DEGREES)} deg`, high: +high.toFixed(2), low: +low.toFixed(2), tip: +tip.toFixed(2) })
   }
@@ -125,6 +153,47 @@ if (wanted('wall')) {
   result.check('AC-1.12', 'after a steeper hit it drives off, either way round, or stands nose in', real.every(hit => hit.off !== null || hit.noseIn || hit.rolling || hit.angle < 45), real.filter(hit => hit.off === null && !hit.noseIn && !hit.rolling && hit.angle >= 45))
   result.check('AC-1.12', 'a hit slows it, and it never flies, sinks or tips over', real.every(hit => hit.after <= hit.speed + 1 && hit.high < 1 && hit.low > -0.25 && hit.tip > 0.7), real.filter(hit => hit.after > hit.speed + 1 || hit.high >= 1 || hit.low <= -0.25 || hit.tip <= 0.7))
   result.info('AC-1.12', 'every hit', real.map(hit => `${hit.speed} m/s ${hit.angle} deg -> ${hit.after} m/s, ${hit.off === null ? 'nose in' : `away in ${hit.off} s`}`).join('; '))
+  judgeKnocks()
+}
+
+if (wanted('rub')) {
+  allKnocks.length = 0
+  // Leans on the wall, on the gas the whole time, for two laps at each speed. Rubbing alone may never stop the car like a post.
+  // The limit: along the wall, one step may take off no more than the car's speed into the wall plus 0.5 m/s. Friction can't take
+  // more than about what presses the car on, which is its speed into the wall plus a steady push. 0.5 m/s in a step is 6 g, more
+  // than twice what the tires can do at 40 m/s (2.3 g). Catching an edge takes many times that: 12 m/s in the Developer's case.
+  const STEADY = 0.5
+  const rows = (options.speed ? [Number(options.speed)] : [12, 18, 26, 32, 45]).map(speed => {
+    const drive = core.start(), knock = knockWatch(), marks = [], caught = [], lean = lane({ t: 18.4, speed, lock }), past = []
+    run(drive, lane({ t: 13, speed: Math.min(speed, 16), lock }), 12)
+    let gone = 0, last = read(drive.frame).s, scraped = 0, seconds = 0, worst = 0, slowest = 0, fastest = 0
+    run(drive, frame => { const controls = lean(frame); return { ...controls, gas: Math.max(0.25, controls.gas), brake: 0 } }, 75, (car, frame, i) => {
+      gone += ahead(last, car.s); last = car.s; seconds = (i + 1) / 120; fastest = Math.max(fastest, car.speed)
+      knock.add(car, frame)
+      const gap = car.t > 14 ? gapTo(frame) : Infinity, now = { along: car.along, out: outward(car), gap }, before = past.at(-1)
+      if (before && Math.min(gap, before.gap) < 0.3) {
+        const lost = before.along - now.along, into = Math.max(0, ...past.slice(-3).map(item => item.out))
+        worst = Math.max(worst, lost - into)
+        if (lost > into + STEADY) caught.push({ s: Math.round(car.s), from: +before.along.toFixed(1), to: +now.along.toFixed(1), into: +into.toFixed(1) })
+        if (past.length === 12) slowest = Math.max(slowest, past[0].along - now.along)
+      }
+      past.push(now); if (past.length > 12) past.shift()
+      marks.push({ i, s: car.s, gap, said: reports(frame), pressing: frame.car.scrape > 0 && frame.car.scrape >= scraped })
+      scraped = frame.car.scrape
+      return gone > 2 * LAP
+    })
+    allKnocks.push(...knock.knocks)
+    // Pressing without a report, found from where the car is: as close as it gets when it does report, or into the drawn wall
+    // where it never reports. Each sixteenth of a lap has its own closest place, because the drawn and the solid wall differ by some cm.
+    const part = mark => Math.floor(mark.s / LAP * 16), closest = Array.from({ length: 16 }, (_, n) => { const list = marks.filter(mark => mark.pressing && mark.gap < 0.3 && part(mark) === n).map(mark => mark.gap); return list.length >= 10 ? share(list, 0.25) : 0 })
+    let silent = 0, longest = { steps: 0, s: null }
+    for (const mark of marks) { silent = !mark.said && mark.gap <= closest[part(mark)] ? silent + 1 : 0; if (silent > longest.steps) longest = { steps: silent, s: Math.round(mark.s) } }
+    return { speed, fastest: +fastest.toFixed(1), laps: +(gone / LAP).toFixed(1), 'lap time': +(seconds / gone * LAP).toFixed(1), 'at the wall': +(marks.filter(mark => mark.gap < 0.1).length / marks.length).toFixed(2), worst: +worst.toFixed(2), 'most lost in 0.1 s': +slowest.toFixed(1), caught, silent: +(longest.steps / 120).toFixed(2), where: longest.s }
+  })
+  result.check('AC-1.12', 'leaned on the wall on the gas for a whole lap at every speed', rows.every(row => row.laps >= 1 && row['at the wall'] > 0.3), rows.map(({ caught, silent, where, ...row }) => row))
+  result.check('AC-1.12', `only rubbing never takes off more than ${STEADY} m/s in one step, on top of the speed into the wall`, rows.every(row => row.caught.length === 0), rows.map(row => `${row.speed}: ${row.caught.length} times, worst ${row.worst} m/s${row.caught.length ? ` ${row.caught.toSorted((a, b) => (b.from - b.to) - (a.from - a.to)).slice(0, 4).map(item => `s ${item.s} ${item.from}->${item.to}`).join(', ')}` : ''}`))
+  result.check('AC-1.37', 'pressed on the wall, the race state is never silent for more than 0.1 s', rows.every(row => row.silent <= 0.1), rows.map(row => `${row.speed}: ${row.silent} s${row.silent ? ` at s ${row.where}` : ''}`))
+  judgeKnocks()
 }
 
 if (wanted('solids')) {

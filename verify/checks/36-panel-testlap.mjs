@@ -2,7 +2,7 @@
 // node 36-panel-testlap.mjs --clone=<dir> --sha=<commit> [--only=panel|testlap] [--out=<dir>]
 import { args, isBuildOf, report, withGame } from './lib.mjs'
 import { visibleText } from './messages.mjs'
-import { hands, openDrive, pathGap, press, race, record, sleep, startDrive, state, until } from './drive.mjs'
+import { counted, hands, openDrive, pathGap, press, race, record, sleep, startDrive, state, until } from './drive.mjs'
 
 const options = args(), wanted = part => !options.only || options.only === part
 const result = report(options.only ? `36-panel-testlap-${options.only}` : '36-panel-testlap', options)
@@ -40,7 +40,7 @@ await withGame(options, async ({ url, browser }) => {
 
     // After a click on a slider the keys must still drive, and must not move the slider.
     for (const [name, up, left] of [['arrows', 'ArrowUp', 'ArrowLeft'], ['WASD', 'KeyW', 'KeyA']]) {
-      await setSlider(page, first[0].text.slice(0, 12), 0.5)
+      await setSlider(page, PLAIN[0], 0.5)
       const before = (await sliders(page)).map(item => item.value)
       const rows = await record(page, async () => { await page.keyboard.down(up); await page.keyboard.down(left); await sleep(900); await page.keyboard.up(left); await page.keyboard.up(up) })
       const after = (await sliders(page)).map(item => item.value)
@@ -54,9 +54,10 @@ await withGame(options, async ({ url, browser }) => {
     // The same short drive with each named slider at both ends, next to itself run twice.
     const trial = async () => {
       await press(page, 'KeyR'); await sleep(500)
-      const rows = await record(page, async () => { await hands(page, { gas: 1 }); await sleep(900); await page.keyboard.down('ArrowLeft'); await sleep(900); await page.keyboard.up('ArrowLeft'); await hands(page) })
-      const from = rows[0].p, at = rows.at(-1), turning = rows.filter(row => row.steer > 0.005)
-      const rise = turning.length > 3 ? (turning[3].steer - turning[0].steer) / (turning[3].now - turning[0].now) * 1000 : 0
+      const rows = await record(page, async () => { await page.keyboard.down('ArrowUp'); await sleep(900); await page.keyboard.down('ArrowLeft'); await sleep(1300); await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowUp') })
+      const from = rows[0].p, at = rows.at(-1), most = Math.max(...rows.map(row => row.steer))
+      // How fast the front wheels turn: from a tenth to six tenths of the most they reach.
+      const [low, high] = [0.1, 0.6].map(part => rows.find(row => row.steer >= most * part)), rise = most > 0.02 && high.now > low.now ? (high.steer - low.steer) / (high.now - low.now) * 1000 : 0
       return { gone: Math.hypot(at.p[0] - from[0], at.p[2] - from[2]), slide: Math.max(...rows.map(row => row.slide)), slip: Math.max(...rows.map(row => Math.max(row.wheels[2][2], row.wheels[3][2]))), rise }
     }
     const apart = (a, b) => Math.max(...['gone', 'slide', 'slip', 'rise'].map(key => Math.abs(a[key] - b[key]) / (Math.abs(a[key]) + Math.abs(b[key]) + 0.1)))
@@ -87,8 +88,8 @@ await withGame(options, async ({ url, browser }) => {
   }
 
   if (wanted('testlap')) {
-    // Two drives side by side: one player has changed everything, the other nothing and has a slow computer. F8 has to drive
-    // exactly the same path in both, because it always uses the defaults and slow frames change nothing.
+    // Two test laps side by side. One player has changed everything and presses F8 while driving. The other has a slow computer and
+    // presses it on the menu. F8 has to drive exactly the same path in both: it uses the defaults, and slow frames change nothing.
     const choices = { quality: 'low', volume: 0.3, steeringHelp: 0.2 }
     const lap = async slow => {
       const opened = await openDrive(browser, url, { permissions, plugged: false }), { page, ctx } = opened
@@ -100,7 +101,6 @@ await withGame(options, async ({ url, browser }) => {
         before.grip = await setSlider(page, PLAIN[0], 0.1); before.sliders = (await sliders(page)).map(item => item.value)
         await press(page, 'F2')
       } else {
-        await startDrive(page)
         await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })
       }
       before.state = await state(page)
@@ -108,15 +108,15 @@ await withGame(options, async ({ url, browser }) => {
       let shown = false
       const rows = await record(page, async () => {
         await press(page, 'F8')
-        shown = await page.waitForFunction(() => /slowest/i.test(document.body.innerText) && /1 ?%/.test(document.body.innerText), null, { timeout: 90_000, polling: 250 }).then(() => true, () => false)
+        shown = await page.waitForFunction(() => /slowest/i.test(document.body.innerText) && /1 ?%/.test(document.body.innerText), null, { timeout: 150_000, polling: 250 }).then(() => true, () => false)
       })
       await page.screenshot({ path: result.file(`report-${slow ? 'slow' : 'player'}.png`) })
       return { ...opened, before, rows, shown, words: (await visibleText(page)).filter(line => !text.includes(line)) }
     }
     const [mine, slow] = await Promise.all([lap(false), lap(true)])
-    for (const [name, run] of [['player', mine], ['slow computer', slow]]) {
+    for (const [name, run] of [['player', mine], ['slow computer, from the menu', slow]]) {
       // The drive begins where the car jumps to the start, and ends with the report.
-      const moving = run.rows.filter(row => row.speed > 0.3), seconds = moving.length ? (moving.at(-1).now - moving[0].now) / 1000 : 0
+      const moving = run.rows.filter(row => row.speed > 0.3), seconds = moving.slice(1).reduce((sum, row, i) => sum + counted(row.now - moving[i].now), 0) // the game drops what a frame takes over 0.1 s
       run.moving = moving
       result.check('AC-1.18', `${name}: F8 drives for 60 seconds by itself, then shows a report`, run.shown && Math.abs(seconds - 60) < 3, { seconds: round(seconds, 1), report: run.shown, frames: moving.length, 'frames a second': round(moving.length / seconds, 1) })
     }
@@ -137,6 +137,8 @@ await withGame(options, async ({ url, browser }) => {
       const text = await clipboard(page)
       result.check('AC-1.18', 'what is copied has the same facts', text.includes(now.buildId) && /low/i.test(text) && text.includes(gpu.slice(0, 20)) && [average, slowest].every(value => text.includes(String(value))), text.slice(0, 700))
     }
+    await press(slow.page, 'Escape'); await sleep(600)
+    result.check('AC-1.18', 'started on the menu, it goes back to the menu', slow.before.state.screen === 'menu' && (await state(slow.page)).screen === 'menu', { before: slow.before.state.screen, after: (await state(slow.page)).screen })
     // Back to the player's own choices.
     await press(page, 'Escape'); await sleep(400)
     if ((await state(page)).screen !== 'race') await page.evaluate(() => window.__game.goto('race'))
