@@ -72,5 +72,9 @@ def from_wing(x, y, z):
     return V((x, TOP_C[0] + y * c - z * sn, TOP_C[1] + y * sn + z * c))
 
 
+def upper_rail(s):
+    return [(s * rail_x(z), rail_y(z), z) for z in (-1.30, -0.85, 0.08, 0.95, 1.32)]
+
+
 def rear_brace(s):
     return [(s * .25, 1.33, -.80), (s * .24, .92, -1.16), (s * .24, rail_y(-1.28), -1.29)]

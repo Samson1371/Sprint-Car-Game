@@ -2,12 +2,12 @@
 from mathutils import Vector as V
 from mesh_kit import lerp
 
-from car.base import LOW, T, TOP_A, axle_y, both, f, low_y, rail_x, rail_y, rear_brace, rx, slider_y, t2
+from car.base import LOW, T, TOP_A, axle_y, both, f, low_y, rail_x, rail_y, rear_brace, rx, slider_y, t2, upper_rail
 
 
 def frame_side(s):
     f.tube([(s * rail_x(z), low_y(z), z) for z in (-1.30, -0.80, 0.1, 0.9, 1.32)], T, bend=.12)
-    f.tube([(s * rail_x(z), rail_y(z), z) for z in (-1.30, -0.85, 0.08, 0.95, 1.32)], T, bend=.12)
+    f.tube(upper_rail(s), T, bend=.12)
     # cage: front post, halo and rear post are one bent tube
     f.tube([(s * .30, rail_y(.08), .08), (s * .285, 1.02, -.03), (s * .25, 1.385, -.24), (s * .25, 1.40, -.80),
             (s * .285, rail_y(-.88), -.90)], T + .001, bend=.10)

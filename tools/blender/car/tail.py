@@ -5,7 +5,7 @@ import mesh_kit as mk
 from mathutils import Vector as V
 from mesh_kit import curve, smooth
 
-from car.base import LOW, RAM, TOP_A, both, f, from_wing, kit, rail_x, rail_y, rear_brace, rx
+from car.base import LOW, RAM, TOP_A, both, f, from_wing, kit, rail_x, rail_y, rear_brace, rx, upper_rail
 
 # wing slider ram
 # It pushes from a bar across the two rear posts to a bracket under the wing.
@@ -72,11 +72,16 @@ def in_tank(p):
     return hit
 
 
-def brace_flange(s):
-    """A bolted collar where the cage's rear brace goes down into the tail tank."""
-    bar = mk.fillet_path(rear_brace(s), .12, 8)
-    at, a, b = next((a.lerp(b, k / 40), a, b) for a, b in zip(bar, bar[1:]) for k in range(41) if in_tank(a.lerp(b, k / 40)))
-    f.lathe([(.012, -.006), (.036, -.006), (.036, .008), (.022, .014), (.022, .026), (.012, .026)], at, a - b, 'black', segs=8 if LOW else 18)
+def tank_collar(path, bend, grow=0):
+    """A bolted collar where a bar goes into the tail tank. It fits the cage's rear brace; grow widens it for a thicker bar."""
+    bar = mk.fillet_path(path, bend, 8)
+    at, a, b = next((a.lerp(b, k / 40), a, b) for a, b in zip(bar, bar[1:]) for k in range(41)
+                    if a.lerp(b, k / 40).z < -.95 and in_tank(a.lerp(b, k / 40)))
+    profile = [(.012, -.006), (.036, -.006), (.036, .008), (.022, .014), (.022, .026), (.012, .026)]
+    f.lathe([(r + grow, h) for r, h in profile], at, a - b, 'black', segs=8 if LOW else 18)
 
 
-both(brace_flange)
+both(lambda s: tank_collar(rear_brace(s), .12))
+both(lambda s: tank_collar(upper_rail(s)[::-1], .12, .007))
+# One, flat on the tank's left side, for the two bars of the Jacob's ladder that go in there.
+tank_collar([(.45, .612, -1.126), (.20, .612, -1.126)], 0, .010)
