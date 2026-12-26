@@ -3,7 +3,7 @@
 The owner's message of 2026-12-25, word for word. It is the reference for every stage. Only the Lead edits this file,
 and only with the owner's words.
 
-**The message as received stops at "Tires grow" in Part B.** The Lead has asked the owner for the rest. Part A is complete.
+The message arrived in two pieces, split at "Tires grow". They are joined here.
 
 ---
 
@@ -64,4 +64,12 @@ STAGGER AND TIRES
 - More stagger on tight, grippy tracks. Less on big or slick ones.
 - The rear axle is locked, so stagger helps the car turn left.
 - Other left rear sizes: 92, 93 and 96. Other right rear width: 18 inches.
-- Tires grow
+- Tires grow with heat, so stagger changes during a run.
+- Pressures differ at each corner: lowest on the left rear, higher on the right rear and fronts.
+WINGS
+- The driver can slide the top wing forward and back from the cockpit during a race.
+- The nose wing cannot be adjusted from the cockpit.
+=== RULES ===
+- These are typical sizes. Do not use the name, logo or branding of any real series, tire maker, engine builder or team anywhere in the game.
+- If two sizes conflict, use the closest fit and tell me at READY TO PLAY.
+- Reply once with a short note that it is saved and the Artist has it. Then carry on.

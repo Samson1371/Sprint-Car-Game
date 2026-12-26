@@ -17,6 +17,10 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 |---|---|---|
 | Artist | Blender builds, bakes, renders | Dec 25, from BUILD until READY |
 
+## To tell the owner at READY TO PLAY
+
+- Any car sizes that conflicted, and the closest fit used.
+
 ## Known limits to tell the owner
 
 - A real controller has not been tested, only a simulated one.
