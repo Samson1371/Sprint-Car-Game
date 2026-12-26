@@ -9,7 +9,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 |---|---|---|---|
 | #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. READY aim Sun 8:00 AM |
 | #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. READY aim Sun 8:00 AM |
-| #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | in progress |
+| #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | in progress |
 
 ## Machine board
