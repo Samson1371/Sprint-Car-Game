@@ -10,7 +10,7 @@ Deadline for READY TO PLAY: Sunday, December 27, 2026, 6:00 PM Central.
 
 | AC | What must be true | Build | Check | Spec |
 |---|---|---|---|---|
-| AC-0.1 Project | Vite + TypeScript + three.js at the versions in the three-rapier-setup skill, that skill's folder layout, npm scripts `dev build preview typecheck test`. A clean clone passes `npm ci`, `typecheck`, `test`, `build`. Rapier is not installed. | Developer | Verifier | Rules: set up first |
+| AC-0.1 Project | Vite + TypeScript + three.js at the versions in the three-rapier-setup skill, that skill's folder layout, npm scripts `dev build preview typecheck test`. A clean clone passes `npm ci`, `typecheck`, `test`, `build`. Rapier is not in package.json, the game code or the build. The copy that `@types/three` pulls into `node_modules` is allowed. | Developer | Verifier | Rules: set up first |
 | AC-0.2 Subfolder | The build runs from `/Sprint-Car-Game/` with every file loading and no request to any outside host. | Developer | Verifier | Rules: subfolder |
 | AC-0.3 Input | Mouse, keyboard and a standard controller can each, alone, reach and use every control on every screen, and go back. Switching between them works at any time. | Developer | Verifier | 1 |
 | AC-0.4 Settings kept | Quality (Low, High) and volume are kept after a reload. Bad or missing saved data falls back to defaults without an error. | Developer | Verifier | 5 |

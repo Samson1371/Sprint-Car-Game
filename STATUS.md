@@ -6,7 +6,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| BUILD stage 0 | Developer | Dec 25 | open |
+| BUILD stage 0 | Developer | Dec 25 | READY at e2d60e8 |
 | BUILD stage 0 | Artist | Dec 25 | open |
 | PREP stage 0 | Reviewer | Dec 25 | done, bf63e55 |
 | PREP stage 0 | Verifier | Dec 25 | open |
