@@ -15,7 +15,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | FIX attempt 1, part 2: top wing, 22 degrees at 2.40 m, braces (AC-0.25) | Artist | Dec 25 | READY at 8a3612e |
 | CHECK attempt 2, commit 8a3612e | Verifier | Dec 26 | VERIFY FAIL (2e7429b): AC-0.3, Reload on the failure cards works by mouse only. Ruled Dec 26: a failure card is a screen. FIX goes out after the Reviewer's verdict |
 | CHECK attempt 2, commit 8a3612e | Reviewer | Dec 26 | REVIEW CHANGES (5b84413): R4, same fault as the Verifier's. R1 to R3 fixed, top wing passes for look |
-| FIX attempt 2: Lights out card, N1 to N6 | Artist | Dec 26 | open; READY due Sat Dec 26, 6:00 PM Central |
+| FIX attempt 2: Lights out card, N1 to N6 | Artist | Dec 26 | READY at ac825a5 |
+| CHECK attempt 3, commit ac825a5 | Verifier | Dec 26 | open |
+| CHECK attempt 3, commit ac825a5 | Reviewer | not sent | goes out when the Verifier says FRAME RATE DONE |
 | FIX attempt 2: keyboard and controller on the start-up failure cards | Developer | Dec 26 | READY at 3b9ed96, 77 tests passed; script 17 passes on both start-up cards |
 | PREP attempt 2: wing sizes, AC-0.25, failed loads | Verifier | Dec 25 | done, 2b6acee; script 16 and the helmet camera check not run yet, they need the machine |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
@@ -31,14 +33,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Holder | For | Since |
 |---|---|---|
-| Artist | FIX attempt 2 | Dec 26, 01:00 |
-
-## For CHECK attempt 3
-
-- Send the Reviewer's order only after the frame rate test is done.
-- Verifier: machine time for the script 17 self-test before the game. Also the plain text page in a browser (Enter, Space,
-  controller A), and the original error still in the console: neither has been checked.
-- Ruled Dec 26: a real controller may need two presses of A on a start-up failure card. Accepted, to rule out a reload loop.
+| Verifier, then Reviewer | CHECK attempt 3 | Dec 26, 01:20 |
 
 ## To tell the owner at READY TO PLAY
 
@@ -54,7 +49,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 - High is not judged for speed in stage 0. On this laptop at 1280x720 it averaged 40 (helmet) to 59 (garage) frames a second,
   with the slowest 1% near 30.
 - Helmet view: the driver's gloves are mostly hidden behind the buttons (N10).
-- Nearest people in the grandstand are dark, and the far fence reads as a veil (Artist's weakest parts).
+- Nearest people in the grandstand are blocky with plain faces (Artist's weakest part).
 - Names: "no match found" is a web search result, not proof. Trademark registers were not searched. No pictures of real
   63J or 29H cars were found, so their look is not compared with ours.
 - A real controller has not been tested, only a simulated one. On a start-up failure card it may need two presses of A.
@@ -66,6 +61,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 |---|---|---|---|
 | 1 | 4f8fdcf | CHANGES, 3 blocking | PASS |
 | 2 | 8a3612e | CHANGES, 1 blocking (same as Verify) | FAIL, 1 (AC-0.3 on failure cards) |
+| 3 | ac825a5 | open | open |
 
 ## Later-stage ideas
 
