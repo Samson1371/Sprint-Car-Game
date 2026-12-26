@@ -7,7 +7,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. Physics 64efc5c. New heights, wall and R fixes 4f9471d. F8 is started and not committed: pressed on the menu, the car just sits there. Next: F8 fix, F2 panel, wall must cost speed, tests, bots. Open: riding the wall flat out (11.5 to 13 s) beats the test driver (13.6 s). READY aim Sun 8:00 AM |
+| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. Physics 64efc5c. New heights, wall and R fixes 4f9471d. F2 panel and F8 b54ebb2, both worked in Chrome. Not committed: wall rebuilt as one surface (the old one could stop a car dead on a seam), some hits not reported yet, riding it now takes 15 to 17 s against 13.6 s clean; steering help damping, because 1 beginner seed of 10 misses the 60 s lap. Next: those, full tests, bots. READY aim Sun 8:00 AM |
 | #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. Track sound d797d37. Race view, both cameras, pause and steering help 290f2fb. Track sound fixes 1d20a06. Engine, tire and wall sounds 32ebd09. Sound fixes and the Rapier license d60f9bb. Car light and dirt 82cbfb7. Smoother banking 0a2d7c6 (shape only, light still from the old bake). Mouse, controller and High mid-drive 6a9ff23. Trucks and new bake a4d27f5. Next: straight edge on the thick dust cloud, then the READY report. READY aim Sun 8:00 AM |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | scripts 34, 35, 37 and 38 run in Chrome, dd2735c. Left: 34 again, 30 to 32 on the real physics, 39, and 36 once the panel and F8 are in |
@@ -19,9 +19,10 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | Script 34 in Chrome, then 30 to 32 in Node, on a4d27f5 | Dec 26, 1:39 PM, about 15 minutes |
-| then: Developer | F8 and panel in Chrome, later the bots | after the Verifier |
-| then: Artist | Dust edge fix in Chrome, thick dust frame rate again | after the Developer |
+| Artist | Looks at the dust edge fix in Chrome | Dec 26, 1:55 PM |
+| Verifier | Light Node runs: wall gap, solids check, one stuck bot | Dec 26, 1:39 PM, done about 1:56 PM |
+| then: Artist, alone | The three frame rate drives again, from a clean copy | when both above are done, about 3 minutes |
+| then: Developer | 1 minute runs to tune the steering help, later the bots | after the Artist |
 
 Artist's own frame rate run on Low, Dec 26, 1:35 PM (a4d27f5 plus unfinished F8 files, dev server, not a verdict): chase 60.0,
 helmet 57.1, spinning in thick dust 40.4. Longest stretch below 30: 0.6 s, in the dust.
