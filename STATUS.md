@@ -22,7 +22,6 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | Holder | For | Since |
 |---|---|---|
 | Developer | Node: tuning runs for the steering help and Steering speed | Dec 26, 2:37 PM, to report by 3:40 PM |
-| Artist | One Chrome window: does the raised inside edge show through the car when it creeps over it? | Dec 26, 2:55 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
