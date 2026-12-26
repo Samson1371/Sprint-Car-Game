@@ -5,23 +5,24 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import path from 'node:path'
 import { args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
-import { DEGREES, beginner, fullLock, lane, lapCounter, read, run, slider, sound, spinWatch, toward, wild } from './drivers.mjs'
+import { DEGREES, beginner, fullLock, lane, lapCounter, nosedIn, read, reports as touches, run, sound, spinWatch, toward, wild } from './drivers.mjs'
 import { seeded } from './random.mjs'
-import { LAP, SOLIDS, WALL, ahead, locate, place, readTrack, turnGap } from './track.mjs'
+import { LAP, WALL, carShape, place, readTrack, turnGap } from './track.mjs'
 
 const options = isMainThread ? args() : workerData.options
 const core = await loadCore(options), lock = fullLock(core)
 const middle = list => list.toSorted((a, b) => a - b)[list.length >> 1]
 const round = (value, digits = 1) => value === null || value === undefined ? null : +value.toFixed(digits)
-const touches = frame => frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')
 
 // ---------- One bot run ----------
 const FASTEST = 75 // m/s, 168 mph. No car with this power gets there; anything over it is a broken number.
-const track = isMainThread && !options.run ? null : await readTrack(path.join(options.models ?? path.join(options.clone, 'public/models'), 'track.glb'))
+const models = options.models ?? path.join(options.clone, 'public/models'), driving = !isMainThread || options.run
+const track = driving ? await readTrack(path.join(models, 'track.glb')) : null
+const nose = driving ? Math.max(...(await carShape(path.join(models, 'car.glb'))).map(point => point[2])) : null // how far the drawn car reaches ahead
 
 /** Watches every step for a car that is broken, whoever drives. */
 function guard() {
-  const seen = { fault: null, high: 0, low: 0, tip: 1, fastest: 0, hits: 0, hardest: 0 }
+  const seen = { fault: null, high: 0, low: 0, tip: 1, fastest: 0, hits: 0, hardest: 0, stands: [] }
   let step = 0, up = 0
   const fail = why => { seen.fault ??= { why, at: round(step / 120, 2) } }
   return Object.assign(seen, { watch(car, frame) {
@@ -39,31 +40,31 @@ function guard() {
     return seen.fault !== null
   } })
 }
-/** Nosed into the wall, or into something solid on the infield. Only then may R be needed. */
-const nosedIn = car => (car.t > 14 && Math.abs(turnGap(car.heading, car.trackHeading - Math.PI / 2)) < Math.PI / 4)
-  || SOLIDS.some(item => Math.hypot(item.x - car.x, item.z - car.z) < 2.3 + Math.hypot(...item.half) && Math.abs(turnGap(Math.atan2(item.x - car.x, item.z - car.z), car.heading)) < Math.PI / 3)
-/** Tries to drive off for up to 12 s: 10 m from here and rolling. */
+/** Tries to drive off for up to 12 s: 10 m from here and rolling. If it can't, `stand` is what its nose was against in the last second. */
 function drivesOff(drive, seen, seconds = 12) {
   const from = read(drive.frame)
-  let away = false
-  run(drive, lane({ t: 8.5, speed: 11, lock }), seconds, (car, frame) => seen.watch(car, frame) || (away = Math.hypot(car.x - from.x, car.z - from.z) > 10 && car.speed > 3))
-  return away
+  let away = false, stand = null, last = -999
+  run(drive, lane({ t: 8.5, speed: 11, lock }), seconds, (car, frame, i) => {
+    const now = nosedIn(car, nose)
+    if (now) { stand = now; last = i } else if (i - last > 120) stand = null
+    return seen.watch(car, frame) || (away = Math.hypot(car.x - from.x, car.z - from.z) > 10 && car.speed > 3)
+  })
+  return { away, stand }
 }
 function rescue(drive, seen) {
   const at = read(drive.frame), place = `s ${round(at.s, 0)}, t ${round(at.t)}, heading ${round(turnGap(at.heading, at.trackHeading) * DEGREES, 0)} off, ${round(at.speed)} m/s`
-  if (drivesOff(drive, seen) || seen.fault) return { needed: false }
-  const excused = nosedIn(at) || nosedIn(read(drive.frame))
-  if (!excused) seen.fault = { why: `stuck without R: ${place}` }
+  const first = drivesOff(drive, seen)
+  if (first.away || seen.fault) return
+  if (first.stand) seen.stands.push({ what: first.stand.what, off: round(first.stand.off, 0) })
+  else { const end = read(drive.frame); seen.fault = { why: `stuck without R: ${place}; after 12 s of trying at x ${round(end.x)}, z ${round(end.z)}, t ${round(end.t)}, heading ${round(turnGap(end.heading, end.trackHeading) * DEGREES, 0)} off` } }
   drive.reset()
-  if (!drivesOff(drive, seen, 8) && !seen.fault) seen.fault = { why: `does not drive away after R: ${place}` }
-  return { needed: true }
+  if (!drivesOff(drive, seen, 8).away && !seen.fault) seen.fault = { why: `does not drive away after R: ${place}` }
 }
 function botRun(kind, seed) {
   const drive = core.start({ seed }), seen = guard()
-  let resets = 0
   if (kind === 'wild') {
     run(drive, wild(seed), 60, seen.watch)
-    if (!seen.fault && rescue(drive, seen).needed) resets++
+    if (!seen.fault) rescue(drive, seen)
   } else {
     // Into the wall over and over for a minute, at a speed and angle drawn from the seed, and off it again each time.
     const random = seeded(seed * 104729)
@@ -76,7 +77,7 @@ function botRun(kind, seed) {
       if (!seen.fault) run(drive, frame => { const car = read(frame); return { steer: Math.min(1, Math.max(-1, (2 * turnGap(car.trackHeading - angle, car.course) - car.slide) / lock)), gas: 1 } }, step(5), (car, frame) => seen.watch(car, frame) || (hit = touches(frame)))
       // Some keep the gas down against the wall for a while, as a stubborn player would.
       if (!seen.fault && hit && random() < 0.5) run(drive, () => ({ gas: 1, steer: random() < 0.5 ? 0 : -1 }), step(1.5), seen.watch)
-      if (!seen.fault && rescue(drive, seen).needed) resets++
+      if (!seen.fault) rescue(drive, seen)
       left -= 3
       tries++
     }
@@ -86,7 +87,7 @@ function botRun(kind, seed) {
   const recoveries = drive.simulation.recoveries ?? 0
   if (recoveries) seen.fault ??= { why: `the car went bad and was put back by the game ${recoveries} times` }
   const { watch: _, ...rest } = seen
-  return { kind, seed, resets, ...rest }
+  return { kind, seed, ...rest }
 }
 
 if (!isMainThread) {
@@ -220,7 +221,11 @@ async function bots(result) {
   const bad = rows.filter(row => row.fault), worst = (kind, key, pick = Math.max) => { const list = rows.filter(row => row.kind === kind); const value = pick(...list.map(row => row[key])); return `${round(value, 2)} (seed ${list.find(row => row[key] === value)?.seed})` }
   result.check('AC-1.20', `${jobs.length} runs of 60 s, none broken or stuck`, rows.length === jobs.length && !bad.length, bad.length ? bad.slice(0, 12).map(row => `${row.kind}:${row.seed} ${row.fault.why}${row.fault.at ? ` at ${row.fault.at} s` : ''}`) : `${Math.round((Date.now() - began) / 1000)} s on ${count} threads`)
   if (share < 1) result.info('AC-1.20', 'small batch only; the AC asks for 120 wild and 80 wall', '')
-  for (const kind of ['wild', 'wall']) result.info('AC-1.20', `${kind}: worst cases`, `highest ${worst(kind, 'high')} m, lowest ${worst(kind, 'low', Math.min)} m, most tipped ${worst(kind, 'tip', Math.min)}, fastest ${worst(kind, 'fastest')} m/s, hardest hit ${worst(kind, 'hardest')} m/s, R needed ${rows.filter(row => row.kind === kind).reduce((sum, row) => sum + row.resets, 0)} times`)
+  for (const kind of ['wild', 'wall']) result.info('AC-1.20', `${kind}: worst cases`, `highest ${worst(kind, 'high')} m, lowest ${worst(kind, 'low', Math.min)} m, most tipped ${worst(kind, 'tip', Math.min)}, fastest ${worst(kind, 'fastest')} m/s, hardest hit ${worst(kind, 'hardest')} m/s`)
+  for (const kind of ['wild', 'wall']) {
+    const stands = rows.filter(row => row.kind === kind).flatMap(row => row.stands), kinds = [...new Set(stands.map(stand => stand.what))]
+    result.info('AC-1.12', `${kind}: stops that needed R, all nose in, and the most degrees off square`, kinds.map(what => { const list = stands.filter(stand => stand.what === what); return `${what} ${list.length}, up to ${Math.max(...list.map(stand => stand.off))}` }).join('; ') || 'none')
+  }
   const wall = rows.filter(row => row.kind === 'wall')
   result.check('AC-1.20', 'every wall run did hit the wall', wall.every(row => row.hits > 0), `${wall.reduce((sum, row) => sum + row.hits, 0)} hits in ${wall.reduce((sum, row) => sum + row.tries, 0)} tries`)
 }

@@ -3,7 +3,7 @@
 import path from 'node:path'
 import { HUBS, args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
-import { DEGREES, fullLock, lane, read, run, toward, turned } from './drivers.mjs'
+import { DEGREES, fullLock, knockWatch, lane, nosedIn, read, reports, run, toward, turned } from './drivers.mjs'
 import { LAP, SOLIDS, ahead, carShape, locate, place, readTrack, turnGap } from './track.mjs'
 
 const options = args(), wanted = part => !options.only || options.only === part
@@ -11,7 +11,7 @@ const result = report(options.only ? `31-ground-wall-${options.only}` : '31-grou
 const models = path.join(options.models ?? path.join(options.clone, 'public/models'))
 const core = await loadCore(options), lock = fullLock(core)
 const track = await readTrack(path.join(models, 'track.glb')), shape = await carShape(path.join(models, 'car.glb'))
-const corners = Object.values(HUBS)
+const corners = Object.values(HUBS), nose = Math.max(...shape.map(point => point[2]))
 /** Where a point of the car is in the world. */
 const placed = (frame, point) => { const at = turned(frame.car.rotation, point), { x, y, z } = frame.car.position; return [at[0] + x, at[1] + y, at[2] + z] }
 const share = (list, part) => list.toSorted((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * part))]
@@ -26,24 +26,6 @@ const gapTo = frame => {
     if (wall !== null) least = Math.min(least, wall - spot.t)
   }
   return least
-}
-/** The race state says the car touches something. */
-const reports = frame => frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')
-/** Speed toward the wall. */
-const outward = car => -Math.sin(turnGap(car.course, car.trackHeading)) * car.speed
-/** Finds knocks from the car's movement alone: near the wall, over 0.5 m/s of its speed toward the wall gone in one step. That is
- * 6 g, and the tires can't do half of it. Then looks whether the race state reported a touch, from 2 steps before to 2 after. */
-function knockWatch() {
-  const knocks = []
-  let step = 0, said = -99, was = 0
-  return { knocks, add(car, frame) {
-    step++
-    if (reports(frame)) said = step
-    const out = outward(car)
-    if (car.t > 13.5 && was > 0 && was - out > 0.5) knocks.push({ step, s: Math.round(car.s), stopped: +(was - out).toFixed(1), speed: +car.speed.toFixed(0), seen: false })
-    for (const knock of knocks.slice(-3)) if (step - knock.step <= 2 && said >= knock.step - 2) knock.seen = true
-    was = out
-  } }
 }
 const allKnocks = []
 const judgeKnocks = () => result.check('AC-1.37', 'every knock against the wall shows as a hit or a scrape in the race state', allKnocks.length > 0 && allKnocks.every(knock => knock.seen), { knocks: allKnocks.length, silent: allKnocks.filter(knock => !knock.seen).length, such: allKnocks.filter(knock => !knock.seen).slice(0, 6).map(({ s, stopped, speed }) => `s ${s}: ${stopped} m/s stopped, at ${speed} m/s`) })
@@ -144,7 +126,7 @@ if (wanted('wall')) {
       return off !== null && i > 360
     })
     allKnocks.push(...knock.knocks)
-    const end = read(drive.frame), noseIn = Math.abs(turnGap(end.heading, end.trackHeading - Math.PI / 2)) < Math.PI / 4 && end.speed < 1.5
+    const end = read(drive.frame), noseIn = nosedIn(end, nose)?.what === 'wall' && end.speed < 1.5
     hits.push({ speed: +hit.speed.toFixed(0), angle: Math.round(hit.angle), after: +hit.after.toFixed(0), path: Math.round(path), off, noseIn, rolling: end.speed > 3 && end.t < 14.5, ended: `t ${end.t.toFixed(1)}, ${Math.round(turnGap(end.heading, end.trackHeading) * DEGREES)} deg`, high: +high.toFixed(2), low: +low.toFixed(2), tip: +tip.toFixed(2) })
   }
   const real = hits.filter(hit => !hit.missed), shallow = real.filter(hit => hit.angle < 45)
@@ -170,7 +152,7 @@ if (wanted('rub')) {
     run(drive, frame => { const controls = lean(frame); return { ...controls, gas: Math.max(0.25, controls.gas), brake: 0 } }, 75, (car, frame, i) => {
       gone += ahead(last, car.s); last = car.s; seconds = (i + 1) / 120; fastest = Math.max(fastest, car.speed)
       knock.add(car, frame)
-      const gap = car.t > 14 ? gapTo(frame) : Infinity, now = { along: car.along, out: outward(car), gap }, before = past.at(-1)
+      const gap = car.t > 14 ? gapTo(frame) : Infinity, now = { along: car.along, out: car.out, gap }, before = past.at(-1)
       if (before && Math.min(gap, before.gap) < 0.3) {
         const lost = before.along - now.along, into = Math.max(0, ...past.slice(-3).map(item => item.out))
         worst = Math.max(worst, lost - into)

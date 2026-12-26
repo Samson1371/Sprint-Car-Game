@@ -1,0 +1,55 @@
+// Tests the knock rule and the nose-in rule on made-up cars. node selftest/pure-car.mjs   No browser, no game code.
+import assert from 'node:assert/strict'
+import { DEGREES, knockWatch, noseAgainst, nosedIn, read } from '../drivers.mjs'
+import { SOLIDS, WALL, place } from '../track.mjs'
+
+const NOSE = 1.7, OUT = -Math.PI / 2
+/** A frame of a car at a place, its nose and its travel given as angles from the racing direction, plus toward the inside. */
+const frameAt = (s, t, nose, travel, speed, scrape = 0) => {
+  const spot = place(s, t), yaw = spot.heading + nose, way = spot.heading + travel
+  return { car: { position: { x: spot.x, y: 0, z: spot.z }, rotation: { x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, velocity: { x: speed * Math.sin(way), y: 0, z: speed * Math.cos(way) }, scrape }, events: [] }
+}
+const knocks = frames => { const watch = knockWatch(); for (const frame of frames) watch.add(read(frame), frame); return watch.knocks }
+
+// ---------- Knocks ----------
+for (const s of [10, 80, 190, 300]) for (const nose of [OUT, OUT / 2, 0.6, 2.5]) {
+  // Rolling backward, slower and slower, then faster again, through 1 m/s both ways. Nothing is touched.
+  const speeds = Array.from({ length: 81 }, (_, i) => 0.8 + Math.abs(i - 40) * 0.01)
+  assert.deepEqual(knocks(speeds.map(speed => frameAt(s, 15, nose, nose + Math.PI, speed))), [], `rolling backward at s ${s}`)
+}
+const stop = (speed, scrape) => [speed, speed, 0, 0, 0].map((now, i) => frameAt(80, 15.4, OUT, OUT, now, i > 1 ? scrape : 0))
+for (const speed of [0.7, 1, 1.5, 8]) {
+  assert.deepEqual(knocks(stop(speed, 0)).map(knock => knock.seen), [false], `a silent stop from ${speed} m/s is found`)
+  assert.deepEqual(knocks(stop(speed, 0.2)).map(knock => knock.seen), [true], `a reported stop from ${speed} m/s is fine`)
+}
+// Backing into the wall is a knock too.
+assert.deepEqual(knocks([0.9, 0.9, 0, 0, 0].map(speed => frameAt(80, 15.4, -OUT, OUT, speed))).map(knock => knock.seen), [false])
+
+// ---------- Nose in ----------
+const car = (x, z, heading) => ({ x, z, heading })
+for (const s of [10, 80, 190, 300]) {
+  const at = (gap, off) => { const spot = place(s, WALL - gap - NOSE * Math.cos(off / DEGREES)); return car(spot.x, spot.z, spot.heading + OUT + off / DEGREES) }
+  assert.equal(nosedIn(at(0.05, 0), NOSE)?.what, 'wall')
+  assert.ok(Math.abs(nosedIn(at(0.05, 0), NOSE).off) < 2)
+  assert.equal(nosedIn(at(0.05, 40), NOSE)?.what, 'wall')
+  assert.equal(nosedIn(at(0.05, 50), NOSE), null, 'too shallow to be excused')
+  assert.equal(nosedIn(at(1.2, 0), NOSE), null, 'pointing at the wall but not at it')
+}
+for (const item of [SOLIDS.find(thing => thing.kind === 'tire'), SOLIDS.find(thing => thing.kind === 'truck'), SOLIDS.find(thing => thing.kind === 'barrel')]) {
+  // Against the long face, coming along `item.heading + 90 degrees`.
+  const facing = item.heading + Math.PI / 2
+  const at = (gap, off, shift = 0) => {
+    const heading = facing + off / DEGREES, back = item.half[0] + gap
+    const x = item.x - back * Math.sin(facing) + shift * Math.sin(item.heading) - NOSE * Math.sin(heading), z = item.z - back * Math.cos(facing) + shift * Math.cos(item.heading) - NOSE * Math.cos(heading)
+    return car(x, z, heading)
+  }
+  assert.equal(nosedIn(at(0.1, 0), NOSE)?.what, item.kind)
+  assert.equal(nosedIn(at(0.9, 0), NOSE), null, `${item.kind}: near is not against`)
+  assert.equal(nosedIn(at(0.1, 180), NOSE), null, `${item.kind}: pointing away`)
+  // A car held by its side: the thing stands beside the seat.
+  assert.equal(noseAgainst(car(item.x - (item.half[0] + 0.9) * Math.sin(facing), item.z - (item.half[0] + 0.9) * Math.cos(facing), item.heading), NOSE)?.off < 45, false, `${item.kind}: beside the car`)
+  if (item.kind === 'barrel') continue
+  assert.equal(nosedIn(at(0.05, 60), NOSE), null, `${item.kind}: 60 degrees off square`)
+  assert.equal(nosedIn(at(0.1, 0, item.half[1] + 0.3), NOSE)?.what, item.kind, `${item.kind}: half the nose on it`)
+}
+console.log('knocks and nose in: as expected')

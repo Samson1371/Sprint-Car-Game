@@ -125,8 +125,16 @@ export class Simulation {
     }
     if (this.stuck) { this.vx = this.vz = 0 }
     if (!broken.has('ghosts')) for (const item of SOLIDS) {
-      const dx = this.x - item.x, dz = this.z - item.z, reach = (item.kind === 'truck' ? 1.6 : 0.4) + 1.2, far = Math.hypot(dx, dz)
-      if (far < reach) hit(dx / far, dz / far, reach - far, 0.98)
+      // The car is three round posts in a row, 0.8 m each way, and the thing a box. An off-center push also turns the car.
+      const s = Math.sin(item.heading), c = Math.cos(item.heading)
+      for (const cz of [0.95, 0, -0.95]) {
+        const dx = this.x + cz * sin - item.x, dz = this.z + cz * cos - item.z, across = dx * c - dz * s, along = dx * s + dz * c
+        const a = across - clamp(across, -item.half[0], item.half[0]), b = along - clamp(along, -item.half[1], item.half[1]), far = Math.hypot(a, b)
+        if (far >= 0.8 || far < 1e-6) continue
+        const nx = (a * c + b * s) / far, nz = (b * c - a * s) / far
+        hit(nx, nz, 0.8 - far, 0.98)
+        this.spin += 0.1 * cz * (cos * nx - sin * nz)
+      }
     }
     if (broken.has('sink')) this.sank += this.scrape > 0.3 ? 0.01 : 0
   }

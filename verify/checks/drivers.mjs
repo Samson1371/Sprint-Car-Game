@@ -1,5 +1,5 @@
 // My own drivers and ways of reading a car. They see only what the RaceFrame shows and know only the contract's track.
-import { LAP, ahead, locate, place, turnGap } from './track.mjs'
+import { LAP, SOLIDS, WALL, ahead, locate, place, turnGap } from './track.mjs'
 import { seeded } from './random.mjs'
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
@@ -13,13 +13,53 @@ export function turned({ x, y, z, w }, [a, b, c]) {
 /** Plain numbers about the car, worked out from its place, rotation and velocity. */
 export function read({ car }) {
   const nose = turned(car.rotation, [0, 0, 1]), up = turned(car.rotation, [0, 1, 0])
-  const { x, z } = car.position, speed = Math.hypot(car.velocity.x, car.velocity.z), heading = Math.atan2(nose[0], nose[2])
-  const course = speed > 1 ? Math.atan2(car.velocity.x, car.velocity.z) : heading
-  const spot = locate(x, z)
-  return { x, y: car.position.y, z, up: up[1], heading, course, speed, slide: turnGap(heading, course), along: Math.cos(turnGap(spot.heading, course)) * speed, s: spot.s, t: spot.t, turn: spot.turn, through: spot.through, trackHeading: spot.heading }
+  const { x, z } = car.position, { x: vx, z: vz } = car.velocity, speed = Math.hypot(vx, vz), heading = Math.atan2(nose[0], nose[2])
+  const course = speed > 1 ? Math.atan2(vx, vz) : heading
+  const spot = locate(x, z), sin = Math.sin(spot.heading), cos = Math.cos(spot.heading)
+  // Speed along the track and out toward the wall come from the velocity itself: under 1 m/s `course` is only where the nose points.
+  return { x, y: car.position.y, z, up: up[1], heading, course, speed, slide: turnGap(heading, course), along: vx * sin + vz * cos, out: vz * sin - vx * cos, s: spot.s, t: spot.t, turn: spot.turn, through: spot.through, trackHeading: spot.heading }
 }
 /** Every number in a frame is a real number. */
 export const sound = value => typeof value === 'number' ? Number.isFinite(value) : value === null || typeof value !== 'object' || Object.values(value).every(sound)
+
+/** The race state says the car touches something. */
+export const reports = frame => frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')
+/** Finds knocks from the car's movement alone: near the wall, over 0.5 m/s of its speed toward the wall gone in one step. That is
+ * 6 g, and the tires can't do half of it. Then looks whether the race state reported a touch, from 2 steps before to 2 after. */
+export function knockWatch() {
+  const knocks = []
+  let step = 0, said = -99, was = 0
+  return { knocks, add(car, frame) {
+    step++
+    if (reports(frame)) said = step
+    if (car.t > 13.5 && was > 0 && was - car.out > 0.5) knocks.push({ step, s: Math.round(car.s), stopped: +(was - car.out).toFixed(1), speed: +car.speed.toFixed(0), seen: false })
+    for (const knock of knocks.slice(-3)) if (step - knock.step <= 2 && said >= knock.step - 2) knock.seen = true
+    was = car.out
+  } }
+}
+const NOSE_HALF = 0.455 // half the nose wing's 0.91 m, from the contract
+/** What the front of the car stands against, within 0.4 m, and how many degrees off square; null if nothing. `nose` is how far the
+ * drawn car reaches ahead of its middle. Something beside the nose or against a wheel doesn't count. */
+export function noseAgainst(car, nose, room = 0.4) {
+  const sin = Math.sin(car.heading), cos = Math.cos(car.heading), found = []
+  const add = (what, toward) => found.push({ what, off: Math.abs(turnGap(car.heading, toward)) * DEGREES })
+  for (const side of [-1, -0.5, 0, 0.5, 1]) {
+    const x = car.x + nose * sin + side * NOSE_HALF * cos, z = car.z + nose * cos - side * NOSE_HALF * sin, spot = locate(x, z)
+    if (spot.t > WALL - room) add('wall', spot.heading - Math.PI / 2)
+    for (const item of SOLIDS) {
+      const s = Math.sin(item.heading), c = Math.cos(item.heading), dx = item.x - x, dz = item.z - z
+      const across = dx * c - dz * s, along = dx * s + dz * c // from the nose to the thing's middle, in the thing's own axes
+      const gap = [across - clamp(across, -item.half[0], item.half[0]), along - clamp(along, -item.half[1], item.half[1])]
+      if (Math.hypot(...gap) > room) continue
+      // A little inside the thing: toward its middle through the nearest face.
+      if (!gap[0] && !gap[1]) item.half[0] - Math.abs(across) < item.half[1] - Math.abs(along) ? gap[0] = across : gap[1] = along
+      add(item.kind, Math.atan2(gap[0] * c + gap[1] * s, gap[1] * c - gap[0] * s))
+    }
+  }
+  return found.sort((a, b) => a.off - b.off)[0] ?? null
+}
+/** The only stop that may need R: the nose against something, less than 45 degrees off square. AC-1.12 lets no shallower one stick. */
+export const nosedIn = (car, nose) => { const found = noseAgainst(car, nose); return found && found.off < 45 ? found : null }
 
 /** Largest front wheel angle for a full steering input, measured on the car itself while it stands still. */
 export function fullLock(core) {

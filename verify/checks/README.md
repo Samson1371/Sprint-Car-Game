@@ -59,7 +59,9 @@ How they work, and what they can't tell:
 - Pops count only on lifts where the engine is still over 3000 rpm 0.6 s later. After wheelspin it falls to idle too soon.
 - The wall gap is read only while the scrape signal rises or holds: it fades for a moment after the car has left the wall.
 - A hit counts as under 45 degrees only if both the car's course and its nose are.
-- Bots: stuck means it can't get 10 m away on gas and steering, unless it stands nosed into something, or can't after R.
+- Bots: stuck means it can't get 10 m away in 12 s on gas and steering, or can't after R. Only one stop may need R: the front edge of the
+  car (0.91 m wide) within 0.4 m of the wall or a solid thing in the last second of trying, less than 45 degrees off square. 45 is
+  AC-1.12's own number. Beside the nose or against a wheel doesn't count. The script lists what those cars stood against, and how squarely.
 - Track sound limits, all mine: no high tone less than 40 dB under the whole (the old chirps were 22 to 26), regularity under 0.25,
   no moment 4 dB over the usual level that comes back within a minute, hum 6 dB lower than stage 0.
 - 34 runs the audio clock 30 times too fast to see half an hour of the track sound's pieces in a minute.
@@ -69,7 +71,8 @@ How they work, and what they can't tell:
 - Rubbing along the wall may take off, in one step, the speed into the wall plus 0.5 m/s (6 g). Friction can't take much more than
   what presses the car on, and the tires do at most 2.3 g. Anything over it is an edge that catches the car.
 - Touches are found without the race state: by the car's speed toward the wall stopping short (over 6 g), and by the drawn car being
-  as close to the drawn wall as it gets. Then the race state must show a hit or scrape.
+  as close to the drawn wall as it gets. Then the race state must show a hit or scrape. Speed toward the wall comes from the velocity,
+  never from where the nose points, so rolling backward isn't a knock.
 - 36 runs two test laps side by side, one with every choice changed and one from the menu on a slowed page. They must drive the same path.
 - Not checked by a script: how the dirt looks and whether handling is fun. `LOOK` rows give the pictures.
 
@@ -77,7 +80,7 @@ Self-tests: `selftest/core/index.mjs` is a stand-in car with the same way in as 
 `--core=selftest/core --models=../../public/models`, and break it with `BREAK=<name>`: `mass onegrip pastline nohelp nowing openaxle
 surface nan` (30), `wall wallpart nowall sticky fly sink ghosts ground noreset resetback seam silent` (31), `laps steersign nan sticky fly sink
 nowall noreset` (32). `selftest/sound.mjs` proves the stage 0 loop fails, `selftest/pure-race.mjs` tests the engine, repeat and path rules,
-`selftest/pure-view.mjs` the camera and wheel readings.
+`selftest/pure-view.mjs` the camera and wheel readings, `selftest/pure-car.mjs` the knock and nose-in rules.
 
 ## All scripts
 
