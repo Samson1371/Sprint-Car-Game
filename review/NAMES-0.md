@@ -117,12 +117,12 @@ Not covered: the track model was not committed yet. Any lettering added after 06
 
 ## Tire sidewall lettering
 
-Asked by the Artist for AC-0.17, before anything was rendered. Searched against tire makers, race parts makers, series and
-teams.
+Asked by the Artist for AC-0.17, then by the Lead for AC-0.24, before anything was rendered. Searched as tire, wheel, racing
+and vehicle parts names. No trademark register was searched directly.
 
 | Name | Closest match | Verdict |
 |---|---|---|
-| CLODHOPPER | No match found. Clodbuster is a remote-control truck by Tamiya. https://teamcpe.com/index.php?path=139&route=product%2Fcategory | **Pass, use** |
+| CLODHOPPER | No match found, as one word or two. Clodbuster is a remote-control truck by Tamiya. https://teamcpe.com/index.php?path=139&route=product%2Fcategory | **Pass, use** |
 | LOAMSTAR | Spawn Loamstar, a mountain bike tire for kids. https://rascalrides.com/ultimate-guide-kids-bicycle-tires/ | Fail |
 | BOGTROTTER | No tire found, but it is an offensive word for an Irish person. https://www.dictionary.com/browse/bogtrotter | Fail |
-| MARSH HEN | Marsh, a former racing tire brand. https://www.jalopyjournal.com/forum/threads/vintage-marsh-racing-tires.107882/ | Fail |
+| MARSH HEN | Nobody found in these trades with the full name. Marsh is a real maker of dirt track wheels and tires in Siloam Springs, Arkansas, still listed: https://www.yellowpages.com/siloam-springs-ar/mip/marsh-racing-wheels-2463849 and https://www.abc-directory.com/site/792816 | Fail: "Marsh" on a dirt tire points to them |

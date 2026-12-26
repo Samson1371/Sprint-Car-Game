@@ -168,6 +168,22 @@ paint gloss or dirt, the owner's notes win.
       photo without a ruling.
 - [ ] [B] The paint, numbers and sponsors do not copy the look of any car in the reference photos.
 
+### AC-0.24 Tires
+The owner's tire notes of 2026-12-25 (`docs/PLAYTESTS.md`). Contract sizes in the model file; the squash is added in the view.
+- [ ] [B] Three sizes read at a glance: fronts smallest, left rear bigger, right rear clearly the biggest.
+- [ ] [B] Small size lettering on each sidewall, right for that tire: 85/8.0-15 fronts, 94/15-15 left rear, 105/16.0-15 right
+      rear.
+- [ ] [B] Tread: small, shallow blocks, thin grooves, rounded shoulders and block edges, fine scuffing. More wear on the
+      right rear.
+- [ ] [B] Rubber is dull dark gray-black, not shiny. Clay packed in the grooves and smeared on the sidewalls.
+- [ ] [B] Rears look wide and soft: slightly squashed at the bottom, sidewalls bulged and wrinkled. The squash is at the
+      ground, and no tire sinks into it or floats.
+- [ ] [B] CLODHOPPER in large off-white letters, scuffed and partly covered in clay. Reads the right way round on both sides
+      of the car.
+- [ ] [B] No real tire maker's name, logo, colors, compound names or lettering style on the tires. No real maker's name in
+      the game, file names, code, comments or commit messages for the tires.
+- [ ] [B] The tread is modeled or drawn by our own scripts, not traced from a photo.
+
 ## 3. ACs the Verifier checks: what I look for in the code
 
 - [ ] AC-0.1 [B] Versions pinned exactly as in `three-rapier-setup`, lock file committed, five npm scripts, the
