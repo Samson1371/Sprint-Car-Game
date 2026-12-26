@@ -8,7 +8,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 |---|---|---|---|
 | BUILD stage 0 | Developer | Dec 25 | READY at e2d60e8 |
 | BUILD stage 0 | Artist | Dec 25 | car done at ef6ec84; track, views and menus open |
-| FIX car, owner's six notes | Artist | Dec 25 | open; then CAR UNDER LIGHTS pictures, which go to the owner |
+| FIX car, owner's six notes | Artist | Dec 25 | built at 06114af, pictures sent to the owner; contact shadow in the garage still to add |
 | Name search (#5) | Reviewer | Dec 25 | first pass bc35a0b; 7T and six names being replaced, replacements to be searched |
 | PREP stage 0 | Reviewer | Dec 25 | done, bf63e55 |
 | PREP stage 0 | Verifier | Dec 25 | done, ba151a3; frame rate script first runs in the CHECK |
