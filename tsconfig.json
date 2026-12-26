@@ -17,5 +17,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "config", "tests", "tools/track-data", "vite.config.ts"]
+  "include": ["src", "config", "tests", "tools/track-data", "vite.config.ts", "vitest.bots.config.ts"]
 }

@@ -38,4 +38,6 @@ for (let i = 0; i < 60 / STEP; i++) {
 
 The numbers behind all of it are in `config/`: `car.ts`, `help.ts`, `track.ts`, `drivers.ts` and `tuning.ts`.
 
+`npm run bots` sends 200 bots around for a minute each (AC-1.20). `npm test` runs a few of them.
+
 `track/heights.json` is taken out of `public/models/track.glb` by `npm run track-data`. Run it again when the model changes.

@@ -117,6 +117,7 @@ describe('hitting the wall (AC-1.12)', () => {
   it.each([12, 18, 26, 32, 60])('has no seams and is never silent, leaning on it at up to %s m/s', (speed) => {
     for (const angle of [0.03, 0.08, 0.14]) {
       const simulation = start()
+      driveTo(simulation, 70, { out: 15.5, speed: Math.min(speed, 16) })
       const lean = leanOnWall(angle)
       const along = (car: Reading): number => car.speed * Math.cos(car.going)
       let before = read(simulation.frame)
