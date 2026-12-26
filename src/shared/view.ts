@@ -59,6 +59,8 @@ export interface ViewStats {
   triangles: number
   /** Graphics card name as the browser reports it. */
   gpu: string
+  /** What the last frame was really drawn at. Not the same as the setting while the other quality is still loading. */
+  quality: Quality
 }
 
 export interface View {

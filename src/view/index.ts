@@ -36,12 +36,15 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
     overlay.setCard(null)
   }
 
+  let drawn = stages.stage.quality
   const draw = (current: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null): void => {
     sound.update(current.settings.volume, current.screen === 'race' ? race : null)
     stages.update(current)
     overlay.setNotes({ quality: stages.note, volume: sound.failed ? 'Some of the sound didn’t load.' : '' })
     overlay.update(current, input, race)
-    if (!picture.lost) stages.stage.draw(picture, camera, current, input, dt, race)
+    if (picture.lost) return
+    stages.stage.draw(picture, camera, current, input, dt, race)
+    drawn = stages.stage.quality
   }
   // If High would not download, the app has been told so since `state` was handed over.
   draw({ ...state, settings: { ...state.settings, quality: stages.stage.quality } }, NO_INPUT, 0, null)
@@ -51,7 +54,7 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
     draw,
     resize: (width, height) => picture.resize(width, height),
     unlockAudio: () => sound.unlock(),
-    stats: () => picture.stats(),
+    stats: () => ({ ...picture.stats(), quality: drawn }),
     dispose() {
       sound.dispose()
       overlay.dispose()

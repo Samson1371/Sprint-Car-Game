@@ -77,7 +77,7 @@ export class Picture {
     composer.render()
   }
 
-  stats(): ViewStats {
+  stats(): Omit<ViewStats, 'quality'> {
     const { calls, triangles } = this.renderer.info.render
     return { drawCalls: calls, triangles, gpu: this.gpu }
   }
