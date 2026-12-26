@@ -16,7 +16,8 @@ export class Choices {
 
   constructor(private readonly list: readonly Choice[], private readonly back: (() => void) | null) {
     list.forEach((choice, i) => {
-      choice.element.addEventListener('pointerenter', () => this.pick(i))
+      // Not pointerenter: that also fires when a screen opens under a mouse nobody is touching, and takes the choice off a controller.
+      choice.element.addEventListener('pointermove', () => this.index !== i && this.pick(i))
       if (choice.accept) choice.element.addEventListener('click', choice.accept)
     })
     this.pick(0)
