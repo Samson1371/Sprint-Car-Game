@@ -16,7 +16,7 @@ Deadline for READY TO PLAY: Sunday, December 27, 2026, 6:00 PM Central.
 | AC-0.4 Settings kept | Quality (Low, High) and volume are kept after a reload. Bad or missing saved data falls back to defaults without an error. | Developer | Verifier | 5 |
 | AC-0.5 Test hook | `window.__game` gives ready flag, screen, camera, paint scheme, settings, build id, graphics card name, frame times, draw calls and triangles, and can jump to any screen, camera or scheme. | Developer | Verifier | needed to check the rest |
 | AC-0.6 Main menu | Race program and pit board style over a live 3D shot of the track at night. Items in order: Drive, Garage, Track, Settings. Drive is visibly off and says "Coming in stage 1". The selected item is obvious. Short build id shown. Readable at 1280x720. | Artist | Reviewer | 1 |
-| AC-0.7 Car | One winged sprint car in full 3D, built from the separate parts in docs/CAR-CONTRACT.md with matching names, sizes and parenting. | Artist | Verifier (parts), Reviewer (look) | 2 |
+| AC-0.7 Car | One winged sprint car in full 3D, built from the separate parts in docs/CAR-CONTRACT.md with matching names, sizes and parenting, and with everything in Part A of docs/REAL-CAR-SPECS.md. | Artist | Verifier (parts), Reviewer (look) | 2 |
 | AC-0.8 Garage | The car can be spun and zoomed with mouse, keyboard and controller; the camera never goes through the car or floor. | Artist | Verifier | 2 |
 | AC-0.9 Paint | Three original schemes to switch between, with made-up numbers and sponsors. | Artist | Reviewer | 2 |
 | AC-0.10 Track | Dirt oval at night: banked clay, wall, fence, bleachers, flag stand, light poles with real pools of light. | Artist | Reviewer | 3 |
@@ -45,6 +45,9 @@ Deadline for READY TO PLAY: Sunday, December 27, 2026, 6:00 PM Central.
 ### Cut order if time runs short
 
 Third paint scheme, helmet view, bleacher detail. Never the car's quality or the lighting.
+
+Within the car, the owner's order is: tires and stance, top wing, nose wing, intake stacks and headers, then
+everything else.
 
 ### Owner questions (asked at READY TO PLAY)
 

@@ -52,4 +52,7 @@ Change one value at a time. Log the bot's lap time and slide angle before and af
 
 ## Owner's notes
 
+- Real weight, power, engine sound, stagger and tire facts: Part B of `docs/REAL-CAR-SPECS.md`. Where Part B and
+  this skill disagree, Part B wins.
+
 (The Lead adds his words here after each playtest.)
