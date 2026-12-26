@@ -41,9 +41,34 @@ function boxes(list) {
   }
   return mesh(positions, indices)
 }
-/** Foil, two side boards and a wicker bill, with a rail underneath. */
+/** Nose wing: foil, two side boards and a wicker bill, with a rail underneath. */
 const wing = (width, chord, long, tall, bill) => boxes([[[width, 0.05, chord], [0, 0, 0]], [[0.01, tall, long], [width / 2, 0, 0]], [[0.01, tall, long], [-width / 2, 0, 0]],
   [[width, bill, 0.004], [0, 0.025 + bill / 2, 0.002 - chord / 2]], [[0.04, 0.05, 0.6], [0.03 * width, -0.05, 0]]])
+/** Turns a shape front edge down. */
+function tilted(shape, degrees) {
+  const position = shape.listPrimitives()[0].getAttribute('POSITION'), list = position.getArray()
+  const c = Math.cos(degrees * Math.PI / 180), s = Math.sin(degrees * Math.PI / 180)
+  for (let i = 0; i < list.length; i += 3) [list[i + 1], list[i + 2]] = [list[i + 1] * c - list[i + 2] * s, list[i + 2] * c + list[i + 1] * s]
+  position.setArray(list)
+  return shape
+}
+/** Top wing: foil, boards, bill, two rails, a middle bracket and four braces a side. */
+function topWing() {
+  const chord = wrong === 'chord' ? 1.7 : 1.52, long = wrong === 'wing' ? 1.95 : 1.83
+  const list = [[[1.52, 0.05, chord], [0, 0, 0]], [[0.01, 0.76, long], [0.76, 0, 0]], [[0.01, 0.76, long], [-0.76, 0, 0]], [[1.52, 0.038, 0.004], [0, 0.044, 0.002 - chord / 2]],
+    ...[0.25, -0.25, 0].map(x => [[0.04, 0.05, 0.6], [x, -0.05, 0]])]
+  const shape = boxes(list), primitive = shape.listPrimitives()[0]
+  const positions = [...primitive.getAttribute('POSITION').getArray()], indices = [...primitive.getIndices().getArray()]
+  const beam = ([x1, y1], [x2, y2], z) => {
+    const start = positions.length / 3
+    for (const [x, y] of [[x1, y1], [x2, y2]]) for (const up of [0, 0.02]) for (const ahead of [-0.01, 0.01]) positions.push(x, y + up, z + ahead)
+    indices.push(...box([1, 1, 1]).listPrimitives()[0].getIndices().getArray().map(index => index + start))
+  }
+  for (const side of [1, -1]) for (const z of wrong === 'brace' ? [-0.5, 0, 0.5] : [-0.6, -0.2, 0.2, 0.6]) {
+    beam([side * 0.4, wrong === 'loose' && z === 0.2 ? 0.05 : 0.02], [side * (wrong === 'loose' && z === 0.2 ? 0.74 : 0.757), wrong === 'lowbrace' ? 0.15 : 0.33], z)
+  }
+  return tilted(mesh(positions, indices), wrong === 'angle' ? 10 : 22)
+}
 function tube(radius, width, sides = 32) {
   const positions = [], indices = []
   for (let i = 0; i < sides; i++) for (const x of [-width / 2, width / 2]) positions.push(x, radius * Math.cos(2 * Math.PI * i / sides), radius * Math.sin(2 * Math.PI * i / sides))
@@ -62,10 +87,11 @@ const part = (name, at, shape, parent = car) => {
   return node
 }
 part('hood', [0, 0.6, 0.9], box([0.5, 0.3, 0.9]))
-part('frame', [0, 0, 0], box([0.6, 0.5, 2.4]))
+// The slider posts and cylinder reach up to the wing's rails.
+part('frame', [0, 0, 0], boxes([[[0.6, 0.5, 2.4], [0, 0, 0]], ...[0.25, -0.25, 0].map(x => [[0.03, 1.4, 0.03], [x, wrong === 'slider' ? 0.9 : 0.95, -0.5]]), ...(wrong === 'cage' ? [[[0.04, 1.9, 0.04], [0.5, 0.95, -0.5]]] : [])]))
 part('panel_left', [0.35, 0.6, 0], box([0.03, 0.4, 1]))
 part('panel_right', [-0.35, 0.6, 0], box([0.03, 0.4, 1]))
-part('wing_top', [-0.07, 1.72, wrong === 'overhang' ? -0.9 : -0.55], wing(1.52, wrong === 'chord' ? 1.7 : 1.52, wrong === 'wing' ? 1.95 : 1.83, 0.76, 0.038))
+part('wing_top', [0, wrong === 'height' ? 1.405 : 1.705, wrong === 'overhang' ? -0.8 : -0.5], topWing())
 part('wing_front', [0, 0.75, wrong === 'nose' ? 1.45 : 1.3], wing(0.91, 0.61, 0.66, 0.3, 0.05))
 part('bumper_front', [0, 0.4, 1.65], box([0.5, 0.1, 0.1]))
 part('bumper_rear', [0, 0.4, -1.7], box([0.5, 0.1, 0.1]))

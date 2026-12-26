@@ -10,12 +10,14 @@ Ask the Lead for the machine before any script marked heavy. Run in this order:
 | Script | ACs | Heavy |
 |---|---|---|
 | `01-clean-build.mjs --sha=<commit>` | 0.1; prints the `--clone` folder for the rest | yes |
-| `02-car-parts.mjs --clone=<dir>` | 0.7, on `car.glb` and `car-low.glb` | no |
+| `02-car-parts.mjs --clone=<dir>` | 0.7, 0.25 height and angle, on `car.glb` and `car-low.glb` | no |
+| `04-top-wing.mjs --clone=<dir>` | 0.25 braces, slider, clearances, on both models | no |
 | `03-assets.mjs --clone=<dir>` | 0.17, file rows only | no |
-| `10-views.mjs --clone=<dir> --sha=<commit>` | 0.2, 0.5, 0.11, 0.13 picture, 0.15, 0.16; parts of 0.6, 0.9 | yes |
+| `10-views.mjs --clone=<dir> --sha=<commit>` | 0.2, 0.5, 0.11, 0.13 picture, 0.15, 0.16, 0.25 helmet view; parts of 0.6, 0.9 | yes |
 | `11-input.mjs --clone=<dir> [--only=<part>]` | 0.3; parts: `mouse keyboard controller switching` | yes |
 | `12-settings.mjs --clone=<dir>` | 0.4, 0.13 sound | yes |
 | `13-garage-camera.mjs --clone=<dir>` | 0.8 | yes |
+| `16-failed-loads.mjs --clone=<dir> [--only=<part>]` | 0.13, 0.16 with files or WebGL missing; parts: `first graphics high` | yes |
 | `15-rough-play.mjs --clone=<dir>` | 0.3, 0.16 under rough handling; dev and preview scripts | yes |
 | `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle | yes, last |
 | `20-web-link.mjs --sha=<commit>` | 0.20, after the push | yes |
@@ -33,8 +35,13 @@ Each script takes `--out=<dir>` and writes a JSON file and screenshots there. Ex
   drawn as separate objects. If they are merged, the script says so and the pictures decide.
 - Chrome holds sound until a key or click, so a player with only a controller hears nothing. Known limit.
 - `14-frame-rate.mjs --half` repeats the test at half resolution, to tell a slow graphics chip from slow code.
+- The top wing's angle is read from its side boards, within half a degree. The foil's top skin is curved and reads steeper.
+- A brace ends "just under" the side board's top edge if the gap is 0.10 m at most. Pieces closer than 0.005 m count as joined.
+- "Doesn't block the helmet view" means no part of the wing within 25 degrees of straight ahead and under 5 degrees above
+  level. These limits are mine, not the spec's, so the pictures decide a close call.
+- `16-failed-loads.mjs` finds out which files the start and High really ask for, then blocks them one at a time.
 
 Self-test: `selftest/make.mjs [--break=<name>]` makes a small stand-in game, right or broken on purpose.
 `selftest/pure.mjs` tests everything that needs no browser. Faults: `part pivot wing chord overhang nose tire parent asset` (scripts 02
-and 03), `outside missing paint quality` (10), `pad forget` (11), `saved forget silent` (12),
-`floor through` (13). Browser faults can be joined with commas to test several in one run.
+and 03), `angle height brace lowbrace loose slider cage` (02 and 04), `outside missing paint quality` (10),
+`pad forget` (11), `saved forget silent` (12), `floor through` (13), `stuck blank plain cause endless stayhigh quiet` (16). Browser faults can be joined with commas to test several in one run.

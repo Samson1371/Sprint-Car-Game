@@ -7,9 +7,12 @@
   body { margin: 0; overflow: hidden; background: #000; color: #fff; font: 20px sans-serif }
   #panel { position: fixed; left: 20px; top: 20px; width: 260px }
   button, label { display: block; margin: 6px; padding: 6px 12px; font-size: 20px }
+  #loading, .card { position: fixed; inset: 40% 30%; text-align: center }
+  .card { background: #333; border: 2px solid #aaa; padding: 20px }
   .on { outline: 3px solid red }
 </style>
 <div id="panel"></div>
+<div id="loading">Loading the stand-in</div>
 <script>window.BREAK = 'BREAK_NAME'</script>
 <script type="importmap">{ "imports": { "three": "./three/three.module.js" } }</script>
 <script type="module" src="./game.js"></script>

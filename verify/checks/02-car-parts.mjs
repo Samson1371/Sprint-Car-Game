@@ -1,10 +1,11 @@
 // AC-0.7 (parts). node 02-car-parts.mjs --clone=<dir> [--file=<glb>] [--out=<dir>]   Light, no browser.
-// Sizes: docs/CAR-CONTRACT.md and Part A of docs/REAL-CAR-SPECS.md, commit 30e9b8f. Tolerance 0.01 m.
+// Sizes: docs/CAR-CONTRACT.md and Part A of docs/REAL-CAR-SPECS.md, commit d3a57aa. Tolerance 0.01 m.
+// The top wing's braces, slider and clearances are in 04-top-wing.mjs.
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { pathToFileURL } from 'node:url'
-import { HUBS, PIVOTS, TIRE_WIDTHS, args, report, tools } from './lib.mjs'
+import { HUBS, PIVOTS, TIRE_WIDTHS, args, report } from './lib.mjs'
+import { PARTS as parts, box, cutAt, measurePart, readModel } from './model.mjs'
 
 const options = args()
 if (!options.file) { // both models, High and Low, each with its own report
@@ -13,28 +14,16 @@ if (!options.file) { // both models, High and Low, each with its own report
   process.exit(codes.some(Boolean) ? 1 : 0)
 }
 
-const load = async name => import(pathToFileURL(tools.resolve(name)).href)
-const { NodeIO } = await load('@gltf-transform/core')
-const { ALL_EXTENSIONS } = await load('@gltf-transform/extensions')
-const { MeshoptDecoder } = await load('meshoptimizer')
-const draco = (await load('draco3dgltf')).default
-
 const file = path.resolve(options.file)
 const result = report(`02-car-parts-${path.basename(file, '.glb')}`, options)
 if (!result.check('AC-0.7', 'model file exists', fs.existsSync(file), file)) { result.save(); process.exit() }
 
-await MeshoptDecoder.ready
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
-  .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'draco3d.decoder': await draco.createDecoderModule() })
-const document = await io.read(file)
+const document = await readModel(file)
 const nodes = document.getRoot().listNodes()
 
 const CORNERS = ['fl', 'fr', 'rl', 'rr']
 const wheels = CORNERS.map(corner => `wheel_${corner}`)
-const tires = CORNERS.map(corner => `tire_${corner}`)
-const body = ['frame', 'hood', 'panel_left', 'panel_right', 'wing_top', 'wing_front', 'bumper_front', 'bumper_rear',
-  'nerf_left', 'nerf_right', 'axle_front', 'axle_rear', 'steering_wheel', 'driver']
-const parts = [...body, ...wheels, ...tires]
+const body = Object.keys(PIVOTS)
 const byName = Object.groupBy(nodes, node => node.getName())
 const get = name => byName[name]?.[0]
 
@@ -51,30 +40,7 @@ for (const corner of CORNERS) {
 const extra = nodes.map(node => node.getName()).filter(name => name !== 'car' && !parts.includes(name))
 result.info('AC-0.7', 'objects not in the contract', extra.length ? extra.join(', ') : 'none')
 
-const apply = (m, [x, y, z]) => [0, 1, 2].map(i => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i])
-
-/** Every drawn corner point of a part in car space, without the parts that hang from it. */
-function points(name) {
-  const out = [], faces = []
-  let triangles = 0
-  const walk = node => {
-    const matrix = node.getWorldMatrix()
-    for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
-      const position = primitive.getAttribute('POSITION')
-      const used = primitive.getIndices()?.getArray() ?? Array.from({ length: position.getCount() }, (_, i) => i)
-      triangles += used.length / 3
-      const placed = new Map([...new Set(used)].map(index => [index, apply(matrix, position.getElement(index, []))]))
-      out.push(...placed.values())
-      for (let i = 0; i < used.length; i += 3) faces.push([0, 1, 2].map(k => placed.get(used[i + k])))
-    }
-    for (const child of node.listChildren()) if (!parts.includes(child.getName())) walk(child)
-  }
-  if (get(name)) walk(get(name))
-  const bound = pick => [0, 1, 2].map(axis => out.reduce((best, point) => pick(best, point[axis]), pick === Math.min ? Infinity : -Infinity))
-  const min = bound(Math.min), max = bound(Math.max)
-  return { out, faces, triangles, min, max, size: max.map((value, axis) => value - min[axis]), middle: max.map((value, axis) => (value + min[axis]) / 2) }
-}
-const shape = Object.fromEntries(parts.map(name => [name, points(name)]))
+const shape = Object.fromEntries(parts.map(name => [name, measurePart(document, name)]))
 const show = list => `[${list.map(value => value.toFixed(3)).join(', ')}]`
 const near = (ac, what, got, want, tolerance = 0.01) =>
   result.check(ac, what, Math.abs(got - want) <= tolerance, `want ${want} ±${tolerance}, got ${got.toFixed(3)}`)
@@ -114,29 +80,7 @@ for (const corner of CORNERS) {
   result.check('AC-0.7', `wheel_${corner} has a 0.381 m barrel`, wide >= TIRE_WIDTHS[corner] * 0.3, `${wide.toFixed(3)} m wide; largest ring ${Math.max(shape[`wheel_${corner}`].size[1], shape[`wheel_${corner}`].size[2]).toFixed(3)} m`)
 }
 
-/** Cuts a part with an upright plane at this x and returns the outline points as [ahead, up]. */
-function cut(name, x) {
-  const line = []
-  for (const face of shape[name].faces) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) {
-    const p = face[a], q = face[b]
-    if ((p[0] - x) * (q[0] - x) >= 0) continue
-    const t = (x - p[0]) / (q[0] - p[0])
-    line.push([p[2] + t * (q[2] - p[2]), p[1] + t * (q[1] - p[1])])
-  }
-  return line
-}
-/** Length and height of an outline in its own tilt: the tightest box at any tilt up to 30 degrees. */
-function box(line) {
-  let best = null
-  for (let degrees = -30; degrees <= 30; degrees += 0.25) {
-    const c = Math.cos(degrees * Math.PI / 180), s = Math.sin(degrees * Math.PI / 180)
-    const along = line.map(([z, y]) => z * c + y * s), up = line.map(([z, y]) => y * c - z * s)
-    const range = list => list.reduce((most, value) => Math.max(most, value), -Infinity) - list.reduce((least, value) => Math.min(least, value), Infinity)
-    const length = range(along), height = range(up)
-    if (!best || length * height < best.area) best = { area: length * height, length, height, degrees }
-  }
-  return best
-}
+const cut = (name, x) => cutAt(shape[name].faces, x)
 /** Front edge to back edge in a straight line, without the wicker bill that stands on the back edge. */
 function chord(line) {
   let far = { length: 0 }
@@ -171,13 +115,14 @@ function wing(name, want) {
     if (!result.check('AC-0.7', `${name} has a ${label} side board`, Boolean(boards))) continue
     near('AC-0.7', `${name} ${label} side board length`, boards.length, want.board[0])
     near('AC-0.7', `${name} ${label} side board height`, boards.height, want.board[1])
+    if (want.angle) near('AC-0.25', `${name} ${label} side board angle in degrees, front edge low`, -boards.degrees, want.angle, 0.5)
     if (want.past) result.check('AC-0.7', `${name} ${label} side board is ${want.past} m past the front edge at most`, reach(boards.line) - reach(foil.line) <= want.past + 0.01,
       `${(reach(boards.line) - reach(foil.line)).toFixed(3)} along the wing's ${foil.degrees} degree tilt; ${(ahead(boards.line) - ahead(foil.line)).toFixed(3)} level with the ground`)
   }
   return foil
 }
-near('AC-0.7', 'highest point of wing_top', shape.wing_top.max[1], 2.1)
-wing('wing_top', { width: 1.52, chord: 1.52, thick: 0.23, wicker: 0.038, board: [1.83, 0.76] })
+near('AC-0.25', 'highest point of wing_top', shape.wing_top.max[1], 2.4)
+wing('wing_top', { width: 1.52, chord: 1.52, thick: 0.23, wicker: 0.038, board: [1.83, 0.76], angle: 22 })
 result.check('AC-0.7', 'wing_top does not stick out past the rear tires', shape.wing_top.min[0] >= -1.07 && shape.wing_top.max[0] <= 0.93 && shape.wing_top.min[2] >= -1.53,
   `x ${shape.wing_top.min[0].toFixed(3)} to ${shape.wing_top.max[0].toFixed(3)} (allowed -1.06 to 0.92), back z ${shape.wing_top.min[2].toFixed(3)} (allowed -1.52)`)
 const nose = wing('wing_front', { width: 0.91, chord: 0.61, thick: 0.09, wicker: 0.05, board: [0.66, 0.3], past: 0.025 })

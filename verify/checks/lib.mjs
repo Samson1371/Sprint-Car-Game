@@ -90,9 +90,9 @@ export async function serve(dist) {
 }
 
 /** Starts the installed Chrome with a visible window and logs the exact PID. */
-export async function launch() {
+export async function launch(flags = []) {
   const { chromium } = tools('playwright-core')
-  const server = await chromium.launchServer({ channel: 'chrome', headless: false, args: ['--window-size=1320,860'] })
+  const server = await chromium.launchServer({ channel: 'chrome', headless: false, args: ['--window-size=1320,860', ...flags] })
   const pid = server.process().pid
   fs.appendFileSync(path.join(HOME, 'pids.log'), `${new Date().toISOString()} start chrome ${pid}\n`)
   console.log(`Chrome PID ${pid}`)
@@ -107,8 +107,9 @@ export async function launch() {
   }
 }
 
-/** A fresh browser profile with every error recorded from the first moment. */
-export async function openPage(browser, url, { probe = true, init = [], ...context } = {}) {
+/** A fresh browser profile with every error recorded from the first moment. `prepare` may block files before the page
+ * opens; `wait: false` returns without waiting for the game to be ready. */
+export async function openPage(browser, url, { probe = true, init = [], prepare, wait = true, ...context } = {}) {
   const ctx = await browser.newContext({ viewport: SIZE, deviceScaleFactor: 1, ...context })
   const page = await ctx.newPage()
   const origin = new URL(url).origin
@@ -131,8 +132,9 @@ export async function openPage(browser, url, { probe = true, init = [], ...conte
   page.on('websocket', socket => log.outside.push(socket.url()))
   if (probe) await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') })
   for (const script of init) await page.addInitScript(script)
+  await prepare?.(ctx)
   await page.goto(url)
-  await ready(page)
+  if (wait) await ready(page)
   return { ctx, page, log, close: () => ctx.close() }
 }
 
@@ -219,12 +221,12 @@ export const PAD = `(() => {
 export const powershell = command =>
   execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { encoding: 'utf8' }).trim()
 
-// docs/CAR-CONTRACT.md, commit 30e9b8f. Hub height is also the tire's radius.
+// docs/CAR-CONTRACT.md, commit d3a57aa. Hub height is also the tire's radius.
 export const HUBS = { fl: [0.66, 0.344, 1.1], fr: [-0.66, 0.344, 1.1], rl: [0.73, 0.38, -1.1], rr: [-0.855, 0.42, -1.1] }
 export const TIRE_WIDTHS = { fl: 0.2, fr: 0.2, rl: 0.38, rr: 0.41 }
 export const PIVOTS = {
   frame: [0, 0, 0], hood: [0, 0.52, 1.36], panel_left: [0.325, 0.66, 0.14], panel_right: [-0.325, 0.66, 0.14],
-  wing_top: [0, 1.511, -0.47], wing_front: [0, 0.66, 1.255], bumper_front: [0, 0.36, 1.36], bumper_rear: [0, 0.52, -1.32],
+  wing_top: [0, 1.63, -0.45], wing_front: [0, 0.66, 1.255], bumper_front: [0, 0.36, 1.36], bumper_rear: [0, 0.52, -1.32],
   nerf_left: [0.31, 0.27, 0.5], nerf_right: [-0.31, 0.27, 0.5], axle_front: [0, 0.344, 1.1], axle_rear: [0, 0.398, -1.1],
   steering_wheel: [0, 0.905, -0.14], driver: [0, 0.36, -0.62],
 }
@@ -253,22 +255,24 @@ export function findCar(models) {
   return best.origin ? best : null
 }
 
-/** Camera seen from the car: place in car axes, angle around it, height angle, distance. Null if no car is found. */
+/** Camera seen from the car: place in car axes, angle around it, height angle, distance. Null if no car is found.
+ * way(x, y) is the direction, in car axes, of a spot in the picture: -1 to 1 from left to right and from bottom to top. */
 export async function aroundCar(page) {
   const view = await camera(page)
   const car = view && findCar(view.models)
   if (!car) return null
   const at = car.toLocal([0, 0, 0]) // the models are placed as the camera sees them, so the camera is at zero
   const from = sub(at, [0, 0.8, 0])
-  return { at, fov: view.fov, angle: Math.atan2(from[0], from[2]), rise: Math.atan2(from[1], Math.hypot(from[0], from[2])), distance: Math.hypot(...from) }
+  return { at, fov: view.fov, angle: Math.atan2(from[0], from[2]), rise: Math.atan2(from[1], Math.hypot(from[0], from[2])), distance: Math.hypot(...from),
+    way: (x, y) => { const tall = Math.tan(view.fov * Math.PI / 360); return sub(car.toLocal([x * tall * SIZE.width / SIZE.height, y * tall, -1]), at) } }
 }
 export const angleGap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
 
-export async function withGame(options, run) {
+export async function withGame(options, run, flags) {
   const server = await serve(options.dist ?? path.join(options.clone, 'dist'))
   let chrome
   try {
-    chrome = await launch()
+    chrome = await launch(flags)
     await run({ url: server.url, browser: chrome.browser, server })
   } finally {
     await chrome?.close()

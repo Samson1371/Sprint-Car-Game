@@ -1,6 +1,8 @@
-// AC-0.2, 0.5, 0.11, 0.13 (picture), 0.15, 0.16. HEAVY: needs the machine.
+// AC-0.2, 0.5, 0.11, 0.13 (picture), 0.15, 0.16, 0.25 (helmet view). HEAVY: needs the machine.
 // node 10-views.mjs --clone=<dir> --sha=<commit> [--out=<dir>]
+import path from 'node:path'
 import { SOFTWARE_GPU, VIEWS, args, aroundCar, brightness, difference, isBuildOf, openPage, picture, report, show, sleep, state, until, withGame } from './lib.mjs'
+import { covered, measurePart, readModel } from './model.mjs'
 
 const options = args()
 const result = report('10-views', options)
@@ -66,6 +68,13 @@ await withGame(options, async ({ url, browser, server }) => {
     const [x, y, z] = poses.helmet.at
     result.check('AC-0.11', 'helmet camera is at the driver\'s head', Math.abs(x) < 0.35 && y > 0.7 && y < 1.7 && z > -1.1 && z < 0.7)
   } else result.look('AC-0.11', 'helmet camera is inside the helmet', 'judge low-helmet.png')
+  if (poses.helmet) { // worked out from the wing in the model file and the camera the game really used
+    const wing = measurePart(await readModel(path.join(options.clone, 'public/models/car.glb')), 'wing_top')
+    const seen = covered(wing.faces, poses.helmet.at, poses.helmet.way)
+    result.check('AC-0.25', 'the top wing stays out of the view ahead: nothing within 25 degrees of straight ahead and under 5 degrees above level', seen.lowestAhead === null || seen.lowestAhead >= 5,
+      `covers ${(100 * seen.share).toFixed(1)}% of the picture; lowest part ahead ${seen.lowestAhead?.toFixed(1) ?? 'none'} degrees above level, lowest anywhere ${seen.lowest?.toFixed(1) ?? 'none'}`)
+  }
+  result.look('AC-0.25', 'the top wing does not block the helmet view', 'open low-helmet.png and high-helmet.png')
   if (poses.turn && poses.grandstand) result.check('AC-0.11', 'turn camera is lower than the grandstand camera', poses.turn.at[1] < poses.grandstand.at[1])
   else result.look('AC-0.11', 'turn camera is low, grandstand camera is high', 'judge the pictures')
 

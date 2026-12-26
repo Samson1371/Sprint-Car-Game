@@ -14,7 +14,16 @@ const read = () => {
 }
 const state = { screen: 'menu', camera: 'grandstand', scheme: 0, settings: read(), buildId: 'abcdef1' }
 
-const renderer = new THREE.WebGLRenderer({ antialias: true })
+/** Failed start: a card with the cause, or on purpose something worse. */
+const stop = (text, error) => {
+  if (!broken.has('stuck')) document.querySelector('#loading').remove()
+  if (!broken.has('stuck') && !broken.has('blank')) {
+    document.body.append(Object.assign(document.createElement('div'), { className: broken.has('plain') ? '' : 'card', textContent: broken.has('cause') ? 'WebGL is not available.' : text }))
+  }
+  throw error
+}
+let renderer
+try { renderer = new THREE.WebGLRenderer({ antialias: true }) } catch (error) { stop('This game needs WebGL, and it is turned off.', error) }
 renderer.info.autoReset = false
 document.body.prepend(renderer.domElement)
 const scene = new THREE.Scene()
@@ -27,8 +36,14 @@ const poles = Array.from({ length: 12 }, (_, i) => {
   return pole
 })
 scene.add(ground, ...poles)
-const [{ scene: model }] = await Promise.all(['./models/car.glb', './models/car-low.glb'].map(file => new GLTFLoader().loadAsync(file)))
-model.traverse(node => { if (node.isMesh) { node.geometry.computeVertexNormals(); node.material = node.material.clone(); node.material.side = THREE.DoubleSide } })
+const load = async name => {
+  const { scene: model } = await new GLTFLoader().loadAsync(`./models/${name}.glb`)
+  model.traverse(node => { if (node.isMesh) { node.geometry.computeVertexNormals(); node.material = node.material.clone(); node.material.side = THREE.DoubleSide } })
+  return model
+}
+const low = await load('car-low').catch(error => stop('A file did not download. Check your connection.', error))
+let high = null, model = low, notice = ''
+document.querySelector('#loading').remove()
 const holder = new THREE.Group()
 holder.position.set(2, 0, 3)
 holder.rotation.y = 0.8
@@ -45,7 +60,27 @@ const sound = () => {
   audio = { gain }
 }
 const save = () => localStorage.setItem('settings', JSON.stringify(state.settings))
-const apply = change => { Object.assign(state.settings, change); if (!broken.has('forget')) save(); draw() }
+const apply = change => {
+  Object.assign(state.settings, change)
+  if (!broken.has('forget')) save()
+  if (change.quality) { notice = ''; swap() }
+  draw()
+}
+/** High is tried twice. If it does not load, the game goes back to Low and Settings says so. */
+async function swap() {
+  for (let tries = 1; state.settings.quality === 'high' && !high; tries++) {
+    try { high = await load('car') } catch {
+      if (tries < 2 || broken.has('endless')) { await new Promise(resolve => setTimeout(resolve, 300)); continue }
+      if (!broken.has('stayhigh')) apply({ quality: 'low' })
+      if (!broken.has('quiet')) notice = 'High did not load, so the game is back on Low.'
+      draw()
+      return
+    }
+  }
+  holder.remove(model)
+  model = state.settings.quality === 'high' ? high : low
+  holder.add(model)
+}
 const go = screen => { state.screen = screen; focus = 0; draw() }
 
 let focus = 0
@@ -70,6 +105,7 @@ function draw() {
     return button
   }))
   if (state.screen === 'menu') panel.append(`build ${state.buildId}`)
+  if (state.screen === 'settings' && notice) panel.append(Object.assign(document.createElement('p'), { textContent: notice }))
 }
 const act = action => {
   sound()
@@ -149,6 +185,7 @@ renderer.setAnimationLoop(now => {
   for (const meter of meters) meter(now)
 })
 draw()
+if (state.settings.quality === 'high') swap()
 if (broken.has('outside')) fetch('https://example.com/').catch(() => {})
 if (broken.has('missing')) fetch('/logo.png')
 
