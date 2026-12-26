@@ -142,8 +142,11 @@ export const carConfig = {
     top: 1.0,
     /** Rounded edges slide along a wall instead of catching. */
     rounding: 0.02,
-    /** Against the things on the infield. */
-    friction: 0.3,
+    /**
+     * Against the things on the infield. Slippery on purpose: with more, a car that runs nose-first into a marker tire
+     * is pinned on its corner. Now it mostly slides off on gas and steering.
+     */
+    friction: 0.05,
     bounce: 0.12,
     /** Against the outside wall. */
     wall: {
