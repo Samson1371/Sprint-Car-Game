@@ -132,11 +132,10 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
       .replace(
         '#include <common>',
         /* glsl */ `#include <common>
-        attribute vec4 surface; attribute vec2 uv;
+        attribute vec4 surface;
         uniform vec3 uGroundUp;
         varying vec4 vSurface; varying vec2 vSkin; varying vec3 vAround; varying vec3 vOut; varying vec4 vFold;`,
       )
-      .replace('attribute vec2 uv;', '')
       .replace(
         '#include <begin_vertex>',
         /* glsl */ `vec3 transformed = position;
@@ -162,7 +161,6 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
         vAround = vec3(0.0, -spoke.y, spoke.x) * (surface.a > 0.5 ? 1.0 : -1.0) * -1.0;
         vOut = vec3(0.0, spoke);`,
       )
-      .replace('#include <uv_vertex>', '#include <uv_vertex>')
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -186,7 +184,7 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
         float smear = 0.92 * smoothstep(0.36, 0.84, wash.r * 0.75 + drag.r * 0.35) * (1.0 - isTread);
         float edges = isTread * smoothstep(0.62, 0.74, skin.b) * (1.0 - smoothstep(0.78, 0.90, skin.b));
         float dust = (0.05 + 0.62 * smear + 0.62 * groove * smoothstep(0.36, 0.74, wash.r * 0.6 + drag.r * 0.4) + 0.05 * isTread * wash.g + 0.10 * edges * wornOut) * (0.45 + 0.95 * uMud);
-        dust += 0.26 * smoothstep(0.35, 1.0, sin(vFold.x + 2.6)) * vFold.y;
+        dust += 0.10 * smoothstep(0.35, 1.0, sin(vFold.x + 2.6)) * vFold.y;
         vec3 rubber = mix(vec3(0.0225, 0.0230, 0.0240), vec3(0.052, 0.052, 0.053), wash.g * 0.55 + drag.g * 0.35 + isTread * (0.18 + 0.22 * wornOut));
         // Fine scuffs run round the tread the way the tire slides.
         rubber += vec3(0.030, 0.029, 0.027) * isTread * texture2D(uDetail, vec2(vSkin.x * 5.0, vSkin.y * 26.0)).b * (0.6 + wornOut);
@@ -206,7 +204,7 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
         // Clay cakes over parts of the letters.
         dust = max(dust, name * 0.90 * smoothstep(0.44, 0.66, wash.r * 0.55 + drag.r * 0.45) * (0.45 + 0.95 * uMud));
         diffuseColor.rgb = mix(rubber, clay, clamp(dust, 0.0, 0.88)) * mix(0.45, 1.0, gSurface.g) * mix(1.0, 0.42, groove * isTread);
-        diffuseColor.rgb *= 1.0 - 0.60 * min(vFold.y, 1.0) * smoothstep(0.1, 1.0, sin(vFold.x + 3.14));`,
+        diffuseColor.rgb *= 1.0 - 0.72 * min(vFold.y, 1.0) * smoothstep(0.0, 1.0, sin(vFold.x + 3.14));`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -216,12 +214,15 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
           vec3 carNormal = normalize(vec3(normal * normalMatrix));
           vec3 up = cross(carNormal, turnDir);
           vec2 slope = (skin.rg - 0.5) * mix(2.2, 2.7 - 0.7 * wornOut, isTread);
-          slope.x -= cos(vFold.x) * vFold.y * 0.72;
-          slope.y += cos(vFold.x) * vFold.y * 0.45;
+          // No steeper: the track lights graze the sidewall, and a sharp fold would flash pale there.
+          slope.x -= cos(vFold.x) * vFold.y * 0.52;
+          slope.y += cos(vFold.x) * vFold.y * 0.32;
           normal = normalize(normal + normalMatrix * (turnDir * slope.x + up * slope.y) * faceDirection);
         }`,
       )
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.72, 0.95, clamp(dust + 0.20 * isTread, 0.0, 1.0));')
+      // Dusty rubber does not turn into a mirror at a low angle, the way smooth plastic does.
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 = 0.12;')
       .replace('#include <aomap_fragment>', SHADE)
       .replace('#include <opaque_fragment>', CALM)
   }
