@@ -144,8 +144,9 @@ export const carConfig = {
       [-1.04, -0.68],
       [-1.04, -1.52],
     ],
+    /** Metres up. Hub height is in between: a tire or a bumper that touches higher than that would roll the car over. */
     bottom: 0.2,
-    top: 1.0,
+    top: 0.6,
     /** Rounded edges slide along a wall instead of catching. */
     rounding: 0.02,
     /**
