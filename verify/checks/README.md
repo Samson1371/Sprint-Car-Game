@@ -56,6 +56,8 @@ How they work, and what they can't tell:
 - The engine's power can't be proved by driving: the tires slip first. 30 only shows it is never more than 900 hp allows.
 - The beginner uses keys only, sees the car 0.25 s late, and presses R when lost for 2 s. It doesn't hold gas and steering together
   under 9.5 m/s, because AC-1.7 asks for a spin there.
+- Pops count only on lifts where the engine is still over 3000 rpm 0.6 s later. After wheelspin it falls to idle too soon.
+- The wall gap is read only while the scrape signal rises or holds: it fades for a moment after the car has left the wall.
 - A hit counts as under 45 degrees only if both the car's course and its nose are.
 - Bots: stuck means it can't get 10 m away on gas and steering, unless it stands nosed into something, or can't after R.
 - Track sound limits, all mine: no high tone less than 40 dB under the whole (the old chirps were 22 to 26), regularity under 0.25,

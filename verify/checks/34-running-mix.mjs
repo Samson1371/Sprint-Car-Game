@@ -29,8 +29,9 @@ function keep(name, text, rate) {
 /** Stops the recording. Stems come back at the level they reach the speakers with. */
 async function take(page, name) {
   const got = await page.evaluate(() => window.__ears.stop()), stems = {}
-  got.stems.forEach((text, i) => {
-    const raw = keep(`${name}-${i}-${got.names[i]}`, text, got.rate)
+  const pack = index => page.evaluate(n => window.__ears.pack(n), index)
+  for (const i of got.names.keys()) {
+    const raw = keep(`${name}-${i}-${got.names[i]}`, await pack(i + 1), got.rate)
     // The volume and other gains after the tap, following their changes.
     let k = 0
     for (let n = 0; n < raw.length; n++) {
@@ -41,9 +42,9 @@ async function take(page, name) {
     const before = stems[got.names[i]]
     if (before) for (let n = 0; n < Math.min(before.length, raw.length); n++) before[n] += raw[n]
     else stems[got.names[i]] = raw
-  })
+  }
   fs.writeFileSync(result.file(`${name}-readings.json`), JSON.stringify({ from: got.from, names: got.names, samples: got.samples }))
-  return { from: got.from, samples: got.samples, stems, mix: keep(`${name}-mix`, got.mix, got.rate) }
+  return { from: got.from, samples: got.samples, stems, mix: keep(`${name}-mix`, await pack(0), got.rate) }
 }
 const wake = async page => { await press(page, 'ArrowDown'); await page.evaluate(volume => window.__game.setSettings({ volume }), VOLUME) }
 const flags = ['--autoplay-policy=no-user-gesture-required', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling']
@@ -108,9 +109,12 @@ await withGame(options, async ({ url, browser }) => {
     await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0 }))
     let began = 0
     for (const speed of [8, 12, 16]) await pilot(page, lane({ t: 8.5, speed, lock: LOCK }), 5)
-    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 15, lock: LOCK })(frame); if (!car.turn) { began ||= Date.now(); controls.gas = (Date.now() - began) % 2400 < 1200 ? 1 : 0; controls.brake = 0 } else began = 0; return controls }, 36)
+    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 15, lock: LOCK })(frame); if (!car.turn) { began ||= Date.now(); controls.gas = (Date.now() - began) % 2400 < 1200 ? 1 : 0; controls.brake = 0 } else began = 0; return controls }, 24)
     await rub(5); await rub(10, true)
     await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0.7 }))
+    // Lifts the way a driver does: up to speed on each straight with the tires gripping, then off the gas from the middle on.
+    await press(page, 'KeyR')
+    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 16, lock: LOCK })(frame); if (!car.turn) { controls.gas = (car.z > 0 ? car.x < -5 : car.x > 5) ? 1 : 0; controls.brake = 0 } return controls }, 35)
     await press(page, 'KeyR'); await slide(); await press(page, 'KeyR'); await rub(9)
     await press(page, 'Escape'); await until(page, { screen: 'pause' }); await sleep(3000)
     await page.evaluate(() => window.__game.goto('race')); await sleep(1500)

@@ -41,7 +41,7 @@ function guard() {
 }
 /** Nosed into the wall, or into something solid on the infield. Only then may R be needed. */
 const nosedIn = car => (car.t > 14 && Math.abs(turnGap(car.heading, car.trackHeading - Math.PI / 2)) < Math.PI / 4)
-  || SOLIDS.some(item => Math.hypot(item.x - car.x, item.z - car.z) < 4.6 && Math.abs(turnGap(Math.atan2(item.x - car.x, item.z - car.z), car.heading)) < Math.PI / 3)
+  || SOLIDS.some(item => Math.hypot(item.x - car.x, item.z - car.z) < 2.3 + Math.hypot(...item.half) && Math.abs(turnGap(Math.atan2(item.x - car.x, item.z - car.z), car.heading)) < Math.PI / 3)
 /** Tries to drive off for up to 12 s: 10 m from here and rolling. */
 function drivesOff(drive, seen, seconds = 12) {
   const from = read(drive.frame)

@@ -98,20 +98,21 @@
       tape = { ear, all, samples, ways, timer, rate: context.sampleRate }
       return ways.map(way => way.name)
     },
+    /** Ends the recording. pack(0) is the mix, pack(1) the first stem: fetched one by one, all at once is too much for one message. */
     stop() {
       const { ear, all, samples, ways, timer, rate } = tape
       clearInterval(timer)
       ear.port.postMessage('stop')
       const first = all[0].at, length = all.at(-1).at + 128 - first
-      const pack = index => {
+      this.pack = index => {
         const whole = new Float32Array(length)
-        for (const block of all) if (block.data[index]) whole.set(block.data[index], block.at - first)
+        for (const block of all) if (block.data[index] && block.at - first < length) whole.set(block.data[index], block.at - first)
         const bytes = new Uint8Array(whole.buffer)
         let text = ''
         for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768))
         return btoa(text)
       }
-      return { from: first / rate, rate, names: ways.map(way => way.name), samples, mix: pack(0), stems: ways.map((_, i) => pack(i + 1)) }
+      return { from: first / rate, rate, names: ways.map(way => way.name), samples }
     },
   }
 })()

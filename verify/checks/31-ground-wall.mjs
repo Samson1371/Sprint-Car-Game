@@ -68,20 +68,24 @@ if (wanted('wall')) {
     let gone = 0, last = read(drive.frame).s
     run(drive, follow, 60, car => { gone += ahead(last, car.s); last = car.s; return gone > 20 && Math.abs(ahead(car.s, at)) < 1 })
     let deepest = Infinity, met = null, high = 0, low = 0
-    const beside = []
+    const beside = [], fading = []
+    let scraped = 0
     run(drive, frame => { const car = read(frame), aim = place(car.s + 8, car.turn ? 18.6 : 17.8); return toward({ x: aim.x, z: aim.z, speed: 9, lock })(frame) }, 5, (car, frame) => {
       const ground = track.height(car.x, car.z)
       if (ground !== null) { high = Math.max(high, car.y - ground); low = Math.min(low, car.y - ground) }
       const gap = car.t > 12 ? gapTo(frame) : Infinity, touching = frame.car.scrape > 0 || frame.events.some(event => event.type === 'hit')
       deepest = Math.min(deepest, gap)
       if (touching) met ??= { s: Math.round(car.s), gap }
-      // Side by side with the wall, the car's widest point is the right rear tire, whatever simple shape the car hits with.
-      if (touching && Math.abs(turnGap(car.heading, car.trackHeading)) < 0.07) beside.push(gap)
+      // The scrape signal fades for a moment after the car has left the wall, so a falling one is not a touch.
+      const pressing = frame.car.scrape > 0 && frame.car.scrape >= scraped || frame.events.some(event => event.type === 'hit')
+      scraped = frame.car.scrape
+      if (touching) (pressing ? beside : fading).push(gap)
     })
-    rows.push({ s: met?.s ?? Math.round(at), first: met && +(met.gap * 100).toFixed(0), beside: beside.length ? +(share(beside, 0.5) * 100).toFixed(0) : null, deepest: +(deepest * 100).toFixed(0), high: +high.toFixed(2), low: +low.toFixed(2) })
+    rows.push({ s: met?.s ?? Math.round(at), first: met && +(met.gap * 100).toFixed(0), beside: beside.length ? +(share(beside, 0.5) * 100).toFixed(0) : null, fading: fading.length ? +(share(fading, 0.5) * 100).toFixed(0) : null, readings: beside.length, deepest: +(deepest * 100).toFixed(0), high: +high.toFixed(2), low: +low.toFixed(2) })
   }
   result.check('AC-1.10', 'the wall stops the car in all 24 places', rows.every(row => row.first !== null), rows.filter(row => row.first === null).map(row => row.s))
-  result.check('AC-1.10', 'side by side with the wall, the drawn car is within 10 cm of the drawn wall', rows.filter(row => row.beside !== null).length >= 18 && rows.every(row => row.beside === null || Math.abs(row.beside) <= 10), `place:cm ${rows.map(row => `${row.s}:${row.beside}`).join(' ')}`)
+  result.check('AC-1.10', 'while the car presses on the wall, the drawn car is within 10 cm of the drawn wall', rows.filter(row => row.readings >= 5).length >= 18 && rows.every(row => row.beside === null || Math.abs(row.beside) <= 10), `place:cm ${rows.map(row => `${row.s}:${row.beside}`).join(' ')}`)
+  result.info('AC-1.10', 'readings while pressing on the wall, and the gap while the scrape signal only fades', rows.map(row => `${row.s}:${row.readings}/${row.fading}`).join(' '))
   result.check('AC-1.10', 'no part of the drawn car goes more than 10 cm into the drawn wall', rows.every(row => row.deepest >= -10), `place:cm ${rows.map(row => `${row.s}:${row.deepest}`).join(' ')}`)
   result.info('AC-1.10', 'gap between them at the first touch, nose first; a simple car shape makes this larger', rows.map(row => `${row.s}:${row.first}`).join(' '))
   result.check('AC-1.12', 'leaning on the wall never lifts or sinks the car', rows.every(row => row.high < 0.6 && row.low > -0.25), `up ${Math.max(...rows.map(row => row.high))} m, down ${Math.min(...rows.map(row => row.low))} m`)
@@ -146,8 +150,8 @@ if (wanted('solids')) {
       const car = read(frame)
       if (stop < stops.length && Math.hypot(stops[stop].x - car.x, stops[stop].z - car.z) < 3.5) stop++
       const goal = stop < stops.length ? stops[stop] : thing
-      return toward({ x: goal.x, z: goal.z, speed: stop < stops.length ? 6.5 : 8, lock })(frame)
-    }, 60, (car, frame) => {
+      return toward({ x: goal.x, z: goal.z, speed: stop < stops.length ? 4.5 : 8, lock })(frame)
+    }, 90, (car, frame) => {
       const dx = thing.x - car.x, dz = thing.z - car.z, along = dx * Math.sin(car.heading) + dz * Math.cos(car.heading), across = dx * Math.cos(car.heading) - dz * Math.sin(car.heading)
       near = Math.min(near, Math.hypot(dx, dz))
       // How deep the thing's middle is inside the car's outline: under zero means inside.
@@ -185,10 +189,10 @@ if (wanted('reset')) {
     })
     const from = read(drive.frame), moved = Math.abs(ahead(left.s, from.s))
     const to = run(drive, lane({ t: 8.5, speed: 12, lock }), 3)
-    rows.push({ how, was: `${left.s.toFixed(0)},${left.t.toFixed(0)}`, when: when && +when.toFixed(2), gained: +ahead(left.s, good?.s ?? from.s).toFixed(1), on: +ahead(from.s, to.s).toFixed(0), moved: +moved.toFixed(0) })
+    rows.push({ how, clay: Boolean(goal.t), was: `${left.s.toFixed(0)},${left.t.toFixed(0)}`, when: when && +when.toFixed(2), gained: +ahead(left.s, good?.s ?? from.s).toFixed(1), on: +ahead(from.s, to.s).toFixed(0), moved: +moved.toFixed(0) })
   }
   result.check('AC-1.13', 'R puts it on the track, upright, stopped and facing the racing direction within a second', rows.every(row => row.when !== null && row.when <= 1), { tries: rows.length, bad: rows.filter(row => row.when === null || row.when > 1).slice(0, 5) })
   result.check('AC-1.13', 'and it drives away after it', rows.every(row => row.on > 8), rows.filter(row => row.on <= 8).slice(0, 5))
-  result.info('AC-1.13', 'R never gains distance (assumption 5): most metres gained', Math.max(...rows.map(row => row.gained)))
+  result.info('AC-1.13', 'R never gains distance (assumption 5): most metres gained from places on the track', Math.max(...rows.filter(row => row.clay).map(row => row.gained)))
 }
 result.save()
