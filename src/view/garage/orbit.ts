@@ -13,6 +13,8 @@ const LOWEST = -0.17
 const HIGHEST = 0.72
 const LONG_LENS = 15
 const WIDE_LENS = 54
+const WIDEST_LENS = 68
+const DEGREE = Math.PI / 180
 const START = { turn: 0.72, rise: 0.13, zoom: 0.12 }
 const ZOOM_STEP = 0.09
 const EASE = 9
@@ -57,7 +59,10 @@ export class Orbit {
     this.target.y -= 0.25 * (1 - walk)
     camera.up.set(0, 1, 0)
     camera.lookAt(this.target)
-    camera.fov = WIDE_LENS + (LONG_LENS - WIDE_LENS) * close ** 0.8
+    // Looking down, the ceiling holds the camera closer than it wants to be. A wider lens keeps the whole wing in the picture.
+    const half = Math.tan((WIDE_LENS / 2) * DEGREE) * (1 + (wanted / distance - 1) * (1 - walk))
+    const widest = Math.min(WIDEST_LENS, (2 * Math.atan(half)) / DEGREE)
+    camera.fov = widest + (LONG_LENS - widest) * close ** 0.8
     camera.near = 0.1
     camera.far = 40
   }
