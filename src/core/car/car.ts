@@ -210,9 +210,10 @@ export class Car {
     const closing = -dot(speed, normal) / facing
     const past = Math.max(0, corner.travel - suspension.bumpTravel)
     const springs = corner.restLoad + corner.travel * suspension.spring + past * suspension.bumpSpring
-    const { damper } = suspension
+    const { damper, bumpRelease, bumpFull, mostLoad } = suspension
+    const held = closing > 0 ? damper.squeeze : damper.release + bumpRelease * Math.min(1, past / bumpFull)
     // At full droop the wheel hangs in the air and carries nothing.
-    corner.load = corner.travel <= -hang ? 0 : clamp(springs + closing * (closing > 0 ? damper.squeeze : damper.release), 0, suspension.mostLoad)
+    corner.load = corner.travel <= -hang ? 0 : clamp(Math.min(springs, mostLoad) + closing * held, 0, mostLoad)
 
     const angle = config.rear ? 0 : this.steer
     const cos = Math.cos(angle)

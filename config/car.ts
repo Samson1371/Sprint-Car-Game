@@ -33,6 +33,12 @@ export const carConfig = {
     /** Travel past this meets the stop. */
     bumpTravel: 0.09,
     bumpSpring: 260000,
+    /**
+     * Newtons per metre a second that the stop holds back as it lets go, all of it from `bumpFull` metres past the stop.
+     * Rubber swallows a landing. Without this the springs would hand it all back and throw the car into the air.
+     */
+    bumpRelease: 9000,
+    bumpFull: 0.05,
     /** The most any one wheel can push, so a hard landing doesn't throw the car. */
     mostLoad: 16000,
   },
