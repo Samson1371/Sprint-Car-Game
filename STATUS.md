@@ -16,7 +16,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | CHECK attempt 2, commit 8a3612e | Verifier | Dec 26 | VERIFY FAIL (2e7429b): AC-0.3, Reload on the failure cards works by mouse only. Ruled Dec 26: a failure card is a screen. FIX goes out after the Reviewer's verdict |
 | CHECK attempt 2, commit 8a3612e | Reviewer | Dec 26 | REVIEW CHANGES (5b84413): R4, same fault as the Verifier's. R1 to R3 fixed, top wing passes for look |
 | FIX attempt 2: Lights out card, N1 to N6 | Artist | Dec 26 | open; READY due Sat Dec 26, 6:00 PM Central |
-| FIX attempt 2: keyboard and controller on the start-up failure cards | Developer | Dec 26 | open |
+| FIX attempt 2: keyboard and controller on the start-up failure cards | Developer | Dec 26 | READY at 3b9ed96, 77 tests passed; script 17 passes on both start-up cards |
 | PREP attempt 2: wing sizes, AC-0.25, failed loads | Verifier | Dec 25 | done, 2b6acee; script 16 and the helmet camera check not run yet, they need the machine |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
 | FIX car, owner's six notes | Artist | Dec 25 | in 4f8fdcf, under check |
@@ -36,7 +36,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 ## For CHECK attempt 3
 
 - Send the Reviewer's order only after the frame rate test is done.
-- Verifier: machine time for the script 17 self-test before the game.
+- Verifier: machine time for the script 17 self-test before the game. Also the plain text page in a browser (Enter, Space,
+  controller A), and the original error still in the console: neither has been checked.
+- Ruled Dec 26: a real controller may need two presses of A on a start-up failure card. Accepted, to rule out a reload loop.
 
 ## To tell the owner at READY TO PLAY
 
@@ -55,7 +57,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 - Nearest people in the grandstand are dark, and the far fence reads as a veil (Artist's weakest parts).
 - Names: "no match found" is a web search result, not proof. Trademark registers were not searched. No pictures of real
   63J or 29H cars were found, so their look is not compared with ours.
-- A real controller has not been tested, only a simulated one.
+- A real controller has not been tested, only a simulated one. On a start-up failure card it may need two presses of A.
 - The browser may keep sound off until a key or click, so a controller-only player may hear nothing at first (being measured).
 
 ## Check rounds
