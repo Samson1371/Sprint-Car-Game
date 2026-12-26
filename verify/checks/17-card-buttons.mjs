@@ -1,5 +1,5 @@
 // AC-0.3 on the failure cards (Lead's ruling on task #12: a failure card is a screen). HEAVY: needs the machine.
-// node 17-card-buttons.mjs --clone=<dir> [--out=<dir>]
+// node 17-card-buttons.mjs --clone=<dir> [--only=download|lost|graphics] [--out=<dir>]
 // On every card, Reload must work with the mouse, Enter, Space, Tab and the pretend controller, each in its own row so
 // that one good key cannot hide a dead one. Enter or controller A held through the reload must reload once only, and the next
 // fresh press must work (Lead, task #12). While a card is up, no press may reach the menu hidden behind it.
@@ -191,13 +191,18 @@ async function hiddenMenu(browser, url) {
 
 // The stand-in has no track file, so its car file is blocked as well.
 const noFiles = { wait: false, prepare: ctx => ctx.route(address => /\/(track|car-low)\.glb$/.test(address.pathname), route => route.abort('connectionfailed')) }
-await withGame(options, async ({ url, browser }) => {
-  await card('failed download', browser, url, noFiles)
-  await held('failed download', browser, url, noFiles)
-  await card('lost graphics', browser, url, {}, true)
-  await hiddenMenu(browser, url)
+const wanted = part => !options.only || options.only === part
+if (wanted('download') || wanted('lost')) await withGame(options, async ({ url, browser }) => {
+  if (wanted('download')) {
+    await card('failed download', browser, url, noFiles)
+    await held('failed download', browser, url, noFiles)
+  }
+  if (wanted('lost')) {
+    await card('lost graphics', browser, url, {}, true)
+    await hiddenMenu(browser, url)
+  }
 })
-await withGame(options, async ({ url, browser }) => {
+if (wanted('graphics')) await withGame(options, async ({ url, browser }) => {
   await card('no graphics', browser, url, { wait: false })
   await held('no graphics', browser, url, { wait: false })
 }, ['--disable-3d-apis'])
