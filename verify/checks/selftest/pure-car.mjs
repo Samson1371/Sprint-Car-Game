@@ -1,6 +1,6 @@
 // Tests the knock rule and the nose-in rule on made-up cars. node selftest/pure-car.mjs   No browser, no game code.
 import assert from 'node:assert/strict'
-import { DEGREES, knockWatch, noseAgainst, nosedIn, read } from '../drivers.mjs'
+import { DEGREES, knockWatch, noseAgainst, nosedIn, read, wallHitWatch } from '../drivers.mjs'
 import { SOLIDS, WALL, place } from '../track.mjs'
 
 const NOSE = 1.7, OUT = -Math.PI / 2
@@ -52,4 +52,16 @@ for (const item of [SOLIDS.find(thing => thing.kind === 'tire'), SOLIDS.find(thi
   assert.equal(nosedIn(at(0.05, 60), NOSE), null, `${item.kind}: 60 degrees off square`)
   assert.equal(nosedIn(at(0.1, 0, item.half[1] + 0.3), NOSE)?.what, item.kind, `${item.kind}: half the nose on it`)
 }
-console.log('knocks and nose in: as expected')
+// ---------- Which hit brought it there ----------
+const hitAfter = frames => { const watch = wallHitWatch(); for (const frame of frames) watch.add(read(frame), frame); return watch.hit && Math.round(watch.hit.angle) }
+const steep = angle => -angle / DEGREES, touch = (s, angle, speed = 5) => [frameAt(s, 14.5, steep(angle), steep(angle), speed), frameAt(s, 15.2, steep(angle), steep(angle), speed, 0.3)]
+assert.equal(hitAfter(touch(10, 20)), 20)
+assert.equal(hitAfter(touch(10, 70)), 70)
+// Hits at 20 degrees, bounces off a little, and noses in square: still the hit at 20.
+assert.equal(hitAfter([...touch(10, 20), frameAt(12, 14.2, steep(60), steep(60), 1), ...touch(13, 88, 1)]), 20)
+// Clear of the wall in between, or 10 m further along it: a new hit.
+assert.equal(hitAfter([...touch(10, 20), frameAt(20, 9, 0, 0, 5), ...touch(30, 70)]), 70)
+assert.equal(hitAfter([...touch(10, 70), ...touch(22, 10)]), 10)
+// A scrape that only fades is not a hit.
+assert.equal(hitAfter([frameAt(10, 12, 0, 0, 5, 0.5), frameAt(10, 14, 0, 0, 5, 0.3)]), null)
+console.log('knocks, nose in and hits: as expected')

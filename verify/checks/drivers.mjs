@@ -37,6 +37,21 @@ export function knockWatch() {
     was = car.out
   } }
 }
+/** Remembers the hit that brought the car to the wall, in degrees to the wall: where it was going, where its nose pointed, and the
+ * larger of the two. Small bounces belong to the same hit. A new one starts only after the car's middle was 3.8 m clear of the
+ * wall, or once it has gone 10 m along it. */
+export function wallHitWatch() {
+  let hit = null, before = null, scraped = 0
+  const toWall = (way, car) => -turnGap(way, car.trackHeading) * DEGREES
+  return { get hit() { return hit }, add(car, frame) {
+    // The scrape signal fades for a moment after a touch, so only one that rises or holds is a touch.
+    const touch = frame.events.some(event => event.type === 'hit') || (frame.car.scrape > 0 && frame.car.scrape >= scraped)
+    scraped = frame.car.scrape
+    if (car.t < 13.5 || (hit && Math.abs(ahead(hit.s, car.s)) > 10)) hit = null
+    if (!hit && touch && car.t >= 13.5) { const from = before ?? car, course = toWall(from.course, from), nose = toWall(from.heading, from); hit = { s: car.s, course, nose, angle: Math.max(course, nose) } }
+    before = car
+  } }
+}
 const NOSE_HALF = 0.455 // half the nose wing's 0.91 m, from the contract
 /** What the front of the car stands against, within 0.4 m, and how many degrees off square; null if nothing. `nose` is how far the
  * drawn car reaches ahead of its middle. Something beside the nose or against a wheel doesn't count. */

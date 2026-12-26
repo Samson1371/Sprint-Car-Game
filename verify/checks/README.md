@@ -61,7 +61,8 @@ How they work, and what they can't tell:
 - A hit counts as under 45 degrees only if both the car's course and its nose are.
 - Bots: stuck means it can't get 10 m away in 12 s on gas and steering, or can't after R. Only one stop may need R: the front edge of the
   car (0.91 m wide) within 0.4 m of the wall or a solid thing in the last second of trying, less than 45 degrees off square. 45 is
-  AC-1.12's own number. Beside the nose or against a wheel doesn't count. The script lists what those cars stood against, and how squarely.
+  AC-1.12's own number. At the wall the hit that brought it there must also have been 45 degrees or more; small bounces belong to the
+  same hit. Beside the nose or against a wheel doesn't count. The script lists what those cars stood against, and how squarely.
 - Track sound limits, all mine: no high tone less than 40 dB under the whole (the old chirps were 22 to 26), regularity under 0.25,
   no moment 4 dB over the usual level that comes back within a minute, hum 6 dB lower than stage 0.
 - 34 runs the audio clock 30 times too fast to see half an hour of the track sound's pieces in a minute.
