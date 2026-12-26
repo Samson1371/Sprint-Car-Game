@@ -7,8 +7,8 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | all in, head bf4c1f3, Dec 26, 3:13 PM. Steering help 86a7040: 2 spins against 30 in 40 beginner drives, mean lap 22.1 s against 28.9. Also in: keys slider, F8 waits for the quality, harder hits, marker tires, tests and bots. Left before READY: Chrome, stricter stuck rule in the bots, then all 200 again |
-| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at 0c0a0a7, Dec 26, 2:39 PM, and accepted for the CHECK. One small fix ordered 3:18 PM: the wall sound plays a harder hit at once. Weakest: the engine sound and the pops, which no seat can hear |
+| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | all in, head bf4c1f3, Dec 26, 3:13 PM. Steering help 86a7040: 2 spins against 30 in 40 beginner drives, mean lap 22.1 s against 28.9. Also in: keys slider, F8 waits for the quality, harder hits, marker tires, tests and bots. Chrome done, F8 and the keys slider work. 199 of 200 bots with the old rule: wild 102 stays at the wall on light gas, and one car reached 1.45 m high. Left before READY: both of those, the stricter rule, all 200 again |
+| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at 0c0a0a7, Dec 26, 2:39 PM, and accepted for the CHECK. Wall sound plays a harder hit at once: 2b38728. Weakest: the engine sound and the pops, which no seat can hear |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | scripts done, f237653. Early runs on 0c0a0a7, no verdict: sound, pops on 6 of 6 lifts, controller menus and all driving controls pass; a light brush of the wall costs about 1 m/s. 200 of 200 bots pass. Left: Steering speed and the beginner after the Developer's next commit |
 | #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
@@ -22,9 +22,8 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Holder | For | Since |
 |---|---|---|
-| Developer | Chrome: F8, keys slider, a plain drive | Dec 26, 3:15 PM |
-| then: Verifier | Self-tests and wall check with the corrected rules, bf4c1f3, 2 minutes | after the Developer's Chrome |
-| then: Developer | 200 bots with the stricter rule | after the Verifier |
+| Verifier | Self-tests and wall check with the corrected rules, bf4c1f3 | Dec 26, 3:19 PM |
+| then: Developer | 200 bots with the stricter rule, on the next commit | after the Verifier |
 | then: CHECK, attempt 1 | Verifier: scripts, bots, frame rate alone. Reviewer: own pictures | when the Developer is READY |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
@@ -46,6 +45,7 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 - The engine comes from a supercharged V8, not a 410. The Reviewer found no whine in the parts used.
 - The gloves are now in each suit's color instead of black, so the hands can be seen. Black again if the owner wants it.
 - After a long trip over the grass, that lap doesn't count, even if R puts the car back.
+- On the keys, does the car swing too much from side to side on the straights? A script that taps full left and right swings it 20 degrees each way.
 - The pops on a lift are measured, not heard: are they too loud, too soft or right?
 
 ## Known limits carried from stage 0
