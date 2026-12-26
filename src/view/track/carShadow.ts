@@ -1,5 +1,5 @@
 import {
-  Color, Mesh, MeshBasicMaterial, type Object3D, OrthographicCamera, PlaneGeometry, Plane, Scene, ShaderMaterial, UnsignedByteType, Vector2,
+  AdditiveBlending, Color, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, type Object3D, OrthographicCamera, PlaneGeometry, Plane, Scene, ShaderMaterial, UnsignedByteType, Vector2,
   Vector3, WebGLRenderTarget, type WebGLRenderer, Matrix4,
 } from 'three'
 import type { CarShadowUniforms } from './surfaces'
@@ -15,12 +15,14 @@ export class CarShadow {
   readonly uniforms: CarShadowUniforms
   private readonly raw: WebGLRenderTarget
   private readonly soft: WebGLRenderTarget
-  private readonly black = new MeshBasicMaterial({ color: 0xffffff, clippingPlanes: [new Plane(new Vector3(0, -1, 0), 0)], side: 2 })
+  /** Parts of the car low enough to darken the ground under it (red), and only the bottom of the tires (green). */
+  private readonly low = CarShadow.slice(0xff0000)
+  private readonly touching = CarShadow.slice(0x00ff00)
   private readonly solid = new MeshBasicMaterial({ color: 0xffffff, side: 2 })
 
   /** softness widens the edge of the light's shadows: 1 for lamps far off, more for lamps overhead. */
   constructor(size: number, private readonly softness = 1) {
-    this.raw = new WebGLRenderTarget(size, size, { type: UnsignedByteType })
+    this.raw = new WebGLRenderTarget(size, size, { type: UnsignedByteType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter })
     this.soft = new WebGLRenderTarget(size, size, { type: UnsignedByteType })
     this.uniforms = {
       uShadowMap: { value: this.soft.texture },
@@ -29,10 +31,15 @@ export class CarShadow {
     }
   }
 
+  private static slice(colour: number): MeshBasicMaterial {
+    return new MeshBasicMaterial({ color: colour, clippingPlanes: [new Plane()], side: 2, blending: AdditiveBlending, depthTest: false })
+  }
+
   draw(renderer: WebGLRenderer, car: Object3D, toLights: readonly Vector3[], shares: readonly number[]): void {
     const size = this.raw.width / 2
     const scene = new Scene()
-    scene.background = new Color(0)
+    const black = new Color(0)
+    scene.background = black
     const home = car.parent
     scene.add(car)
     car.updateMatrixWorld(true)
@@ -43,8 +50,10 @@ export class CarShadow {
     renderer.localClippingEnabled = true
     renderer.shadowMap.enabled = false
     const directions = [...toLights, up]
-    // Only what sits close to the ground darkens the patch underneath.
-    this.black.clippingPlanes![0]!.setFromNormalAndCoplanarPoint(up.clone().negate(), car.position.clone().addScaledVector(up, 0.42))
+    for (const [slice, height] of [[this.low, 0.60], [this.touching, 0.13]] as const) {
+      slice.clippingPlanes![0]!.setFromNormalAndCoplanarPoint(up.clone().negate(), car.position.clone().addScaledVector(up, height))
+    }
+    const wasClearing = renderer.autoClear
     directions.forEach((direction, i) => {
       const camera = new OrthographicCamera(-REACH, REACH, REACH, -REACH, 0.1, 40)
       camera.position.copy(centre).addScaledVector(direction, 20)
@@ -52,13 +61,21 @@ export class CarShadow {
       camera.lookAt(centre)
       camera.updateMatrixWorld()
       this.uniforms.uShadowMatrix.value[i]!.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-      scene.overrideMaterial = i === 3 ? this.black : this.solid
       this.raw.viewport.set((i % 2) * size, Math.floor(i / 2) * size, size, size)
       this.raw.scissor.copy(this.raw.viewport)
       this.raw.scissorTest = true
       renderer.setRenderTarget(this.raw)
-      renderer.render(scene, camera)
+      renderer.autoClear = true
+      for (const material of i === 3 ? [this.low, this.touching] : [this.solid]) {
+        scene.overrideMaterial = material
+        renderer.render(scene, camera)
+        // The second slice goes on top of the first.
+        scene.background = null
+        renderer.autoClear = false
+      }
+      scene.background = black
     })
+    renderer.autoClear = wasClearing
     home?.add(car)
     this.blur(renderer)
     renderer.setRenderTarget(null)
@@ -69,22 +86,25 @@ export class CarShadow {
 
   private blur(renderer: WebGLRenderer): void {
     const material = new ShaderMaterial({
-      uniforms: { uMap: { value: this.raw.texture }, uSpread: { value: (0.9 * this.softness * this.raw.width) / 1024 }, uTexel: { value: new Vector2(1 / this.raw.width, 1 / this.raw.height) } },
+      uniforms: { uMap: { value: this.raw.texture }, uSpread: { value: (0.9 * this.softness * this.raw.width) / 1024 }, uUnder: { value: (4.5 * this.raw.width) / 1024 }, uTexel: { value: new Vector2(1 / this.raw.width, 1 / this.raw.height) } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: /* glsl */ `
-        uniform sampler2D uMap; uniform vec2 uTexel; uniform float uSpread; varying vec2 vUv;
+        uniform sampler2D uMap; uniform vec2 uTexel; uniform float uSpread; uniform float uUnder; varying vec2 vUv;
         void main() {
           // The patch under the car (top right) is softest: it stands in for light blocked from every side.
           bool under = vUv.x > 0.5 && vUv.y > 0.5;
-          float spread = under ? uSpread * 3.0 + 2.0 : uSpread;
+          float spread = under ? uUnder : uSpread;
           vec2 low = floor(vUv * 2.0) * 0.5 + uTexel, high = low + 0.5 - 2.0 * uTexel;
-          float sum = 0.0, weight = 0.0;
+          vec2 sum = vec2(0.0);
+          float weight = 0.0;
           for (int y = -4; y <= 4; y++) for (int x = -4; x <= 4; x++) {
             float w = exp(-float(x * x + y * y) / 9.0);
-            sum += w * texture2D(uMap, clamp(vUv + vec2(x, y) * uTexel * spread, low, high)).r;
+            // Wide steps read a smaller copy of the picture, so no stripes show between them.
+            sum.r += w * textureLod(uMap, clamp(vUv + vec2(x, y) * uTexel * spread, low, high), log2(max(spread, 1.0))).r;
+            if (under) sum.g += w * texture2D(uMap, clamp(vUv + vec2(x, y) * uTexel * uUnder * 0.42, low, high)).g;
             weight += w;
           }
-          gl_FragColor = vec4(vec3(sum / weight), 1.0);
+          gl_FragColor = vec4(sum / weight, 0.0, 1.0);
         }`,
       depthTest: false,
     })
@@ -101,7 +121,8 @@ export class CarShadow {
   dispose(): void {
     this.raw.dispose()
     this.soft.dispose()
-    this.black.dispose()
+    this.low.dispose()
+    this.touching.dispose()
     this.solid.dispose()
   }
 }

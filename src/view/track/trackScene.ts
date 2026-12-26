@@ -44,6 +44,7 @@ export class TrackScene {
     this.light = new CarLight(this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), quality)
     this.reflections = trackReflections(renderer, this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)))
     this.scene.environment = this.reflections.texture
+    this.scene.environmentIntensity = 1.3
 
     const dress = (name: string, material: Material, order = 0): void => {
       const mesh = meshNamed(track, name)

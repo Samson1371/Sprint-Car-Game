@@ -30,14 +30,14 @@ window.drawWorld = async (atlas) => {
   const A = 'Alfa Slab One', P = 'Passion One', B = 'Barlow Condensed', K = 'Kaushan Script', RS = 'Racing Sans One', O = 'Oleo Script', S = 'Cabin Sketch'
   const ads = [
     ['#e8dfc6', (w, h) => { text('TWO TRACK FEED', w / 2, h * 0.42, w * 0.86, h * 0.46, A, '#8c1c18'); text('CORN - OATS - SALT BLOCKS', w / 2, h * 0.80, w * 0.7, h * 0.16, B, '#2a221c') }],
-    ['#1f3f6e', (w, h) => { text("Orrin's Garage", w * 0.42, h * 0.46, w * 0.74, h * 0.56, O, '#f4ead0'); text('24 HR TOW', w * 0.88, h * 0.5, w * 0.17, h * 0.2, B, '#e8b32a') }],
+    ['#1f3f6e', (w, h) => { text("Orrin's Garage", w * 0.37, h * 0.46, w * 0.64, h * 0.56, O, '#f4ead0'); text('24 HR TOW', w * 0.865, h * 0.5, w * 0.19, h * 0.22, B, '#e8b32a') }],
     ['#d9a320', (w, h) => { text('MUDDY LANE EXCAVATING', w / 2, h * 0.45, w * 0.92, h * 0.44, P, '#1b1a18'); g.fillStyle = '#1b1a18'; g.fillRect(0, h * 0.78, w, h * 0.06) }],
     ['#e9e4d6', (w, h) => { text("Dorrit's Pie", w * 0.36, h * 0.48, w * 0.60, h * 0.46, K, '#245a3a'); g.fillStyle = '#b22c22'; g.beginPath(); g.arc(w * 0.84, h * 0.46, h * 0.36, 0, 7); g.fill(); text('EAT', w * 0.84, h * 0.46, h * 0.5, h * 0.3, A, '#f4ead0') }],
     ['#7d1916', (w, h) => { text('BRANNICK SEPTIC', w / 2, h * 0.40, w * 0.86, h * 0.42, A, '#f0e4c4'); text('WE HAUL WHAT YOU WON\'T', w / 2, h * 0.80, w * 0.7, h * 0.18, B, '#e3b341') }],
     ['#23211f', (w, h) => { text('HOT SLAG WELD & FAB', w / 2, h * 0.5, w * 0.88, h * 0.48, RS, '#e8792b', { skew: 0.1 }) }],
     ['#dcd6c6', (w, h) => { g.fillStyle = '#2a5c39'; g.fillRect(0, 0, w * 0.24, h); text('32', w * 0.12, h * 0.5, w * 0.16, h * 0.5, A, '#f0e4c4'); text('ODD ACRE SOD FARM', w * 0.61, h * 0.5, w * 0.68, h * 0.48, P, '#2a5c39') }],
     ['#2b5f63', (w, h) => { text('Grumpy Heron Campground', w / 2, h * 0.46, w * 0.88, h * 0.54, K, '#f2ead2') }],
-    ['#efe7d0', (w, h) => { text('GUS & DOT', w * 0.30, h * 0.42, w * 0.5, h * 0.5, S, '#1c2f57'); text('HARDWARE', w * 0.75, h * 0.42, w * 0.42, h * 0.40, A, '#a3241c'); text('NAILS BY THE POUND', w * 0.5, h * 0.82, w * 0.5, h * 0.15, B, '#1c2f57') }],
+    ['#efe7d0', (w, h) => { text('GUS & DOT', w * 0.25, h * 0.42, w * 0.40, h * 0.5, S, '#1c2f57'); text('HARDWARE', w * 0.745, h * 0.42, w * 0.41, h * 0.40, A, '#a3241c'); text('NAILS BY THE POUND', w * 0.5, h * 0.82, w * 0.5, h * 0.15, B, '#1c2f57') }],
     ['#b4491d', (w, h) => { text('CLINKER BRICK & BLOCK', w / 2, h * 0.5, w * 0.9, h * 0.44, P, '#f6ead0', { shadow: '#3b1a0c' }) }],
     ['#1d1c1c', (w, h) => { g.fillStyle = '#d9a320'; for (let i = -1; i < 12; i++) { g.beginPath(); g.moveTo(i * 60, h); g.lineTo(i * 60 + 30, h); g.lineTo(i * 60 + 62, h * 0.8); g.lineTo(i * 60 + 32, h * 0.8); g.fill() } text('TURNBUCKLE CRANE CO.', w / 2, h * 0.40, w * 0.9, h * 0.42, B, '#f0e8d4') }],
     ['#e6dcc0', (w, h) => { text('LEFT DRYER HAIR SHOP', w / 2, h * 0.46, w * 0.86, h * 0.54, O, '#7c2242') }],
