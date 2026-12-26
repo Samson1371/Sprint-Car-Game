@@ -37,7 +37,7 @@ export function judgeEngine(tape, name) {
   const right = tried.filter(item => Math.abs(item.got / item.wanted - 1) < 0.05).length
   rows.push({ what: 'its pitch follows the engine speed', ok: tried.length >= 10 && right / tried.length >= 0.7, got: `${right} of ${tried.length} pairs of moments within 5%` })
   // Gas on against gas off at about the same engine speed.
-  const on = all.filter(item => item.gas.low > 0.8), off = all.filter(item => item.gas.high < 0.1), louder = [], harsher = []
+  const on = all.filter(item => item.gas.low > 0.6), off = all.filter(item => item.gas.high < 0.1), louder = [], harsher = []
   for (const item of [...on, ...off]) item.tone = tone(item.cut(name))
   for (const a of on) for (const b of off.filter(item => Math.abs(item.rpm.mean / a.rpm.mean - 1) < 0.06)) { louder.push(a.tone.loud - b.tone.loud); harsher.push(a.tone.bright - b.tone.bright) }
   rows.push({ what: 'on the gas it is louder and has more bite than off it, at the same engine speed', ok: louder.length >= 5 && middle(louder) > 1.5 && middle(harsher) > 1, got: `${louder.length} pairs; ${middle(louder)?.toFixed(1)} dB louder, ${middle(harsher)?.toFixed(1)} dB more above 1 kHz` })

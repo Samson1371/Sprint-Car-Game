@@ -200,16 +200,17 @@ if (wanted('rub')) {
 
 if (wanted('brush')) {
   // What a light brush costs, for the Lead to judge. Down the back straight at racing speed, into the wall at a small angle and off it
-  // again, on a steady gas. The same drive straight on, over the same moment, is taken off, so only the wall's part is left.
+  // again, on a steady gas. The fastest is flat out, from as late as leaves room to touch before the turn. The same drive straight on, over the same moment, is taken off, so only the wall's part is left.
   const rows = []
   for (const speed of [20, 26, 32]) for (const angle of [2, 4, 6, 8]) {
+    const flat = speed === 32
     const drive = (run_up, turning) => { // run_up: metres before the wall where it starts to turn
-      const car = core.start(), follow = lane({ t: 16.1 - run_up * Math.tan(angle / DEGREES), speed: now => now.turn ? Math.min(speed, 20) : speed, lock }), speeds = []
+      const car = core.start(), follow = lane({ t: 16.1 - run_up * Math.tan(angle / DEGREES), speed: now => now.turn ? 20 : flat ? 90 : speed, lock }), speeds = []
       let gone = 0, last = read(car.frame).s, hit = null, before = null, off = 0
-      run(car, follow, 60, now => { gone += ahead(last, now.s); last = now.s; return gone > 150 && now.turn === 0 && now.z < 0 && now.speed > speed - 0.7 && Math.abs(now.slide) < 0.06 })
+      run(car, follow, 60, now => { gone += ahead(last, now.s); last = now.s; return gone > 150 && now.turn === 0 && now.z < 0 && (flat ? now.s > 176 : now.speed > speed - 0.7) && Math.abs(now.slide) < 0.06 })
       run(car, frame => {
         const now = read(frame), aim = now.trackHeading + (!turning ? 0 : hit ? 3 : -angle) / DEGREES
-        return { steer: Math.min(1, Math.max(-1, (3 * turnGap(aim, now.course) - now.slide) / lock)), gas: 0.3 }
+        return { steer: Math.min(1, Math.max(-1, (3 * turnGap(aim, now.course) - now.slide) / lock)), gas: flat ? 1 : 0.3 }
       }, 3, (now, frame, i) => {
         speeds.push(now.speed)
         if (reports(frame)) { hit ??= { step: i, s: Math.round(now.s), turn: now.turn, speed: before?.speed ?? now.speed, course: -turnGap(before?.course ?? now.course, now.trackHeading) * DEGREES, nose: -turnGap(before?.heading ?? now.heading, now.trackHeading) * DEGREES }; off = i }
@@ -219,7 +220,7 @@ if (wanted('brush')) {
       return { hit, off, speeds }
     }
     let best = null
-    for (const run_up of [12, 7, 18]) { // the first that touches on the straight at about the angle asked for, or else the nearest
+    for (const run_up of flat ? [8, 4, 1, 12] : [12, 7, 18]) { // the first that touches on the straight at about the angle asked for, or else the nearest
       const got = drive(run_up, true)
       if (!got.hit || got.hit.turn) continue
       const miss = Math.abs(got.hit.course - angle)
