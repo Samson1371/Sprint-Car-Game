@@ -104,6 +104,13 @@ same number and letter. The Artist sent a first choice and a spare for each.
 | Marguerite's Cut & Curl | Nine Rollers Hair Shop | Rollers Inc., a salon in Spokane, https://www.spokanejournal.com/articles/10735-rollers-salon-brings-cuts-to-homebound-clients ; Rockin' Rollers, a salon in California | Fail |
 | Marguerite's Cut & Curl | Left Dryer Hair Shop | No match found | **Pass, use** |
 
-## Still open
+## Committed files compared
 
-- Compare `liveries.js` and `world.js` with this file once they are committed.
+Compared at commit 06114af: `liveries.js` as committed in 18e0cc9 and `world.js` as committed in e3f9ffa.
+- Every name and number in both scripts is a "Keep" or "Pass, use" line above. None of the replaced or failed names is left
+  in the code, the asset log or the menus.
+- The rendered pictures were opened too, High and Low: `livery-0`, `livery-1`, `livery-2` and `world`. The lettering matches
+  the scripts, including the haulers (63J, 84Q, 29H).
+- The garage menu shows 63J, 84Q and 29H. The main menu shows Red Hollow Speedway.
+
+Not covered: the track model was not committed yet. Any lettering added after 06114af has to be searched.
