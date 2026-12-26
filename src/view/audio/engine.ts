@@ -1,11 +1,13 @@
 import type { CarFrame } from '../../shared/race'
-import { type EngineLoop, engineLoops, enginePop } from './engineLoops'
+import { type EngineLoop, engineLoops, enginePops } from './engineLoops'
 import { loadSound } from './loadSound'
 
 /** Loudness at idle and at full song, and how much of it is left with the gas closed. */
 const IDLE_LEVEL = 0.8
 const FULL_LEVEL = 2.2
 const FULL_RPM = 8500
+/** The sound climbs no higher than this, however fast the wheels spin. Sped up further, the top loop would turn into a whine. */
+const TOP_RPM = 9600
 const LIFTED = 0.42
 /** Hertz. Closed throttle takes the edge off as well as the volume. */
 const DULLEST = 2600
@@ -17,7 +19,7 @@ const GAS_OFF = 0.07
 /** Bangs a second right after a lift from full gas, and while the car coasts at speed. */
 const LIFT_POPS = 26
 const COAST_POPS = 2.5
-const POP_LEVEL = 0.62
+const POP_LEVEL = 0.5
 /** Seconds of gas that load the exhaust with something to burn, and seconds for it to clear. */
 const CHARGE = 0.6
 const CLEAR = 0.45
@@ -35,7 +37,9 @@ interface Voice extends EngineLoop {
  * Engine speed picks the two nearest and bends them to fit. The gas fades between the harsh set and the closed-throttle set.
  */
 export class Engine {
-  private readonly voices: readonly Voice[]
+  /** How loud the engine is right now, next to full song at 1. */
+  loudness = 0
+  private voices: readonly Voice[] = []
   private readonly tone: BiquadFilterNode
   private readonly pops: GainNode
   private charge = 0
@@ -47,17 +51,6 @@ export class Engine {
     this.pops = new GainNode(context, { gain: POP_LEVEL })
     this.pops.connect(out)
     this.last = context.currentTime
-    // One shared start keeps every loop at the same point of the engine's cycle.
-    const start = context.currentTime + 0.05
-    this.voices = engineLoops.map((loop) => {
-      const source = new AudioBufferSourceNode(context, { buffer, loop: true, loopStart: loop.start, loopEnd: loop.start + loop.seconds })
-      const gain = new GainNode(context, { gain: 0 })
-      source.connect(gain).connect(this.tone)
-      source.start(start, loop.start)
-      const speeds = engineLoops.filter(({ load }) => load === loop.load || load === 'idle' || loop.load === 'idle').map(({ rpm }) => rpm)
-      const below = Math.max(...speeds.filter((rpm) => rpm < loop.rpm)), above = Math.min(...speeds.filter((rpm) => rpm > loop.rpm))
-      return { ...loop, below, above, source, gain }
-    })
   }
 
   static async load(context: BaseAudioContext, out: AudioNode): Promise<Engine> {
@@ -65,8 +58,10 @@ export class Engine {
   }
 
   /** Call every frame of a drive. */
-  update({ engineRpm: rpm, throttle }: Readonly<CarFrame>): void {
+  update({ engineRpm, throttle }: Readonly<CarFrame>): void {
     const { currentTime: now } = this.context
+    const rpm = Math.min(engineRpm, TOP_RPM)
+    if (this.voices.length === 0) this.start(rpm)
     const dt = Math.min(0.1, now - this.last)
     this.last = now
     const lag = throttle > 0.5 ? GAS_ON : GAS_OFF
@@ -79,7 +74,26 @@ export class Engine {
       voice.source.playbackRate.setTargetAtTime(rpm / voice.rpm, now, RPM_LAG)
       voice.gain.gain.setTargetAtTime(nearness(voice, rpm) * shares[voice.load] * level, now, lag)
     }
+    const idling = Math.max(...this.voices.map((voice) => (voice.load === 'idle' ? nearness(voice, rpm) : 0)))
+    this.loudness = (level * Math.hypot(idling, (1 - idling) * Math.hypot(shares.gas, shares.lift))) / FULL_LEVEL
     this.backfire(rpm, throttle, dt, now)
+  }
+
+  /**
+   * Sets every loop going at once, each already bent to the engine speed. From then on their speeds always change
+   * together, so they stay at the same point of the engine's cycle for good, through pauses too.
+   */
+  private start(rpm: number): void {
+    const at = this.context.currentTime + 0.02
+    this.voices = engineLoops.map((loop) => {
+      const speeds = engineLoops.filter(({ load }) => load === loop.load || load === 'idle' || loop.load === 'idle').map((other) => other.rpm)
+      const below = Math.max(...speeds.filter((speed) => speed < loop.rpm)), above = Math.min(...speeds.filter((speed) => speed > loop.rpm))
+      const source = new AudioBufferSourceNode(this.context, { buffer: this.buffer, loop: true, loopStart: loop.start, loopEnd: loop.start + loop.seconds, playbackRate: rpm / loop.rpm })
+      const gain = new GainNode(this.context, { gain: 0 })
+      source.connect(gain).connect(this.tone)
+      source.start(at, loop.start)
+      return { ...loop, below, above, source, gain }
+    })
   }
 
   /** Fuel left in hot pipes when the gas shuts goes off at random, thick at first and then thinning out. */
@@ -96,7 +110,7 @@ export class Engine {
     const source = new AudioBufferSourceNode(this.context, { buffer: this.buffer, playbackRate: 0.7 + Math.random() * 0.9 })
     const gain = new GainNode(this.context, { gain: strength })
     source.connect(gain).connect(this.pops)
-    source.start(now + Math.random() * dt, enginePop.start, enginePop.seconds)
+    source.start(now + Math.random() * dt, enginePops.starts[Math.floor(Math.random() * enginePops.starts.length)], enginePops.seconds)
   }
 }
 

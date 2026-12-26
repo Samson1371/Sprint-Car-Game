@@ -23,5 +23,5 @@ export const engineLoops: readonly EngineLoop[] = [
   { load: 'lift', rpm: 9000, start: 47.262000000, seconds: 4.506666667 },
 ]
 
-/** One bang from the exhaust. */
-export const enginePop = { start: 52.068666666666665, seconds: 0.2 } as const
+/** Bangs from the exhaust. */
+export const enginePops = { starts: [52.06867, 52.56867, 53.06867, 53.56867], seconds: 0.2 } as const

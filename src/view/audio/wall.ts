@@ -4,9 +4,9 @@ import { loadSound } from './loadSound'
 /** Where each sound sits in the file, in seconds. Printed by tools/audio/wall.mjs. */
 const SCRAPE = { start: 0.15, seconds: 1.3 }
 const HIT = { start: 1.75, seconds: 1.1 }
-/** Loudest each gets. The scrape stays under the engine with the gas closed. */
-const SCRAPE_LEVEL = 0.35
-const HIT_LEVEL = 0.6
+/** Loudest each gets. DrivingSounds turns both down with the engine. */
+const SCRAPE_LEVEL = 0.5
+const HIT_LEVEL = 0.5
 /** Metres a second into the wall: too soft to hear, and as loud as it gets. */
 const SOFTEST = 0.6
 const HARDEST = 11

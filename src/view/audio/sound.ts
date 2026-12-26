@@ -18,8 +18,11 @@ export class Sound {
   private driving: DrivingSounds | null = null
   private volume = 0
   private readonly quietWhenHidden = (): void => {
-    if (document.hidden) void this.context?.suspend()
-    else this.context?.resume().catch(() => {})
+    if (document.hidden) {
+      // The player may come back to the pause screen. The next frame opens it again if the drive is still on.
+      this.driving?.shut()
+      void this.context?.suspend()
+    } else this.context?.resume().catch(() => {})
   }
 
   unlock(): void {

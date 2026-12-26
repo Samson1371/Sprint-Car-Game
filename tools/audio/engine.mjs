@@ -35,8 +35,8 @@ const LOOPS = [
   ...SPEEDS.map((rpm) => ({ load: 'lift', rpm, drive: 2, treble: 4500, uneven: 0.7 })),
 ]
 const IDLE = { start: 5.6, seconds: 3.6, fade: 0.7, rpm: 1400, filters: 'highpass=f=40,equalizer=f=900:t=q:w=0.6:g=6,lowpass=f=5000' }
-/** The bang of a backfire, played one at a time. */
-const POP = { start: 0.215, seconds: 0.2, filters: 'highpass=f=60,afade=t=in:d=0.002,afade=t=out:st=0.08:d=0.12' }
+/** Backfires, each cut from a different moment flat out: the hard front of a blast and a quick fall, slowed down for weight. */
+const POP = { from: [0.31, 1.87, 3.42, 5.05], seconds: 0.2, slower: 0.62, attack: 0.0015, fall: 0.028, drive: 5 }
 
 let seed = 410
 const random = () => {
@@ -136,6 +136,15 @@ function buildIdle({ start, seconds, fade, filters }) {
   return finish(closeLoop(decode(from, 'engine', { start, seconds: seconds + fade, filters }), seconds, fade), 1.4, 5000)
 }
 
+function buildPop(sound, from) {
+  const pop = Float32Array.from({ length: Math.round(POP.seconds * RATE) }, (_, i) => {
+    const t = i / RATE
+    return at(sound, (from + t * POP.slower) * RATE) * Math.min(1, t / POP.attack) * Math.exp(-t / POP.fall) * Math.min(1, (POP.seconds - t) / 0.03)
+  })
+  const push = POP.drive / peak(pop), out = pop.map((v) => Math.tanh(v * push)), loudest = peak(out)
+  return out.map((v) => (v / loudest) * 0.9)
+}
+
 const marked = Object.fromEntries(Object.entries(PARTS).map(([load, part]) => {
   const sound = decode(from, 'engine', part), { starts, score } = findCycles(sound, part.cycles)
   console.log(`${load}: ${starts.length} cycles, each ${score.toFixed(2)} like the next, ${((RATE * 120 * (starts.length - 1)) / (starts.at(-1) - starts[0])).toFixed(0)} rpm`)
@@ -146,8 +155,7 @@ const reel = new Reel()
 const place = (loop, { load, rpm }) => ({ load, rpm, start: reel.add(loop, true), seconds: loop.length / RATE })
 const placed = [place(buildIdle(IDLE), { load: 'idle', rpm: IDLE.rpm })]
 for (const loop of LOOPS) placed.push(place(buildLoop(marked[loop.load].sound, marked[loop.load].marks, loop), loop))
-const pop = decode(from, 'backfire', POP), loudest = peak(pop)
-const popStart = reel.add(pop.map((v) => (v / loudest) * 0.9), false)
+const popStarts = POP.from.map((moment) => reel.add(buildPop(marked.gas.sound, moment), false))
 encode(to, 'engine', reel.join(), { opus: '80k', aac: '96k' })
 
 const line = ({ load, rpm, start, seconds }) => `  { load: '${load}', rpm: ${rpm}, start: ${start.toFixed(9)}, seconds: ${seconds.toFixed(9)} },`
@@ -166,6 +174,6 @@ export const engineLoops: readonly EngineLoop[] = [
 ${placed.map(line).join('\n')}
 ]
 
-/** One bang from the exhaust. */
-export const enginePop = { start: ${popStart}, seconds: ${POP.seconds} } as const
+/** Bangs from the exhaust. */
+export const enginePops = { starts: [${popStarts.map((start) => start.toFixed(5)).join(', ')}], seconds: ${POP.seconds} } as const
 `)

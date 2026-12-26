@@ -4,10 +4,10 @@ const NOISE_SECONDS = 4
 /** Metres a second of sliding where the scrub is about two thirds of the way to its loudest. */
 const FULL_SLIP = 7
 const RATED_LOAD = 1900
-/** Loudest each part gets. Together they stay well under the engine, even with the gas closed. */
-const SCRUB_LEVEL = 0.28
-const ROLL_LEVEL = 0.3
-const CLOD_LEVEL = 0.6
+/** Loudest each part gets. DrivingSounds turns all of them down with the engine. */
+const SCRUB_LEVEL = 0.42
+const ROLL_LEVEL = 0.4
+const CLOD_LEVEL = 0.8
 const LAG = 0.05
 /** Loose dirt hisses, slick clay is a duller rub, and grass and soft soil duller still. */
 const PITCH: Record<SurfaceId, number> = { tacky: 620, slick: 800, loose: 1050, infield: 420 }
