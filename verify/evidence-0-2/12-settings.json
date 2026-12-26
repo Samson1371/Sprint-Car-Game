@@ -1,0 +1,247 @@
+{
+  "name": "12-settings",
+  "time": "2026-12-26T06:39:08.940Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "first visit starts with valid defaults",
+      "got": "{\"quality\":\"low\",\"volume\":0.7}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "defaults are Low and volume 0.7",
+      "got": "{\"quality\":\"low\",\"volume\":0.7}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "kept after a reload: high, volume 0.25",
+      "got": "{\"quality\":\"high\",\"volume\":0.25}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "kept after a reload: low, volume 0.75",
+      "got": "{\"quality\":\"low\",\"volume\":0.75}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "kept after a reload: low, volume 0",
+      "got": "{\"quality\":\"low\",\"volume\":0}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "kept after a reload: high, volume 1",
+      "got": "{\"quality\":\"high\",\"volume\":1}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "saved data found in localStorage",
+      "got": "[[\"sprint-car-game.settings\",\"{\\\"quality\\\":\\\"high\\\",\\\"volume\\\":1}\"]]"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: (empty)",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "falls back to the defaults: (empty)",
+      "got": "{\"quality\":\"low\",\"volume\":0.7}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: garbage{",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "falls back to the defaults: garbage{",
+      "got": "{\"quality\":\"low\",\"volume\":0.7}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: null",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "falls back to the defaults: null",
+      "got": "{\"quality\":\"low\",\"volume\":0.7}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: []",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: 0",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: \"high\"",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"ultra\",\"volume\":0.5}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.5},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":9}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":-1}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":\"loud\"}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":null}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":7}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"__proto__\":{\"quality\":\"ultra\"}}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":null,\"volume\":null}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"junk\",\"volume\":\"junk\"}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":-5,\"volume\":-5}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":1000000000,\"volume\":1000000000}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":{},\"volume\":{}}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":[],\"volume\":[]}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "missing saved data gives the defaults",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the settings run",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "INFO",
+      "what": "with storage blocked by the browser",
+      "got": "starts; errors: none"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "INFO",
+      "what": "sound before the first press",
+      "got": "{\"graph\":[],\"media\":[]}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "sound plays after the first key press",
+      "got": "{\"full\":0.12998192004936915,\"half\":0.0373695375914307,\"off\":0.000013979849699867207,\"again\":0.13726898074059843,\"graph\":[{\"state\":\"running\",\"rms\":0.1381886906464325}],\"media\":[]}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "half volume is quieter than full",
+      "got": "{\"full\":0.12998192004936915,\"half\":0.0373695375914307,\"off\":0.000013979849699867207,\"again\":0.13726898074059843}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "volume 0 is silent, and sound comes back",
+      "got": "{\"full\":0.12998192004936915,\"half\":0.0373695375914307,\"off\":0.000013979849699867207,\"again\":0.13726898074059843}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "LOOK",
+      "what": "loud enough to hear on real speakers",
+      "got": "full volume -18 dB; the owner has to hear it"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the sound run",
+      "got": "none"
+    }
+  ]
+}

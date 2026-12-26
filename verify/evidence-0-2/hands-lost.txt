@@ -1,0 +1,39 @@
+Chrome PID 25124
+low {
+  found: true,
+  before: { mean: 52.7, spread: 51.8 },
+  after: { mean: 52.6, spread: 51.8 },
+  during: 'Lights out / The graphics card dropped out. / The picture should come back by itself. If it doesn’t, reload the page. / Reload',
+  afterText: 'Track / Click / pick a view / Grandstand / Turn one / Helmet / Back',
+  state: {
+    screen: 'track',
+    camera: 'turn',
+    scheme: 0,
+    settings: { quality: 'low', volume: 0.7 },
+    buildId: '8a3612e'
+  },
+  lost: false,
+  problems: []
+}
+high {
+  found: true,
+  before: { mean: 65, spread: 52.2 },
+  after: { mean: 65.1, spread: 52.1 },
+  during: 'Lights out / The graphics card dropped out. / The picture should come back by itself. If it doesn’t, reload the page. / Reload',
+  afterText: 'Track / Click / pick a view / Grandstand / Turn one / Helmet / Back',
+  state: {
+    screen: 'track',
+    camera: 'turn',
+    scheme: 0,
+    settings: { quality: 'high', volume: 0.7 },
+    buildId: '8a3612e'
+  },
+  lost: false,
+  problems: []
+}
+mouse card: file
+mouse reload starts the game: true
+keyboard card: file
+focused at first: 
+    Rained outPart of the game didn’t d
+keyboard reload starts the game: false

@@ -1,0 +1,14 @@
+Chrome PID 23912
+low menu {"fps":59.7,"drawnFrames":"150/150","perFrame":35,"sizes":{"screen 1280x720":5250},"gpuMs":"10.2"}
+low garage {"fps":59.8,"drawnFrames":"150/150","perFrame":25,"sizes":{"screen 1280x720":3750},"gpuMs":"10.5"}
+low grandstand {"fps":59.9,"drawnFrames":"150/150","perFrame":35,"sizes":{"screen 1280x720":5250},"gpuMs":"10.6"}
+low turn {"fps":60,"drawnFrames":"150/150","perFrame":35,"sizes":{"screen 1280x720":5250},"gpuMs":"10.8"}
+low helmet {"fps":60.1,"drawnFrames":"151/151","perFrame":29,"sizes":{"screen 1280x720":4379},"gpuMs":"12.1"}
+low settings {"fps":60.2,"drawnFrames":"151/151","perFrame":35,"sizes":{"screen 1280x720":5285},"gpuMs":"7.6"}
+high menu {"fps":50.3,"drawnFrames":"126/126","perFrame":49,"sizes":{"target 1280x720":4536,"target 640x360":504,"target 320x180":252,"target 160x90":252,"target 80x45":252,"target 40x23":252,"screen 1280x720":126},"gpuMs":"17.3"}
+high garage {"fps":59.8,"drawnFrames":"150/150","perFrame":39,"sizes":{"target 1280x720":3900,"target 640x360":600,"target 320x180":300,"target 160x90":300,"target 80x45":300,"target 40x23":300,"screen 1280x720":150},"gpuMs":"14.5"}
+high grandstand {"fps":56.6,"drawnFrames":"142/142","perFrame":50,"sizes":{"target 1280x720":5254,"target 640x360":568,"target 320x180":284,"target 160x90":284,"target 80x45":284,"target 40x23":284,"screen 1280x720":142},"gpuMs":"15.4"}
+high turn {"fps":47.1,"drawnFrames":"118/118","perFrame":49,"sizes":{"target 1280x720":4248,"target 640x360":472,"target 320x180":236,"target 160x90":236,"target 80x45":236,"target 40x23":236,"screen 1280x720":118},"gpuMs":"18.8"}
+high helmet {"fps":41.5,"drawnFrames":"104/104","perFrame":43,"sizes":{"target 1280x720":3120,"target 640x360":416,"target 320x180":208,"target 160x90":208,"target 80x45":208,"target 40x23":208,"screen 1280x720":104},"gpuMs":"21.7"}
+high settings {"fps":57.5,"drawnFrames":"144/144","perFrame":50,"sizes":{"target 1280x720":5328,"target 640x360":576,"target 320x180":288,"target 160x90":288,"target 80x45":288,"target 40x23":288,"screen 1280x720":144},"gpuMs":"15.0"}
+problems []

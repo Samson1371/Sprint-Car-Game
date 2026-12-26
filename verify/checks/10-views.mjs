@@ -31,7 +31,7 @@ await withGame(options, async ({ url, browser, server }) => {
   result.check('AC-0.5', 'graphics card name is real and matches my own reading', gpu.some(name => name === hook.stats.gpu) && !SOFTWARE_GPU.test(hook.stats.gpu), `hook ${hook.stats.gpu}, mine ${gpu.join(' / ')}`)
 
   const pictures = {}
-  const poses = {}
+  const poses = {}, helmets = {}
   for (const quality of ['low', 'high']) {
     await page.evaluate(value => { window.__marker = true; window.__game.setSettings({ quality: value }) }, quality)
     await page.waitForFunction(value => window.__game.state.settings.quality === value, quality)
@@ -50,6 +50,7 @@ await withGame(options, async ({ url, browser, server }) => {
       result.check('AC-0.16', `no errors in ${view.name} (${quality})`, log.problems.length === before, log.problems.slice(before).join(' ; '))
       pictures[`${quality}-${view.name}`] = image
       poses[view.name] = await aroundCar(page)
+      if (view.name === 'helmet') helmets[quality] = poses.helmet
     }
   }
   result.check('AC-0.13', 'quality changes without a page reload', await page.evaluate(() => window.__marker === true))
@@ -68,14 +69,16 @@ await withGame(options, async ({ url, browser, server }) => {
     const [x, y, z] = poses.helmet.at
     result.check('AC-0.11', 'helmet camera is at the driver\'s head', Math.abs(x) < 0.35 && y > 0.7 && y < 1.7 && z > -1.1 && z < 0.7)
   } else result.look('AC-0.11', 'helmet camera is inside the helmet', 'judge low-helmet.png')
-  if (poses.helmet) { // worked out from the wing in the model file and the camera the game really used
-    const wing = measurePart(await readModel(path.join(options.clone, 'public/models/car.glb')), 'wing_top')
-    const seen = covered(wing.faces, poses.helmet.at, poses.helmet.way)
-    result.check('AC-0.25', 'the top wing stays out of the view ahead: nothing within 25 degrees of straight ahead and under 5 degrees above level', seen.lowestAhead === null || seen.lowestAhead >= 5,
+  for (const [quality, file] of [['low', 'car-low.glb'], ['high', 'car.glb']]) { // worked out from the wing in the model file and the camera the game really used
+    const helmet = helmets[quality]
+    if (!result.check('AC-0.25', `helmet camera found (${quality})`, Boolean(helmet))) continue
+    const wing = measurePart(await readModel(path.join(options.clone, 'public/models', file)), 'wing_top')
+    const seen = covered(wing.faces, helmet.at, helmet.way)
+    result.check('AC-0.25', `the top wing stays out of the view ahead (${quality}): nothing within 25 degrees of straight ahead and under 5 degrees above level`, seen.lowestAhead === null || seen.lowestAhead >= 5,
       `covers ${(100 * seen.share).toFixed(1)}% of the picture; lowest part ahead ${seen.lowestAhead?.toFixed(1) ?? 'none'} degrees above level, lowest anywhere ${seen.lowest?.toFixed(1) ?? 'none'}`)
     // Lead's ruling on task #11: under 15 degrees is not a FAIL, but the Lead is told, with a picture.
-    result.info('AC-0.25', 'clear view above level, straight ahead', seen.lowestAhead === null ? 'the wing is not in the way ahead at all'
-      : `${seen.lowestAhead.toFixed(1)} degrees${seen.lowestAhead < 15 ? ' - UNDER 15: send the Lead low-helmet.png' : ''}`)
+    result.info('AC-0.25', `clear view above level, straight ahead (${quality})`, seen.lowestAhead === null ? 'the wing is not in the way ahead at all'
+      : `${seen.lowestAhead.toFixed(1)} degrees${seen.lowestAhead < 15 ? ` - UNDER 15: send the Lead ${quality}-helmet.png` : ''}`)
   }
   result.look('AC-0.25', 'the top wing does not block the helmet view', 'open low-helmet.png and high-helmet.png')
   if (poses.turn && poses.grandstand) result.check('AC-0.11', 'turn camera is lower than the grandstand camera', poses.turn.at[1] < poses.grandstand.at[1])

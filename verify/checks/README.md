@@ -19,6 +19,7 @@ Ask the Lead for the machine before any script marked heavy. For CHECK attempt 2
 | `12-settings.mjs --clone=<dir>` | 0.4, 0.13 sound | yes |
 | `13-garage-camera.mjs --clone=<dir>` | 0.8 | yes |
 | `16-failed-loads.mjs --clone=<dir> [--only=<part>]` | 0.13, 0.16 with files or WebGL missing; parts: `first graphics high` | yes |
+| `17-card-buttons.mjs --clone=<dir>` | 0.3 on the failure cards | yes |
 | `15-rough-play.mjs --clone=<dir>` | 0.3, 0.16 under rough handling; dev and preview scripts | yes |
 | `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle | yes, alone |
 | `20-web-link.mjs --sha=<commit>` | 0.20, after the push | yes |
@@ -35,7 +36,7 @@ Each script takes `--out=<dir>` and writes a JSON file and screenshots there. Ex
 - The camera's place is worked out from where the car's parts are drawn, so it needs at least four parts
   drawn as separate objects. If they are merged, the script says so and the pictures decide.
 - Chrome holds sound until a key or click, so a player with only a controller hears nothing. Known limit.
-- `14-frame-rate.mjs --half` repeats the test at half resolution, to tell a slow graphics chip from slow code.
+- `14-frame-rate.mjs --high` measures High once, for information. `14-frame-rate.mjs --half` repeats the test at half resolution, to tell a slow graphics chip from slow code.
 - The top wing's angle is read from its side boards, within half a degree. The foil's top skin is curved and reads steeper.
 - Braces are judged by their two ends: the lower on the top skin, the upper on the side board and "just under" its top edge,
   which means 0.10 m below it at most. The end braces lean out past the foil, so skin under their whole length is not needed.

@@ -1,0 +1,223 @@
+{
+  "name": "04-top-wing-car",
+  "time": "2026-12-26T06:31:36.671Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "foil and both side boards found",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left: exactly four braces above the wing",
+      "got": "4, board ends at 5%, 30%, 65%, 95% of the board from its front"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 1, front to back: lower end meets the wing's top skin",
+      "got": "-0.003 m above the skin, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 1, front to back: upper end meets the side board, 0.10 m or less below its top edge",
+      "got": "0.042 m below the edge, nearest point 0.000 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 1, front to back: one straight tube",
+      "got": "0.312 m long, 0.018 m thick, bend 0.000 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 2, front to back: lower end meets the wing's top skin",
+      "got": "-0.004 m above the skin, nearest point 0.002 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 2, front to back: upper end meets the side board, 0.10 m or less below its top edge",
+      "got": "0.043 m below the edge, nearest point 0.000 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 2, front to back: one straight tube",
+      "got": "0.281 m long, 0.018 m thick, bend 0.000 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 3, front to back: lower end meets the wing's top skin",
+      "got": "-0.004 m above the skin, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 3, front to back: upper end meets the side board, 0.10 m or less below its top edge",
+      "got": "0.043 m below the edge, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 3, front to back: one straight tube",
+      "got": "0.278 m long, 0.018 m thick, bend 0.000 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 4, front to back: lower end meets the wing's top skin",
+      "got": "-0.006 m above the skin, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 4, front to back: upper end meets the side board, 0.10 m or less below its top edge",
+      "got": "0.041 m below the edge, nearest point 0.000 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left brace 4, front to back: one straight tube",
+      "got": "0.287 m long, 0.018 m thick, bend 0.000 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right: exactly four braces above the wing",
+      "got": "4, board ends at 5%, 30%, 65%, 95% of the board from its front"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 1, front to back: lower end meets the wing's top skin",
+      "got": "-0.003 m above the skin, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 1, front to back: upper end meets the side board, 0.10 m or less below its top edge",
+      "got": "0.042 m below the edge, nearest point 0.000 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 1, front to back: one straight tube",
+      "got": "0.312 m long, 0.018 m thick, bend 0.000 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 2, front to back: lower end meets the wing's top skin",
+      "got": "-0.004 m above the skin, nearest point 0.002 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 2, front to back: upper end meets the side board, 0.10 m or less below its top edge",
+      "got": "0.043 m below the edge, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 2, front to back: one straight tube",
+      "got": "0.281 m long, 0.018 m thick, bend 0.000 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 3, front to back: lower end meets the wing's top skin",
+      "got": "-0.004 m above the skin, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 3, front to back: upper end meets the side board, 0.10 m or less below its top edge",
+      "got": "0.043 m below the edge, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 3, front to back: one straight tube",
+      "got": "0.278 m long, 0.018 m thick, bend 0.000 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 4, front to back: lower end meets the wing's top skin",
+      "got": "-0.006 m above the skin, nearest point 0.001 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 4, front to back: upper end meets the side board, 0.10 m or less below its top edge",
+      "got": "0.041 m below the edge, nearest point 0.000 m away"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right brace 4, front to back: one straight tube",
+      "got": "0.287 m long, 0.018 m thick, bend 0.000 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "every rod, rail, brace and tab is joined to the wing",
+      "got": "86 pieces"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "INFO",
+      "what": "pieces that reach sideways",
+      "got": "0.66, 1.63, 0.29 ; 0.66, 1.78, -0.08 ; 0.66, 2.02, -0.67 ; 0.61, 1.40, -0.17 ; 0.61, 1.61, -0.59 ; 0.62, 1.84, -1.01 ; -0.66, 1.63, 0.29 ; -0.66, 1.78, -0.08 ; -0.66, 2.02, -0.67 ; -0.61, 1.40, -0.17 ; -0.61, 1.61, -0.59 ; -0.62, 1.84, -1.01"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "left slider post meets the wing",
+      "got": "0.25, 1.57, -0.32 ; 0.25, 1.73, -0.72"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "right slider post meets the wing",
+      "got": "-0.25, 1.57, -0.32 ; -0.25, 1.73, -0.72"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "slider cylinder meets the wing",
+      "got": "0.00, 1.57, -0.40"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "the wing does not cut into the cage or anything else on the frame",
+      "got": "clear"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "the wing does not cut into the driver",
+      "got": "clear"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "the wing does not cut into the steering_wheel",
+      "got": "clear"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "the wing does not cut into the hood",
+      "got": "clear"
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 // AC-0.14. HEAVY: every other seat must be idle. About 8 minutes.
-// node 14-frame-rate.mjs --clone=<dir> [--half] [--out=<dir>]
+// node 14-frame-rate.mjs --clone=<dir> [--half | --high] [--out=<dir>]   --high: one round on High, for information only
 import fs from 'node:fs'
 import { LIMIT, longestSlow, summary } from './frames.mjs'
 import { SOFTWARE_GPU, VIEWS, args, openPage, powershell, report, show, sleep, withGame } from './lib.mjs'
 
 const options = args()
-const result = report(options.half ? '14-frame-rate-half' : '14-frame-rate', options)
-const WARM_UP = 5, SECONDS = 20, ROUNDS = 3
+const result = report(options.half ? '14-frame-rate-half' : options.high ? '14-frame-rate-high' : '14-frame-rate', options)
+const WARM_UP = 5, SECONDS = 20, ROUNDS = options.high ? 1 : 3, QUALITY = options.high ? 'high' : 'low'
 
 const load = () => powershell(`$a=@{};Get-Process|%{if($_.CPU){$a[$_.Id]=$_.CPU}};Start-Sleep 3;Get-Process|?{$_.CPU -and $a.ContainsKey($_.Id)}|%{[pscustomobject]@{Name=$_.ProcessName;Id=$_.Id;CpuSeconds=[math]::Round($_.CPU-$a[$_.Id],2)}}|Sort-Object CpuSeconds -Descending|Select-Object -First 12|ConvertTo-Json -Compress`)
 const plugged = powershell('Add-Type -AssemblyName System.Windows.Forms;[System.Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus')
@@ -22,7 +22,8 @@ await withGame(options, async ({ url, browser }) => {
   for (let round = 1; round <= ROUNDS && !stopped; round++) {
     const { page, log, close } = await openPage(browser, url, { probe: false, ...(options.half ? { viewport: { width: 640, height: 360 } } : {}) })
     await page.bringToFront()
-    await page.evaluate(() => window.__game.setSettings({ quality: 'low' }))
+    await page.evaluate(quality => window.__game.setSettings({ quality }), QUALITY)
+    if (options.high) await sleep(10_000) // High downloads its own files first
     gpu = await page.evaluate(() => {
       const context = document.createElement('canvas').getContext('webgl2')
       const name = context.getParameter(context.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
@@ -68,10 +69,14 @@ await withGame(options, async ({ url, browser }) => {
 result.check('AC-0.14', 'real graphics card, not software', !stopped, gpu)
 fs.writeFileSync(result.file('load-after.json'), load())
 for (const [name, list] of Object.entries(runs)) {
-  if (list.length !== ROUNDS) { result.check('AC-0.14', `${name}: three runs`, false, list.length); continue }
-  const middle = list.toSorted((a, b) => a.average - b.average)[1]
+  if (list.length !== ROUNDS) { result.check('AC-0.14', `${name}: all runs`, false, list.length); continue }
+  const middle = list.toSorted((a, b) => a.average - b.average)[ROUNDS >> 1]
   const averages = list.map(run => run.average)
   const text = `averages ${averages.join(' / ')}; middle: slowest 1% ${middle.slowest1}, longest ${middle.longestMs} ms, under 30 for ${middle.slowSeconds} s; ${middle.pixels}, ${middle.stats.drawCalls} draw calls, ${middle.stats.triangles} triangles`
+  if (options.high) {
+    result.info('AC-0.15', `${name} on High, not judged`, `${text}; quality ${middle.quality}, stray input ${middle.stray}`)
+    continue
+  }
   if (options.half) { result.info('AC-0.14', `${name} at half resolution`, text); continue }
   result.check('AC-0.14', `${name}: average 30 or better`, middle.average >= LIMIT, text)
   result.check('AC-0.14', `${name}: never under 30 for 3 s or longer`, middle.slowSeconds < 3 && middle.hookSlow !== null && middle.hookSlow < 3,

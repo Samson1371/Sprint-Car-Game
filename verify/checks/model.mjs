@@ -153,6 +153,11 @@ export function covered(faces, eye, way, across = 96, down = 54) {
     // Degrees to the side of straight ahead (+Z), and degrees above level.
     spots.push({ side: Math.atan2(ray[0], ray[2]) * 180 / Math.PI, rise: Math.atan2(ray[1], Math.hypot(ray[0], ray[2])) * 180 / Math.PI })
   }
-  const ahead = spots.filter(spot => Math.abs(spot.side) <= 25)
-  return { share: spots.length / (across * down), lowestAhead: ahead.length ? Math.min(...ahead.map(spot => spot.rise)) : null, lowest: spots.length ? Math.min(...spots.map(spot => spot.rise)) : null }
+  // The grid is only good to a degree or so. The lowest part ahead is always on an edge, so read that off the edges.
+  const rises = []
+  for (const face of faces) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) for (let i = 0; i <= 40; i++) {
+    const to = sub(face[a].map((value, axis) => value + (face[b][axis] - value) * i / 40), eye)
+    if (Math.abs(Math.atan2(to[0], to[2])) * 180 / Math.PI <= 25) rises.push(Math.atan2(to[1], Math.hypot(to[0], to[2])) * 180 / Math.PI)
+  }
+  return { share: spots.length / (across * down), lowestAhead: rises.length ? span(rises)[0] : null, lowest: spots.length ? Math.min(...spots.map(spot => spot.rise)) : null }
 }

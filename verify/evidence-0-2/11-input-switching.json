@@ -1,0 +1,73 @@
+{
+  "name": "11-input-switching",
+  "time": "2026-12-26T06:38:11.817Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 1: mouse opens garage and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 2: keyboard opens track and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 3: controller opens settings and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 4: keyboard opens garage and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 5: mouse opens track and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 6: controller opens settings and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 7: mouse opens garage and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard takes over in settings after a mouse click",
+      "got": "{\"quality\":[\"low\",\"high\"],\"volumes\":2}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller takes over in settings after a mouse click",
+      "got": "{\"quality\":[\"high\",\"low\"],\"volumes\":2}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard still goes back after the controller is unplugged",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the switching run",
+      "got": "none"
+    }
+  ]
+}

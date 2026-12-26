@@ -1,0 +1,216 @@
+{
+  "name": "14-frame-rate-high",
+  "time": "2026-12-26T06:20:23.864Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.14",
+      "result": "PASS",
+      "what": "laptop is plugged in",
+      "got": "Online"
+    },
+    {
+      "ac": "AC-0.14",
+      "result": "LOOK",
+      "what": "CPU seconds used in 3 s before the test, top 5",
+      "got": "[\"powershell 0.17\",\"logioptionsplus_agent 0.09\",\"LogiPluginService 0.06\",\"jamd 0.05\",\"chrome 0.03\"]"
+    },
+    {
+      "ac": "AC-0.14",
+      "result": "PASS",
+      "what": "real graphics card, not software",
+      "got": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "INFO",
+      "what": "menu on High, not judged",
+      "got": "averages 51.9; middle: slowest 1% 29.8, longest 33.7 ms, under 30 for 0 s; 1280x720, 49 draw calls, 535150 triangles; quality high, stray input 0"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "INFO",
+      "what": "garage on High, not judged",
+      "got": "averages 59.4; middle: slowest 1% 30, longest 33.5 ms, under 30 for 0 s; 1280x720, 39 draw calls, 106810 triangles; quality high, stray input 0"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "INFO",
+      "what": "grandstand on High, not judged",
+      "got": "averages 57.4; middle: slowest 1% 29.9, longest 33.4 ms, under 30 for 0 s; 1280x720, 50 draw calls, 663498 triangles; quality high, stray input 0"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "INFO",
+      "what": "turn on High, not judged",
+      "got": "averages 45.5; middle: slowest 1% 29.8, longest 33.7 ms, under 30 for 0 s; 1280x720, 49 draw calls, 535150 triangles; quality high, stray input 0"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "INFO",
+      "what": "helmet on High, not judged",
+      "got": "averages 39.9; middle: slowest 1% 29.7, longest 33.7 ms, under 30 for 0 s; 1280x720, 43 draw calls, 517360 triangles; quality high, stray input 0"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "INFO",
+      "what": "settings on High, not judged",
+      "got": "averages 58.8; middle: slowest 1% 29.9, longest 33.5 ms, under 30 for 0 s; 1280x720, 50 draw calls, 663498 triangles; quality high, stray input 0"
+    }
+  ],
+  "extra": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "runs": {
+      "menu": [
+        {
+          "average": 51.9,
+          "slowest1": 29.8,
+          "longestMs": 33.7,
+          "slowSeconds": 0,
+          "frames": 1039,
+          "hookSlow": 0,
+          "hook": {
+            "averageFps": 51.94870128246793,
+            "slowest1PercentFps": 29.786081776333663,
+            "longestFrameMs": 33.70000000000073,
+            "frames": 1039
+          },
+          "hidden": false,
+          "stray": 0,
+          "pixels": "1280x720",
+          "stats": {
+            "drawCalls": 49,
+            "triangles": 535150,
+            "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+          },
+          "quality": "high"
+        }
+      ],
+      "garage": [
+        {
+          "average": 59.4,
+          "slowest1": 30,
+          "longestMs": 33.5,
+          "slowSeconds": 0,
+          "frames": 1189,
+          "hookSlow": 0,
+          "hook": {
+            "averageFps": 59.44970275148625,
+            "slowest1PercentFps": 30.030030030029046,
+            "longestFrameMs": 33.5,
+            "frames": 1189
+          },
+          "hidden": false,
+          "stray": 0,
+          "pixels": "1280x720",
+          "stats": {
+            "drawCalls": 39,
+            "triangles": 106810,
+            "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+          },
+          "quality": "high"
+        }
+      ],
+      "grandstand": [
+        {
+          "average": 57.4,
+          "slowest1": 29.9,
+          "longestMs": 33.4,
+          "slowSeconds": 0,
+          "frames": 1149,
+          "hookSlow": 0,
+          "hook": {
+            "averageFps": 57.449712751436266,
+            "slowest1PercentFps": 29.94011976047339,
+            "longestFrameMs": 33.40000000000873,
+            "frames": 1149
+          },
+          "hidden": false,
+          "stray": 0,
+          "pixels": "1280x720",
+          "stats": {
+            "drawCalls": 50,
+            "triangles": 663498,
+            "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+          },
+          "quality": "high"
+        }
+      ],
+      "turn": [
+        {
+          "average": 45.5,
+          "slowest1": 29.8,
+          "longestMs": 33.7,
+          "slowSeconds": 0,
+          "frames": 910,
+          "hookSlow": 0,
+          "hook": {
+            "averageFps": 45.499772501137514,
+            "slowest1PercentFps": 29.75304968758731,
+            "longestFrameMs": 33.70000000001164,
+            "frames": 910
+          },
+          "hidden": false,
+          "stray": 0,
+          "pixels": "1280x720",
+          "stats": {
+            "drawCalls": 49,
+            "triangles": 535150,
+            "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+          },
+          "quality": "high"
+        }
+      ],
+      "helmet": [
+        {
+          "average": 39.9,
+          "slowest1": 29.7,
+          "longestMs": 33.7,
+          "slowSeconds": 0,
+          "frames": 799,
+          "hookSlow": 0,
+          "hook": {
+            "averageFps": 39.91627075121524,
+            "slowest1PercentFps": 29.739776951671253,
+            "longestFrameMs": 33.69999999999709,
+            "frames": 799
+          },
+          "hidden": false,
+          "stray": 0,
+          "pixels": "1280x720",
+          "stats": {
+            "drawCalls": 43,
+            "triangles": 517360,
+            "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+          },
+          "quality": "high"
+        }
+      ],
+      "settings": [
+        {
+          "average": 58.8,
+          "slowest1": 29.9,
+          "longestMs": 33.5,
+          "slowSeconds": 0,
+          "frames": 1176,
+          "hookSlow": 0,
+          "hook": {
+            "averageFps": 58.79970600146998,
+            "slowest1PercentFps": 29.93265153404448,
+            "longestFrameMs": 33.5,
+            "frames": 1176
+          },
+          "hidden": false,
+          "stray": 0,
+          "pixels": "1280x720",
+          "stats": {
+            "drawCalls": 50,
+            "triangles": 663498,
+            "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+          },
+          "quality": "high"
+        }
+      ]
+    }
+  }
+}

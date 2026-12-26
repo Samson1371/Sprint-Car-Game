@@ -1,0 +1,31 @@
+Chrome PID 6228
+download card buttons: [
+  {
+    tag: 'BUTTON',
+    text: 'Reload',
+    tab: -1,
+    disabled: false,
+    inert: false
+  }
+]
+download card Enter | page reloads: 0 | ready: false | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Enter -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+download card Tab+Enter | page reloads: 0 | ready: false | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Tab -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Enter -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+download card Tab+Space | page reloads: 0 | ready: false | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Tab -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Space -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+download card ArrowDown+Enter | page reloads: 0 | ready: false | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; ArrowDown -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Enter -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+download card Tab+Tab+Enter | page reloads: 0 | ready: false | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Tab -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Tab -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Enter -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+download card pad A | page reloads: 0 | ready: false | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+graphics lost card buttons: [
+  {
+    tag: 'BUTTON',
+    text: 'Reload',
+    tab: -1,
+    disabled: false,
+    inert: false
+  }
+]
+graphics lost card Enter | page reloads: 0 | ready: true | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Enter -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+graphics lost card Tab+Enter | page reloads: 0 | ready: true | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Tab -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Enter -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+graphics lost card Tab+Space | page reloads: 0 | ready: true | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Tab -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Space -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+graphics lost card ArrowDown+Enter | page reloads: 0 | ready: true | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; ArrowDown -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Enter -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+graphics lost card Tab+Tab+Enter | page reloads: 0 | ready: true | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Tab -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Tab -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false} ; Enter -> {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}
+graphics lost card pad A | page reloads: 0 | ready: true | {"tag":"BODY","text":"(page)","outline":"none 2.66667px","visible":false}

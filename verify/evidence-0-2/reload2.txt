@@ -1,0 +1,8 @@
+Chrome PID 22596
+no graphics card Enter | page reloads: 0
+no graphics card Tab+Enter | page reloads: 0
+no graphics card Tab+Space | page reloads: 0
+no graphics card pad A | page reloads: 0
+no graphics card mouse | page reloads: 1
+Chrome PID 24568
+lost card up, ArrowDown + Enter: screen menu -> track | card still up: true
