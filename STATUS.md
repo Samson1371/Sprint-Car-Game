@@ -16,15 +16,15 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | done, c630070. Rights fine, nothing blocks the Artist. One blocker for the Developer: F8 pressed while High loads times part of the lap on Low. N1, N2, N4, N5 to the Artist on #2 |
 | #8 Early review of the physics, the wall and the Artist's fixes, 0c0a0a7 | Reviewer | Dec 26, 2:40 PM | done, 6716de1: no blocker. The Developer must commit tests for AC-1.2, 1.19 and 1.20 before the CHECK, and fix a light touch that hides a harder hit |
 | #9 Early review of the Developer's last commits, bf4c1f3 | Reviewer | Dec 26, 3:15 PM | done, 7b6001e. Game code clean. One blocker in a test: the Developer's bots excuse stuck cars (AC-1.20). Wall sound still hides a quick harder hit, to the Artist |
-| #10 CHECK attempt 1, 08f40bd | Verifier | Dec 26, 3:50 PM | sent |
-| #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:50 PM | sent |
+| #10 CHECK attempt 1, 08f40bd | Verifier | Dec 26, 3:45 PM | started 3:45 PM, parts 2 and 3 |
+| #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:45 PM | reading part done, 3:47 PM: no blocker. Waits for the machine to take its pictures |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | CHECK parts 2 and 3: build, tests, physics, 200 bots, then Chrome | Dec 26, 3:50 PM |
+| Verifier | CHECK parts 2 and 3: build, tests, physics, 200 bots, then Chrome | Dec 26, 3:45 PM |
 | then: Reviewer | CHECK part 4: own pictures in Chrome | after the Verifier's part 3 |
 | then: Verifier, alone | CHECK part 5: frame rates | after the Reviewer. Everyone else stopped |
 
@@ -40,7 +40,7 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
-| 1, Dec 26, 3:50 PM | 08f40bd | waiting | waiting |
+| 1, Dec 26, 3:45 PM | 08f40bd | waiting | waiting |
 
 ## To tell or ask the owner at READY TO PLAY
 
