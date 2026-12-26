@@ -17,7 +17,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | CHECK attempt 2, commit 8a3612e | Reviewer | Dec 26 | REVIEW CHANGES (5b84413): R4, same fault as the Verifier's. R1 to R3 fixed, top wing passes for look |
 | FIX attempt 2: Lights out card, N1 to N6 | Artist | Dec 26 | READY at ac825a5 |
 | CHECK attempt 3, commit ac825a5 | Verifier | Dec 26 | VERIFY PASS (8ff6289) |
-| CHECK attempt 3, commit ac825a5 | Reviewer | Dec 26 | open; browser after MACHINE FREE |
+| CHECK attempt 3, commit ac825a5 | Reviewer | Dec 26 | REVIEW OK (5616943) |
 | FIX attempt 2: keyboard and controller on the start-up failure cards | Developer | Dec 26 | READY at 3b9ed96, 77 tests passed; script 17 passes on both start-up cards |
 | PREP attempt 2: wing sizes, AC-0.25, failed loads | Verifier | Dec 25 | done, 2b6acee; script 16 and the helmet camera check not run yet, they need the machine |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
@@ -33,7 +33,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Holder | For | Since |
 |---|---|---|
-| Reviewer | CHECK attempt 3, look review | Dec 26, 01:52 |
+| nobody | | |
 
 ## To tell the owner at READY TO PLAY
 
@@ -61,10 +61,13 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 |---|---|---|---|
 | 1 | 4f8fdcf | CHANGES, 3 blocking | PASS |
 | 2 | 8a3612e | CHANGES, 1 blocking (same as Verify) | FAIL, 1 (AC-0.3 on failure cards) |
-| 3 | ac825a5 | open | PASS |
+| 3 | ac825a5 | OK | PASS |
 
 ## Later-stage ideas
 
+- Tail tank: move the left rail's collar to the tank's skin (N1, attempt 3).
+- `garageScene.ts:109`: free the reflection generator if drawing fails (N2, attempt 3).
+- Nearest people in the grandstand: better shapes and faces (N3, attempt 3).
 - Tests in `npm test` for the camera limits and the menu choices (review note N14), and for the fall-back to Low (N7, attempt 2).
 - Long lines and `mesh_kit.py` (N8, attempt 2).
 - The plain text start-up page is one small line: say which key reloads, and give it something to click (Verifier, attempt 3).
