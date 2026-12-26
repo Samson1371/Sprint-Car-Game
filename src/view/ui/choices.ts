@@ -22,6 +22,10 @@ export class Choices {
     this.pick(0)
   }
 
+  get elements(): readonly HTMLElement[] {
+    return this.list.map((choice) => choice.element)
+  }
+
   pick(index: number): void {
     this.index = index
     this.list.forEach((choice, i) => choice.element.classList.toggle('picked', i === index))
@@ -32,7 +36,7 @@ export class Choices {
     if (action === 'back') this.back?.()
     else if (action === 'accept') choice?.accept?.()
     else if (choice?.adjust && (action === 'left' || action === 'right')) choice.adjust(action === 'left' ? -1 : 1)
-    else {
+    else if (this.list.length > 0) {
       const step = action === 'up' || action === 'left' ? -1 : 1
       const next = (this.index + step + this.list.length) % this.list.length
       this.pick(next)

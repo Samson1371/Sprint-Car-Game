@@ -1,35 +1,58 @@
-import type { Quality } from '../../shared/view'
+import type { AppState, Quality } from '../../shared/view'
 import { Choices } from './choices'
 import { button, el } from './dom'
 import { pitBoard, type Screen, type Send } from './screens'
 
-const VOLUME_STEPS = 10
+/** Sliders move a tenth at a time. */
+const STEPS = 10
 
 export interface SettingsNotes {
   quality: string
   volume: string
 }
 
-export function settingsScreen(send: Send): Screen & { setNotes(notes: Readonly<SettingsNotes>): void } {
-  const goBack = (): void => send({ type: 'goto', screen: 'menu' })
-  let quality: Quality = 'low'
+interface Slider {
+  row: HTMLElement
+  adjust(direction: -1 | 1): void
+  /** `value` is 0 to 1. */
+  show(value: number): void
+}
+
+function slider(name: string, label: (step: number) => string, change: (value: number) => void): Slider {
   let step = 0
+  const set = (wanted: number): void => change(Math.min(STEPS, Math.max(0, wanted)) / STEPS)
+  const fader = el('input', 'fader')
+  Object.assign(fader, { type: 'range', min: '0', max: String(STEPS), step: '1', tabIndex: -1 })
+  fader.setAttribute('aria-label', name)
+  fader.addEventListener('input', () => set(Number(fader.value)))
+  const amount = el('span', 'amount')
+  return {
+    row: el('div', 'setting', el('span', 'setting-name', name), el('span', 'setting-value', fader, amount)),
+    adjust: (direction) => set(step + direction),
+    show(value) {
+      step = Math.round(value * STEPS)
+      fader.value = String(step)
+      fader.style.setProperty('--fill', `${(step / STEPS) * 100}%`)
+      amount.textContent = label(step)
+    },
+  }
+}
+
+export function settingsScreen(send: Send): Screen & { setNotes(notes: Readonly<SettingsNotes>): void } {
+  let backTo: AppState['settingsBack'] = 'menu'
+  const goBack = (): void => send({ type: 'goto', screen: backTo })
+  let quality: Quality = 'low'
   const setQuality = (value: Quality): void => send({ type: 'settings', settings: { quality: value } })
-  const setVolume = (value: number): void => send({ type: 'settings', settings: { volume: Math.min(VOLUME_STEPS, Math.max(0, value)) / VOLUME_STEPS } })
+  const volume = slider('Volume', String, (value) => send({ type: 'settings', settings: { volume: value } }))
+  const help = slider('Steering help', (step) => `${step * 10}%`, (value) => send({ type: 'settings', settings: { steeringHelp: value } }))
 
   const low = button('choice', 'Low')
   const high = button('choice', 'High')
   low.addEventListener('click', () => setQuality('low'))
   high.addEventListener('click', () => setQuality('high'))
-  const slider = el('input', 'fader')
-  Object.assign(slider, { type: 'range', min: '0', max: String(VOLUME_STEPS), step: '1', tabIndex: -1 })
-  slider.setAttribute('aria-label', 'Volume')
-  slider.addEventListener('input', () => setVolume(Number(slider.value)))
-  const amount = el('span', 'amount')
   const back = button('event', el('span', 'event-name', 'Back'))
 
   const qualityRow = el('div', 'setting', el('span', 'setting-name', 'Quality'), el('span', 'setting-value', low, high))
-  const volumeRow = el('div', 'setting', el('span', 'setting-name', 'Volume'), el('span', 'setting-value', slider, amount))
   const note = el('p', 'setting-note')
   note.setAttribute('role', 'status')
   const board = pitBoard({
@@ -40,22 +63,22 @@ export function settingsScreen(send: Send): Screen & { setNotes(notes: Readonly<
   const choices = new Choices(
     [
       { element: qualityRow, adjust: () => setQuality(quality === 'low' ? 'high' : 'low') },
-      { element: volumeRow, adjust: (direction) => setVolume(step + direction) },
+      { element: volume.row, adjust: volume.adjust },
+      { element: help.row, adjust: help.adjust },
       { element: back, accept: goBack },
     ],
     goBack,
   )
   return {
-    element: el('div', 'screen settings', el('section', 'paper program', el('h1', '', el('span', 'title-big', 'Settings')), qualityRow, volumeRow, el('nav', 'events', back), note), board.element),
+    element: el('div', 'screen settings', el('section', 'paper program', el('h1', '', el('span', 'title-big', 'Settings')), qualityRow, volume.row, help.row, el('nav', 'events', back), note), board.element),
     choices,
     show(state, device) {
       quality = state.settings.quality
-      step = Math.round(state.settings.volume * VOLUME_STEPS)
+      backTo = state.settingsBack
+      volume.show(state.settings.volume)
+      help.show(state.settings.steeringHelp)
       low.classList.toggle('on', quality === 'low')
       high.classList.toggle('on', quality === 'high')
-      slider.value = String(step)
-      slider.style.setProperty('--fill', `${(step / VOLUME_STEPS) * 100}%`)
-      amount.textContent = String(step)
       board.show(device)
     },
     open: () => choices.pick(0),

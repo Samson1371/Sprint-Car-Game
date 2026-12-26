@@ -115,7 +115,7 @@ export class GarageScene {
     car.root.position.set(0, 0, 0)
     car.root.quaternion.identity()
     car.setGround(new Vector3(0, 1, 0))
-    car.setSteer(0)
+    car.stand(0)
     car.setMud(0.5)
     this.scene.add(car.root)
     this.shadow.draw(renderer, car.root, TUBES, [0.38, 0.31, 0.19])

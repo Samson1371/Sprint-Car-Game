@@ -1,4 +1,5 @@
 import { CylinderGeometry, Group, type Material, Mesh, Scene, SphereGeometry, type Texture, Vector3, type WebGLRenderer, type WebGLRenderTarget } from 'three'
+import type { CarFrame } from '../../shared/race'
 import type { Quality } from '../../shared/view'
 import type { CarModel } from '../car/carModel'
 import { loadModel, loadTexture, meshNamed } from '../render/assets'
@@ -6,6 +7,7 @@ import { loadTogether, release } from '../render/release'
 import { CarLight, trackReflections } from './carLight'
 import { createBakedMaterial, createGlowMaterial } from '../shading/baked'
 import { CarShadow } from '../shading/carShadow'
+import { GroundHeight } from './course'
 import { createGlare } from './glare'
 import { type Pole, readPoles } from './poles'
 import { Roost } from './roost'
@@ -19,6 +21,7 @@ export class TrackScene {
   readonly scene = new Scene()
   /** Where the car stands and how it is turned. Cameras are placed from this. */
   readonly spot = new Group()
+  readonly ground: GroundHeight
   private readonly poles: Pole[]
   private readonly time = { value: 0 }
   private readonly shadow: CarShadow
@@ -33,6 +36,7 @@ export class TrackScene {
     quality: Quality,
   ) {
     this.poles = readPoles(track)
+    this.ground = new GroundHeight(['ground_out', 'ground', 'clay'].map((name) => meshNamed(track, name)))
     const mark = track.getObjectByName('spot_car')
     const travelMark = track.getObjectByName('spot_travel')
     if (!mark || !travelMark) throw new Error('The track model has no mark for the car')
@@ -100,10 +104,27 @@ export class TrackScene {
     car.root.position.copy(this.spot.position)
     car.root.quaternion.copy(this.spot.quaternion)
     car.setGround(new Vector3(0, 1, 0).applyQuaternion(this.spot.quaternion))
-    car.setSteer(COUNTER_STEER)
+    car.stand(COUNTER_STEER)
     car.setMud(0.55)
     this.scene.add(car.root)
     this.shadow.draw(renderer, car.root, this.light.directions, this.light.shares)
+    this.light.refreshShadow()
+    this.roost.group.visible = true
+  }
+
+  /** The player's drive begins, or the car has jumped: everything about it is drawn fresh. */
+  startDrive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>): void {
+    this.roost.group.visible = false
+    car.setMud(0.55)
+    this.scene.add(car.root)
+    car.follow(frame)
+    this.shadow.draw(renderer, car.root, this.light.directions, this.light.shares)
+    this.light.refreshShadow()
+  }
+
+  drive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>): void {
+    car.follow(frame)
+    this.shadow.follow(renderer, car.root, this.light.directions, this.light.shares)
     this.light.refreshShadow()
   }
 

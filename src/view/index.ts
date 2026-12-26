@@ -1,4 +1,5 @@
 import { PerspectiveCamera } from 'three'
+import type { RaceFrame } from '../shared/race'
 import type { AppState, InputFrame, Intent, View } from '../shared/view'
 import { Sound } from './audio/sound'
 import { Picture } from './render/picture'
@@ -35,15 +36,15 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
     overlay.setCard(null)
   }
 
-  const draw = (current: Readonly<AppState>, input: Readonly<InputFrame>, dt: number): void => {
+  const draw = (current: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null): void => {
     sound.update(current.settings.volume)
     stages.update(current)
     overlay.setNotes({ quality: stages.note, volume: sound.failed ? 'The track sound didn’t load.' : '' })
-    overlay.update(current, input)
-    if (!picture.lost) stages.stage.draw(picture, camera, current, input, dt)
+    overlay.update(current, input, race)
+    if (!picture.lost) stages.stage.draw(picture, camera, current, input, dt, race)
   }
   // If High would not download, the app has been told so since `state` was handed over.
-  draw({ ...state, settings: { ...state.settings, quality: stages.stage.quality } }, NO_INPUT, 0)
+  draw({ ...state, settings: { ...state.settings, quality: stages.stage.quality } }, NO_INPUT, 0, null)
   overlay.setCard(null)
 
   return {

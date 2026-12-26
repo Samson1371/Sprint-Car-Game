@@ -29,17 +29,8 @@ export function pitBoard(lines: Record<Device, readonly (readonly [string, strin
 }
 
 export function menuScreen(send: Send, buildId: string): Screen {
-  const items: readonly { id: ScreenId | null; name: string; note?: string }[] = [
-    { id: null, name: 'Drive', note: 'Coming in stage 1' },
-    { id: 'garage', name: 'Garage' },
-    { id: 'track', name: 'Track' },
-    { id: 'settings', name: 'Settings' },
-  ]
-  const choices = items.map(({ id, name, note }) => {
-    const element = button(id ? 'event' : 'event off', el('span', 'event-name', name), ...(note ? [el('span', 'event-note', note)] : []))
-    if (!id) element.setAttribute('aria-disabled', 'true')
-    return id ? { element, accept: () => send({ type: 'goto', screen: id }) } : { element }
-  })
+  const items: readonly [ScreenId, string][] = [['race', 'Drive'], ['garage', 'Garage'], ['track', 'Track'], ['settings', 'Settings']]
+  const choices = items.map(([screen, name]) => ({ element: button('event', el('span', 'event-name', name)), accept: () => send({ type: 'goto', screen }) }))
   const program = el(
     'section',
     'paper program',
@@ -53,10 +44,7 @@ export function menuScreen(send: Send, buildId: string): Screen {
     keyboard: [['Arrows', 'move'], ['Enter', 'pick']],
     gamepad: [['D-pad', 'move'], ['A', 'pick']],
   })
-  const list = new Choices(choices, null)
-  // Drive is off, so start on the first thing that works.
-  list.pick(1)
-  return { element: el('div', 'screen menu', program, board.element), choices: list, show: (_state, device) => board.show(device), open() {} }
+  return { element: el('div', 'screen menu', program, board.element), choices: new Choices(choices, null), show: (_state, device) => board.show(device), open() {} }
 }
 
 /** A row of plates to choose from along the bottom, with a way back. */

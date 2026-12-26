@@ -1,7 +1,9 @@
 import type { PerspectiveCamera, Texture, WebGLRenderer } from 'three'
+import type { RaceFrame } from '../shared/race'
 import type { AppState, InputFrame, Quality, SchemeId } from '../shared/view'
 import { CarModel } from './car/carModel'
 import { GarageScene } from './garage/garageScene'
+import { RaceCamera } from './race/raceCamera'
 import { loadTexture } from './render/assets'
 import type { Picture } from './render/picture'
 import { loadTogether } from './render/release'
@@ -13,9 +15,10 @@ const HEAD_START = 6
 
 /** Everything in 3D at one quality level: the track, the garage and the car that moves between them. */
 export class Stage {
-  private place: 'track' | 'garage' | null = null
+  private place: 'track' | 'garage' | 'race' | null = null
   private scheme: SchemeId | null = null
   private time = 0
+  private readonly raceCamera: RaceCamera
 
   private constructor(
     readonly quality: Quality,
@@ -23,7 +26,9 @@ export class Stage {
     private readonly track: TrackScene,
     private readonly garage: GarageScene,
     private readonly shared: readonly Texture[],
-  ) {}
+  ) {
+    this.raceCamera = new RaceCamera(track.ground)
+  }
 
   static async load(renderer: WebGLRenderer, quality: Quality): Promise<Stage> {
     const low = quality === 'low'
@@ -59,9 +64,13 @@ export class Stage {
     }
   }
 
-  draw(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, input: Readonly<InputFrame>, dt: number): void {
+  draw(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null): void {
     this.time += dt
     this.setScheme(state.scheme)
+    if (race) {
+      this.drawRace(picture, camera, state, dt, race)
+      return
+    }
     if (state.screen === 'garage') {
       if (this.place !== 'garage') this.garage.orbit.reset()
       this.moveCar(picture.renderer, 'garage')
@@ -72,7 +81,25 @@ export class Stage {
     }
     this.moveCar(picture.renderer, 'track')
     this.track.update(dt)
-    this.aimAt(camera, state.screen === 'track' ? state.camera : state.screen)
+    this.aimAt(camera, state.screen === 'track' ? state.camera : state.screen === 'settings' ? 'settings' : 'menu')
+    picture.draw(this.track.scene, camera)
+  }
+
+  private drawRace(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, dt: number, race: Readonly<RaceFrame>): void {
+    // On the pause screen the race is a still picture.
+    const step = state.screen === 'race' ? dt : 0
+    let jumped = this.place !== 'race'
+    for (const event of race.events) {
+      if (event.type === 'reset') jumped = true
+      else this.raceCamera.hit(event.speed)
+    }
+    if (jumped) {
+      this.raceCamera.cut()
+      this.track.startDrive(picture.renderer, this.car, race.car)
+      this.place = 'race'
+    } else if (step > 0) this.track.drive(picture.renderer, this.car, race.car)
+    this.track.update(step)
+    this.raceCamera.update(camera, state.raceCamera, race.car, step)
     picture.draw(this.track.scene, camera)
   }
 

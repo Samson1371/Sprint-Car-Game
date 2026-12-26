@@ -20,9 +20,11 @@ export interface CarLook {
   uMud: IUniform<number>
   /** Which way is up out of the ground the car stands on. The tires squat against it. */
   uGroundUp: IUniform<Vector3>
+  /** How far the steering wheel is turned, so the driver's hands go with it. */
+  uHands: IUniform<number>
 }
 
-export const createCarLook = (): CarLook => ({ uMud: { value: 0.5 }, uGroundUp: { value: new Vector3(0, 1, 0) } })
+export const createCarLook = (): CarLook => ({ uMud: { value: 0.5 }, uGroundUp: { value: new Vector3(0, 1, 0) }, uHands: { value: 0 } })
 
 const CLAY = {
   uClayWet: { value: new Color(0x5a4230) },
@@ -40,11 +42,22 @@ const SHADE = /* glsl */ `
   reflectedLight.directSpecular *= smoothstep(0.0, 0.6, shade);`
 
 /**
+ * The driver is one piece, so the arms are bent here: gloves turn all the way with the steering wheel, elbows hardly at all.
+ * Numbers are car coordinates: the driver's pivot, the wheel's hub and the way its column points.
+ */
+const HANDS = /* glsl */ `
+  vec3 inCar = transformed + vec3(0.0, 0.36, -0.62);
+  float hold = smoothstep(-0.50, -0.23, inCar.z) * smoothstep(0.70, 0.80, inCar.y) * (1.0 - smoothstep(1.0, 1.06, inCar.y));
+  vec3 column = normalize(vec3(0.0, 0.4, -1.0)), arm = inCar - vec3(0.0, 0.905, -0.14);
+  float turned = uHands * hold, turnCos = cos(turned), turnSin = sin(turned);
+  transformed += arm * (turnCos - 1.0) + cross(column, arm) * turnSin + column * dot(column, arm) * (1.0 - turnCos);`
+
+/**
  * One material for the whole car body. Each vertex carries what the surface is made of:
  * red = how much clay the tires throw there, green = shade from nearby parts, blue = roughness, alpha = metalness.
  * The colour comes from the paint scheme picture. Clay, dents and scuffs are added here.
  */
-export function createBodyMaterial(livery: Texture, textures: CarTextures, look: CarLook, quality: Quality): MeshStandardMaterial {
+export function createBodyMaterial(livery: Texture, textures: CarTextures, look: CarLook, quality: Quality, isDriver = false): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ map: livery, roughness: 1, metalness: 1 })
   material.defines = { ...material.defines, ...(quality === 'high' ? { FINE: 1 } : {}) }
   material.onBeforeCompile = (shader) => {
@@ -52,6 +65,9 @@ export function createBodyMaterial(livery: Texture, textures: CarTextures, look:
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 surface;\nattribute vec2 uv1;\nvarying vec4 vSurface;\nvarying vec2 vMetres;\nvarying vec3 vCarNormal;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSurface = surface;\nvMetres = (uv1 - 0.5) * 5.0;\nvCarNormal = normal;')
+    if (isDriver) {
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uHands;').replace('#include <begin_vertex>', `#include <begin_vertex>\n${HANDS}`)
+    }
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -117,6 +133,8 @@ export function createBodyMaterial(livery: Texture, textures: CarTextures, look:
       .replace('#include <aomap_fragment>', SHADE)
       .replace('#include <opaque_fragment>', CALM)
   }
+  // three.js tells programs apart by this function's text, which is the same for both.
+  material.customProgramCacheKey = () => (isDriver ? 'driver' : 'body')
   return material
 }
 
