@@ -53,10 +53,13 @@ export const carConfig = {
       [9200, 420],
       [9600, 0],
     ],
-    /** Newton metres the closed engine holds back, by rpm. High compression and direct drive make it strong; it idles freely. */
+    /**
+     * Newton metres the closed engine holds back, by rpm. High compression and direct drive make it strong from low rpm
+     * on, so lifting swings the back out at any speed. It idles freely.
+     */
     engineBrake: [
-      [1500, 10],
-      [3000, 220],
+      [800, 10],
+      [2200, 220],
       [9000, 300],
     ],
     /** What the engine shows when the axle turns slower. */
@@ -82,7 +85,7 @@ export const carConfig = {
     ratedLoad: 1900,
     loadLoss: 0.08,
     front: { grip: 1.0, peakAlong: 0.18, peakAcross: 0.24 },
-    rear: { grip: 1.0, peakAlong: 0.3, peakAcross: 0.36 },
+    rear: { grip: 1.0, peakAlong: 0.24, peakAcross: 0.36 },
     /** Share of peak grip left when a tire slides far past its peak. High on dirt, which is why slides can be held. */
     slidingShare: 0.8,
     /** Most slip that counts, in multiples of the slip at peak grip. */

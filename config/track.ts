@@ -31,7 +31,7 @@ export const trackConfig = {
   dirt: {
     tacky: { grip: 1.38, slip: 0.9, drag: 0.012 },
     slick: { grip: 1.16, slip: 1, drag: 0.012 },
-    loose: { grip: 1.12, slip: 1.45, drag: 0.05 },
+    loose: { grip: 1.07, slip: 1.45, drag: 0.05 },
     infield: { grip: 0.75, slip: 1.3, drag: 0.07 },
   },
   /** Small bumps and patches that differ by seed. Bumps are in metres; patches are a share of grip. */
