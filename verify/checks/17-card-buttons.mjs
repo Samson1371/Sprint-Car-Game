@@ -1,43 +1,141 @@
-// AC-0.3 on the failure cards. HEAVY: needs the machine. node 17-card-buttons.mjs --clone=<dir> [--out=<dir>]
-// Every button on a card must work with the mouse alone, the keyboard alone and a controller alone.
-import { PAD, args, openPage, report, sleep, withGame } from './lib.mjs'
+// AC-0.3 on the failure cards (Lead's ruling on task #12: a failure card is a screen). HEAVY: needs the machine.
+// node 17-card-buttons.mjs --clone=<dir> [--out=<dir>]
+// On every card, Reload must work with the mouse, Enter, Space, Tab and the pretend controller, each in its own row so
+// that one good key cannot hide a dead one. While a card is up, no press may reach the menu hidden behind it.
+import { PAD, args, openPage, ready, report, show, sleep, state, withGame } from './lib.mjs'
 
 const options = args()
 const result = report('17-card-buttons', options)
-const WAYS = { mouse: [['click']], keyboard: [['Enter'], ['Tab', 'Enter'], ['Tab', 'Space'], ['ArrowDown', 'Enter']], controller: [['pad A']] }
-const lose = page => page.evaluate(() => { for (const canvas of document.querySelectorAll('canvas')) canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context').loseContext() })
+// Each row passes if any of its ways reloads. After Tab, a second Tab is allowed: the first may leave the button.
+const ROWS = {
+  mouse: [['click']],
+  Enter: [['Enter']],
+  Space: [['Space']],
+  'Tab then Enter': [['Tab', 'Enter'], ['Tab', 'Tab', 'Enter']],
+  'Tab then Space': [['Tab', 'Space'], ['Tab', 'Tab', 'Space']],
+  'controller A': [['pad 0']],
+}
 
-/** Opens the card, tries one way of pressing its button, and says whether the page reloaded. */
-async function press(browser, url, keys, setup, lost) {
-  const { page, close } = await openPage(browser, url, { init: [PAD], probe: false, ...setup })
-  if (lost) await lose(page)
-  const shown = await page.waitForFunction(() => /reload/i.test(document.body.innerText), null, { timeout: 20_000 }).then(() => true, () => false)
-  await sleep(700)
-  let loads = 0
-  page.on('framenavigated', () => { loads++ })
-  if (shown) for (const key of keys) {
-    if (key === 'click') await page.getByRole('button', { name: /reload/i }).click()
-    else if (key === 'pad A') {
-      await page.evaluate(() => window.__pad.plug(true))
-      await sleep(300)
-      await page.evaluate(() => window.__pad.button(0, 1))
-    } else await page.keyboard.press(key, { delay: 60 })
-    await sleep(200)
+const lose = page => page.evaluate(() => {
+  for (const canvas of document.querySelectorAll('canvas')) {
+    window.__lost ??= canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')
   }
-  await sleep(800)
-  await close()
-  return shown && loads > 0
+  window.__lost.loseContext()
+})
+const cardShown = page => page.waitForFunction(() => /reload/i.test(document.body.innerText), null, { timeout: 20_000 })
+  .then(() => sleep(700)).then(() => true, () => false)
+const cardGone = page => page.waitForFunction(() => !/reload/i.test(document.body.innerText), null, { timeout: 10_000 })
+  .then(() => sleep(500)).then(() => true, () => false)
+const plug = async page => { await page.evaluate(() => window.__pad.plug(true)); await sleep(300) }
+
+/** Counts page loads from now on. */
+function reloads(page) {
+  const count = { loads: 0 }
+  page.on('framenavigated', () => { count.loads++ })
+  return count
 }
+
+/** One press: 'click' on the button, 'pad <n>' for a controller button, or a key's name. */
+async function press(page, key) {
+  if (key === 'click') await page.getByRole('button', { name: /reload/i }).click({ timeout: 5000 }).catch(() => {})
+  else if (key.startsWith('pad ')) {
+    const button = Number(key.slice(4))
+    // The page may be reloading by the time the button is let go, and that is what we want.
+    await page.evaluate(index => window.__pad.button(index, 1), button).catch(() => {})
+    await sleep(150)
+    await page.evaluate(index => window.__pad.button(index, 0), button).catch(() => {})
+  } else await page.keyboard.press(key, { delay: 60 })
+  await sleep(200)
+}
+
 async function card(name, browser, url, setup, lost = false) {
-  for (const [device, tries] of Object.entries(WAYS)) {
-    const worked = []
-    for (const keys of tries) if (await press(browser, url, keys, setup, lost)) worked.push(keys.join(' then '))
-    result.check('AC-0.3', `${name}: Reload works with the ${device} alone`, worked.length > 0, worked.length ? `works with ${worked.join(', ')}` : `tried ${tries.map(keys => keys.join(' then ')).join(', ')}: nothing happens`)
+  for (const [row, ways] of Object.entries(ROWS)) {
+    const told = []
+    let worked = false
+    for (const keys of ways) {
+      if (worked) break
+      const { ctx, page, close } = await openPage(browser, url, { init: [PAD], probe: false, ...setup })
+      try {
+        if (lost) await lose(page)
+        if (!await cardShown(page)) { told.push('no card with a Reload'); continue }
+        await ctx.unrouteAll() // the file is back, so a reload should start the game
+        if (keys[0].startsWith('pad')) await plug(page)
+        const seen = reloads(page)
+        for (const key of keys) if (!seen.loads) await press(page, key)
+        await sleep(600)
+        worked = seen.loads > 0
+        // With graphics turned off the card is all that can come back.
+        const back = worked && await (name === 'no graphics' ? cardShown(page) : ready(page, 20_000).then(() => true, () => false))
+        told.push(`${keys.join(', ')}: ${worked ? back ? 'reloads' : 'reloads, then nothing comes up' : 'nothing happens'}`)
+        worked = back
+      } finally { await close() }
+    }
+    result.check('AC-0.3', `${name}: Reload works with ${row}`, worked, told.join('; '))
   }
 }
+
+/** With the lost-graphics card up, no press may reach the menu behind it. Accept comes last because it may reload. */
+async function hiddenMenu(browser, url) {
+  const places = [{ name: 'menu', screen: 'menu' }, { name: 'garage', screen: 'garage' }, { name: 'turn', screen: 'track', camera: 'turn' }, { name: 'settings', screen: 'settings' }]
+  const devices = {
+    keyboard: { moves: ['ArrowDown', 'ArrowRight', 'Escape', 'Tab', 'Enter'], down: 'ArrowDown', accept: 'Enter' },
+    controller: { moves: ['pad 13', 'pad 15', 'pad 1', 'pad 0'], down: 'pad 13', accept: 'pad 0' },
+  }
+  for (const [device, { moves, down, accept }] of Object.entries(devices)) {
+    const open = async place => {
+      const opened = await openPage(browser, url, { init: [PAD], probe: false })
+      if (device === 'controller') await plug(opened.page)
+      if (place && !await show(opened.page, place)) throw new Error(`could not open ${place.name}`)
+      await sleep(300)
+      return opened
+    }
+    const leaks = []
+    for (const place of places) {
+      const { page, close } = await open(place)
+      try {
+        const before = JSON.stringify(await state(page))
+        await lose(page)
+        if (!await cardShown(page)) { leaks.push(`${place.name}: no card`); continue }
+        const seen = reloads(page)
+        for (const move of moves) {
+          await press(page, move)
+          if (seen.loads) break
+          const after = await state(page).then(JSON.stringify, () => null) // null: the page is just reloading
+          if (after && !seen.loads && after !== before) { leaks.push(`${place.name}: ${move} changed ${before} to ${after}`); break }
+        }
+      } finally { await close() }
+    }
+    result.check('AC-0.3', `lost graphics: ${device} does not reach the menu behind the card`, !leaks.length,
+      leaks.join(' ; ') || `${places.map(place => place.name).join(', ')}: ${moves.join(', ')}`)
+
+    // The picked item is not in the state. So: accept on a fresh menu, then again after "down" under a card that went away.
+    const accepted = []
+    for (const lost of [false, true]) {
+      const { page, close } = await open()
+      try {
+        if (lost) {
+          await lose(page)
+          if (!await cardShown(page)) { accepted.push('no card'); continue }
+          await press(page, down)
+          await page.evaluate(() => window.__lost.restoreContext())
+          if (!await cardGone(page)) { accepted.push('the card stays'); continue }
+        }
+        await press(page, accept)
+        await sleep(500)
+        accepted.push((await state(page)).screen)
+      } finally { await close() }
+    }
+    result.check('AC-0.3', `lost graphics: when the picture is back, the ${device} works and the pick has not moved`,
+      accepted[0] !== 'menu' && accepted[0] === accepted[1], `accept opens ${accepted[0]} on a fresh menu, ${accepted[1]} after the card`)
+  }
+}
+
+// The stand-in has no track file, so its car file is blocked as well.
+const noFiles = { wait: false, prepare: ctx => ctx.route(address => /\/(track|car-low)\.glb$/.test(address.pathname), route => route.abort('connectionfailed')) }
 await withGame(options, async ({ url, browser }) => {
-  await card('failed download', browser, url, { wait: false, prepare: ctx => ctx.route(address => address.pathname.endsWith('/track.glb'), route => route.abort('connectionfailed')) })
+  await card('failed download', browser, url, noFiles)
   await card('lost graphics', browser, url, {}, true)
+  await hiddenMenu(browser, url)
 })
 await withGame(options, async ({ url, browser }) => card('no graphics', browser, url, { wait: false }), ['--disable-3d-apis'])
 result.save()

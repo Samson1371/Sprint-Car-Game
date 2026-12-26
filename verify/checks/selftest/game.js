@@ -14,18 +14,42 @@ const read = () => {
 }
 const state = { screen: 'menu', camera: 'grandstand', scheme: 0, settings: read(), buildId: 'abcdef1' }
 
+/** A card with a Reload button for every device. On purpose: mouse only, or with Space, Tab or the controller dead. */
+let shown = null
+const showCard = text => {
+  const button = Object.assign(document.createElement('button'), { textContent: 'Reload', onclick: () => location.reload() })
+  shown = Object.assign(document.createElement('div'), { className: broken.has('plain') ? '' : 'card', textContent: text })
+  shown.append(button)
+  document.body.append(shown)
+  if (broken.has('mouseonly')) { button.tabIndex = -1; return }
+  button.focus()
+  button.onkeydown = event => {
+    if (event.code === 'Tab') { event.preventDefault(); if (broken.has('notab')) { button.tabIndex = -1; button.blur() } }
+  }
+  button.onkeyup = event => { if (event.code === 'Space' && broken.has('nospace')) event.preventDefault() }
+  if (broken.has('nopad')) return
+  let held = true
+  const poll = () => {
+    if (!shown) return
+    const down = Boolean(navigator.getGamepads().find(Boolean)?.buttons[0].pressed)
+    if (down && !held) location.reload()
+    held = down
+    requestAnimationFrame(poll)
+  }
+  poll()
+}
 /** Failed start: a card with the cause, or on purpose something worse. */
 const stop = (text, error) => {
   if (!broken.has('stuck')) document.querySelector('#loading').remove()
-  if (!broken.has('stuck') && !broken.has('blank')) {
-    document.body.append(Object.assign(document.createElement('div'), { className: broken.has('plain') ? '' : 'card', textContent: broken.has('cause') ? 'WebGL is not available.' : text }))
-  }
+  if (!broken.has('stuck') && !broken.has('blank')) showCard(broken.has('cause') ? 'WebGL is not available.' : text)
   throw error
 }
 let renderer
 try { renderer = new THREE.WebGLRenderer({ antialias: true }) } catch (error) { stop('This game needs WebGL, and it is turned off.', error) }
 renderer.info.autoReset = false
 document.body.prepend(renderer.domElement)
+renderer.domElement.addEventListener('webglcontextlost', () => showCard('The graphics dropped out and could not draw. WebGL should come back.'))
+renderer.domElement.addEventListener('webglcontextrestored', () => { shown.remove(); shown = null })
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200)
 scene.add(new THREE.HemisphereLight(0xffffff, 0x553311, 2))
@@ -120,6 +144,7 @@ const act = action => {
 }
 const held = new Set()
 addEventListener('keydown', event => {
+  if (shown && !broken.has('leak')) return
   held.add(event.code)
   const action = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'accept', Escape: 'back' }[event.code]
   if (action) { event.preventDefault(); if (!event.repeat) act(action) }
@@ -145,7 +170,7 @@ const controller = dt => {
   if (!pad) return
   const now = new Set([[12, 'up'], [13, 'down'], [14, 'left'], [15, 'right'], [0, 'accept'], [1, 'back']].filter(([index]) => pad.buttons[index].pressed).map(([, action]) => action))
   if (pad.axes[1] > 0.5) now.add('down')
-  for (const action of now) if (!pressed.has(action)) act(action)
+  if (!shown || broken.has('leak')) for (const action of now) if (!pressed.has(action)) act(action)
   pressed = now
   turn(pad.axes[2] * dt * 2, pad.axes[3] * dt, (pad.buttons[6].value - pad.buttons[7].value) * dt)
 }

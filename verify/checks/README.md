@@ -19,7 +19,7 @@ Ask the Lead for the machine before any script marked heavy. For CHECK attempt 2
 | `12-settings.mjs --clone=<dir>` | 0.4, 0.13 sound | yes |
 | `13-garage-camera.mjs --clone=<dir>` | 0.8 | yes |
 | `16-failed-loads.mjs --clone=<dir> [--only=<part>]` | 0.13, 0.16 with files or WebGL missing; parts: `first graphics high` | yes |
-| `17-card-buttons.mjs --clone=<dir>` | 0.3 on the failure cards | yes |
+| `17-card-buttons.mjs --clone=<dir>` | 0.3 on the failure cards: mouse, Enter, Space, Tab, controller; the menu behind stays still | yes |
 | `15-rough-play.mjs --clone=<dir>` | 0.3, 0.16 under rough handling; dev and preview scripts | yes |
 | `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle | yes, alone |
 | `20-web-link.mjs --sha=<commit>` | 0.20, after the push | yes |
@@ -49,4 +49,4 @@ Each script takes `--out=<dir>` and writes a JSON file and screenshots there. Ex
 Self-test: `selftest/make.mjs [--break=<name>]` makes a small stand-in game, right or broken on purpose.
 `selftest/pure.mjs` tests everything that needs no browser. Faults: `part pivot wing chord overhang nose tire parent asset` (scripts 02
 and 03), `angle height brace endbrace endfoot fifth bent lowbrace loose slider cage` (02 and 04), `outside missing paint quality` (10),
-`pad forget` (11), `saved forget silent` (12), `floor through` (13), `stuck blank plain cause endless stayhigh quiet` (16). Browser faults can be joined with commas to test several in one run.
+`pad forget` (11), `saved forget silent` (12), `floor through` (13), `stuck blank plain cause endless stayhigh quiet` (16), `mouseonly nospace notab nopad leak` (17). Browser faults can be joined with commas to test several in one run.
