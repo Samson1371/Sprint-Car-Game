@@ -12,7 +12,7 @@ window.drawWorld = async (atlas, photos) => {
   const fill = (w, h, col) => { g.fillStyle = col; g.fillRect(0, 0, w, h) }
   function text(str, cx, cy, maxW, maxH, font, col, o = {}) {
     g.save(); g.translate(cx, cy); if (o.rot) g.rotate(o.rot); if (o.skew) g.transform(1, 0, -o.skew, 1, 0, 0)
-    g.font = `${W700[font] || 400} 100px "${font}"`; g.textAlign = 'center'
+    g.font = `${W700[font] || 400} 100px "${font}"`; g.textAlign = 'center'; g.letterSpacing = `${o.space || 0}px`
     const m = g.measureText(str), tw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, th = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
     const s = Math.min(maxW / tw, maxH / th); g.scale(Math.min(maxW / tw, s * (o.stretch || 1.15)), s)
     const ox = (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, oy = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
@@ -51,7 +51,7 @@ window.drawWorld = async (atlas, photos) => {
     ['#dcd6c6', (w, h) => { g.fillStyle = '#2a5c39'; g.fillRect(0, 0, w * 0.24, h); text('32', w * 0.12, h * 0.5, w * 0.16, h * 0.5, A, '#f0e4c4'); text('ODD ACRE SOD FARM', w * 0.61, h * 0.5, w * 0.68, h * 0.48, P, '#2a5c39') }],
     ['#2b5f63', (w, h) => { text('Grumpy Heron Campground', w / 2, h * 0.46, w * 0.88, h * 0.54, K, '#f2ead2') }],
     ['#efe7d0', (w, h) => { text('GUS & DOT', w * 0.25, h * 0.42, w * 0.40, h * 0.5, S, '#1c2f57'); text('HARDWARE', w * 0.745, h * 0.42, w * 0.41, h * 0.40, A, '#a3241c'); text('NAILS BY THE POUND', w * 0.5, h * 0.82, w * 0.5, h * 0.15, B, '#1c2f57') }],
-    ['#b4491d', (w, h) => { text('CLINKER BRICK & BLOCK', w / 2, h * 0.5, w * 0.9, h * 0.44, P, '#f6ead0', { shadow: '#3b1a0c' }) }],
+    ['#b4491d', (w, h) => { text('CLINKER BRICK & BLOCK', w / 2, h * 0.5, w * 0.9, h * 0.44, B, '#f6ead0', { shadow: '#3b1a0c', space: 7 }) }],
     ['#1d1c1c', (w, h) => { g.fillStyle = '#d9a320'; for (let i = -1; i < 12; i++) { g.beginPath(); g.moveTo(i * 60, h); g.lineTo(i * 60 + 30, h); g.lineTo(i * 60 + 62, h * 0.8); g.lineTo(i * 60 + 32, h * 0.8); g.fill() } text('TURNBUCKLE CRANE CO.', w / 2, h * 0.40, w * 0.9, h * 0.42, B, '#f0e8d4') }],
     ['#e6dcc0', (w, h) => { text('LEFT DRYER HAIR SHOP', w / 2, h * 0.46, w * 0.86, h * 0.54, O, '#7c2242') }],
     ['#31452c', (w, h) => { text('WOBBLY FURROW SEED CO.', w / 2, h * 0.48, w * 0.9, h * 0.42, A, '#e9d9a4') }],
