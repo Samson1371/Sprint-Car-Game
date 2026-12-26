@@ -36,11 +36,12 @@ export class Picture {
     host.prepend(canvas)
     canvas.addEventListener('webglcontextlost', () => {
       this.lost = true
+      // Dropped while the old graphics context is still the current one.
+      this.dropComposer()
       this.onLost()
     })
     canvas.addEventListener('webglcontextrestored', () => {
       this.lost = false
-      this.dropComposer()
       this.onRestored()
     })
     const context = this.renderer.getContext()
