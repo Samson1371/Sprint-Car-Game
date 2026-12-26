@@ -8,50 +8,51 @@ Every file in `public/` has a row here. See `skills/asset-log/SKILL.md`.
 | `public/models/track.glb` | The oval, wall, fence, grandstand, crowd, poles, signs and pits, with baked light | Artist seat (Claude Opus 5.6) | Our script `tools/blender/build_track.py` in Blender 5.3, light baked with Cycles; packed with `tools/blender/pack.mjs` | Original work, ours. The track and its name are made up | 2026-12-25 |
 | `public/models/garage.glb` | The race shop, with baked light | Artist seat (Claude Opus 5.6) | Our script `tools/blender/build_garage.py` in Blender 5.3; packed with `tools/blender/pack.mjs` | Original work, ours | 2026-12-25 |
 | `public/textures/livery-0.webp`, `public/textures/livery-1.webp`, `public/textures/livery-2.webp` | Three paint schemes: 63J, 84Q, 29H. All numbers, names and sponsors are made up | Artist seat (Claude Opus 5.6) | Drawn by our code, `tools/blender/livery/liveries.js`, in headless Chrome | Original work, ours. Lettering set in Alfa Slab One, Racing Sans One, Passion One, Kaushan Script, Bowlby One and Barlow Condensed, all SIL Open Font License 1.1, from https://github.com/google/fonts/tree/main/ofl | 2026-12-25 |
-| `public/textures/world.webp`, `public/textures/world-low.webp` | Wall signs, billboards, haulers, scoreboard, wood, tin and concrete. All names are made up | Artist seat (Claude Opus 5.6) | Signs drawn by our code, `tools/blender/livery/world.js`, in headless Chrome. Wood, tin, siding, concrete and the wear over the signs come from photos | Signs: original work, ours, lettering set in the fonts above plus Oleo Script and Cabin Sketch, all SIL Open Font License 1.1, from https://github.com/google/fonts/tree/main/ofl. Photos: Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
+| `public/textures/world.webp`, `public/textures/world-low.webp` | Wall signs, billboards, haulers, scoreboard, wood, tin and concrete. All names are made up | Artist seat (Claude Opus 5.6) | Signs drawn by our code, `tools/blender/livery/world.js`, in headless Chrome. Wood, tin, siding, concrete and the wear over the signs come from CC0 pictures | Signs: original work, ours, lettering set in the fonts above plus Oleo Script and Cabin Sketch, all SIL Open Font License 1.1, from https://github.com/google/fonts/tree/main/ofl. Photos: Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
 | `public/textures/trees.webp` | Tree line | Artist seat (Claude Opus 5.6) | Drawn by our code, `tools/blender/livery/world.js`, in headless Chrome | Original work, ours | 2026-12-25 |
-| `public/textures/fence.webp` | Chain-link | Artist seat (Claude Opus 5.6) | Saved by `tools/blender/livery/render-world.mjs` | Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
+| `public/textures/fence.webp` | Chain-link | Artist seat (Claude Opus 5.6) | Saved by `tools/blender/livery/render-world.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
 | `public/textures/track-light.webp`, `public/textures/track-light-low.webp` | Baked light on the ground | Artist seat (Claude Opus 5.6) | Baked by `tools/blender/build_track.py` in Blender 5.3; saved by `tools/blender/pack-light.mjs` | Original work, ours | 2026-12-25 |
-| `public/textures/detail.webp` | Grain and scratches | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
-| `public/textures/clay.webp`, `public/textures/clods.webp`, `public/textures/mud.webp` | Packed clay, loose dried clods, wet mud | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
-| `public/textures/grass.webp` | Infield grass and weeds | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
-| `public/textures/floor.webp` | Garage floor | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
-| `public/textures/metal.webp` | Brushed aluminum, dull steel and worn painted steel | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
-| `public/textures/sky.webp` | Night sky with the last of the dusk; also what the paint and chrome reflect | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
-| `public/textures/thrown.webp` | Thrown clay, spatter and dents | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs`. Streaks and dents are generated from maths; spatter and lumps come from photos | Our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
-| `public/textures/tire.webp`, `public/textures/tire-low.webp` | Tire tread and sidewall. Our own tread, not traced | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs`. Tread is generated from maths; rubber grain comes from a photo | Tread: original work, ours. Grain: our edit of CC0 photos; each source and link is in "Photo sources" below | 2026-12-25 |
+| `public/textures/detail.webp` | Grain and scratches | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
+| `public/textures/clay.webp`, `public/textures/clods.webp`, `public/textures/mud.webp` | Packed clay, loose dried clods, wet mud | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
+| `public/textures/grass.webp` | Infield grass and weeds | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
+| `public/textures/floor.webp` | Garage floor | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
+| `public/textures/metal.webp` | Brushed aluminum, dull steel and worn painted steel | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
+| `public/textures/sky.webp` | Night sky with the last of the dusk; also what the paint and chrome reflect | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
+| `public/textures/thrown.webp` | Thrown clay, spatter and dents | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs`. Streaks and dents are generated from maths; spatter and lumps come from CC0 pictures | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
+| `public/textures/tire.webp`, `public/textures/tire-low.webp` | Tire tread and sidewall. Our own tread, not traced | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs`. Tread is generated from maths; rubber grain comes from a computer-made CC0 picture | Tread: original work, ours. Grain: our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
 | `public/textures/tire-name.webp` | Tire sidewall lettering: our made-up name CLODHOPPER, and the sizes 85/8.0-15, 94/15-15 and 105/16.0-15. No other words | Artist seat (Claude Opus 5.6) | Letters drawn from scratch, stroke by stroke, by our code, `tools/blender/textures.mjs`. No font used | Original work, ours | 2026-12-25 |
 | `public/textures/groove.webp` | Racing groove on the clay | Artist seat (Claude Opus 5.6) | Generated from maths by our code, `tools/blender/textures.mjs` | Original work, ours. No photo used | 2026-12-25 |
 | `public/audio/ambience.webm`, `public/audio/ambience.m4a` | 24 second night-at-the-track loop: crowd, crickets, generator, one far-off engine | Artist seat (Claude Opus 5.6) | Generated from maths by our code, `tools/audio/ambience.mjs`; encoded with FFmpeg | Original work, ours. No recording used | 2026-12-25 |
 | `public/fonts/LeagueGothic.ttf` with `public/fonts/LeagueGothic-OFL.txt` | Headline lettering in the menus | The League Gothic Project Authors | Downloaded unchanged | SIL Open Font License 1.1, https://github.com/google/fonts/tree/main/ofl/leaguegothic | 2026-12-25 |
 | `public/fonts/BarlowCondensed-SemiBold.ttf`, `public/fonts/BarlowCondensed-Bold.ttf` with `public/fonts/BarlowCondensed-OFL.txt` | Small lettering in the menus | The Barlow Project Authors | Downloaded unchanged | SIL Open Font License 1.1, https://github.com/google/fonts/tree/main/ofl/barlowcondensed | 2026-12-25 |
 | `public/fonts/CoveredByYourGrace.ttf` with `public/fonts/CoveredByYourGrace-OFL.txt` | Chalk lettering on the pit board | Kimberly Geswein | Downloaded unchanged | SIL Open Font License 1.1, https://github.com/google/fonts/tree/main/ofl/coveredbyyourgrace | 2026-12-25 |
+| `public/licenses/three-LICENSE.txt`, `public/licenses/meshoptimizer-LICENSE.txt` | License notices for the two open-source libraries inside the built game: three.js, and the meshoptimizer decoder that comes with it | three.js authors; Arseny Kapoulkine | three.js file copied from the installed package, 0.188.0. The meshoptimizer one is the MIT text with the copyright line from its source file | MIT License, https://github.com/mrdoob/three.js/blob/dev/LICENSE and https://github.com/zeux/meshoptimizer/blob/master/LICENSE.md | 2026-12-26 |
 
-## Photo sources
+## Picture sources
 
-Photos and sky pictures the textures above are made from. Each page was opened on 2026-12-25 and says CC0 1.0. The originals are not in this repository; `tools/blender/fetch_photos.py` downloads them. A file named here also covers its Low copy.
+The pictures the textures above are made from. The Poly Haven ones are photos or scans. Of the nine ambientCG ones, eight are computer-made and one (SurfaceImperfections007) is made from photos, going by each page. Each page was opened on 2026-12-25 and says CC0 1.0. The originals are not in this repository; `tools/blender/fetch_photos.py` downloads them. A file named here also covers its Low copy.
 
-| Source | By | License / proof | Used in |
-|---|---|---|---|
-| dirt | Charlotte Baglioni, Poly Haven | CC0 1.0, https://polyhaven.com/a/dirt | `clay.webp`, `detail.webp` |
-| brown_mud_dry | Rob Tuytel, Poly Haven | CC0 1.0, https://polyhaven.com/a/brown_mud_dry | `clods.webp`, `thrown.webp` |
-| brown_mud_03 | Rob Tuytel, Poly Haven | CC0 1.0, https://polyhaven.com/a/brown_mud_03 | `mud.webp` |
-| sparse_grass | Amal Kumar, Poly Haven | CC0 1.0, https://polyhaven.com/a/sparse_grass | `grass.webp` |
-| garage_floor | Jenelle van Heerden, Poly Haven | CC0 1.0, https://polyhaven.com/a/garage_floor | `floor.webp` |
-| worn_corrugated_iron | Jenelle van Heerden, Dimitrios Savva, Poly Haven | CC0 1.0, https://polyhaven.com/a/worn_corrugated_iron | `world.webp` |
-| painted_metal_shutter | Dario Barresi, Rico Cilliers, Charlotte Baglioni, Poly Haven | CC0 1.0, https://polyhaven.com/a/painted_metal_shutter | `world.webp` |
-| weathered_planks | Dario Barresi, Dimitrios Savva, Poly Haven | CC0 1.0, https://polyhaven.com/a/weathered_planks | `world.webp` |
-| moonless_golf | Greg Zaal, Poly Haven | CC0 1.0, https://polyhaven.com/a/moonless_golf | `sky.webp` |
-| qwantani_dusk_2 | Greg Zaal, Jarod Guest, Poly Haven | CC0 1.0, https://polyhaven.com/a/qwantani_dusk_2 | `sky.webp` |
-| Rubber004 | ambientCG | CC0 1.0, https://ambientcg.com/a/Rubber004 | `tire.webp` |
-| Metal009 | ambientCG | CC0 1.0, https://ambientcg.com/a/Metal009 | `metal.webp`, `world.webp` |
-| Metal038 | ambientCG | CC0 1.0, https://ambientcg.com/a/Metal038 | `metal.webp` |
-| Scratches002 | ambientCG | CC0 1.0, https://ambientcg.com/a/Scratches002 | `detail.webp` |
-| Scratches005 | ambientCG | CC0 1.0, https://ambientcg.com/a/Scratches005 | `detail.webp` |
-| SurfaceImperfections007 | ambientCG | CC0 1.0, https://ambientcg.com/a/SurfaceImperfections007 | `thrown.webp` |
-| Fence003 | ambientCG | CC0 1.0, https://ambientcg.com/a/Fence003 | `fence.webp` |
-| Concrete042A | ambientCG | CC0 1.0, https://ambientcg.com/a/Concrete042A | `world.webp` |
-| PaintedMetal006 | ambientCG | CC0 1.0, https://ambientcg.com/a/PaintedMetal006 | `metal.webp`, `world.webp` |
+| Source | By | How it was made | License / proof | Used in |
+|---|---|---|---|---|
+| dirt | Charlotte Baglioni, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/dirt | `clay.webp`, `detail.webp` |
+| brown_mud_dry | Rob Tuytel, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/brown_mud_dry | `clods.webp`, `thrown.webp` |
+| brown_mud_03 | Rob Tuytel, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/brown_mud_03 | `mud.webp` |
+| sparse_grass | Amal Kumar, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/sparse_grass | `grass.webp` |
+| garage_floor | Jenelle van Heerden, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/garage_floor | `floor.webp` |
+| worn_corrugated_iron | Jenelle van Heerden, Dimitrios Savva, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/worn_corrugated_iron | `world.webp` |
+| painted_metal_shutter | Dario Barresi, Rico Cilliers, Charlotte Baglioni, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/painted_metal_shutter | `world.webp` |
+| weathered_planks | Dario Barresi, Dimitrios Savva, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/weathered_planks | `world.webp` |
+| moonless_golf | Greg Zaal, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/moonless_golf | `sky.webp` |
+| qwantani_dusk_2 | Greg Zaal, Jarod Guest, Poly Haven | From photos | CC0 1.0, https://polyhaven.com/a/qwantani_dusk_2 | `sky.webp` |
+| Rubber004 | ambientCG | Computer-made | CC0 1.0, https://ambientcg.com/a/Rubber004 | `tire.webp` |
+| Metal009 | ambientCG | Computer-made | CC0 1.0, https://ambientcg.com/a/Metal009 | `metal.webp`, `world.webp` |
+| Metal038 | ambientCG | Computer-made | CC0 1.0, https://ambientcg.com/a/Metal038 | `metal.webp` |
+| Scratches002 | ambientCG | Computer-made | CC0 1.0, https://ambientcg.com/a/Scratches002 | `detail.webp` |
+| Scratches005 | ambientCG | Computer-made | CC0 1.0, https://ambientcg.com/a/Scratches005 | `detail.webp` |
+| SurfaceImperfections007 | ambientCG | From photos | CC0 1.0, https://ambientcg.com/a/SurfaceImperfections007 | `thrown.webp` |
+| Fence003 | ambientCG | Computer-made | CC0 1.0, https://ambientcg.com/a/Fence003 | `fence.webp` |
+| Concrete042A | ambientCG | Computer-made | CC0 1.0, https://ambientcg.com/a/Concrete042A | `world.webp` |
+| PaintedMetal006 | ambientCG | Computer-made | CC0 1.0, https://ambientcg.com/a/PaintedMetal006 | `metal.webp`, `world.webp` |
 
 ## Made by code while the game runs
 
