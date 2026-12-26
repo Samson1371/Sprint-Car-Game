@@ -145,6 +145,29 @@ paint gloss or dirt, the owner's notes win.
 - [ ] [B] Front end: straight axle, shocks and steering arms clearly seen behind the nose wing.
 - [ ] [B] Shape, stance, wings, intake stacks and lettering style unchanged from ef6ec84, compared side by side.
 
+### AC-0.22 Real textures
+- [ ] [B] Clay, mud, rubber, metal, chain-link, wood, concrete and sky pictures come from ambientCG or Poly Haven where
+      one fits. Where one was not used, the report says why.
+- [ ] [B] I open each texture's own page, not the site's front page or the log's note. It says CC0, and the picture there
+      is the one we use.
+- [ ] [B] Each has a row in `docs/ASSETS.md` with that link, added in the same commit as the file.
+- [ ] [B] No reference photo is in the repository or its history, on any branch. I check every picture added since
+      a7780382, including pictures inside `.glb` files.
+- [ ] [B] Nothing looks traced or generated from a photo. I ask for the source of anything that is neither CC0 nor made by
+      our scripts, and look for camera data left in the files.
+- [ ] [B] No tire maker's name on the sidewalls, and no real brand inside a texture.
+- [ ] [B] Textures do not visibly repeat, stretch or change size between neighboring surfaces.
+
+### AC-0.23 Photo comparison
+- [ ] [B] A list of ten differences between our car and real photos from the same angles, worst first, each marked fixed or
+      still different.
+- [ ] [B] Four pictures under the track lights: front three-quarter, side, cockpit, rear.
+- [ ] [B] Each item marked fixed can be seen as fixed in the build I check, not only in the pictures.
+- [ ] [B] Anything big that I can see and the list leaves out is a finding against AC-0.18 as well.
+- [ ] [B] The car's sizes, part names, shape, stance, wings, intake stacks and lettering style were not changed to match a
+      photo without a ruling.
+- [ ] [B] The paint, numbers and sponsors do not copy the look of any car in the reference photos.
+
 ## 3. ACs the Verifier checks: what I look for in the code
 
 - [ ] AC-0.1 [B] Versions pinned exactly as in `three-rapier-setup`, lock file committed, five npm scripts, the
