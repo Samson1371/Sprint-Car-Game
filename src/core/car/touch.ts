@@ -5,12 +5,13 @@ import { clamp } from '../math'
 import type { Car } from './car'
 import type { WallContact } from './wallContact'
 
-const { hitSpeed, hitGap, fullScrape, leastScrape, scrapeFade } = contactConfig
+const { hitSpeed, hitGap, clearlyHarder, fullScrape, leastScrape, scrapeFade } = contactConfig
 
 /** Watches what the car's body rubs on and hits, for the sounds and dust the view makes. */
 export class Touch {
   scrape = 0
   private sinceHit: number = hitGap
+  private lastHit = 0
   /** The car's motion just before Rapier stopped it. */
   private readonly velocity: Vec3 = { x: 0, y: 0, z: 0 }
 
@@ -43,8 +44,10 @@ export class Touch {
         at = manifold.solverContactPoint(0)
       })
     })
-    if (at && pressed > 0 && hardest > hitSpeed && this.sinceHit >= hitGap) {
+    const counts = this.sinceHit >= hitGap || hardest > clearlyHarder * this.lastHit
+    if (at && pressed > 0 && hardest > hitSpeed && counts) {
       this.sinceHit = 0
+      this.lastHit = hardest
       events.push({ type: 'hit', speed: hardest, at })
     }
     const speed = Math.hypot(this.velocity.x, this.velocity.z)
@@ -57,5 +60,6 @@ export class Touch {
   reset(): void {
     this.scrape = 0
     this.sinceHit = hitGap
+    this.lastHit = 0
   }
 }
