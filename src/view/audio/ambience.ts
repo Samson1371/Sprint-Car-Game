@@ -1,64 +1,34 @@
-const LOOP_SECONDS = 24
-/** The file carries a little of the other end of the loop on each side, so the join is never at the edge. */
-const LOOP_START = 0.5
-const FADE_SECONDS = 0.08
-const FILES = ['ambience.webm', 'ambience.m4a'] as const
+import { Drift } from './drift'
+import { loadSound } from './loadSound'
 
-/** The sound of the place: crowd, crickets, a generator. One quiet loop, silent until the player's first press. */
+const CROWD = 0.95
+const FAR_CARS = 0.38
+/** The light plant behind the stands. Felt more than heard: far below the crowd. */
+const HUM = [[60, 0.002], [120, 0.0014]] as const
+
+/** The sound of the place: a real crowd murmuring, race cars a long way off, and barely a trace of generator. */
 export class Ambience {
-  /** True once neither sound file would load or play. */
-  failed = false
-  private context: AudioContext | null = null
-  private gain: GainNode | null = null
-  private volume = 0
-  private readonly quietWhenHidden = (): void => {
-    if (document.hidden) void this.context?.suspend()
-    else this.context?.resume().catch(() => {})
-  }
+  private constructor(private readonly drifts: readonly Drift[]) {}
 
-  setVolume(volume: number): void {
-    if (volume === this.volume) return
-    this.volume = volume
-    if (this.context && this.gain) this.gain.gain.setTargetAtTime(loudness(volume), this.context.currentTime, FADE_SECONDS)
-  }
-
-  unlock(): void {
-    if (!this.context) {
-      this.context = new AudioContext()
-      this.gain = new GainNode(this.context, { gain: loudness(this.volume) })
-      this.gain.connect(this.context.destination)
-      document.addEventListener('visibilitychange', this.quietWhenHidden)
-      void this.start(this.context, this.gain)
+  static async load(context: BaseAudioContext, out: AudioNode): Promise<Ambience> {
+    const [crowd, farCars] = await Promise.all([loadSound(context, 'crowd'), loadSound(context, 'far-cars')])
+    const level = (gain: number): GainNode => {
+      const node = new GainNode(context, { gain })
+      node.connect(out)
+      return node
     }
-    // The browser may say no to this press. The app asks again on the next one.
-    if (this.context.state === 'suspended') this.context.resume().catch(() => {})
-  }
-
-  dispose(): void {
-    document.removeEventListener('visibilitychange', this.quietWhenHidden)
-    void this.context?.close()
-    this.context = null
-  }
-
-  private async start(context: AudioContext, gain: GainNode): Promise<void> {
-    for (const file of FILES) {
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}audio/${file}`)
-        const buffer = await context.decodeAudioData(await response.arrayBuffer())
-        if (context.state === 'closed') return
-        const source = new AudioBufferSourceNode(context, { buffer, loop: true, loopStart: LOOP_START, loopEnd: LOOP_START + LOOP_SECONDS })
-        source.connect(gain)
-        source.start(0, LOOP_START)
-        return
-      } catch {
-        // Missing, or this browser can't play the format. Try the other one.
-      }
+    for (const [frequency, gain] of HUM) {
+      const tone = new OscillatorNode(context, { frequency })
+      tone.connect(level(gain))
+      tone.start()
     }
-    this.failed = true
+    return new Ambience([
+      new Drift(context, crowd, level(CROWD), { slice: [14, 24], fade: 5, spread: 0.15, quietest: 0.85 }),
+      new Drift(context, farCars, level(FAR_CARS), { slice: [16, 34], fade: 7, spread: 0.7, quietest: 0.45 }),
+    ])
   }
-}
 
-/** Ears hear loudness as a curve, so half way on the slider should sound half as loud. */
-function loudness(volume: number): number {
-  return volume * volume
+  update(): void {
+    for (const drift of this.drifts) drift.update()
+  }
 }

@@ -1,6 +1,6 @@
 import { PerspectiveCamera } from 'three'
 import type { AppState, InputFrame, Intent, View } from '../shared/view'
-import { Ambience } from './audio/ambience'
+import { Sound } from './audio/sound'
 import { Picture } from './render/picture'
 import { StageSwitch } from './stageSwitch'
 import { Overlay } from './ui/overlay'
@@ -28,7 +28,7 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
     picture.dispose()
     throw error
   }
-  const ambience = new Ambience()
+  const sound = new Sound()
   picture.onLost = () => overlay.setCard('lost')
   picture.onRestored = () => {
     stages.stage.redraw(picture.renderer)
@@ -36,9 +36,9 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
   }
 
   const draw = (current: Readonly<AppState>, input: Readonly<InputFrame>, dt: number): void => {
-    ambience.setVolume(current.settings.volume)
+    sound.update(current.settings.volume)
     stages.update(current)
-    overlay.setNotes({ quality: stages.note, volume: ambience.failed ? 'The track sound didn’t load.' : '' })
+    overlay.setNotes({ quality: stages.note, volume: sound.failed ? 'The track sound didn’t load.' : '' })
     overlay.update(current, input)
     if (!picture.lost) stages.stage.draw(picture, camera, current, input, dt)
   }
@@ -49,10 +49,10 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
   return {
     draw,
     resize: (width, height) => picture.resize(width, height),
-    unlockAudio: () => ambience.unlock(),
+    unlockAudio: () => sound.unlock(),
     stats: () => picture.stats(),
     dispose() {
-      ambience.dispose()
+      sound.dispose()
       overlay.dispose()
       stages.dispose()
       picture.dispose()
