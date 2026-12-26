@@ -39,12 +39,6 @@ export const trackConfig = {
   wall: {
     /** Metres out from the inside edge to the face of the wall. */
     out: 17.3,
-    /** Straight pieces that make up each straight and each turn of the wall. */
-    straightPieces: 14,
-    turnPieces: 60,
-    thickness: 2,
-    /** Metres above and below the place the car touches. Tall enough that nothing gets over it. */
-    halfHeight: 4,
     /** Metres above the clay where the face stands exactly at `out`: the middle of a tire. */
     touchHeight: 0.42,
     /** The slope of the banking is taken between these two places, metres in from the face. */

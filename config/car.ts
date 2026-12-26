@@ -139,7 +139,31 @@ export const carConfig = {
     top: 1.0,
     /** Rounded edges slide along a wall instead of catching. */
     rounding: 0.02,
+    /** Against the things on the infield. */
     friction: 0.3,
     bounce: 0.12,
+    /** Against the outside wall. */
+    wall: {
+      /**
+       * Tires and bumpers on concrete, as a share of the push. At speed (metres a second) it is high enough that
+       * leaning on the wall is slower than driving the turn. A slow car slips more easily, so it can work itself free.
+       */
+      friction: { fast: 0.75, slow: 0.3, slowBelow: 5, fastAbove: 14 },
+      /** The same for the first knock, taken from the car's own speed into the wall. Lower, so the nose doesn't dig in. */
+      hitFriction: 0.2,
+      /**
+       * Metres a second one corner can take off the car in a single step on top of that. Without a limit, a tail that
+       * swings into the wall would stop the car as if it had hit a post.
+       */
+      mostGrab: 0.2,
+      /** Share of its speed into the wall that the car comes off with, from this many metres a second up. */
+      bounce: 0.12,
+      bounceFrom: 0.5,
+      /** Share of the way out it is moved each step when it is in the wall, and at most how fast, in metres a second. */
+      pushOut: 0.1,
+      mostPushOut: 0.5,
+      /** Metres from the wall that already scrape, because neither the wall nor the car is smooth. */
+      graze: 0.02,
+    },
   },
 } as const

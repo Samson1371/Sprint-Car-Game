@@ -55,6 +55,14 @@ export function readAxes(q: Readonly<Quat>, out: Axes): Axes {
   return out
 }
 
+/** A direction in the car's own axes, turned into the world's. */
+export function rotate({ x, y, z, w }: Readonly<Quat>, v: Readonly<Vec3>): Vec3 {
+  const a = 2 * (y * v.z - z * v.y)
+  const b = 2 * (z * v.x - x * v.z)
+  const c = 2 * (x * v.y - y * v.x)
+  return { x: v.x + w * a + y * c - z * b, y: v.y + w * b + z * a - x * c, z: v.z + w * c + x * b - y * a }
+}
+
 /** Angle about the world's up that a turned body points along, 0 = +Z. */
 export function headingOf({ x, y, z, w }: Readonly<Quat>): number {
   return Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y))

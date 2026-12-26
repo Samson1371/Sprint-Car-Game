@@ -4,6 +4,7 @@ import { defaultTuning, type Tuning } from '../../config/tuning'
 import type { RaceFrame } from '../shared/race'
 import { Car, type Pedals } from './car/car'
 import { Touch } from './car/touch'
+import { WallContact } from './car/wallContact'
 import type { DriverInput } from './controls'
 import { createRaceFrame } from './frame'
 import { KeyRamp } from './keyRamp'
@@ -11,7 +12,7 @@ import { LapClock } from './laps'
 import { clamp } from './math'
 import { STEP } from './step'
 import { FINISH_LINE, locate, type TrackSpot } from './track/shape'
-import { addSolids } from './track/solids'
+import { addInfield } from './track/solids'
 import { Roughness } from './track/surface'
 
 const { start } = trackConfig
@@ -38,6 +39,7 @@ export class Simulation {
   private readonly world: World
   private readonly car: Car
   private readonly touch: Touch
+  private readonly wall: WallContact
   private readonly laps: LapClock
   private readonly keys = new KeyRamp()
   private readonly current = createRaceFrame()
@@ -48,9 +50,10 @@ export class Simulation {
     this.tuning = tuning
     this.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 })
     this.world.timestep = STEP
-    addSolids(this.world)
+    addInfield(this.world)
     this.car = new Car(this.world, new Roughness(seed))
-    this.touch = new Touch(this.world, this.car)
+    this.wall = new WallContact(this.world, this.car)
+    this.touch = new Touch(this.world, this.car, this.wall)
     const along = FINISH_LINE - start.beforeLine
     this.laps = new LapClock(along)
     this.car.putAt(along, start.out)
@@ -71,6 +74,7 @@ export class Simulation {
     }
     this.car.push(pedals, this.steeringHelp, this.tuning, STEP)
     this.touch.before()
+    this.wall.push(STEP)
     this.world.step()
     this.touch.after(STEP, this.current.events)
     if (!this.car.isSound()) {

@@ -6,6 +6,8 @@ export const contactConfig = {
   hitGap: 0.2,
   /** Newtons against the wall, and metres a second along it, that make a full scrape. */
   fullScrape: { force: 5000, speed: 12 },
+  /** The lightest touch still scrapes this much of a full one, at speed. */
+  leastScrape: 0.08,
   /** Seconds a full scrape takes to fade out. */
   scrapeFade: 0.15,
 } as const
