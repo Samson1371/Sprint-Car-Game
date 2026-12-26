@@ -31,6 +31,8 @@ await sharp(world).resize(1024).webp({ quality: 84, smartSubsample: true }).toFi
 await sharp(decode(await page.evaluate(() => window.drawTrees()))).webp({ quality: 60, alphaQuality: 80 }).toFile(join(outDir, 'trees.webp'))
 // Chain-link, straight from the photo: its wire as the see-through part. One picture is 0.8 m of fence.
 const wire = await sharp(join(photoDir, 'Fence003', 'Opacity.jpg')).resize(512, 512).greyscale().toColourspace('b-w').raw().toBuffer()
-await sharp(join(photoDir, 'Fence003', 'Color.jpg')).resize(512, 512).removeAlpha().joinChannel(wire, { raw: { width: 512, height: 512, channels: 1 } })
-  .webp({ quality: 40, alphaQuality: 80 }).toFile(join(outDir, 'fence.webp'))
+const steel = await sharp(join(photoDir, 'Fence003', 'Color.jpg')).resize(512, 512).removeAlpha().raw().toBuffer()
+const mesh = Buffer.alloc(512 * 512 * 4)
+for (let i = 0; i < wire.length; i++) mesh.set([steel[i * 3], steel[i * 3 + 1], steel[i * 3 + 2], wire[i]], i * 4)
+await sharp(mesh, { raw: { width: 512, height: 512, channels: 4 } }).webp({ quality: 40, alphaQuality: 80 }).toFile(join(outDir, 'fence.webp'))
 await browser.close()

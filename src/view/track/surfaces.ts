@@ -246,8 +246,8 @@ export function createFenceMaterial(map: Texture): ShaderMaterial {
       ${HAZE}
       void main() {
         // Double weight up close, where a thin wire would break up between pixels.
-        float wire = mix(min(texture2D(uMap, vUv).a * 1.5, 1.0), 0.24, smoothstep(9.0, 24.0, vDistance));
-        gl_FragColor = vec4(addHaze(vec3(0.20, 0.185, 0.165), vDistance), wire * 0.62);
+        float wire = mix(min(texture2D(uMap, vUv).a * 1.5, 1.0), 0.17, smoothstep(12.0, 30.0, vDistance));
+        gl_FragColor = vec4(addHaze(vec3(0.20, 0.187, 0.168), vDistance), wire * 0.62);
         ${FINISH}
       }`,
   })

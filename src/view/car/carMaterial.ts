@@ -72,7 +72,10 @@ export function createBodyMaterial(livery: Texture, textures: CarTextures, look:
         else if (facing.y > facing.z) { run = vec2(-vMetres.y, vMetres.x); gAlong = vec3(1.0, 0.0, 0.0); gAcross = vec3(0.0, 0.0, 1.0); }
         else { run = vec2(-vMetres.y * 1.6, vMetres.x); gAlong = vec3(1.0, 0.0, 0.0); gAcross = vec3(0.0, 1.0, 0.0); }
         vec2 runUv = run * vec2(1.35, 2.15);
-        float streak = texture2D(uThrown, runUv).r;
+        // Broad runs of clay on the panels, broken up by fine spatter. Tubes and small parts only get the fine kind.
+        float speck = texture2D(uThrown, runUv * 3.3 + 0.17).r;
+        float flatPanel = (1.0 - gSurface.a) * step(gSurface.b, 0.26);
+        float streak = mix(speck, texture2D(uThrown, runUv).r, 0.12 + 0.48 * flatPanel);
         vec3 fine = texture2D(uDetail, vMetres * 4.1 + 0.37).rgb;
         vec3 lumps = texture2D(uMudPhoto, vMetres * 1.9).rgb;
         vec3 worn = texture2D(uMetal, vMetres * 2.3).rgb;
@@ -211,8 +214,8 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
           vec3 carNormal = normalize(vec3(normal * normalMatrix));
           vec3 up = cross(carNormal, turnDir);
           vec2 slope = (skin.rg - 0.5) * mix(2.2, 2.7 - 0.7 * wornOut, isTread);
-          slope.x -= cos(vFold.x) * vFold.y * 0.80;
-          slope.y += cos(vFold.x) * vFold.y * 0.50;
+          slope.x -= cos(vFold.x) * vFold.y * 0.46;
+          slope.y += cos(vFold.x) * vFold.y * 0.30;
           normal = normalize(normal + normalMatrix * (turnDir * slope.x + up * slope.y) * faceDirection);
         }`,
       )

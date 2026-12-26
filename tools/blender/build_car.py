@@ -129,15 +129,27 @@ def rods(s):
         f.tube([(s * .335, y0, -.42), (s * .455, axle_y(s * .455) + y1, -1.09)], .0125, 'alu', segs=0)
     # front shock
     top, low = V((s * .265, .690, 1.215)), V((s * .455, .372, 1.150))
-    f.tube([top, top.lerp(low, .60)], .024, 'gold', segs=0)
-    f.tube([top.lerp(low, .57), top.lerp(low, .62)], .027, 'alu', segs=0)
+    f.tube([top.lerp(low, .07), top.lerp(low, .60)], .0215, 'gold', segs=0)
+    for a, b, r, m in ((.03, .10, .0245, 'alu'), (.555, .615, .0245, 'alu'), (.615, .635, .013, 'black'), (.925, .965, .015, 'alu')):
+        f.tube([top.lerp(low, a), top.lerp(low, b)], r, m, segs=0)
+    # gas canister behind the body, its hose and the adjuster knob
+    away = V((-s * .012, .004, -.046))
+    f.tube([top.lerp(low, .12) + away, top.lerp(low, .46) + away], .0155, 'alu', segs=0)
+    f.tube([top.lerp(low, .10) + away, top.lerp(low, .13) + away], .0165, 'black', segs=0)
+    f.tube([top.lerp(low, .10) + away, top + away * .7 + V((0, .018, 0)), top.lerp(low, .05)], .0055, 'cable', bend=.02)
+    f.tube([top.lerp(low, .955), top.lerp(low, .955) + V((0, 0, .030))], .0085, 'anod_red', segs=0)
+    for a in (.20, .42):
+        f.tube([top.lerp(low, a) + away * .5, top.lerp(low, a + .025) + away * .5], .026, 'black', segs=0)
     f.tube([top.lerp(low, .60), low], .0095, 'chrome', segs=0)
     for q in (top, low):
         f.tube([q - V((0, 0, .022)), q + V((0, 0, .022))], .017, 'alu', segs=0)
     f.tube([(s * .215, .535, 1.28), top + V((0, .012, 0))], .0125, 'frame', segs=0)       # shock mount
     f.tube([top + V((0, .012, 0)), (s * .243, .60, 1.02)], .0125, 'frame', segs=0)
     # rear shock
-    f.tube([(s * .33, .83, -1.00), (s * .42, .60, -1.03)], .025, 'gold', segs=0)
+    f.tube([(s * .33, .83, -1.00), (s * .42, .60, -1.03)], .0215, 'gold', segs=0)
+    f.tube([(s * .331, .827, -1.00), (s * .339, .807, -1.003)], .0245, 'alu', segs=0)
+    f.tube([(s * .413, .618, -1.028), (s * .421, .597, -1.030)], .0245, 'alu', segs=0)
+    f.tube([(s * .340, .800, -1.050), (s * .385, .685, -1.065)], .0155, 'alu', segs=0)
     f.tube([(s * .42, .60, -1.03), (s * .46, axle_y(s * .46), -1.05)], .009, 'chrome', segs=0)
     f.tube([(s * .33, .835, -1.00), (s * .25, .835, -1.12)], t2, segs=0)
 
@@ -239,13 +251,14 @@ for s in (1, -1):    # head surround
 f.box((0, 1.20, -.86), (.37, .20, .035), 'seat', bevel=.012)
 # fire bottle
 f.tube([(-.20, .27, -.20), (-.20, .27, -.42)], .042, 'anod_red', segs=0)
-# rock screen
-n = 3 if LOW else 6
+# rock screen: thin upright wires on two cross bars
+n = 7 if LOW else 13
 for k in range(n):
-    y = lerp(1.06, 1.33, k / (n - 1))
-    z = lerp(-.045, -.215, (y - 1.02) / .365)
-    f.tube([(-.268 + (y - 1.02) * .06, y, z), (.268 - (y - 1.02) * .06, y, z)], .0022, 'steel', segs=0)
-f.tube([(.0, 1.0, -.01), (.0, 1.39, -.235)], .0055, 'steel', segs=0)
+    x = lerp(-.235, .235, k / (n - 1))
+    f.tube([(x, 1.00, -.012), (x * .97, 1.385, -.235)], .0016 if LOW else .0012, 'steel', segs=0, sides=3 if LOW else 5)
+for y in (1.12, 1.26):
+    z = lerp(-.005, -.235, (y - 1.0) / .39)
+    f.tube([(-.268 + (y - 1.02) * .06, y, z), (.268 - (y - 1.02) * .06, y, z)], .0032, 'steel', segs=0)
 # steering box, pitman arm and the drag link that runs down the left side
 f.box((.255, .70, -.02), (.09, .09, .13), 'mag', bevel=.012)
 f.tube([(.24, .80, -.10), (.255, .73, -.03)], .010, 'steel', segs=0)
@@ -368,6 +381,21 @@ def side_panel(s):
         for u, v in ((.05, .12), (.05, .85), (.35, .08), (.65, .08), (.95, .12), (.95, .88)):
             q = V(pt(u, v))
             p.lathe([(.011, 0), (.011, .005), (0, .006)], q, (s, 0, 0), 'bolt', segs=8)
+    # headrest panel: a thin pointed sheet from the top of the side panel up the cage's back post
+    def fin(u, v):
+        front, back = lerp(-.60, -.835, v ** .8), lerp(-.925, -.880, v)
+        z = lerp(front, back, u)
+        base = curve([(-.92, .995), (-.70, .980), (-.42, .86 + tall)], z)
+        return (s * (lerp(.338, .276, v) + .006 * math.sin(math.pi * u) * (1 - v)), lerp(base, lerp(1.315, 1.345, u), v), z)
+
+    def fin_uv(u, v):
+        return kit.rect_uv('panel_l' if s > 0 else 'panel_r', lerp(.80, .97, u) if s > 0 else 1 - lerp(.80, .97, u), lerp(.62, .10, v))
+    p.sheet(fin, 3 if LOW else 6, 4 if LOW else 8, .003, 'paint', 'paint_in', fin_uv, flip=s < 0)
+    loop = [fin(0, i / 8) for i in range(9)] + [fin(1, 1 - i / 4) for i in range(5)]
+    p.tube(loop, .0045, 'accent', segs=0, sides=4 if LOW else 6)
+    if not LOW:
+        for u, v in ((.16, .10), (.90, .10), (.88, .52), (.80, .92)):
+            p.lathe([(.008, 0), (.008, .004), (0, .005)], fin(u, v), (s, 0, 0), 'bolt', segs=8)
 
 
 both(side_panel)
@@ -480,29 +508,27 @@ for s in (1, -1):
     wf.tube([(s * .18, -.05, -.12), (s * .18, -.15, -.10)], .009, 'steel', segs=0)
 
 # ---------------------------------------------------------------- bumpers and nerf bars
+BAR, STAY = .0130, .0098      # thin bent stainless tube
 bf = kit.part('bumper_front', (0, .36, 1.36))
-both(lambda s: bf.tube([(s * .21, .43, 1.30), (s * .20, .43, 1.60), (s * .20, .235, 1.60), (s * .22, .20, 1.31)], T, 'chrome', bend=.06))
-bf.tube([(-.20, .43, 1.60), (.20, .43, 1.60)], T, 'chrome', segs=0)
-bf.tube([(-.20, .25, 1.60), (.20, .25, 1.60)], T * .8, 'chrome', segs=0)
-both(lambda s: bf.tube([(s * .07, .43, 1.60), (s * .07, .25, 1.60)], t2, 'chrome', segs=0))
+bf.tube([(.21, .43, 1.30), (.205, .43, 1.606), (-.205, .43, 1.606), (-.21, .43, 1.30)], BAR, 'chrome', bend=.09)
+bf.tube([(.22, .20, 1.31), (.205, .245, 1.606), (-.205, .245, 1.606), (-.22, .20, 1.31)], BAR, 'chrome', bend=.09)
+both(lambda s: bf.tube([(s * .10, .43, 1.606), (s * .10, .245, 1.606)], STAY, 'chrome', segs=0))
 
 br = kit.part('bumper_rear', (0, .52, -1.32))
-br.tube([(.245, .60, -1.28), (.30, .60, -1.55), (.26, .60, -1.88), (-.26, .60, -1.88), (-.30, .60, -1.55), (-.245, .60, -1.28)], T,
-        'chrome', bend=.10)
-br.tube([(.245, .33, -1.28), (.27, .37, -1.55), (.24, .42, -1.88), (-.24, .42, -1.88), (-.27, .37, -1.55), (-.245, .33, -1.28)], T,
-        'chrome', bend=.10)
-both(lambda s: br.tube([(s * .16, .42, -1.88), (s * .16, .60, -1.88)], t2, 'chrome', segs=0))
-br.box((0, .51, -1.888), (.20, .14, .006), 'black', bevel=.002)
+br.tube([(.245, .60, -1.28), (.30, .60, -1.50), (.265, .60, -1.886), (-.265, .60, -1.886), (-.30, .60, -1.50), (-.245, .60, -1.28)], BAR,
+        'chrome', bend=.12)
+br.tube([(.245, .33, -1.28), (.27, .37, -1.50), (.24, .42, -1.886), (-.24, .42, -1.886), (-.27, .37, -1.50), (-.245, .33, -1.28)], BAR,
+        'chrome', bend=.12)
+both(lambda s: br.tube([(s * .17, .42, -1.886), (s * .17, .60, -1.886)], STAY, 'chrome', segs=0))
 
 
 def nerf(s):
+    # One bent bar: out from the lower rail, back and up in front of the rear tire, and in to the upper rail. One stay.
     n = kit.part('nerf_left' if s > 0 else 'nerf_right', (s * .31, .27, .50))
-    o = .60 if s > 0 else .68
-    n.tube([(s * .30, .25, .50), (s * o, .27, .42), (s * o, .27, -.50), (s * .30, .25, -.60)], T, 'chrome', bend=.12)
-    n.tube([(s * .31, .50, .20), (s * (o - .02), .43, .14), (s * (o - .02), .43, -.44), (s * .33, .50, -.54)], t2 + .002, 'chrome',
-           bend=.10)
-    for z in (.02, -.32):
-        n.tube([(s * o, .27, z), (s * (o - .02), .43, z)], t2, 'chrome', segs=0)
+    o = .606 if s > 0 else .686
+    n.tube([(s * .30, .25, .50), (s * (o - .03), .275, .16), (s * o, .36, -.46), (s * .33, .53, -.53)], BAR, 'chrome', bend=.13)
+    n.tube([(s * .30, .235, -.40), (s * (o - .012), .325, -.21)], STAY, 'chrome', segs=0)
+    n.tube([(s * .325, .53, -.05), (s * (o - .012), .325, -.21)], STAY, 'chrome', segs=0)
 
 
 both(nerf)
@@ -778,6 +804,8 @@ def mud_bias(p, n, mult, part):
         v = .16 + .10 * max(0, -n.y)
     if part in ('driver', 'steering_wheel'):
         v = .07
+    if part.startswith(('bumper', 'nerf')):
+        v *= .62
     if part == 'frame' and p.z > .92:
         v = .15
     return max(0.0, min(1.0, v * (.6 + .4 * mult)))
