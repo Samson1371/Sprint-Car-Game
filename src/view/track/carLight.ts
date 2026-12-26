@@ -1,10 +1,11 @@
 import {
   BackSide, CylinderGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, PlaneGeometry, PMREMGenerator, Scene, type Texture, Vector3, type WebGLRenderer,
-  type WebGLRenderTarget, CircleGeometry,
+  type WebGLRenderTarget, CircleGeometry, SphereGeometry,
 } from 'three'
 import type { Quality } from '../../shared/view'
 import { release } from '../render/release'
 import { LAMP_COLOUR, type Pole, poleStrength, strongestPoles } from './poles'
+import { createSkyMaterial } from './surfaces'
 
 /** The three nearest poles as real lights on the car. The baked track doesn't see these. */
 export class CarLight {
@@ -50,10 +51,12 @@ export class CarLight {
   }
 }
 
-/** What the paint and chrome reflect: every lamp bank where it really stands, lit clay below, black sky above. */
-export function trackReflections(renderer: WebGLRenderer, poles: readonly Pole[], at: Vector3): WebGLRenderTarget<Texture> {
+/** What the paint and chrome reflect: every lamp bank where it really stands, lit clay below, the night sky above. */
+export function trackReflections(renderer: WebGLRenderer, poles: readonly Pole[], at: Vector3, sky: Texture): WebGLRenderTarget<Texture> {
   const scene = new Scene()
-  scene.background = new Color(0.010, 0.011, 0.016)
+  const dome = new Mesh(new SphereGeometry(150, 32, 16), createSkyMaterial(sky))
+  dome.renderOrder = -1
+  scene.add(dome)
   const flat = (colour: Color, side: typeof BackSide | 0 | 2 = 2): MeshBasicMaterial => new MeshBasicMaterial({ color: colour, side })
   for (const pole of poles) {
     const bank = new Mesh(new PlaneGeometry(4.4, 2.2), flat(LAMP_COLOUR.clone().multiplyScalar(42)))

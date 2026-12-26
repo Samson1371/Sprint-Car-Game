@@ -1,10 +1,13 @@
-// Generates the tiling surface textures from noise. ART_TOOLS=<folder with node_modules> node tools/blender/textures.mjs <out dir>
+// Builds the tiling surface textures from CC0 photos (see fetch_photos.py) and noise.
+// ART_TOOLS=<folder with node_modules> node tools/blender/textures.mjs <out dir> <photo dir>
 import { createRequire } from 'node:module'
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { blurWrapped, photoReader, readHdr } from './photos.mjs'
 const sharp = createRequire(join(resolve(process.env.ART_TOOLS ?? '.'), 'x.js'))('sharp')
 const out = resolve(process.argv[2])
 mkdirSync(out, { recursive: true })
+const photos = resolve(process.argv[3]), photo = photoReader(sharp, photos)
 
 function rng(seed) {
   let a = seed >>> 0
@@ -17,6 +20,8 @@ function rng(seed) {
 }
 const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10)
 const mix = (a, b, t) => a + (b - a) * t
+/** How bright each sky photo is made. */
+const NIGHT = 0.05, DUSK = 0.0014
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) }
 
@@ -63,31 +68,41 @@ function normalFrom(height, w, h, strength) {
   return (_u, _v, x, y) => [0.5 + (at(x - 1, y) - at(x + 1, y)) * strength, 0.5 + (at(x, y + 1) - at(x, y - 1)) * strength, at(x, y)]
 }
 
-// R: mud blobs, G: fine grain, B: hairline scratches
+// R: mud blobs, G: fine grain from packed dirt, B: scratches in sheet metal
 {
-  const N = 512, blob = fbm(5, 5, 6, 3, 0.62), grain = fbm(48, 48, 3, 9, 0.7), spat = cells(22, 5), spat2 = cells(46, 6)
-  const scratch = new Float32Array(N * N), r = rng(77)
-  for (let i = 0; i < 300; i++) {
-    let x = r() * N, y = r() * N
-    const a = (r() < 0.7 ? 0 : 1.2) + (r() - 0.5) * 0.7, len = 20 + r() * 150, s = 0.2 + r() * 0.8
-    for (let k = 0; k < len; k++) { x += Math.cos(a); y += Math.sin(a); const q = ((Math.round(y) % N + N) % N) * N + ((Math.round(x) % N + N) % N); scratch[q] = Math.max(scratch[q], s * Math.sin((k / len) * Math.PI)) }
-  }
+  const N = 512, blob = fbm(5, 5, 6, 3, 0.62), grain = await photo.flat('dirt', 'Diffuse', N, 12, 3.2), long = await photo.grey('Scratches005', 'Opacity', N), curly = await photo.grey('Scratches002', 'Opacity', N), spat = cells(22, 5), spat2 = cells(46, 6)
   await save('detail.webp', N, N, (u, v, x, y) => {
     const [d, id] = spat(u, v), [d2, id2] = spat2(u, v)
     const drops = Math.max(id > 0.72 ? step(0.34, 0.12, d) * 0.5 : 0, id2 > 0.8 ? step(0.32, 0.14, d2) * 0.42 : 0)
-    return [clamp(0.5 + blob(u, v) * 0.95 + drops), 0.5 + grain(u, v) * 0.8, scratch[y * N + x]]
+    return [clamp(0.5 + blob(u, v) * 0.95 + drops), grain[y * N + x], clamp(long[y * N + x] * 1.9 + curly[y * N + x] * 0.55)]
   }, { quality: 92 })
 }
-// Clay: clods, pits and crumbs. One tile is 3 m.
+// Ground, from photos. R, G: slope (from the photo's own normal map), B: how light the dirt is.
+// clay is the packed surface, clods the loose stuff by the wall, mud the wet slop thrown on the car.
+for (const [name, from, n, spread, gain, lean] of [['clay', 'dirt', 1024, 40, 2.6, 1.9], ['clods', 'brown_mud_dry', 1024, 48, 1.25, 1.0], ['mud', 'brown_mud_03', 512, 40, 1.7, 1.0]]) {
+  const slope = await photo.rgb(from, 'nor_gl', n), light = await photo.flat(from, 'Diffuse', n, spread, gain)
+  await save(`${name}.webp`, n, n, (_u, _v, x, y) => { const i = y * n + x; return [0.5 + (slope[i * 3] - 0.5) * lean, 0.5 + (slope[i * 3 + 1] - 0.5) * lean, light[i]] }, { quality: 84 })
+}
+// Thin grass, and the garage's worn floor, in colour.
+await sharp(photo.file('sparse_grass', 'Diffuse')).resize(512).modulate({ saturation: 0.72 }).webp({ quality: 78, smartSubsample: true }).toFile(join(out, 'grass.webp'))
+await sharp(photo.file('garage_floor', 'Diffuse')).webp({ quality: 80, smartSubsample: true }).toFile(join(out, 'floor.webp'))
+// Metal. R: brushed aluminium, along u. G: how dull bare steel is, blotch by blotch. B: where old paint has worn through.
 {
-  const N = 1024, big = fbm(6, 6, 6, 21, 0.55), c1 = cells(30, 23), c2 = cells(74, 24), c3 = cells(150, 25), mask = fbm(4, 4, 3, 26)
-  const h = new Float32Array(N * N)
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const u = x / N, v = y / N, m = step(-0.15, 0.45, mask(u, v))
-    const lump = (c, keep, size) => { const [d, id] = c(u, v); return id > keep ? Math.sqrt(Math.max(0, 1 - (d / (size * (0.6 + id * 0.6))) ** 2)) : 0 }
-    h[y * N + x] = clamp(0.38 + big(u, v) * 0.42 + lump(c1, 0.80, 0.34) * 0.30 * m + lump(c2, 0.62, 0.38) * 0.17 * (0.3 + m) + lump(c3, 0.45, 0.40) * 0.07)
-  }
-  await save('clay.webp', N, N, normalFrom(h, N, N, 1.6), { quality: 86 })
+  const N = 512, brushed = await photo.flat('Metal009', 'Color', N, 10, 7), dull = await photo.flat('Metal038', 'Roughness', N, 60, 3.4), paint = await photo.rgb('PaintedMetal006', 'Color', N)
+  await save('metal.webp', N, N, (_u, _v, x, y) => { const i = y * N + x; return [brushed[i], dull[i], step(-0.02, 0.10, paint[i * 3] - paint[i * 3 + 1])] }, { quality: 86 })
+}
+// Night sky with a town over the hill, and the last of the dusk behind it. Top half of the world only, stored as sqrt(light / 0.16).
+{
+  const night = readHdr(join(photos, 'moonless_golf', 'moonless_golf.hdr')), dusk = readHdr(join(photos, 'qwantani_dusk_2', 'qwantani_dusk_2.hdr')), W = 2048, H = 512
+  const mean = (hdr, row) => { let t = 0; for (let x = 0; x < hdr.w * 3; x++) t += hdr.data[row * hdr.w * 3 + x]; return t / (hdr.w * 3) }
+  console.log('sky light, up and at the horizon:', mean(night, 100).toFixed(5), mean(night, 440).toFixed(5), mean(dusk, 100).toFixed(4), mean(dusk, 440).toFixed(4))
+  const pick = (hdr, x, y, c) => hdr.data[(y * hdr.w + ((x + hdr.w) % hdr.w)) * 3 + c]
+  await save('sky.webp', W, H, (_u, _v, x, y) => [0, 1, 2].map((c) => {
+    // The photo's own trees stand below row 430. Ours are drawn separately, so stretch the sky down over them.
+    const row = Math.floor((y / H) * 428)
+    const light = pick(night, x, row, c) * NIGHT + pick(dusk, x + 1500, Math.floor((y / H) * 470), c) * DUSK
+    return Math.sqrt(light / 0.16)
+  }), { quality: 88 })
 }
 // Racing groove across the whole track width (v) and 24 m along it (u). R: polished, G: tire marks, B: loose crumbs.
 {
@@ -128,8 +143,13 @@ function normalFrom(height, w, h, strength) {
       f[i] = Math.max(f[i], s.v * (1 - e * e * 0.5) * (1 - t * 0.55))
     }
   }
+  // Real spatter, laid over itself at two sizes, and real dried mud for the lumps.
+  const spots = await photo.grey('SurfaceImperfections007', 'Opacity', N), lumps = await photo.flat('brown_mud_dry', 'Diffuse', N, 24, 1.3), fine = blurWrapped(spots, N, 1)
   const raw = new Float32Array(N * N)
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) raw[y * N + x] = f[y * N + x] * 0.75 + soft(x / N, y / N) * 0.62 + body(x / N, y / N) * 0.38
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const small = Math.max(fine[((y * 2) % N) * N + ((x * 2) % N)], 0.8 * fine[((y * 3 + 170) % N) * N + ((x * 2 + 90) % N)], 0.7 * fine[((y * 3 + 40) % N) * N + ((x * 3 + 311) % N)])
+    raw[y * N + x] = f[y * N + x] * 0.42 + Math.max(spots[y * N + x], small) * 0.52 + (lumps[y * N + x] - 0.5) * 0.55 + soft(x / N, y / N) * 0.62 + body(x / N, y / N) * 0.24
+  }
   // Spread evenly, so "0.3 clay" covers three tenths of the metal.
   const order = Array.from(raw.keys()).sort((a, b) => raw[a] - raw[b]), even = new Float32Array(N * N)
   order.forEach((i, rank) => { even[i] = rank / (N * N) })
@@ -141,35 +161,74 @@ function normalFrom(height, w, h, strength) {
 // Tire skin. Top half is the rears, bottom half the fronts. Down is from the inner bead, over the tread, to the outer bead.
 // One tile along u is a twelfth of the way round. R, G: slope, B: height (1 is worn rubber, low is a groove).
 {
-  const W = 512, H = 2048, half = H / 2, h = new Float32Array(W * H), grit = fbm(24, 48, 3, 401, 0.7), wear = fbm(3, 6, 4, 402, 0.55), scuff = fbm(6, 90, 3, 403, 0.6), tear = fbm(30, 10, 3, 404, 0.6)
-  const block = (u, t, rows, along, gapMm, tileMm, wideMm, lean, seed) => {
-    // t runs 0..1 across the tread. Cross grooves lean away from the middle, like a hand-grooved dirt tire.
-    const r = t * rows, row = Math.min(rows - 1, Math.floor(r)), dr = Math.min(r - row, 1 - (r - row)) * (wideMm / rows)
-    const a = u * along + [0, 0.12, 0.05, 0.16, 0, 0.16, 0.05, 0.12, 0][row + (rows === 7 ? 1 : 0)] + Math.abs(t - 0.5) * lean, col = Math.floor(a), da = Math.min(a - col, 1 - (a - col)) * (tileMm / along)
-    const id = (Math.sin(((col % along) + along) % along * 12.9 + row * 78.2 + seed) * 43758.5) % 1
-    const edge = Math.min(row === 0 && r < 0.5 ? 99 : row === rows - 1 && r > rows - 0.5 ? 99 : dr, da)
-    // A few blocks carry a thin knife cut down the middle.
-    const cut = Math.abs(id) > 0.62 ? step(0.9, 1.5, Math.abs(a - col - 0.5) * (tileMm / along)) * 0.35 + 0.65 : 1
-    return { top: Math.min(step(gapMm * 0.42, gapMm * 0.42 + 2.4, edge), cut), id: Math.abs(id) }
+  const W = 512, H = 2048, half = H / 2, h = new Float32Array(W * H), skin = await photo.grey('Rubber004', 'Displacement', W), soft = blurWrapped(skin, W, 6), wear = fbm(3, 6, 4, 402, 0.55), scuff = fbm(6, 90, 3, 403, 0.6), nick = fbm(26, 22, 3, 404, 0.6)
+  const pseudo = (a, b2) => { const q = Math.sin(a * 12.9 + b2 * 78.2) * 43758.5; return q - Math.floor(q) }
+  /** How high the tread stands: u runs along the tile, t across the tread. mm sizes keep the grooves true on both tires. */
+  const rearTread = (u, t) => {
+    // A checkerboard of small square blocks, laid like bricks: every other pair of rows moves over half a block.
+    const rows = 11, along = 5, wide = 352 / rows, long = 210 / along
+    const r = t * rows, row = Math.min(rows - 1, Math.floor(r)), a = u * along + (row % 4 > 1 ? 0.5 : 0), col = ((Math.floor(a) % along) + along) % along
+    const x = (a - Math.floor(a) - 0.5) * long, y = (r - row - 0.5) * wide
+    const groove = Math.min(row === 0 && y < 0 ? 99 : row === rows - 1 && y > 0 ? 99 : wide / 2 - Math.abs(y), long / 2 - Math.abs(x))
+    const id = pseudo(col + 1, row + 3)
+    // The edge that bites is worn round, the edge behind it stays square. A wear pin sits in the middle of each block.
+    const lead = step(9, 0, long / 2 + x) * 0.34 + step(4, 0, long / 2 - x) * 0.14
+    const pin = 0.55 * step(1.9, 1.1, Math.hypot(x, y))
+    return step(1.9, 3.6, groove) * (1 - lead - pin + (id - 0.5) * 0.10)
+  }
+  const frontTread = (u, t) => {
+    // Finer: ribs that wander from side to side, cut across by short bent slits.
+    const rows = 8, along = 8, wide = 172 / rows, long = 180 / along
+    const wander = 0.17 * Math.sin(u * along * Math.PI * 2), r = t * rows + (t > 0.03 && t < 0.97 ? wander : 0), row = Math.min(rows - 1, Math.max(0, Math.floor(r)))
+    const y = (r - row - 0.5) * wide, a = u * along + (row % 2 ? 0.5 : 0), x = (a - Math.floor(a) - 0.5) * long
+    const groove = row === 0 && y < 0 ? 99 : row === rows - 1 && y > 0 ? 99 : wide / 2 - Math.abs(y)
+    const slit = Math.abs(x - Math.sign(y) * Math.min(3.2, Math.abs(y) * 1.1)), id = pseudo(Math.floor(a) % along + 1, row + 9)
+    return step(1.0, 2.2, groove) * (1 - 0.62 * step(1.5, 0.7, slit) * step(wide / 2 + 1, wide / 2 - 3, Math.abs(y)) + (id - 0.5) * 0.07)
   }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const rear = y < half, v = (y % half) / half, u = x / W, [lo, hi] = rear ? [0.215, 0.785] : [0.285, 0.715]
     let z
     if (v > lo && v < hi) {
-      const t = (v - lo) / (hi - lo), b = rear ? block(u, t, 9, 6, 3.2, 210, 400, 2.6, 1) : block(u, t, 7, 10, 1.9, 180, 195, 2.2, 5)
-      const shoulder = step(0, 0.05, Math.min(t, 1 - t))
-      z = 0.30 + b.top * (0.50 + (b.id - 0.5) * 0.07) * (0.35 + 0.65 * shoulder) + (1 - shoulder) * 0.32 + wear(u, v) * 0.10 + tear(u, v) * 0.05 * b.top
+      const t = (v - lo) / (hi - lo), top = clamp(rear ? rearTread(u, t) : frontTread(u, t), 0, 1.1)
+      z = 0.28 + top * 0.56 + wear(u, v) * 0.09 + nick(u, v) * 0.05 * top + scuff(v, u) * 0.03 * top
     } else {
       const s = v < lo ? v / lo : (1 - v) / (1 - hi), ring = (c, w, a) => a * step(w, w * 0.4, Math.abs(s - c))
-      z = 0.72 + ring(0.18, 0.030, 0.12) + ring(0.27, 0.012, 0.10) + ring(0.90, 0.02, 0.10) + scuff(u, v) * 0.05
-      // Ribs where the sidewall meets the shoulder.
-      if (s > 0.93) z -= 0.10 * step(0.6, 0.9, Math.abs(Math.sin(u * Math.PI * 24)))
+      z = 0.80 + ring(0.16, 0.030, 0.10) + ring(0.24, 0.010, 0.07) + scuff(u, v) * 0.03
+      // Cuts that run out over the rounded shoulder, and fade.
+      const n = rear ? 5 : 8, a = Math.abs(((u * n + 0.5) % 1) - 0.5) * (rear ? 42 : 22), out = step(rear ? 0.78 : 0.84, rear ? 0.90 : 0.93, s)
+      z -= 0.46 * out * step(2.9, 1.5, a)
+      // The line where the mold closed.
+      z += ring(rear ? 0.70 : 0.76, 0.008, 0.06)
     }
-    h[y * W + x] = clamp(z + grit(u, v) * 0.035)
+    const i = (y % W) * W + x
+    h[y * W + x] = clamp(z + (skin[i] - soft[i]) * 0.35)
   }
   const at = (x, y) => h[Math.min(H - 1, Math.max(0, y)) * W + ((x + W) % W)]
   const pack = (_u, _v, x, y) => [0.5 + (at(x - 1, y) - at(x + 1, y)) * 0.85, 0.5 + (at(x, y - 1) - at(x, y + 1)) * 0.85, at(x, y)]
   await save('tire.webp', W, H, pack, { quality: 84 })
   await sharp(join(out, 'tire.webp')).resize(256, 1024).webp({ quality: 84 }).toFile(join(out, 'tire-low.webp'))
+}
+// Raised lettering for the outer sidewalls, in letters of our own: heavy strokes with cut corners, drawn as lines on a 10 by 14 grid.
+// The name is made up, and searched by the Reviewer. Top half: the name. Below it, the three sizes, one row each.
+{
+  const glyphs = {
+    C: ['10,3 7,0 3,0 0,3 0,11 3,14 7,14 10,11'], L: ['0,0 0,14 10,14'], O: ['3,0 7,0 10,3 10,11 7,14 3,14 0,11 0,3 3,0 7,0'], D: ['0,0 6,0 10,4 10,10 6,14 0,14 0,0 6,0'],
+    H: ['0,0 0,14', '10,0 10,14', '0,7 10,7'], P: ['0,14 0,0 7,0 10,3 10,5 7,8 0,8'], E: ['10,0 0,0 0,14 10,14', '0,7 8,7'], R: ['0,14 0,0 7,0 10,3 10,5 7,8 0,8', '5,8 10,14'],
+    0: ['3,0 7,0 10,3 10,11 7,14 3,14 0,11 0,3 3,0 7,0'], 1: ['1,3 5,0 5,14'], 4: ['7,14 7,0 0,9 10,9'], 5: ['10,0 0,0 0,6 7,6 10,8 10,11 7,14 0,14'],
+    6: ['9,0 4,0 0,4 0,11 3,14 7,14 10,11 10,9 7,6 0,6'], 8: ['3,7 0,5 0,2 3,0 7,0 10,2 10,5 7,7 3,7 0,9 0,12 3,14 7,14 10,12 10,9 7,7'], 9: ['1,14 6,14 10,10 10,3 7,0 3,0 0,3 0,5 3,8 10,8'],
+    '/': ['1,15 9,-1'], '.': ['4.6,14 5.4,14'], '-': ['2,7 8,7'],
+  }
+  const advance = { '.': 8, '/': 14, '-': 14 }
+  /** Text as SVG lines, stretched to fit a box. */
+  const letter = (word, x, y, w, h, stroke) => {
+    const steps = [...word].map((k) => advance[k] ?? 16), total = steps.reduce((a, b) => a + b, 0) - 16 + 10 + stroke
+    let at = stroke / 2
+    const lines = [...word].map((k, i) => { const off = at + ((advance[k] ?? 16) - 16) / 2; at += steps[i]; return glyphs[k].map((p) => `<polyline transform="translate(${off},${stroke / 2})" points="${p}"/>`).join('') }).join('')
+    return `<g transform="translate(${x},${y}) scale(${w / total},${h / (14 + stroke)})" fill="none" stroke="#fff" stroke-width="${stroke}" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="3">${lines}</g>`
+  }
+  // The long way across this picture is half way round the tire.
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="256"><rect width="1024" height="256" fill="#000"/>${letter('CLODHOPPER', 212, 6, 600, 116, 3.6)}
+    ${letter('105/16.0-15', 6, 134, 170, 30, 2.6)}${letter('94/15-15', 6, 176, 128, 30, 2.6)}${letter('85/8.0-15', 6, 218, 142, 30, 2.6)}</svg>`
+  await sharp(Buffer.from(svg)).greyscale().webp({ quality: 88 }).toFile(join(out, 'tire-name.webp'))
 }
 console.log('textures written')

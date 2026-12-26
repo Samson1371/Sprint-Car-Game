@@ -589,20 +589,21 @@ def tire(key, s, rear, R, W, hub, ax, rw, rr):
     t = kit.part('tire_' + key, hub)
     h = W / 2
     side = R - rr
-    rnd = .034 if rear else .022                 # shoulder radius
-    # (radius, offset), inner bead to outer bead
-    half = [(rr + .016, rw - .012), (rr + .030, rw + .001), (rr + side * .28, h * .965), (rr + side * .46, h * .995), (rr + side * .62, h),
-            (R - rnd - .006, h * .985), (R - rnd * .42, h - rnd * .32), (R - .0065, h - rnd * 1.05), (R - .002, h * .52), (R, 0)]
+    crown = .011 if rear else .005               # how much lower the tread's edge is than its middle
+    # (radius, offset), inner bead to outer bead. A round-shouldered balloon, widest half way up the sidewall.
+    half = [(rr + .016, rw - .012), (rr + .030, rw + .001), (rr + side * .26, h * .955), (rr + side * .42, h * .993), (rr + side * .56, h),
+            (rr + side * .72, h * .982), (rr + side * .85, h * .938), (R - crown - side * .055, h * .885), (R - crown, h * .815), (R - crown * .30, h * .45), (R, 0)]
+    edge = 8                                     # the ring where tread meets sidewall
     if LOW:
-        half = [half[i] for i in (0, 1, 2, 4, 5, 6, 7, 9)]
+        keep = (0, 1, 2, 4, 5, 6, 8, 10)
+        half, edge = [half[i] for i in keep], keep.index(edge)
     prof = [(r, -o) for r, o in half] + [(r, o) for r, o in half[:-1]][::-1]
     # v across the picture: bead to shoulder is the sidewall band, shoulder to shoulder the tread band
     lo = .215 if rear else .285
     run = [0]
     for (r0, o0), (r1, o1) in zip(prof, prof[1:]):
         run.append(run[-1] + math.hypot(r1 - r0, o1 - o0))
-    k = len(half) - (4 if not LOW else 3)        # the ring where tread meets sidewall
-    a, b, total = run[k], run[-1 - k], run[-1]
+    a, b, total = run[edge], run[-1 - edge], run[-1]
 
     def across(d):
         v = d / a * lo if d < a else lo + (d - a) / (b - a) * (1 - 2 * lo) if d < b else 1 - (total - d) / (total - b) * lo
@@ -772,7 +773,7 @@ def mud_bias(p, n, mult, part):
     if part == 'wing_front':
         v = .10 + .10 * (1 - smooth(.55, .72, p.y))
     if part.startswith('wheel'):
-        v = .15 + (.05 if part.startswith('wheel_r') else 0)
+        v = .09 + (.04 if part.startswith('wheel_r') else 0)
     if part.startswith('axle_front'):
         v = .16 + .10 * max(0, -n.y)
     if part in ('driver', 'steering_wheel'):

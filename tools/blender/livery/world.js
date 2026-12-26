@@ -1,8 +1,10 @@
 // Paints the signs, walls, haulers and plain surfaces around the track. Runs in a browser page (see render-world.mjs).
 // Every business, driver and track name here is made up.
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
-window.drawWorld = async (atlas) => {
+window.drawWorld = async (atlas, photos) => {
   await document.fonts.ready
+  const img = {}
+  for (const [name, src] of Object.entries(photos)) { img[name] = new Image(); img[name].src = src; await img[name].decode() }
   const c = document.createElement('canvas'); c.width = c.height = atlas.size
   const g = c.getContext('2d'), R = atlas.rects, rand = rng(12)
   const W700 = { 'Barlow Condensed': 700, 'Passion One': 900 }
@@ -19,8 +21,19 @@ window.drawWorld = async (atlas) => {
     if (o.line) { g.strokeStyle = o.line; g.lineWidth = 12; g.strokeText(str, ox, oy) }
     g.fillStyle = col; g.fillText(str, ox, oy); g.restore()
   }
+  /** Lays a photo over what is there. A tint is multiplied in. */
+  function lay(name, w, h, o = {}) {
+    g.save(); g.globalCompositeOperation = o.mode || 'source-over'; g.globalAlpha = o.alpha ?? 1; g.filter = o.filter || 'none'
+    const tw = o.tile || w
+    for (let y = 0; y < h; y += tw) for (let x = 0; x < w; x += tw) g.drawImage(img[name], x, y, tw, tw)
+    g.restore()
+    if (o.tint) { g.save(); g.globalCompositeOperation = 'multiply'; fill(w, h, o.tint); g.restore() }
+  }
   // Age: weather streaks, clay thrown up from the bottom, flaking paint.
   function age(w, h, mud = 1, flakes = 40) {
+    // Weathering from the photos: blotches from old concrete, and paint worn off steel.
+    lay('concrete', w, h, { mode: 'overlay', alpha: 0.75, tile: 256, filter: 'brightness(1.25) contrast(2.2)' })
+    lay('worn', w, h, { mode: 'multiply', alpha: 0.30, tile: 384, filter: 'grayscale(1) contrast(1.6) brightness(1.7)' })
     for (let i = 0; i < w / 5; i++) { g.globalAlpha = 0.03 + rand() * 0.09; g.fillStyle = rand() > 0.4 ? '#3b2c20' : '#f0e8d8'; g.fillRect(rand() * w, 0, 1 + rand() * 5, h * (0.3 + rand() * 0.7)) }
     for (let i = 0; i < flakes; i++) { g.globalAlpha = 0.35 + rand() * 0.4; g.fillStyle = rand() > 0.5 ? '#8a7a66' : '#5b4a3a'; g.beginPath(); g.ellipse(rand() * w, rand() * h, 1 + rand() * 6, 0.6 + rand() * 2.5, rand() * 3, 0, 7); g.fill() }
     const s = g.createLinearGradient(0, h * 0.35, 0, h); s.addColorStop(0, 'rgba(112,70,42,0)'); s.addColorStop(1, `rgba(112,70,42,${0.75 * mud})`); g.globalAlpha = 1; g.fillStyle = s; g.fillRect(0, 0, w, h)
@@ -79,11 +92,11 @@ window.drawWorld = async (atlas) => {
     ;[[0, 0, '63'], [1, 0, '29'], [2, 0, '07'], [0, 1, '41'], [1, 1, '88'], [2, 1, '15']].forEach(([cx, cy, s]) => [...s].forEach((d, i) => digit(+d, w * (0.40 + cx * 0.20 + i * 0.075), h * (0.36 + cy * 0.32), h * 0.095)))
   }
   at('score', scoreText('#ff9a2e', false)); at('scorebulbs', scoreText('#ff9a2e', true))
-  at('wood', (w, h) => { for (let i = 0; i < 8; i++) { const v = 96 + rand() * 40; g.fillStyle = `rgb(${v},${v * 0.80},${v * 0.62})`; g.fillRect((i * w) / 8, 0, w / 8 + 1, h); for (let k = 0; k < 26; k++) { g.globalAlpha = 0.12; g.fillStyle = rand() > 0.5 ? '#2e2016' : '#cbb390'; g.fillRect((i * w) / 8 + rand() * (w / 8), 0, 1, h) } g.globalAlpha = 1; g.fillStyle = 'rgba(15,10,6,0.8)'; g.fillRect((i * w) / 8, 0, 2, h) } })
-  at('corrugated', (w, h) => { for (let x = 0; x < w; x++) { const v = 120 + 45 * Math.sin((x / w) * Math.PI * 2 * 12); g.fillStyle = `rgb(${v},${v},${v * 0.98})`; g.fillRect(x, 0, 1, h) } for (let i = 0; i < 60; i++) { g.globalAlpha = 0.12; g.fillStyle = '#7a4a28'; g.fillRect(rand() * w, rand() * h * 0.5, 2 + rand() * 5, rand() * h) } g.globalAlpha = 1 })
-  at('plank', (w, h) => { fill(w, h, '#a5a7a6'); for (let y = 0; y < h; y += 8) { g.fillStyle = y % 16 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.16)'; g.fillRect(0, y, w, 3) } for (let i = 0; i < 50; i++) { g.globalAlpha = 0.15; g.fillStyle = '#4d3a2a'; g.beginPath(); g.ellipse(rand() * w, rand() * h, 3 + rand() * 16, 2 + rand() * 5, 0, 0, 7); g.fill() } g.globalAlpha = 1 })
-  at('siding', (w, h) => { fill(w, h, '#cfc9ba'); for (let y = 0; y < h; y += 21) { g.fillStyle = 'rgba(40,30,20,0.4)'; g.fillRect(0, y, w, 2); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(0, y + 2, w, 3) } age(w, h, 0.15, 30) })
-  at('concrete', (w, h) => { fill(w, h, '#8f8a81'); for (let i = 0; i < 1500; i++) { g.globalAlpha = 0.10; g.fillStyle = rand() > 0.5 ? '#4b463f' : '#c9c4b8'; g.beginPath(); g.arc(rand() * w, rand() * h, rand() * 4, 0, 7); g.fill() } g.globalAlpha = 1 })
+  at('wood', (w, h) => lay('wood', w, h, { filter: 'brightness(1.5) saturate(0.8)' }))
+  at('corrugated', (w, h) => lay('tin', w, h, { filter: 'brightness(1.15) saturate(0.75)' }))
+  at('plank', (w, h) => { lay('brushed', w, h, { filter: 'contrast(1.4)' }); for (let i = 0; i < 50; i++) { g.globalAlpha = 0.15; g.fillStyle = '#4d3a2a'; g.beginPath(); g.ellipse(rand() * w, rand() * h, 3 + rand() * 16, 2 + rand() * 5, 0, 0, 7); g.fill() } g.globalAlpha = 1 })
+  at('siding', (w, h) => { lay('shutter', w, h, { filter: 'brightness(1.75) contrast(1.15)', tint: '#e6dfcd' }); age(w, h, 0.10, 12) })
+  at('concrete', (w, h) => lay('concrete', w, h, { filter: 'brightness(1.25) contrast(1.2)', tint: '#fff5e6' }))
   at('roofing', (w, h) => { fill(w, h, '#4c4038'); for (let y = 0; y < h; y += 16) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, y, w, 2); for (let x = (y / 16) % 2 ? 0 : 14; x < w; x += 28) g.fillRect(x, y, 2, 16) } })
   at('stripes', (w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#a3241c' : '#e4dcc8'; g.fillRect((i * w) / 8, 0, w / 8 + 1, h) } })
   at('window', (w, h) => { fill(w, h, '#e8b36a'); const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#fff0cc'); s.addColorStop(1, '#b8752e'); g.fillStyle = s; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2018'; for (let i = 0; i < 5; i++) { const x = w * (0.1 + i * 0.2) + rand() * 14; g.beginPath(); g.arc(x, h * 0.58, 13, 0, 7); g.fill(); g.fillRect(x - 24, h * 0.66, 48, h) } for (let i = 0; i <= 4; i++) g.fillRect((w * i) / 4 - 4, 0, 8, h) })
@@ -109,11 +122,5 @@ window.drawTrees = async () => {
     }
   }
   g.fillStyle = '#0b0b09'; g.fillRect(0, 222, 2048, 40)
-  return c.toDataURL('image/png')
-}
-window.drawFence = async () => {
-  const c = document.createElement('canvas'); c.width = c.height = 256
-  const g = c.getContext('2d'); g.lineWidth = 5.5; g.strokeStyle = '#b9bcbb'; g.lineCap = 'round'
-  for (let i = -8; i <= 16; i++) { g.beginPath(); g.moveTo(i * 32, 0); for (let k = 0; k <= 8; k++) g.lineTo(i * 32 + (k % 2 ? 16 : 0), k * 32); g.stroke(); g.beginPath(); g.moveTo(i * 32 + 16, 0); for (let k = 0; k <= 8; k++) g.lineTo(i * 32 + (k % 2 ? 0 : 16), k * 32); g.stroke() }
   return c.toDataURL('image/png')
 }

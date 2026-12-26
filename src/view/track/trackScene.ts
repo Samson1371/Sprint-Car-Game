@@ -28,7 +28,7 @@ export class TrackScene {
   private constructor(
     renderer: WebGLRenderer,
     track: Group,
-    private readonly textures: Record<'light' | 'clay' | 'groove' | 'detail' | 'world' | 'fence' | 'trees', Texture>,
+    private readonly textures: Record<'light' | 'clay' | 'clods' | 'groove' | 'detail' | 'grass' | 'world' | 'fence' | 'trees' | 'sky', Texture>,
     quality: Quality,
   ) {
     this.poles = readPoles(track)
@@ -42,7 +42,7 @@ export class TrackScene {
 
     this.shadow = new CarShadow(quality === 'high' ? 1024 : 512)
     this.light = new CarLight(this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), quality)
-    this.reflections = trackReflections(renderer, this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)))
+    this.reflections = trackReflections(renderer, this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), textures.sky)
     this.scene.environment = this.reflections.texture
     this.scene.environmentIntensity = 1.3
 
@@ -67,7 +67,7 @@ export class TrackScene {
     dress('glow', createGlowMaterial(textures.world), -1)
     dress('fence', createFenceMaterial(textures.fence), 4)
 
-    const sky = new Mesh(new SphereGeometry(1, 24, 12), createSkyMaterial())
+    const sky = new Mesh(new SphereGeometry(1, 24, 12), createSkyMaterial(textures.sky))
     sky.frustumCulled = false
     sky.renderOrder = 1
     const trees = new Mesh(new CylinderGeometry(118, 118, 15, 48, 1, true), createTreeMaterial(textures.trees))
@@ -80,16 +80,19 @@ export class TrackScene {
   static async load(renderer: WebGLRenderer, quality: Quality, shared: { detail: Texture }): Promise<TrackScene> {
     const low = quality === 'low'
     const suffix = low ? '-low' : ''
-    const [track, light, clay, groove, world, fence, trees] = await Promise.all([
+    const [track, light, clay, clods, groove, grass, world, fence, trees, sky] = await Promise.all([
       loadModel('track'),
       loadTexture(`track-light${suffix}`),
       loadTexture('clay', { repeat: true, anisotropy: low ? 4 : 12 }),
+      loadTexture('clods', { repeat: true, anisotropy: low ? 4 : 12 }),
       loadTexture('groove', { repeat: true, anisotropy: low ? 4 : 12 }),
+      loadTexture('grass', { colour: true, repeat: true, anisotropy: low ? 2 : 8 }),
       loadTexture(`world${suffix}`, { colour: true, anisotropy: low ? 2 : 8 }),
       loadTexture('fence', { repeat: true, anisotropy: low ? 2 : 8 }),
       loadTexture('trees', { colour: true, repeat: true }),
+      loadTexture('sky', { repeat: true }),
     ])
-    return new TrackScene(renderer, track, { light, clay, groove, world, fence, trees, detail: shared.detail }, quality)
+    return new TrackScene(renderer, track, { light, clay, clods, groove, grass, world, fence, trees, sky, detail: shared.detail }, quality)
   }
 
   /** Puts the car on its mark, sideways, with its shadows drawn. */

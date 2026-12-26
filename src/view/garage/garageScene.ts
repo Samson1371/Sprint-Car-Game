@@ -13,9 +13,9 @@ const TUBES = [new Vector3(2.15, 3.2, 0.9).normalize(), new Vector3(-2.15, 3.2, 
 const TUBE_STRENGTH = [2.5, 1.9, 1.3] as const
 
 /** Swept concrete with old stains, the car's soft shadow, and a dull shine from the tubes. */
-function createFloorMaterial(world: Texture, detail: Texture, shadow: CarShadowUniforms): ShaderMaterial {
+function createFloorMaterial(concrete: Texture, detail: Texture, shadow: CarShadowUniforms): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { ...shadow, uMap: { value: world }, uDetail: { value: detail }, uTube: { value: TUBE_COLOUR } },
+    uniforms: { ...shadow, uMap: { value: concrete }, uDetail: { value: detail }, uTube: { value: TUBE_COLOUR } },
     vertexShader: /* glsl */ `
       attribute vec4 color; varying vec2 vUv; varying vec3 vLight; varying vec3 vWorld;
       void main() { vUv = uv; vLight = color.rgb; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
@@ -28,9 +28,10 @@ function createFloorMaterial(world: Texture, detail: Texture, shadow: CarShadowU
         vec3 toEye = normalize(cameraPosition - vWorld);
         vec3 stain = texture2D(uDetail, vWorld.xz * 0.21).rgb;
         vec3 fine = texture2D(uDetail, vWorld.xz * 1.3 + 0.3).rgb;
-        float oil = smoothstep(0.60, 0.82, stain.r) * 0.55;
+        float oil = smoothstep(0.66, 0.90, stain.r) * 0.40;
         float clay = smoothstep(0.52, 0.80, fine.r * 0.55 + stain.g * 0.55) * exp(-dot(vWorld.xz * vec2(0.45, 0.30), vWorld.xz * vec2(0.45, 0.30)) * 0.8);
-        vec3 base = texture2D(uMap, vUv).rgb * vec3(0.62, 0.58, 0.53) * (0.72 + 0.42 * fine.g);
+        // A photo of a real shop floor, 2.3 m across, with a second turned copy to break up the repeat.
+        vec3 base = mix(texture2D(uMap, vWorld.xz * 0.43).rgb, texture2D(uMap, vWorld.zx * vec2(-0.27, 0.27) + 0.3).rgb, 0.4) * vec3(0.86, 0.90, 0.96);
         // Saw-cut joints every few metres, and the clay that fell off the car.
         vec2 joint = abs(fract((vWorld.xz + vec2(0.0, 1.45)) / vec2(2.7, 2.9) + 0.5) - 0.5) * vec2(2.7, 2.9);
         base *= 1.0 - 0.62 * smoothstep(0.016, 0.006, min(joint.x, joint.y));
@@ -60,7 +61,7 @@ export class GarageScene {
   private readonly key: DirectionalLight
   private reflections: WebGLRenderTarget<Texture> | null = null
 
-  private constructor(shop: Group, private readonly world: Texture, detail: Texture, quality: Quality) {
+  private constructor(shop: Group, private readonly world: Texture, private readonly concrete: Texture, detail: Texture, quality: Quality) {
     this.shadow = new CarShadow(quality === 'high' ? 1024 : 512, 3)
     const clear = { uHazeColour: { value: new Color(0) }, uHazeDensity: { value: 0 } }
     const dress = (name: string, material: Material): void => {
@@ -71,7 +72,7 @@ export class GarageScene {
     }
     dress('shop', createBakedMaterial(world, 1.0, undefined, clear))
     dress('glow', createGlowMaterial(world))
-    dress('floor', createFloorMaterial(world, detail, this.shadow.uniforms))
+    dress('floor', createFloorMaterial(concrete, detail, this.shadow.uniforms))
     const lights = TUBES.map((toward, i) => {
       const light = new DirectionalLight(TUBE_COLOUR, TUBE_STRENGTH[i])
       light.position.copy(toward).multiplyScalar(8)
@@ -93,8 +94,12 @@ export class GarageScene {
 
   static async load(quality: Quality, detail: Texture): Promise<GarageScene> {
     const low = quality === 'low'
-    const [shop, world] = await Promise.all([loadModel('garage'), loadTexture(`world${low ? '-low' : ''}`, { colour: true, anisotropy: low ? 2 : 8 })])
-    return new GarageScene(shop, world, detail, quality)
+    const [shop, world, concrete] = await Promise.all([
+      loadModel('garage'),
+      loadTexture(`world${low ? '-low' : ''}`, { colour: true, anisotropy: low ? 2 : 8 }),
+      loadTexture('floor', { colour: true, repeat: true, anisotropy: low ? 4 : 12 }),
+    ])
+    return new GarageScene(shop, world, concrete, detail, quality)
   }
 
   /** Rolls the car in: wheels straight, tires on flat concrete. */
@@ -123,5 +128,6 @@ export class GarageScene {
     this.key.shadow.dispose()
     this.reflections?.dispose()
     this.world.dispose()
+    this.concrete.dispose()
   }
 }

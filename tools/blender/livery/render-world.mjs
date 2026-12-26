@@ -1,4 +1,4 @@
-// Renders the signs, trees and fence to WebP: node tools/blender/livery/render-world.mjs <font dir> <out dir>
+// Renders the signs, trees and fence to WebP: node tools/blender/livery/render-world.mjs <font dir> <out dir> <photo dir>
 // Needs playwright-core and sharp on NODE_PATH-style resolution (set ART_TOOLS to the folder that has node_modules).
 import { createRequire } from 'node:module'
 import { readFileSync, mkdirSync } from 'node:fs'
@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(join(resolve(process.env.ART_TOOLS ?? '.'), 'x.js'))
 const { chromium } = require('playwright-core')
 const sharp = require('sharp')
-const [fontDir, outDir] = process.argv.slice(2).map((p) => resolve(p))
+const [fontDir, outDir, photoDir] = process.argv.slice(2).map((p) => resolve(p))
 mkdirSync(outDir, { recursive: true })
 const fonts = { 'Alfa Slab One': 'AlfaSlabOne.ttf', 'Racing Sans One': 'RacingSansOne.ttf', 'Passion One': 'PassionOne-Black.ttf', 'Kaushan Script': 'KaushanScript.ttf', 'Bowlby One': 'BowlbyOne.ttf', 'Barlow Condensed': 'BarlowCondensed-Bold.ttf', 'Oleo Script': 'OleoScript-Bold.ttf', 'Cabin Sketch': 'CabinSketch-Bold.ttf' }
 const css = Object.entries(fonts).map(([n, f]) => `@font-face{font-family:"${n}";font-weight:${n === 'Passion One' ? 900 : n.startsWith('Barlow') ? 700 : 400};src:url(data:font/ttf;base64,${readFileSync(join(fontDir, f)).toString('base64')})}`).join('\n')
@@ -18,10 +18,19 @@ const page = await browser.newPage()
 await page.setContent(html)
 await page.addScriptTag({ path: join(here, 'world.js') })
 const atlas = JSON.parse(readFileSync(join(here, '..', 'world-atlas.json'), 'utf8'))
+// CC0 photos (see fetch_photos.py), made small enough to hand to the page.
+const photo = async (name, map, size) => `data:image/png;base64,${(await sharp(join(photoDir, name, `${map}.jpg`)).resize(size, size).png().toBuffer()).toString('base64')}`
+const photos = {
+  wood: await photo('weathered_planks', 'Diffuse', 256), tin: await photo('worn_corrugated_iron', 'Diffuse', 256), shutter: await photo('painted_metal_shutter', 'Diffuse', 256),
+  brushed: await photo('Metal009', 'Color', 256), concrete: await photo('Concrete042A', 'Color', 512), worn: await photo('PaintedMetal006', 'Color', 512),
+}
 const decode = (dataUrl) => Buffer.from(dataUrl.split(',')[1], 'base64')
-const world = decode(await page.evaluate((a) => window.drawWorld(a), atlas))
+const world = decode(await page.evaluate(([a, p]) => window.drawWorld(a, p), [atlas, photos]))
 await sharp(world).webp({ quality: 82, smartSubsample: true }).toFile(join(outDir, 'world.webp'))
 await sharp(world).resize(1024).webp({ quality: 84, smartSubsample: true }).toFile(join(outDir, 'world-low.webp'))
 await sharp(decode(await page.evaluate(() => window.drawTrees()))).webp({ quality: 60, alphaQuality: 80 }).toFile(join(outDir, 'trees.webp'))
-await sharp(decode(await page.evaluate(() => window.drawFence()))).webp({ quality: 70, alphaQuality: 90 }).toFile(join(outDir, 'fence.webp'))
+// Chain-link, straight from the photo: its wire as the see-through part. One picture is 0.8 m of fence.
+const wire = await sharp(join(photoDir, 'Fence003', 'Opacity.jpg')).resize(512, 512).greyscale().toColourspace('b-w').raw().toBuffer()
+await sharp(join(photoDir, 'Fence003', 'Color.jpg')).resize(512, 512).removeAlpha().joinChannel(wire, { raw: { width: 512, height: 512, channels: 1 } })
+  .webp({ quality: 40, alphaQuality: 80 }).toFile(join(outDir, 'fence.webp'))
 await browser.close()

@@ -27,10 +27,21 @@ export class Stage {
   static async load(renderer: WebGLRenderer, quality: Quality): Promise<Stage> {
     const low = quality === 'low'
     const tiling = { repeat: true, anisotropy: low ? 2 : 8 }
-    const [detail, thrown, tire] = await Promise.all([loadTexture('detail', tiling), loadTexture('thrown', tiling), loadTexture(low ? 'tire-low' : 'tire', { repeat: true, anisotropy: low ? 4 : 12 })])
-    const [car, track, garage] = await Promise.all([CarModel.load(quality, { detail, thrown, tire }), TrackScene.load(renderer, quality, { detail }), GarageScene.load(quality, detail)])
+    const [detail, thrown, mud, metal, tire, tireName] = await Promise.all([
+      loadTexture('detail', tiling),
+      loadTexture('thrown', tiling),
+      loadTexture('mud', tiling),
+      loadTexture('metal', tiling),
+      loadTexture(low ? 'tire-low' : 'tire', { repeat: true, anisotropy: low ? 4 : 12 }),
+      loadTexture('tire-name', { repeat: true, anisotropy: 4 }),
+    ])
+    const [car, track, garage] = await Promise.all([
+      CarModel.load(quality, { detail, thrown, mud, metal, tire, tireName }),
+      TrackScene.load(renderer, quality, { detail }),
+      GarageScene.load(quality, detail),
+    ])
     track.update(HEAD_START)
-    return new Stage(quality, car, track, garage, [detail, thrown, tire])
+    return new Stage(quality, car, track, garage, [detail, thrown, mud, metal, tire, tireName])
   }
 
   /** Draws both places once out of sight, so the graphics card builds every shader before the player can ask for it. */

@@ -52,9 +52,12 @@ const GROUND_VERTEX = /* glsl */ `
 
 interface GroundTextures {
   light: Texture
+  /** Packed dirt and loose dirt. Red and green: slope. Blue: how light it is. */
   clay: Texture
+  clods: Texture
   groove: Texture
   detail: Texture
+  grass: Texture
 }
 
 /** Racing clay: polished and dark where the cars run, pale and loose up by the cushion, with real glare from every pole. */
@@ -66,6 +69,7 @@ export function createClayMaterial(textures: GroundTextures, poles: readonly Pol
       ...shadow,
       uLight: { value: textures.light },
       uClay: { value: textures.clay },
+      uClods: { value: textures.clods },
       uGroove: { value: textures.groove },
       uDetail: { value: textures.detail },
       uPole: { value: poles.map((pole) => new Vector4(pole.position.x, pole.position.y, pole.position.z, pole.power)) },
@@ -75,7 +79,7 @@ export function createClayMaterial(textures: GroundTextures, poles: readonly Pol
     vertexShader: GROUND_VERTEX,
     fragmentShader: /* glsl */ `
       #include <common>
-      uniform sampler2D uLight; uniform sampler2D uClay; uniform sampler2D uGroove; uniform sampler2D uDetail;
+      uniform sampler2D uLight; uniform sampler2D uClay; uniform sampler2D uClods; uniform sampler2D uGroove; uniform sampler2D uDetail;
       uniform vec4 uPole[POLES]; uniform vec4 uPoleAim[POLES]; uniform vec3 uLamp;
       varying vec2 vGroove; varying vec2 vLightUv; varying vec3 vWorld; varying vec3 vNormalW;
       ${HAZE} ${DECODE} ${CAR_SHADOW}
@@ -86,25 +90,29 @@ export function createClayMaterial(textures: GroundTextures, poles: readonly Pol
         float across = vGroove.y * 17.0;
         vec3 groove = texture2D(uGroove, vGroove).rgb;
         vec3 patches = texture2D(uDetail, vWorld.xz * 0.031).rgb;
-        vec3 clay = texture2D(uClay, vWorld.xz * 0.34).rgb;
+        vec3 clay = texture2D(uClay, vWorld.xz * 0.50).rgb;
+        vec3 clods = texture2D(uClods, vWorld.zx * 0.62).rgb;
         #ifdef FINE
-          vec3 near = texture2D(uClay, vWorld.zx * 1.27 + 0.4).rgb;
-          clay = mix(clay, clay * 0.55 + near * 0.45, exp(-distance * 0.07));
+          // The same photo again, turned and larger, so the repeat never lines up.
+          clay = mix(clay, texture2D(uClay, vWorld.zx * vec2(-0.23, 0.23) + 0.4).rgb, 0.35 + 0.3 * step(0.5, patches.g));
         #endif
-        float loose = smoothstep(13.2, 14.6, across) + smoothstep(1.7, 0.4, across);
+        float loose = smoothstep(12.6, 14.4, across + (patches.r - 0.5) * 3.0) + smoothstep(1.9, 0.4, across);
+        // Crumbs lie wherever the cars haven't swept them away.
+        float litter = clamp(loose + 0.55 * smoothstep(0.52, 0.78, groove.b) * (1.0 - groove.r), 0.0, 1.0);
+        clay = mix(clay, clods, litter);
         float marks = groove.g * (1.0 - loose);
         float wet = clamp((groove.r * 1.15 + (patches.r - 0.5) * 0.9) * (1.0 - loose * 0.85), 0.0, 1.0);
         wet *= 0.75 + 0.5 * (0.6 - clay.b);
         wet = clamp(wet, 0.0, 1.0);
 
-        vec3 dry = mix(vec3(0.225, 0.128, 0.075), vec3(0.335, 0.215, 0.140), groove.b * 0.6 + loose * 0.35);
-        vec3 damp = vec3(0.090, 0.046, 0.026);
-        vec3 albedo = mix(dry, damp, smoothstep(0.12, 0.80, wet)) * (0.62 + 0.80 * clay.b);
+        vec3 dry = mix(vec3(0.205, 0.130, 0.080), vec3(0.330, 0.228, 0.150), groove.b * 0.6 + loose * 0.35);
+        vec3 damp = vec3(0.082, 0.050, 0.031);
+        vec3 albedo = mix(dry, damp, smoothstep(0.12, 0.80, wet)) * (0.42 + 1.18 * clay.b);
         albedo = mix(albedo, vec3(0.045, 0.030, 0.022), marks * 0.62);
 
         float rough = mix(0.80, 0.34, smoothstep(0.25, 0.85, wet));
         rough = mix(rough, 0.42, marks * 0.6);
-        vec2 slope = (clay.rg - 0.5) * (0.9 + loose * 1.4 - 0.5 * wet) * mix(1.0, 0.35, smoothstep(10.0, 90.0, distance));
+        vec2 slope = (clay.rg - 0.5) * (1.5 + litter * 0.9 - 0.7 * wet) * mix(1.0, 0.35, smoothstep(10.0, 90.0, distance));
         slope += vec2(groove.g - 0.3, groove.r - 0.5) * 0.05;
         vec3 n = normalize(normalize(vNormalW) + vec3(-slope.x, 0.0, slope.y));
 
@@ -138,21 +146,21 @@ export function createClayMaterial(textures: GroundTextures, poles: readonly Pol
 /** Infield and the ground outside the wall: thin grass over packed dirt, worn where trucks drive. */
 export function createSoilMaterial(textures: GroundTextures): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { ...haze, uLight: { value: textures.light }, uClay: { value: textures.clay }, uDetail: { value: textures.detail } },
+    uniforms: { ...haze, uLight: { value: textures.light }, uClay: { value: textures.clods }, uGrass: { value: textures.grass }, uDetail: { value: textures.detail } },
     vertexShader: GROUND_VERTEX,
     fragmentShader: /* glsl */ `
       #include <common>
-      uniform sampler2D uLight; uniform sampler2D uClay; uniform sampler2D uDetail;
+      uniform sampler2D uLight; uniform sampler2D uClay; uniform sampler2D uGrass; uniform sampler2D uDetail;
       varying vec2 vGroove; varying vec2 vLightUv; varying vec3 vWorld; varying vec3 vNormalW;
       ${HAZE} ${DECODE}
       void main() {
         float distance = length(cameraPosition - vWorld);
-        vec3 clay = texture2D(uClay, vWorld.xz * 0.30).rgb;
+        vec3 clay = texture2D(uClay, vWorld.xz * 0.45).rgb;
         vec3 big = texture2D(uDetail, vWorld.xz * 0.027).rgb;
-        vec3 blades = texture2D(uDetail, vWorld.xz * 0.61).rgb;
-        float grass = smoothstep(0.46, 0.62, big.r + (blades.g - 0.5) * 0.45) * step(abs(vWorld.z), 25.5);
+        vec3 blades = texture2D(uGrass, vWorld.xz * 0.37).rgb;
+        float grass = smoothstep(0.46, 0.62, big.r + (blades.g - blades.r) * 1.2) * step(abs(vWorld.z), 25.5);
         vec3 dirt = mix(vec3(0.062, 0.045, 0.034), vec3(0.135, 0.092, 0.062), smoothstep(0.30, 0.70, big.g * 0.6 + big.r * 0.5)) * (0.45 + 0.95 * clay.b);
-        vec3 green = mix(vec3(0.060, 0.072, 0.026), vec3(0.150, 0.140, 0.062), blades.g) * (0.45 + 1.1 * blades.r);
+        vec3 green = blades * vec3(1.55, 1.70, 1.60) * (0.70 + 0.6 * big.g);
         vec2 inside = step(vec2(0.0), vLightUv) * step(vLightUv, vec2(1.0));
         vec3 light = bakedLight(texture2D(uLight, vLightUv).rgb) * inside.x * inside.y;
         gl_FragColor = vec4(addHaze(mix(dirt, green, grass) * light, distance), 1.0);
@@ -237,32 +245,33 @@ export function createFenceMaterial(map: Texture): ShaderMaterial {
       uniform sampler2D uMap; varying vec2 vUv; varying float vDistance;
       ${HAZE}
       void main() {
-        float wire = mix(texture2D(uMap, vUv).a, 0.24, smoothstep(9.0, 26.0, vDistance));
-        gl_FragColor = vec4(addHaze(vec3(0.21, 0.19, 0.165), vDistance), wire * mix(0.46, 0.40, smoothstep(10.0, 60.0, vDistance)));
+        // Double weight up close, where a thin wire would break up between pixels.
+        float wire = mix(min(texture2D(uMap, vUv).a * 1.5, 1.0), 0.24, smoothstep(9.0, 24.0, vDistance));
+        gl_FragColor = vec4(addHaze(vec3(0.20, 0.185, 0.165), vDistance), wire * 0.62);
         ${FINISH}
       }`,
   })
 }
 
-/** Black sky with a little dirty glow where the lights spill over the trees. */
-export function createSkyMaterial(): ShaderMaterial {
+/** A real night sky: stars, a town's glow over the hill and the last of the dusk. */
+export function createSkyMaterial(map: Texture): ShaderMaterial {
   return new ShaderMaterial({
     side: BackSide,
     depthWrite: false,
+    uniforms: { uMap: { value: map } },
     vertexShader: /* glsl */ `
       varying vec3 vDirection;
       void main() { vDirection = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`,
     fragmentShader: /* glsl */ `
       #include <common>
-      varying vec3 vDirection;
+      uniform sampler2D uMap; varying vec3 vDirection;
       void main() {
         vec3 d = normalize(vDirection);
-        float up = max(d.y, 0.0);
-        vec3 colour = mix(vec3(0.026, 0.020, 0.016), vec3(0.0030, 0.0038, 0.0072), smoothstep(0.0, 0.42, up));
-        vec2 dome = d.xz / (1.0 + up) * 90.0, cell = floor(dome);
-        vec2 at = vec2(rand(cell), rand(cell + 7.7)) * 0.6 + 0.2;
-        float star = step(0.90, rand(cell + 3.1)) * smoothstep(0.075, 0.0, length(fract(dome) - at)) * smoothstep(0.15, 0.55, up);
-        colour += star * vec3(0.30, 0.32, 0.38) * rand(cell + 1.3);
+        vec2 at = vec2(atan(d.z, d.x) / 6.28318, clamp(1.0 - asin(clamp(d.y, 0.0, 1.0)) / 1.5708, 0.002, 0.998));
+        // Fixed level: the seam behind the camera would otherwise pick the smallest one.
+        vec3 stored = textureLod(uMap, at, 0.0).rgb;
+        // A little grain hides the steps in so dark a picture.
+        vec3 colour = max(stored * stored * 0.16 + (rand(gl_FragCoord.xy) - 0.5) * 0.0006, 0.0);
         gl_FragColor = vec4(colour, 1.0);
         ${FINISH}
       }`,
