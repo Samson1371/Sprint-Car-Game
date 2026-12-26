@@ -14,20 +14,20 @@ export const helpConfig = {
    */
   spinBelow: 10,
   jab: 0.5,
-  letGo: 0.9,
+  letGo: 0.6,
   /** How far over the steering and the gas have to be, 0 to 1, and the slide that counts as going the other way. */
   heldSteer: 0.6,
   heldGas: 0.6,
   otherWay: 0.12,
   /** Radians of steering against each radian a second that the slide grows. */
-  catchGain: 0.1,
+  catchGain: 0.16,
   /** Slide in radians where the help starts to steer out of it, and radians of steering for each radian past that. */
   slideLimit: 0.3,
   slideGain: 1.5,
 
   /** Wheelspin allowed before the foot eases off, in metres a second: this much, plus this share of the car's speed. */
-  spinBase: 3,
-  spinShare: 0.32,
+  spinBase: 2,
+  spinShare: 0.15,
   /** Slide angles, in radians, where easing off begins and where it is complete. */
   slideFrom: 0.42,
   slideFull: 0.85,
