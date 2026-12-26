@@ -11,7 +11,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | FIX car, owner's six notes | Artist | Dec 25 | open; then CAR UNDER LIGHTS pictures, which go to the owner |
 | Name search (#5) | Reviewer | Dec 25 | first pass bc35a0b; 7T and six names being replaced, replacements to be searched |
 | PREP stage 0 | Reviewer | Dec 25 | done, bf63e55 |
-| PREP stage 0 | Verifier | Dec 25 | scripts in at 8937855; test run of scripts 10 to 13 allowed, no frame rate |
+| PREP stage 0 | Verifier | Dec 25 | done, ba151a3; frame rate script first runs in the CHECK |
 
 ## Machine board
 
