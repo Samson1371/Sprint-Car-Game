@@ -7,7 +7,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | all in, head bf4c1f3, Dec 26, 3:13 PM. Steering help 86a7040: 2 spins against 30 in 40 beginner drives, mean lap 22.1 s against 28.9. Also in: keys slider, F8 waits for the quality, harder hits, marker tires, tests and bots. Chrome done, F8 and the keys slider work. 199 of 200 bots with the old rule: wild 102 stays at the wall on light gas, and one car reached 1.45 m high. Left before READY: both of those, the stricter rule, all 200 again |
+| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | READY at 08f40bd, Dec 26, 3:45 PM. The stricter bot rule found two faults, both fixed: a marker tire could throw the car 1.45 m up, and a flat-out ride into the wall could roll it. Weakest: quick swings from side to side |
 | #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at 0c0a0a7, Dec 26, 2:39 PM, and accepted for the CHECK. Wall sound plays a harder hit at once: 2b38728. Weakest: the engine sound and the pops, which no seat can hear |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | done, 5c9bbbc. Stricter stuck rule. Early run on bf4c1f3: wall check passes, the two silent knocks were the script's fault, 20 of 20 bots pass. Ready for the CHECK |
@@ -16,14 +16,17 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | done, c630070. Rights fine, nothing blocks the Artist. One blocker for the Developer: F8 pressed while High loads times part of the lap on Low. N1, N2, N4, N5 to the Artist on #2 |
 | #8 Early review of the physics, the wall and the Artist's fixes, 0c0a0a7 | Reviewer | Dec 26, 2:40 PM | done, 6716de1: no blocker. The Developer must commit tests for AC-1.2, 1.19 and 1.20 before the CHECK, and fix a light touch that hides a harder hit |
 | #9 Early review of the Developer's last commits, bf4c1f3 | Reviewer | Dec 26, 3:15 PM | done, 7b6001e. Game code clean. One blocker in a test: the Developer's bots excuse stuck cars (AC-1.20). Wall sound still hides a quick harder hit, to the Artist |
+| #10 CHECK attempt 1, 08f40bd | Verifier | Dec 26, 3:50 PM | sent |
+| #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:50 PM | sent |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
 
 | Holder | For | Since |
 |---|---|---|
-| Developer | 200 bots with the stricter rule, and what lifted a car 1.45 m | Dec 26, 3:24 PM |
-| then: CHECK, attempt 1 | Verifier: scripts, bots, frame rate alone. Reviewer: own pictures | when the Developer is READY |
+| Verifier | CHECK parts 2 and 3: build, tests, physics, 200 bots, then Chrome | Dec 26, 3:50 PM |
+| then: Reviewer | CHECK part 4: own pictures in Chrome | after the Verifier's part 3 |
+| then: Verifier, alone | CHECK part 5: frame rates | after the Reviewer. Everyone else stopped |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -37,6 +40,7 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
+| 1, Dec 26, 3:50 PM | 08f40bd | waiting | waiting |
 
 ## To tell or ask the owner at READY TO PLAY
 
