@@ -8,11 +8,12 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | Order | Seat | Sent | State |
 |---|---|---|---|
 | #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. Physics 64efc5c. New heights, wall and R fixes 4f9471d. F2 panel and F8 b54ebb2, both worked in Chrome. Not committed: wall rebuilt as one surface (the old one could stop a car dead on a seam), some hits not reported yet, riding it now takes 15 to 17 s against 13.6 s clean; steering help damping, because 1 beginner seed of 10 misses the 60 s lap. Next: those, full tests, bots. READY aim Sun 8:00 AM |
-| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | in progress. Track sound d797d37. Race view, both cameras, pause and steering help 290f2fb. Track sound fixes 1d20a06. Engine, tire and wall sounds 32ebd09. Sound fixes and the Rapier license d60f9bb. Car light and dirt 82cbfb7. Smoother banking 0a2d7c6 (shape only, light still from the old bake). Mouse, controller and High mid-drive 6a9ff23. Trucks and new bake a4d27f5. Dust edge fix a876ff0. READY report is next. READY aim Sun 8:00 AM |
+| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at a876ff0, Dec 26, 2:01 PM. Pictures look good to the Lead. Weakest by the Artist's own word: the engine sound, one supercharged V8 taped from a distance |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
-| #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | early run on a4d27f5, 1:55 PM, script fixes 0e7ec09: 30 to 32 pass on the real physics, 20 of 20 bots, tires 7.4 dB and wall 24 dB under the engine. Pops on a lift not settled. Left: 34 drive part again, 36 and 39 (never run), a new check for the wall catching the car, the full 200 bots |
+| #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | early run on a4d27f5, 1:55 PM, script fixes 0e7ec09: 30 to 32 pass on the real physics, 20 of 20 bots, tires 7.4 dB and wall 24 dB under the engine. Pops on a lift not settled. Left: 34 drive part again, 36 and 39 (never run), the full 200 bots. New wall check e6b6837: proves the old wall caught the car at every speed |
 | #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
 | #6 Early check of the engine and wall sounds, 32ebd09 | Reviewer | Dec 26, 12:42 PM | done, 3dac341: wall hit too loud with the gas off, and the backfire recording is swapped. Both on #2 |
+| #7 Early review of the Artist's part, F2 and F8, a876ff0 | Reviewer | Dec 26, 2:03 PM | sent. Reading and pictures only, no machine |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
 ## Machine board
