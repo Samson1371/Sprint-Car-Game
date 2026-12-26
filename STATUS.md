@@ -7,7 +7,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | Order | Seat | Sent | State |
 |---|---|---|---|
 | BUILD stage 0 | Developer | Dec 25 | READY at e2d60e8 |
-| BUILD stage 0 | Artist | Dec 25 | car done at ef6ec84; track, views and menus open |
+| BUILD stage 0 | Artist | Dec 25 | READY at 4f8fdcf |
+| CHECK attempt 1, commit 4f8fdcf | Reviewer, Verifier | Dec 25 | open |
+| Question 73E2A672: side panels, top wing | Owner | Dec 25 | waiting for the answer |
 | FIX car, owner's six notes | Artist | Dec 25 | built at 06114af, pictures sent to the owner; contact shadow in the garage still to add |
 | FIX realism, owner's second notes | Artist | Dec 25 | open; READY due Sat Dec 26, 10:00 PM Central |
 | FIX tires, owner's tire notes | Artist | Dec 25 | built, not committed yet; close-up sent to the owner; Low frame rate not measured |
@@ -20,7 +22,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 | Holder | For | Since |
 |---|---|---|
-| Artist | Blender builds, bakes, renders | Dec 25, from BUILD until READY |
+| Verifier | CHECK 1: clean build, frame rate, scripts, play. Then Reviewer for pictures | Dec 25, 22:50 |
 
 ## To tell the owner at READY TO PLAY
 
@@ -39,7 +41,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 
 ## Check rounds
 
-None yet.
+| Attempt | Commit | Review | Verify |
+|---|---|---|---|
+| 1 | 4f8fdcf | open | open |
 
 ## Later-stage ideas
 
