@@ -7,7 +7,7 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | Order | Seat | Sent | State |
 |---|---|---|---|
 | BUILD stage 0 | Developer | Dec 25 | READY at e2d60e8 |
-| BUILD stage 0 | Artist | Dec 25 | open |
+| BUILD stage 0 | Artist | Dec 25 | car done at ef6ec84; track, views and menus open |
 | PREP stage 0 | Reviewer | Dec 25 | done, bf63e55 |
 | PREP stage 0 | Verifier | Dec 25 | scripts in at 8937855; test run of scripts 10 to 13 allowed, no frame rate |
 
@@ -20,6 +20,8 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 ## To tell the owner at READY TO PLAY
 
 - Any car sizes that conflicted, and the closest fit used.
+- The Artist's guesses to correct: top wing angle 10 degrees, nose wing angle 13, oil tank on the right beside the engine,
+  frame and hood shape, wheel offsets.
 
 ## Known limits to tell the owner
 

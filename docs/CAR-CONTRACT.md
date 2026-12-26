@@ -41,10 +41,28 @@ file and Part A disagree, Part A wins. Updated 2026-12-25.
   and +0.92, and no further back than z = -1.52.
 - The slider's posts and cylinder belong to `frame`. The rails on the underside of the wing belong to `wing_top`.
 
-**Model file (stage 0):** `public/models/car.glb`, one object per part, named exactly as above. Each `tire_*` is a
-child of its `wheel_*`. All other parts are children of one root object named `car`. Wheels spin about local X;
-front wheels steer about local Y. Pivots not given as numbers above are set by the Artist to match the table's
-wording, reported in READY, and then written in here by the Lead.
+**Model files:** `public/models/car.glb` (High) and `public/models/car-low.glb` (Low), with the same 22 parts, names and
+pivots, one object per part. Both are packed with meshopt, so a loader needs three's MeshoptDecoder. Each `tire_*` is a
+child of its `wheel_*`. All other parts are children of one root object named `car`. Wheels spin about local X; front
+wheels steer about local Y.
+
+**Pivots** (x, y, z in metres, car coordinates). Set by the Artist, accepted by the Lead for stage 0. Wheel and tire
+pivots are the hub positions above.
+
+| Part | Pivot |
+|---|---|
+| `frame` | 0, 0, 0 |
+| `hood` | 0, 0.52, 1.36 |
+| `panel_left` / `panel_right` | +0.325 / -0.325, 0.66, 0.14 |
+| `wing_top` | 0, 1.511, -0.47 |
+| `wing_front` | 0, 0.66, 1.255 |
+| `bumper_front` | 0, 0.36, 1.36 |
+| `bumper_rear` | 0, 0.52, -1.32 |
+| `nerf_left` / `nerf_right` | +0.31 / -0.31, 0.27, 0.50 |
+| `axle_front` | 0, 0.344, 1.10 |
+| `axle_rear` | 0, 0.398, -1.10 |
+| `steering_wheel` | 0, 0.905, -0.14 |
+| `driver` | 0, 0.36, -0.62 |
 
 **What the simulation gives the view each step:** position and rotation of the car; steer angle; each
 wheel's spin, travel, slip and load; each part's state; engine speed; throttle; speed; surface under each
