@@ -52,6 +52,18 @@ for (const item of [SOLIDS.find(thing => thing.kind === 'tire'), SOLIDS.find(thi
   assert.equal(nosedIn(at(0.05, 60), NOSE), null, `${item.kind}: 60 degrees off square`)
   assert.equal(nosedIn(at(0.1, 0, item.half[1] + 0.3), NOSE)?.what, item.kind, `${item.kind}: half the nose on it`)
 }
+// The stop the bots found at 08f40bd, wild:109: the corner of a marker tire against the front edge. It points at the corner.
+assert.deepEqual(nosedIn(car(63.4, 9.21, 112.5 / DEGREES), 1.62), { what: 'tire', corner: true, off: 0 })
+// The same corner, with the car going along the tire's long face or away from it: not nose in.
+{
+  const item = SOLIDS.find(thing => thing.kind === 'truck'), s = Math.sin(item.heading), c = Math.cos(item.heading)
+  const corner = { x: item.x + item.half[0] * c + item.half[1] * s, z: item.z - item.half[0] * s + item.half[1] * c }
+  const at = heading => car(corner.x - NOSE * Math.sin(heading), corner.z - NOSE * Math.cos(heading), heading)
+  assert.equal(nosedIn(at(item.heading + Math.PI * 1.25), NOSE)?.off, 0, 'straight at the corner')
+  assert.equal(nosedIn(at(item.heading), NOSE), null, 'going past the end of it')
+  assert.equal(nosedIn(at(item.heading + Math.PI / 4), NOSE), null, 'pointing away')
+}
+
 // ---------- Which hit brought it there ----------
 const hitAfter = frames => { const watch = wallHitWatch(); for (const frame of frames) watch.add(read(frame), frame); return watch.hit && Math.round(watch.hit.angle) }
 const steep = angle => -angle / DEGREES, touch = (s, angle, speed = 5) => [frameAt(s, 14.5, steep(angle), steep(angle), speed), frameAt(s, 15.2, steep(angle), steep(angle), speed, 0.3)]

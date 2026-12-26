@@ -1,9 +1,9 @@
 // AC-1.10, 1.11 (which grip is read where), 1.12 and 1.13 on src/core in plain Node, against the drawn track and car.
-// node 31-ground-wall.mjs --clone=<dir> [--core=<folder>] [--only=ground|wall|rub|brush|solids|reset] [--speed=26 for one rub] [--out=<dir>]   The parts can run side by side.
+// node 31-ground-wall.mjs --clone=<dir> [--core=<folder>] [--only=ground|wall|rub|brush|hard|solids|reset] [--speed=26 for one rub] [--out=<dir>]   The parts can run side by side.
 import path from 'node:path'
 import { HUBS, args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
-import { DEGREES, fullLock, knockWatch, lane, leave, nosedIn, read, reports, run, toward, turned } from './drivers.mjs'
+import { DEGREES, fullLock, knockWatch, lane, leave, noseAgainst, nosedIn, read, reports, run, toward, turned } from './drivers.mjs'
 import { LAP, SOLIDS, ahead, carShape, locate, place, readTrack, turnGap } from './track.mjs'
 
 const options = args(), wanted = part => !options.only || options.only === part
@@ -217,6 +217,64 @@ if (wanted('brush')) {
   }
   result.look('AC-1.12', 'what a light brush costs in m/s, reported for the Lead and not judged', rows)
   for (const row of rows) console.log(JSON.stringify(row))
+}
+
+if (wanted('hard')) {
+  // The hits most likely to throw the car: nose first into marker tires, and flat out into the wall with the gas still down.
+  // Limits as for the bots and the other hits: under 1 m up, never more than 1 s over 0.6 m up, tipped less than 45 degrees.
+  const watch = () => {
+    const seen = { high: 0, tip: 0, air: 0, up: 0 }
+    let air = 0, up = 0
+    return { seen, add(car, frame) {
+      const height = car.y - (track.height(car.x, car.z) ?? 0), n = track.normal(car.x, car.z), roof = turned(frame.car.rotation, [0, 1, 0])
+      seen.high = Math.max(seen.high, height)
+      seen.tip = Math.max(seen.tip, Math.acos(Math.min(1, roof[0] * n[0] + roof[1] * n[1] + roof[2] * n[2])) * DEGREES) // from standing square on the ground
+      air = frame.car.wheels.some(wheel => wheel.onGround) ? 0 : air + 1; seen.air = Math.max(seen.air, air / 120)
+      up = height > 0.6 ? up + 1 : 0; seen.up = Math.max(seen.up, up / 120)
+    } }
+  }
+  const judge = (what, rows, least) => {
+    const top = key => { const row = rows.toSorted((a, b) => b[key] - a[key])[0]; return row && `${row[key]} (${row.at}, ${row.speed} m/s, ${row.angle} deg)` }
+    const bad = rows.filter(row => row.high >= 1 || row.up > 1 || row.tip >= 45)
+    result.check('AC-1.12', `${what}: at least ${least} hits`, rows.length >= least, `${rows.length}, ${Math.min(...rows.map(row => row.speed))} to ${Math.max(...rows.map(row => row.speed))} m/s`)
+    result.check('AC-1.12', `${what}: never flies or tips over`, bad.length === 0, bad.slice(0, 6))
+    result.look('AC-1.12', `${what}: highest m, most tipped degrees, longest with all wheels off the ground s`, { high: top('high'), tip: top('tip'), air: top('air'), 'over 0.6 m up, s': top('up') })
+  }
+  const tires = []
+  for (const [n, item] of SOLIDS.filter(thing => thing.kind === 'tire').entries()) for (const speed of [10, 14, 18, 23]) {
+    // Across the infield from its far side, as fast as asked, straight at the tire.
+    const side = Math.sign(item.x), stops = [{ x: 4, z: 27 }, { x: 4, z: 12 }, { x: -side * 28, z: -4 * Math.sign(item.z) }], drive = core.start(), run1 = watch()
+    let stop = 0, hit = null, before = null
+    run(drive, frame => {
+      const car = read(frame)
+      if (stop < stops.length && Math.hypot(stops[stop].x - car.x, stops[stop].z - car.z) < 3.5) stop++
+      const goal = stops[stop] ?? item, lined = stop === stops.length && Math.abs(turnGap(Math.atan2(item.x - car.x, item.z - car.z), car.course)) < 0.15
+      return toward({ x: goal.x, z: goal.z, speed: lined ? speed : 5, lock })(frame)
+    }, 60, (car, frame) => {
+      if (stop === stops.length && reports(frame) && car.speed < 40) { hit = { speed: Math.round((before ?? car).speed), against: noseAgainst(before ?? car, nose, 1) }; run1.add(car, frame); return true }
+      before = car
+    })
+    if (hit?.against?.what !== 'tire') continue
+    run(drive, () => ({ gas: n % 2 ? 1 : 0 }), 3, run1.add)
+    tires.push({ at: `tire ${n + 1}`, speed: hit.speed, angle: Math.round(hit.against.off), ...Object.fromEntries(Object.entries(run1.seen).map(([key, value]) => [key, +value.toFixed(2)])) })
+  }
+  result.info('AC-1.12', 'every nose-first tire hit: m/s, degrees off square, m up, s in the air', tires.map(row => `${row.speed} ${row.angle} ${row.high} ${row.air}`).join('; '))
+  judge('nose first into marker tires', tires, 40)
+  const walls = []
+  for (let n = 0; n < 16; n++) for (const angle of [10, 25, 40, 60]) for (const after of [-1, 1]) {
+    // Flat out all the way: down the lane, into the wall, and on with the gas down, steering into it or away from it.
+    const at = n * LAP / 16, drive = core.start(), run1 = watch(), follow = lane({ t: 6, speed: car => car.turn ? 21 : 90, lock })
+    let gone = 0, last = read(drive.frame).s, hit = null, before = null
+    run(drive, follow, 60, car => { gone += ahead(last, car.s); last = car.s; return gone > 150 && Math.abs(ahead(car.s, at)) < 1 })
+    run(drive, frame => { const car = read(frame); return { steer: Math.min(1, Math.max(-1, (2 * turnGap(car.trackHeading - angle / DEGREES, car.course) - car.slide) / lock)), gas: 1 } }, 5, (car, frame) => {
+      if (reports(frame) && car.t > 13.5) { const from = before ?? car, to = way => -turnGap(way, from.trackHeading) * DEGREES; hit = { speed: Math.round(from.speed), angle: Math.round(Math.max(to(from.course), to(from.heading))) }; run1.add(car, frame); return true }
+      before = car
+    })
+    if (!hit) continue
+    run(drive, () => ({ gas: 1, steer: after }), 4, run1.add)
+    walls.push({ at: `s ${Math.round(at)}, then steering ${after < 0 ? 'into it' : 'away'}`, ...hit, ...Object.fromEntries(Object.entries(run1.seen).map(([key, value]) => [key, +value.toFixed(2)])) })
+  }
+  judge('flat out into the wall', walls, 80)
 }
 
 if (wanted('solids')) {

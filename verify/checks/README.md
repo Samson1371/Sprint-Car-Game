@@ -32,7 +32,7 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 | Script | ACs | Heavy |
 |---|---|---|
 | `30-physics.mjs --clone=<dir>` | 1.1 to 1.7, 1.9, 1.11 on `src/core` in Node | no, 20 s |
-| `31-ground-wall.mjs --clone=<dir> [--only=<part>]` | 1.10, 1.12, 1.13, touches reported for 1.37; parts: `ground wall rub brush solids reset`. `--speed=26` for one rub | no, 10 s each |
+| `31-ground-wall.mjs --clone=<dir> [--only=<part>]` | 1.10, 1.12, 1.13, touches reported for 1.37; parts: `ground wall rub brush hard solids reset`. `--speed=26` for one rub | no, 10 s each |
 | `32-bots.mjs --clone=<dir> [--only=<part>]` | 1.5, 1.8, 1.16, 1.19, 1.20; parts: `beginner test laps bots`. `--share=0.1` for a small batch, `--run=wild:17` to replay one | only `bots` in full |
 | `33-sound-files.mjs --clone=<dir>` | 1.30 on the files | no, 10 s |
 | `34-running-mix.mjs --clone=<dir> [--only=<part>]` | 1.30, 1.36, 1.37 on what is played; parts: `background plan drive` | yes, 5 min |
@@ -62,7 +62,8 @@ How they work, and what they can't tell:
 - Bots: stuck means it can't get 10 m away in 12 s on gas and steering, up to full gas, or can't after R. Only one stop may need R: the front edge of the
   car (0.91 m wide) within 0.4 m of the wall or a solid thing in the last second of trying, less than 45 degrees off square. 45 is
   AC-1.12's own number. At the wall the hit that brought it there must also have been 45 degrees or more; small bounces belong to the
-  same hit. Beside the nose or against a wheel doesn't count. The script lists what those cars stood against, and how squarely.
+  same hit. On the
+  corner of a solid thing, pointing anywhere between its two faces counts as square. Beside the nose or against a wheel doesn't count. The script lists what those cars stood against, and how squarely.
 - Track sound limits, all mine: no high tone less than 40 dB under the whole (the old chirps were 22 to 26), regularity under 0.25,
   no moment 4 dB over the usual level that comes back within a minute, hum 6 dB lower than stage 0.
 - 34 runs the audio clock 30 times too fast to see half an hour of the track sound's pieces in a minute.

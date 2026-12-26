@@ -20,16 +20,19 @@ const models = options.models ?? path.join(options.clone, 'public/models'), driv
 const track = driving ? await readTrack(path.join(models, 'track.glb')) : null
 const nose = driving ? Math.max(...(await carShape(path.join(models, 'car.glb'))).map(point => point[2])) : null // how far the drawn car reaches ahead
 
+const STOP = Symbol('replayed as far as asked')
 /** Watches every step for a car that is broken, whoever drives. */
-function guard() {
+function guard(stopAt = Infinity) {
   const seen = { fault: null, high: 0, low: 0, tip: 1, fastest: 0, hits: 0, hardest: 0, stands: [] }
-  let step = 0, up = 0
+  let step = 0, up = 0, hitStep = 0, was = null
   const wall = wallHitWatch()
   const fail = why => { seen.fault ??= { why, at: round(step / 120, 2) } }
-  return Object.assign(seen, { lastHit: () => wall.hit, watch(car, frame) {
+  return Object.assign(seen, { lastHit: () => wall.hit && { ...wall.hit, step: hitStep }, watch(car, frame) {
     step++
     if (!sound(frame)) return fail('a number is not a real number'), true
     wall.add(car, frame)
+    if (wall.hit !== was) { was = wall.hit; hitStep = step }
+    if (step === stopAt) throw STOP
     const height = car.y - (track.height(car.x, car.z) ?? 0)
     seen.high = Math.max(seen.high, height); seen.low = Math.min(seen.low, height); seen.tip = Math.min(seen.tip, car.up); seen.fastest = Math.max(seen.fastest, car.speed)
     up = height > 0.6 ? up + 1 : 0
@@ -60,13 +63,28 @@ function rescue(drive, seen) {
   // At the wall, R is excused only after a hit of 45 degrees or more (Lead's ruling).
   const hit = first.stand?.what === 'wall' ? seen.lastHit() : null, shallow = first.stand?.what === 'wall' && !(hit?.angle >= 45)
   if (shallow) seen.fault = { why: `stuck nose in after ${hit ? `a hit at ${round(hit.angle, 0)} degrees` : 'no hit the race state showed'}: ${place}` }
-  else if (first.stand) seen.stands.push({ what: first.stand.what, off: round(first.stand.off, 0), sideways: hit !== null && hit.course < 45 })
+  else if (first.stand) seen.stands.push({ what: first.stand.what, off: round(first.stand.off, 0), corner: first.stand.corner ?? false, hit: hit && { step: hit.step, speed: round(hit.speed), course: round(hit.course, 0), nose: round(hit.nose, 0) } })
   else { const end = read(drive.frame); seen.fault = { why: `stuck without R: ${place}; after 12 s of trying at x ${round(end.x)}, z ${round(end.z)}, t ${round(end.t)}, heading ${round(turnGap(end.heading, end.trackHeading) * DEGREES, 0)} off` } }
   drive.reset()
   if (!drivesOff(drive, seen, 8).away && !seen.fault) seen.fault = { why: `does not drive away after R: ${place}` }
 }
 function botRun(kind, seed) {
   const drive = core.start({ seed }), seen = guard()
+  play(kind, seed, drive, seen)
+  // Who turned the nose in? Where a car that was going less than 45 degrees to the wall ended nose in, the same drive again up to
+  // that hit, and from there a driver who only wants to leave.
+  for (const stand of seen.stands.filter(item => item.hit && item.hit.course < 45)) {
+    const again = core.start({ seed }), from = guard()
+    try { play(kind, seed, again, guard(stand.hit.step)) } catch (stop) { if (stop !== STOP) throw stop }
+    stand.leaves = drivesOff(again, from).away
+  }
+  // The simulation puts a car with bad numbers back by itself, so the frames alone would hide it.
+  const recoveries = drive.simulation.recoveries ?? 0
+  if (recoveries) seen.fault ??= { why: `the car went bad and was put back by the game ${recoveries} times` }
+  const { watch: _, lastHit: __, ...rest } = seen
+  return { kind, seed, ...rest }
+}
+function play(kind, seed, drive, seen) {
   if (kind === 'wild') {
     run(drive, wild(seed), 60, seen.watch)
     if (!seen.fault) rescue(drive, seen)
@@ -88,11 +106,6 @@ function botRun(kind, seed) {
     }
     seen.tries = tries
   }
-  // The simulation puts a car with bad numbers back by itself, so the frames alone would hide it.
-  const recoveries = drive.simulation.recoveries ?? 0
-  if (recoveries) seen.fault ??= { why: `the car went bad and was put back by the game ${recoveries} times` }
-  const { watch: _, lastHit: __, ...rest } = seen
-  return { kind, seed, ...rest }
 }
 
 if (!isMainThread) {
@@ -230,8 +243,9 @@ async function bots(result) {
   for (const kind of ['wild', 'wall']) {
     const stands = rows.filter(row => row.kind === kind).flatMap(row => row.stands), kinds = [...new Set(stands.map(stand => stand.what))]
     result.info('AC-1.12', `${kind}: stops that needed R, all nose in, and the most degrees off square`, kinds.map(what => { const list = stands.filter(stand => stand.what === what); return `${what} ${list.length}, up to ${Math.max(...list.map(stand => stand.off))}` }).join('; ') || 'none')
-    const sideways = stands.filter(stand => stand.sideways).length
-    if (sideways) result.info('AC-1.12', `${kind}: of those at the wall, the nose hit at 45 degrees or more but the car was going there at less`, sideways)
+    result.info('AC-1.12', `${kind}: of those, stopped by the corner of a solid thing`, stands.filter(stand => stand.corner).length)
+    const sideways = rows.filter(row => row.kind === kind).flatMap(row => row.stands.filter(stand => stand.leaves !== undefined).map(stand => ({ seed: row.seed, ...stand })))
+    if (sideways.length) result.info('AC-1.12', `${kind}: went to the wall at under 45 degrees with the nose at 45 or more, then needed R: seed, m/s, travel, nose, and whether it leaves when driven away from that hit on`, `${sideways.length}: ${sideways.map(stand => `${stand.seed} ${stand.hit.speed} ${stand.hit.course} ${stand.hit.nose} ${stand.leaves ? 'leaves' : 'STAYS'}`).join('; ')}`)
   }
   const wall = rows.filter(row => row.kind === 'wall')
   result.check('AC-1.20', 'every wall run did hit the wall', wall.every(row => row.hits > 0), `${wall.reduce((sum, row) => sum + row.hits, 0)} hits in ${wall.reduce((sum, row) => sum + row.tries, 0)} tries`)

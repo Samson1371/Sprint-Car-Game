@@ -48,10 +48,11 @@ export function wallHitWatch() {
     const touch = frame.events.some(event => event.type === 'hit') || (frame.car.scrape > 0 && frame.car.scrape >= scraped)
     scraped = frame.car.scrape
     if (car.t < 13.5 || (hit && Math.abs(ahead(hit.s, car.s)) > 10)) hit = null
-    if (!hit && touch && car.t >= 13.5) { const from = before ?? car, course = toWall(from.course, from), nose = toWall(from.heading, from); hit = { s: car.s, course, nose, angle: Math.max(course, nose) } }
+    if (!hit && touch && car.t >= 13.5) { const from = before ?? car, course = toWall(from.course, from), nose = toWall(from.heading, from); hit = { s: car.s, speed: from.speed, course, nose, angle: Math.max(course, nose) } }
     before = car
   } }
 }
+const CORNER = 0.15 // metres around a corner of a solid thing
 const NOSE_HALF = 0.455 // half the nose wing's 0.91 m, from the contract
 /** What the front of the car stands against, within 0.4 m, and how many degrees off square; null if nothing. `nose` is how far the
  * drawn car reaches ahead of its middle. Something beside the nose or against a wheel doesn't count. */
@@ -66,9 +67,16 @@ export function noseAgainst(car, nose, room = 0.4) {
       const across = dx * c - dz * s, along = dx * s + dz * c // from the nose to the thing's middle, in the thing's own axes
       const gap = [across - clamp(across, -item.half[0], item.half[0]), along - clamp(along, -item.half[1], item.half[1])]
       if (Math.hypot(...gap) > room) continue
+      const world = (a, b) => Math.atan2(a * c + b * s, b * c - a * s)
+      // On a corner of the thing there are two faces to be square to. A nose that points anywhere between them points at the corner.
+      if (Math.hypot(...gap) < CORNER && Math.abs(Math.abs(across) - item.half[0]) < CORNER && Math.abs(Math.abs(along) - item.half[1]) < CORNER) {
+        const one = turnGap(car.heading, world(across, 0)) * DEGREES, two = turnGap(car.heading, world(0, along)) * DEGREES
+        found.push({ what: item.kind, corner: true, off: one * two < 0 && Math.abs(one - two) < 91 ? 0 : Math.min(Math.abs(one), Math.abs(two)) })
+        continue
+      }
       // A little inside the thing: toward its middle through the nearest face.
       if (!gap[0] && !gap[1]) item.half[0] - Math.abs(across) < item.half[1] - Math.abs(along) ? gap[0] = across : gap[1] = along
-      add(item.kind, Math.atan2(gap[0] * c + gap[1] * s, gap[1] * c - gap[0] * s))
+      add(item.kind, world(...gap))
     }
   }
   return found.sort((a, b) => a.off - b.off)[0] ?? null
