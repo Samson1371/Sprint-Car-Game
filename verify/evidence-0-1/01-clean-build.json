@@ -1,0 +1,210 @@
+{
+  "name": "01-clean-build",
+  "time": "2026-12-26T04:49:22.655Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "git clone into a new folder outside the repository",
+      "got": "<home>\\band\\sprint-scratch\\verifier\\clones\\4f8fdcf5-1798260536588"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "checkout of the commit",
+      "got": "4f8fdcf51ca35786774dc4e47110f8444aabdd9c"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "package.json pins three exactly",
+      "got": "want 0.188.0, got 0.188.0"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "package.json pins vite exactly",
+      "got": "want 8.4.6, got 8.4.6"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "package.json pins vitest exactly",
+      "got": "want 5.1.2, got 5.1.2"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "package.json pins typescript exactly",
+      "got": "want 7.1.2, got 7.1.2"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "@types/three is listed and pinned",
+      "got": "0.188.0"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm script dev",
+      "got": "vite"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm script build",
+      "got": "vite build"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm script preview",
+      "got": "vite preview"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm script typecheck",
+      "got": "tsc --noEmit"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm script test",
+      "got": "vitest run"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "folder src/core is in the clone",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "folder src/shared is in the clone",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "folder src/app is in the clone",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "folder src/view is in the clone",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "folder config is in the clone",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm ci",
+      "got": "exit 0, 9 s"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "Rapier is not in package.json",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "Rapier is not in the game code",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "installed three matches package.json",
+      "got": "0.188.0"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "installed vite matches package.json",
+      "got": "8.4.6"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "installed vitest matches package.json",
+      "got": "5.1.2"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "installed typescript matches package.json",
+      "got": "7.1.2"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm run typecheck",
+      "got": "exit 0, 2 s"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm run test",
+      "got": "exit 0, 4 s"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "INFO",
+      "what": "tests reported",
+      "got": "Tests  67 passed (67)"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm run build",
+      "got": "exit 0, 2 s"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "INFO",
+      "what": "build warnings",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "install, tests and build leave the clone clean",
+      "got": "clean"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "npm run build the way the publish workflow does it",
+      "got": "exit 0"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "Rapier is not in the build",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "INFO",
+      "what": "dist",
+      "got": "38 files, 12.6 MB"
+    }
+  ],
+  "extra": {
+    "clone": "<home>\\band\\sprint-scratch\\verifier\\clones\\4f8fdcf5-1798260536588",
+    "dist": "<home>\\band\\sprint-scratch\\verifier\\clones\\4f8fdcf5-1798260536588\\dist",
+    "sha": "4f8fdcf51ca35786774dc4e47110f8444aabdd9c"
+  }
+}

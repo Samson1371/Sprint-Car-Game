@@ -1,0 +1,121 @@
+{
+  "name": "11-input-mouse",
+  "time": "2026-12-26T05:00:24.674Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.3",
+      "result": "INFO",
+      "what": "clickable on the menu",
+      "got": "[\"DRIVE Coming in stage 1\",\"GARAGE\",\"TRACK\",\"SETTINGS\"]"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "PASS",
+      "what": "Drive is on the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "PASS",
+      "what": "clicking Drive goes nowhere",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: opens garage from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: there is open picture to drag on in the garage",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: spins the car by dragging",
+      "got": "{\"spin\":1.1016503435875444,\"rise\":0.0008333873913149437,\"zoom\":-0.022886130923041037,\"idle\":0}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: zooms in with the wheel",
+      "got": "{\"spin\":-0.1199004627599447,\"rise\":0.0030975317384823176,\"zoom\":-0.9996275540168642,\"idle\":0.06273458307806501}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: zooms out with the wheel",
+      "got": "{\"spin\":0.005172956497802361,\"rise\":0.003101023240980938,\"zoom\":0.9970547176000428,\"idle\":0.000007353735651582927}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: goes back from garage",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: opens track from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: goes back from track",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: opens settings from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: goes back from settings",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: reaches all three cameras",
+      "got": "[\"grandstand\",\"turn\",\"helmet\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: reaches all three paint schemes",
+      "got": "[0,1,2]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: sets both qualities",
+      "got": "[\"low\",\"high\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: turns volume up and down",
+      "got": "[0.7,0.5,0.1,0.9]"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "settings chosen with mouse are kept after a reload",
+      "got": "{\"quality\":\"high\",\"volume\":0.9}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the mouse run",
+      "got": "none"
+    }
+  ]
+}

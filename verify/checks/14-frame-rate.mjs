@@ -35,6 +35,10 @@ await withGame(options, async ({ url, browser }) => {
       await sleep(WARM_UP * 1000)
       const got = await page.evaluate(async seconds => {
         const times = []
+        let stray = 0 // this script sends no input, so any event is somebody's hand on the laptop
+        const INPUTS = ['pointermove', 'pointerdown', 'wheel', 'keydown']
+        const note = () => { stray++ }
+        for (const name of INPUTS) addEventListener(name, note, { capture: true, passive: true })
         let hidden = document.visibilityState !== 'visible' || !document.hasFocus()
         const mine = new Promise(resolve => {
           const tick = time => {
@@ -46,15 +50,16 @@ await withGame(options, async ({ url, browser }) => {
           requestAnimationFrame(tick)
         })
         const [hook] = await Promise.all([window.__game.measure(seconds), mine])
+        for (const name of INPUTS) removeEventListener(name, note, { capture: true })
         const canvas = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0]
-        return { times, hidden, hook, stats: window.__game.stats(), pixels: `${canvas.width}x${canvas.height}`, quality: window.__game.state.settings.quality }
+        return { times, hidden, stray, hook, stats: window.__game.stats(), pixels: `${canvas.width}x${canvas.height}`, quality: window.__game.state.settings.quality }
       }, SECONDS)
       const { frameTimesMs = [], ...hook } = got.hook
       let clock = 0
       const hookSlow = frameTimesMs.length ? longestSlow([0, ...frameTimesMs.map(time => clock += time)]) : null
-      const run = { ...summary(got.times), hookSlow, hook, hidden: got.hidden, pixels: got.pixels, stats: got.stats, quality: got.quality }
+      const run = { ...summary(got.times), hookSlow, hook, hidden: got.hidden, stray: got.stray, pixels: got.pixels, stats: got.stats, quality: got.quality }
       runs[view.name].push(run)
-      console.log(`round ${round} ${view.name}: ${run.average} fps, slowest 1% ${run.slowest1}, longest ${run.longestMs} ms, under 30 for ${run.slowSeconds} s`)
+      console.log(`round ${round} ${view.name}: ${run.average} fps, slowest 1% ${run.slowest1}, longest ${run.longestMs} ms, under 30 for ${run.slowSeconds} s, stray input ${run.stray}`)
     }
     if (log.problems.length) result.check('AC-0.16', `no errors in round ${round}`, false, log.problems.join(' ; '))
     await close()
@@ -71,7 +76,7 @@ for (const [name, list] of Object.entries(runs)) {
   result.check('AC-0.14', `${name}: average 30 or better`, middle.average >= LIMIT, text)
   result.check('AC-0.14', `${name}: never under 30 for 3 s or longer`, middle.slowSeconds < 3 && middle.hookSlow !== null && middle.hookSlow < 3,
     `seconds under 30, mine ${list.map(run => run.slowSeconds).join(' / ')}; from measure() ${list.map(run => run.hookSlow).join(' / ')}`)
-  result.check('AC-0.14', `${name}: test was fair (window visible, Low, runs within 10%)`, list.every(run => !run.hidden && run.quality === 'low') && Math.max(...averages) / Math.min(...averages) <= 1.1,
+  result.check('AC-0.14', `${name}: test was fair (window visible, Low, no stray input, runs within 10%)`, list.every(run => !run.hidden && run.stray === 0 && run.quality === 'low') && Math.max(...averages) / Math.min(...averages) <= 1.1,
     'a FAIL here means measure again, not a slow game')
   result.check('AC-0.5', `${name}: measure() agrees with my count within 5%`, list.every(run => Math.abs(run.hook.averageFps / run.average - 1) < 0.05), list.map(run => run.hook.averageFps.toFixed(1)).join(' / '))
 }

@@ -1,0 +1,103 @@
+{
+  "name": "11-input-controller",
+  "time": "2026-12-26T05:01:47.309Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: opens garage from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: spins the car both ways with the right stick",
+      "got": "{\"left\":{\"spin\":1.5713208985195268,\"rise\":0.005819431667597713,\"zoom\":0.16787267774070624,\"idle\":0},\"right\":{\"spin\":1.4897891467327549,\"rise\":0.005698047504114873,\"zoom\":-0.16474430035741916,\"idle\":0.02025308371277612}}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: zooms both ways with the triggers",
+      "got": "{\"left\":{\"spin\":-0.03443977894308814,\"rise\":0.000706357101251831,\"zoom\":0.37151639565911854,\"idle\":0.01824547299970891},\"right\":{\"spin\":0.00932880220209198,\"rise\":0.003427242599447794,\"zoom\":-1.3467961852450578,\"idle\":0.0000011558182793081073}}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: goes back from garage",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: opens track from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: goes back from track",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: opens settings from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: goes back from settings",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: reaches all three cameras",
+      "got": "[\"grandstand\",\"turn\",\"helmet\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: reaches all three paint schemes",
+      "got": "[0,1,2]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: sets both qualities",
+      "got": "[\"low\",\"high\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: turns volume up and down",
+      "got": "[0.7,0.8,0.7]"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "settings chosen with controller are kept after a reload",
+      "got": "{\"quality\":\"high\",\"volume\":0.7}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "LOOK",
+      "what": "left stick moves the menu selection",
+      "got": "picture changed: true"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the controller run",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "INFO",
+      "what": "sound with controller presses only; blocked by Chrome is a known limit, not a FAIL",
+      "got": "{\"clicked\":false,\"screen\":\"menu\",\"audio\":[{\"state\":\"suspended\",\"rms\":0}],\"media\":[]}"
+    }
+  ]
+}

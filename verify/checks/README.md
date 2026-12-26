@@ -16,6 +16,7 @@ Ask the Lead for the machine before any script marked heavy. Run in this order:
 | `11-input.mjs --clone=<dir> [--only=<part>]` | 0.3; parts: `mouse keyboard controller switching` | yes |
 | `12-settings.mjs --clone=<dir>` | 0.4, 0.13 sound | yes |
 | `13-garage-camera.mjs --clone=<dir>` | 0.8 | yes |
+| `15-rough-play.mjs --clone=<dir>` | 0.3, 0.16 under rough handling; dev and preview scripts | yes |
 | `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle | yes, last |
 | `20-web-link.mjs --sha=<commit>` | 0.20, after the push | yes |
 
