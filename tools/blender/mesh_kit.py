@@ -83,6 +83,7 @@ class Part:
         self.uvs = []      # one list of (u, v) per face
         self.flat = []     # force flat shading
         self.xform = None  # optional Matrix applied to everything added
+        self.ends = []     # open tube ends: (point, radius, one of the tube's faces), checked by loose_ends.py
 
     # -- low level -------------------------------------------------------
     def _v(self, p, m):
@@ -104,9 +105,11 @@ class Part:
 
     # -- shapes ----------------------------------------------------------
     def tube(self, pts, r, mat='frame', sides=None, bend=0.06, segs=None, caps=True, r_end=None, closed=False,
-             fade=None):
-        """fade: list of materials the colour runs through from start to end, for heat-stained pipe."""
+             fade=None, free=False):
+        """fade: list of materials the colour runs through from start to end, for heat-stained pipe.
+        free: this tube is meant to end in open air, so the loose end check skips it."""
         k = self.kit
+        first_face = len(self.faces)
         sides = sides or k.tube_sides(r)
         segs = k.bend_segs if segs is None else segs
         path = [V(p) for p in pts] if closed else fillet_path(pts, bend, segs)
@@ -145,6 +148,10 @@ class Part:
         if caps and not closed:
             self._f(tuple(reversed(rings[0])), [uv] * sides, True)
             self._f(tuple(rings[-1]), [uv] * sides, True)
+        if not closed and not free:
+            place = (lambda q: q) if self.xform is None else (lambda q: self.xform @ q)
+            for at, rad in ((path[0], r), (path[-1], r if r_end is None else r_end)):
+                self.ends.append((place(at), rad, first_face))
 
     def lathe(self, profile, origin, axis=(1, 0, 0), mat='alu', segs=None, disc_rect=None, disc_r=1.0, mirror_u=False,
               cap_start=False, cap_end=False):

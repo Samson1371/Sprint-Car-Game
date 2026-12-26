@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bpy  # noqa: E402
 from mathutils import Matrix, Vector as V, noise  # noqa: E402
+import loose_ends  # noqa: E402
 import mesh_kit as mk  # noqa: E402
 from mesh_kit import curve, lerp, smooth  # noqa: E402
 
@@ -74,6 +75,10 @@ def slider_y(z):
     return TOP_C[0] + RAIL / math.cos(TOP_A) - math.tan(TOP_A) * (z - TOP_C[1])
 
 
+def rear_brace(s):
+    return [(s * .25, 1.33, -.80), (s * .24, .92, -1.16), (s * .24, rail_y(-1.28), -1.29)]
+
+
 def frame_side(s):
     f.tube([(s * rail_x(z), low_y(z), z) for z in (-1.30, -0.80, 0.1, 0.9, 1.32)], T, bend=.12)
     f.tube([(s * rail_x(z), rail_y(z), z) for z in (-1.30, -0.85, 0.08, 0.95, 1.32)], T, bend=.12)
@@ -81,11 +86,11 @@ def frame_side(s):
     f.tube([(s * .30, rail_y(.08), .08), (s * .285, 1.02, -.03), (s * .25, 1.385, -.24), (s * .25, 1.40, -.80),
             (s * .285, rail_y(-.88), -.90)], T + .001, bend=.10)
     # rear brace and tank support
-    f.tube([(s * .25, 1.33, -.80), (s * .24, .92, -1.16), (s * .24, rail_y(-1.28), -1.29)], t2, bend=.12)
+    f.tube(rear_brace(s), t2, bend=.12)
     # engine down tube, cage to front torsion housing
     f.tube([(s * .286, 1.00, -.02), (s * .245, .80, .60), (s * .22, .56, 1.20)], t2, bend=.2)
     # uprights and diagonals
-    for z in (-1.28, -.86, -.35, .10, .86, 1.28):
+    for z in (-1.28, -.86, -.35, .10, .49, .86, 1.28):
         f.tube([(s * rail_x(z), low_y(z), z), (s * rail_x(z), rail_y(z), z)], t2, segs=0)
     for a, b in ((-.86, -.35), (.10, -.35), (.86, .42), (1.28, .90), (-1.28, -.90)):
         f.tube([(s * rail_x(a), low_y(a), a), (s * rail_x(b), rail_y(b), b)], t2, segs=0)
@@ -118,7 +123,7 @@ if not LOW:
     for z in (-.40, -.545, -.69):
         both(lambda s: f.tube([(s * .250, 1.395, z - .003), (s * .250, 1.395, z + .003)], .0332, 'black', segs=0))
 # belly pan
-f.sheet(lambda u, v: (lerp(-.285, .285, u), .185, lerp(-.95, .15, v)), 2, 3, .004, 'alu_dull', 'alu_dull')
+f.sheet(lambda u, v: (lerp(-1, 1, u) * rail_x(lerp(-.95, .15, v)), low_y(lerp(-.95, .15, v)) - .018, lerp(-.95, .15, v)), 2, 6, .004, 'alu_dull', 'alu_dull')
 # torsion tubes, arms, radius rods, shocks
 for z, y, w in ((1.26, .47, .33), (1.33, .47, .33), (-.76, .47, .36), (-.70, .47, .36)):
     f.tube([(-w, y, z), (w, y, z)], .024, 'frame', segs=0)
@@ -130,9 +135,9 @@ both(lambda s: f.tube([(s * .385, .47, -.76 if s > 0 else -.70), (s * .42, .40, 
 
 def rods(s):
     for y0, y1 in ((.41, .394), (.23, .294)):
-        f.tube([(s * .30, y0, .46), (s * .455, y1, 1.08)], .0125, 'alu', segs=0)
+        f.tube([(s * rail_x(.49), y0, .49), (s * .455, y1, 1.08)], .0125, 'alu', segs=0)
     for y0, y1 in ((.50, .10), (.26, -.10)):
-        f.tube([(s * .335, y0, -.42), (s * .455, axle_y(s * .455) + y1, -1.09)], .0125, 'alu', segs=0)
+        f.tube([(s * rail_x(-.35), y0, -.35), (s * .455, axle_y(s * .455) + y1, -1.09)], .0125, 'alu', segs=0)
     # front shock
     top, low = V((s * .265, .690, 1.215)), V((s * .455, .372, 1.150))
     f.tube([top.lerp(low, .07), top.lerp(low, .60)], .0215, 'gold', segs=0)
@@ -149,7 +154,7 @@ def rods(s):
     f.tube([top.lerp(low, .60), low], .0095, 'chrome', segs=0)
     for q in (top, low):
         f.tube([q - V((0, 0, .022)), q + V((0, 0, .022))], .017, 'alu', segs=0)
-    f.tube([(s * .215, .535, 1.28), top + V((0, .012, 0))], .0125, 'frame', segs=0)       # shock mount
+    f.tube([(s * rail_x(1.28), rail_y(1.28), 1.28), top + V((0, .012, 0))], .0125, 'frame', segs=0)       # shock mount
     f.tube([top + V((0, .012, 0)), (s * .243, .60, 1.02)], .0125, 'frame', segs=0)
     # rear shock
     f.tube([(s * .33, .83, -1.00), (s * .42, .60, -1.03)], .0215, 'gold', segs=0)
@@ -157,13 +162,16 @@ def rods(s):
     f.tube([(s * .413, .618, -1.028), (s * .421, .597, -1.030)], .0245, 'alu', segs=0)
     f.tube([(s * .340, .800, -1.050), (s * .385, .685, -1.065)], .0155, 'alu', segs=0)
     f.tube([(s * .42, .60, -1.03), (s * .46, axle_y(s * .46), -1.05)], .009, 'chrome', segs=0)
-    f.tube([(s * .33, .835, -1.00), (s * .25, .835, -1.12)], t2, segs=0)
+    body, foot, away = V((s * .33, .83, -1.00)), V((s * .42, .60, -1.03)), V((0, 0, -.0225))
+    for a in (.14, .46):                                                # clamps that hold the gas canister to the body
+        f.tube([body.lerp(foot, a) + away, body.lerp(foot, a + .07) + away], .030, 'black', segs=0)
+    f.tube([(s * .33, .835, -1.00), (s * .278, .835, -.881)], t2, segs=0)       # its mount, off the cage's back post
 
 
 both(rods)
 # Jacob's ladder, left rear
 f.box((.40, .52, -1.13), (.012, .012, .16), 'alu', rx(.5))
-f.tube([(.33, .60, -1.13), (.45, .56, -1.10), (.45, .44, -1.10), (.33, .60, -1.13)], .009, 'alu', segs=0)
+f.tube([(rail_x(-1.13), rail_y(-1.13), -1.13), (.45, .56, -1.10), (.45, .44, -1.10), (rail_x(-1.13), rail_y(-1.13), -1.13)], .009, 'alu', segs=0)
 
 # --- engine
 block_z0, block_z1 = .20, .78
@@ -185,7 +193,7 @@ for s in (1, -1):
                sides=6 if LOW else 10, fade=('header_blue', 'header_blue', 'header_straw', 'header', 'header'))
         f.box((s * .243, .502, z), (.012, .06, .07), 'steel', r)
         # spark plug lead
-        f.tube([(s * .25, .56, z), (s * .31, .60, z - .02), (s * .27, .70, z - .07), (s * .13, .72, .24)], .0055, 'anod_red',
+        f.tube([(s * .25, .56, z), (s * .31, .60, z - .02), (s * .27, .70, z - .07), (s * .13, .72, .24), (s * .035, .78, .215)], .0055, 'anod_red',
                bend=.05)
         # injector stack: tapered ram tube with a rolled lip
         x, zz = s * .062, lerp(.31, .67, k / 3)
@@ -206,12 +214,12 @@ f.lathe([(0, 0), (.030, 0), (.078, .045), (.078, .275), (.062, .31), (.034, .318
         segs=12 if LOW else 26)
 for y in (.59, .75):
     f.lathe([(.0795, -.008), (.0805, -.008), (.0805, .008), (.0795, .008)], (-.392, y, .215), (0, 1, 0), 'black', segs=12 if LOW else 26)
-f.tube([(-.32, .60, .215), (-.28, .60, .19)], .012, 'steel', segs=0)
+f.tube([(-.32, .60, .215), (-.262, .60, .13)], .012, 'steel', segs=0)
 f.tube([(-.392, .52, .215), (-.36, .44, .27), (-.24, .30, .40), (-.20, .33, .45)], .015, 'cable', bend=.06)
 f.tube([(-.36, .80, .25), (-.33, .86, .34), (-.27, .74, .44), (-.24, .50, .52), (-.21, .33, .56)], .013, 'cable', bend=.07)
-f.tube([(-.392, .86, .215), (-.392, .89, .20), (-.33, .90, .12), (-.29, .80, .10)], .009, 'cable', bend=.04)
-f.tube([(-.10, .735, .25), (-.10, .735, .73)], .009, 'anod_blue', segs=0)
-f.tube([(.10, .735, .25), (.10, .735, .73)], .009, 'anod_blue', segs=0)
+f.tube([(-.392, .86, .215), (-.392, .89, .20), (-.33, .90, .12), (-rail_x(.10), rail_y(.10), .10)], .009, 'cable', bend=.04)
+f.tube([(-.10, .735, .29), (-.10, .735, .69)], .009, 'anod_blue', segs=0)
+f.tube([(.10, .735, .29), (.10, .735, .69)], .009, 'anod_blue', segs=0)
 f.lathe([(0, 0), (.035, 0), (.045, .02), (.045, .10), (.03, .125), (0, .125)], (0, .69, .20), (0, 1, 0), 'anod_red')   # magneto
 # front drive: pulleys, belts, pumps
 f.lathe([(0, 0), (.03, 0), (.075, .0), (.075, .03), (.03, .035), (0, .035)][::-1], (0, .34, .80), (0, 0, -1), 'black')
@@ -226,10 +234,10 @@ R = rx(-.30)
 f.box((0, .56, .985), (.46, .32, .05), 'alu', R, bevel=.006)
 f.box((0, .56, .985), (.41, .28, .056), 'mesh', R)
 f.tube([(.12, .66, .93), (.13, .70, .85), (.06, .60, .80), (.02, .55, .79)], .019, 'hose', bend=.05)
-f.tube([(-.16, .44, .98), (-.18, .36, .90), (-.12, .34, .82)], .019, 'hose', bend=.05)
-f.tube([(.20, .28, .60), (.32, .30, .40), (.31, .42, -.05)], .010, 'cable', bend=.10)
-f.tube([(-.20, .30, .50), (-.31, .30, .30), (-.30, .34, -.20), (-.25, .40, -.90)], .009, 'cable', bend=.10)
-f.tube([(-.10, .735, .25), (-.20, .72, .16), (-.27, .60, .02), (-.27, .42, -.80), (-.18, .50, -1.0)], .008, 'cable', bend=.08)
+f.tube([(-.16, .44, .98), (-.18, .36, .90), (-.12, .34, .76)], .019, 'hose', bend=.05)
+f.tube([(.20, .28, .60), (.32, .30, .40), (.31, .40, -.05), (rail_x(-.35), .40, -.35)], .010, 'cable', bend=.10)
+f.tube([(-.20, .30, .50), (-.31, .30, .30), (-.30, .34, -.20), (-.25, .40, -.90), (-.19, .52, -1.03)], .009, 'cable', bend=.10)
+f.tube([(-.10, .735, .30), (-.20, .72, .16), (-.27, .60, .02), (-.27, .42, -.80), (-.18, .50, -1.0)], .008, 'cable', bend=.08)
 # firewall and dash
 def firewall_pt(u, v):    # narrower where the hood wraps over it
     y = lerp(.22, .935 - .075 * smooth(.5, 1, abs(u - .5) * 2), v)
@@ -250,9 +258,9 @@ for x in (.126, -.026, -.157):
 # dash switches under the gauges, brake balance knob, and the gear lever by the driver's left knee
 for k, x in enumerate((-.09, -.055, .055, .09)):
     f.lathe([(.008, 0), (.008, .004), (0, .005)], (x, .826, .036), (0, 0, -1), 'chrome', segs=8)
-    f.tube([(x, .826, .034), (x, .836 if k % 2 else .818, .016)], .0032, 'chrome', segs=0)
+    f.tube([(x, .826, .034), (x, .836 if k % 2 else .818, .016)], .0032, 'chrome', segs=0, free=True)
 f.lathe([(.012, 0), (.012, .016), (0, .018)], (-.20, .826, .036), (0, 0, -1), 'anod_red', segs=8 if LOW else 14)
-f.tube([(.205, .33, -.16), (.215, .52, -.20), (.205, .665, -.245)], .0075, 'steel', bend=.06)
+f.tube([(.205, .160, -.14), (.215, .52, -.20), (.205, .665, -.245)], .0075, 'steel', bend=.06)
 f.ball((.205, .675, -.248), .019, 'black', 8 if LOW else 12, 6 if LOW else 8)
 # drive line and seat
 f.tube([(0, .36, .20), (0, .385, -.92)], .036, 'steel', segs=0)
@@ -274,7 +282,7 @@ for s in (1, -1):    # head surround
     f.sheet(lambda u, v: (s * lerp(.180, .192, u), lerp(1.08, lerp(1.27, 1.15, smooth(.1, 1, u)), v), lerp(-.84, -.70, u)), 4, 2, .032, 'seat', 'seat')
 f.box((0, 1.20, -.86), (.37, .20, .035), 'seat', bevel=.012)
 # fire bottle
-f.tube([(-.20, .27, -.20), (-.20, .27, -.42)], .042, 'anod_red', segs=0)
+f.tube([(-.20, .202, -.20), (-.20, .206, -.42)], .042, 'anod_red', segs=0)
 # rock screen: thin upright wires on two cross bars
 n = 7 if LOW else 13
 for k in range(n):
@@ -285,7 +293,8 @@ for y in (1.12, 1.26):
     f.tube([(-.268 + (y - 1.02) * .06, y, z), (.268 - (y - 1.02) * .06, y, z)], .0032, 'steel', segs=0)
 # steering box, pitman arm and the drag link that runs down the left side
 f.box((.255, .70, -.02), (.09, .09, .13), 'mag', bevel=.012)
-f.tube([(.24, .80, -.10), (.255, .73, -.03)], .010, 'steel', segs=0)
+f.tube([(0, .846, .012), (.255, .73, -.03)], .010, 'steel', segs=0)        # cross shaft from the column
+f.ball((0, .846, .012), .017, 'steel', 8, 6)
 f.tube([(.30, .70, -.02), (.392, .70, -.02)], .015, 'steel', segs=0)
 f.box((.392, .635, -.01), (.014, .17, .035), 'alu', bevel=.004)
 f.tube([(.399, .565, .0), (.46, .43, .985)], .0125, 'alu', segs=0)
@@ -297,8 +306,8 @@ f.tube([(0, 1.445, -.80), (0, 1.455, -.52)], .020, 'alu', segs=0)
 f.tube([(0, 1.4445, -.805), (0, 1.4455, -.785)], .024, 'black', segs=0)
 f.tube([(0, 1.4545, -.535), (0, 1.4555, -.515)], .024, 'black', segs=0)
 f.tube([(0, 1.455, -.52), (0, 1.468, -.24)], .009, 'chrome', segs=0)
-f.tube([(.02, 1.447, -.77), (.10, 1.43, -.80), (.23, 1.37, -.82), (.27, 1.05, -.88), (.29, .80, -.70)], .006, 'cable', bend=.05)
-f.tube([(.02, 1.455, -.55), (.12, 1.425, -.70), (.225, 1.36, -.835), (.262, 1.05, -.895), (.285, .80, -.72)], .006, 'cable', bend=.05)
+f.tube([(.02, 1.447, -.77), (.10, 1.43, -.80), (.23, 1.37, -.82), (.27, 1.05, -.88), (.29, .80, -.70), (rail_x(-.70), rail_y(-.70), -.70)], .006, 'cable', bend=.05)
+f.tube([(.02, 1.455, -.55), (.12, 1.425, -.70), (.225, 1.36, -.835), (.262, 1.05, -.895), (.285, .80, -.72), (rail_x(-.72), rail_y(-.72), -.72)], .006, 'cable', bend=.05)
 
 
 # --- tail tank
@@ -334,7 +343,26 @@ def tank_uv(p, nn, c):
 zs = (-.95, -1.05, -1.2, -1.35, -1.5, -1.62, -1.72, -1.77, -1.80) if not LOW else (-.95, -1.15, -1.4, -1.6, -1.74, -1.80)
 f.loft([tank_ring(z) for z in zs], 'paint', tank_uv)
 f.lathe([(.045, 0), (.045, .02), (.036, .028), (0, .028)], (.11, .925, -1.28), (.12, 1, -.18), 'alu', segs=10 if LOW else 20)
-f.tube([(-.12, .955, -1.02), (-.12, 1.03, -1.05), (-.12, 1.03, -1.12)], .009, 'steel', bend=.03)
+f.tube([(-.12, .955, -1.02), (-.12, 1.03, -1.05), (-.12, 1.03, -1.12)], .009, 'steel', bend=.03, free=True)      # tank vent
+
+
+
+def in_tank(p):
+    ring, hit = tank_ring(p.z), False
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a.y > p.y) != (b.y > p.y) and p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y):
+            hit = not hit
+    return hit
+
+
+def brace_flange(s):
+    """A bolted collar where the cage's rear brace goes down into the tail tank."""
+    bar = mk.fillet_path(rear_brace(s), .12, 8)
+    at, a, b = next((a.lerp(b, k / 40), a, b) for a, b in zip(bar, bar[1:]) for k in range(41) if in_tank(a.lerp(b, k / 40)))
+    f.lathe([(.012, -.006), (.036, -.006), (.036, .008), (.022, .014), (.022, .026), (.012, .026)], at, a - b, 'black', segs=8 if LOW else 18)
+
+
+both(brace_flange)
 
 # ---------------------------------------------------------------- hood
 HX = .24
@@ -523,13 +551,16 @@ wt.box((0, RAIL + .030, .235), (.05, .07, .02), 'alu', bevel=.003)      # where 
 FW_C = (0, .725, 1.255)
 wf = kit.part('wing_front', (0, .66, 1.255))
 wf.xform = wing_frame(FW_C, math.radians(13))
-foil(wf, .455, .61, .085, .08, .012, .02, 'fw_top', 'foil_under', 4 if LOW else 10, .030, DENTS * .5)
+_, fw_belly = foil(wf, .455, .61, .085, .08, .012, .02, 'fw_top', 'foil_under', 4 if LOW else 10, .030, DENTS * .5)
 for s in (1, -1):
     # 0.66 m boards. With the edge trim they stop 0.021 m past the wing's front edge
     board(wf, s, .459, .314, -.346, .11, -.19, .09, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 7 if LOW else 14, 2 if LOW else 5,
           DENTS * .5)
-    wf.tube([(s * .18, -.05, .10), (s * .18, -.20, .08)], .009, 'steel', segs=0)
-    wf.tube([(s * .18, -.05, -.12), (s * .18, -.15, -.10)], .009, 'steel', segs=0)
+    # mounts: the front pair clamps to the torsion tube, the rear pair to the shock mount
+    for back, foot in ((.10, V((s * .262, .470, 1.33))), (-.13, V((s * .253, .650, 1.115)))):
+        foot = wf.xform.inverted() @ foot
+        wf.tube([(foot.x, fw_belly(.5 - back / .61) + .012, back), foot], .009, 'steel', segs=0)
+        wf.box(foot, (.030, .058 if back > 0 else .036, .058 if back > 0 else .036), 'alu', bevel=.005)
 
 # ---------------------------------------------------------------- bumpers and nerf bars
 BAR, STAY = .0130, .0098      # thin bent stainless tube
@@ -539,20 +570,25 @@ bf.tube([(.22, .20, 1.31), (.205, .245, 1.606), (-.205, .245, 1.606), (-.22, .20
 both(lambda s: bf.tube([(s * .10, .43, 1.606), (s * .10, .245, 1.606)], STAY, 'chrome', segs=0))
 
 br = kit.part('bumper_rear', (0, .52, -1.32))
-br.tube([(.245, .60, -1.28), (.30, .60, -1.50), (.265, .60, -1.886), (-.265, .60, -1.886), (-.30, .60, -1.50), (-.245, .60, -1.28)], BAR,
-        'chrome', bend=.12)
+br.tube([(.270, .374, -1.49), (.306, .60, -1.54), (.265, .60, -1.886), (-.265, .60, -1.886), (-.306, .60, -1.54), (-.270, .374, -1.49)], BAR,
+        'chrome', bend=.08)                                           # the top hoop stands on the lower bar, clear of the tank
 br.tube([(.245, .33, -1.28), (.27, .37, -1.50), (.24, .42, -1.886), (-.24, .42, -1.886), (-.27, .37, -1.50), (-.245, .33, -1.28)], BAR,
         'chrome', bend=.12)
 both(lambda s: br.tube([(s * .17, .42, -1.886), (s * .17, .60, -1.886)], STAY, 'chrome', segs=0))
 
 
 def nerf(s):
-    # One bent bar: out from the lower rail, back and up in front of the rear tire, and in to the upper rail. One stay.
+    # One bent bar: out from the lower rail, back and up in front of the rear tire, and in to an upright. Two stays.
     n = kit.part('nerf_left' if s > 0 else 'nerf_right', (s * .31, .27, .50))
     o = .606 if s > 0 else .686
-    n.tube([(s * .30, .25, .50), (s * (o - .03), .275, .16), (s * o, .36, -.46), (s * .33, .53, -.53)], BAR, 'chrome', bend=.13)
-    n.tube([(s * .30, .235, -.40), (s * (o - .012), .325, -.21)], STAY, 'chrome', segs=0)
-    n.tube([(s * .325, .53, -.05), (s * (o - .012), .325, -.21)], STAY, 'chrome', segs=0)
+    n.tube([(s * rail_x(.50), low_y(.50), .50), (s * (o - .03), .275, .16), (s * o, .36, -.46), (s * rail_x(-.35), .53, -.35)], BAR,
+           'chrome', bend=.13)
+    stay = (s * (o - .012), .325, -.21)
+    n.tube([(s * rail_x(-.40), low_y(-.40), -.40), stay], STAY, 'chrome', segs=0)
+    n.tube([(s * rail_x(.10), .60, .10), stay], STAY, 'chrome', segs=0)
+    for y, z in ((.500, -.372), (.565, .063)):                          # collars where the two bars pass through the side panel
+        n.lathe([(.012, -.004), (.027, -.004), (.027, .004), (.012, .007)], (s * .344 if z < 0 else s * .338, y, z), (s, 0, 0), 'alu',
+                segs=8 if LOW else 16)
 
 
 both(nerf)
@@ -694,7 +730,7 @@ for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6):
         st.tube([SW_C + q + d * .03, SW_C + q * .9 + d * .10 + sw_ax * .012, SW_C + q * .8 + d * .160 + sw_ax * .034], .0072, 'alu', bend=.05)
 st.lathe([(.052, -.004), (.052, .010), (.044, .030), (.018, .036), (0, .036)], SW_C, sw_ax, 'seat', segs=10 if LOW else 24)
 # quick-release: the collar the driver pulls to take the wheel off
-st.lathe([(.022, -.052), (.030, -.050), (.030, -.036), (.024, -.032), (.024, -.004)], SW_C, sw_ax, 'anod_red', segs=10 if LOW else 20)
+st.lathe([(.010, -.053), (.030, -.050), (.030, -.036), (.024, -.032), (.024, -.004)], SW_C, sw_ax, 'anod_red', segs=10 if LOW else 20)
 for s in (1, -1):    # wing slider buttons, by the thumbs
     q = SW_C + sx * (s * .092) - sy * .052 + sw_ax * .020
     st.tube([q - sw_ax * .010, q + sw_ax * .004], .012, 'black', segs=0)
@@ -754,7 +790,7 @@ for s in (1, -1):
     d.box(V(strap(.5, .46)) + V((0, 0, .008)), (.066, .036, .010), 'chrome', rx(-.08), bevel=.003)
     # lap and leg belts
     d.sheet(lambda u, v: (s * lerp(.195, .028, v), lerp(.545, .632, v) + (u - .5) * .050, curve([(0, -.625), (.3, -.548), (.7, -.528), (1, -.528)], v)), 1, 6, .005, 'belt', 'belt', flip=s > 0)
-    d.tube([(s * .10, .48, -.50), (s * .05, .56, -.515), (s * .012, .62, -.525)], .010, 'belt', bend=.05)
+    d.tube([(s * .10, .47, -.55), (s * .05, .56, -.515), (s * .012, .628, -.528)], .010, 'belt', bend=.05)
 d.lathe([(.036, 0), (.036, .012), (.026, .018), (0, .019)], (0, .635, -.528), (0, .1, 1), 'chrome', segs=10 if LOW else 20)
 d.box((0, .635, -.506), (.052, .013, .006), 'anod_red', bevel=.002)
 # helmet
@@ -814,6 +850,9 @@ d.tube([HC + V((-.06, .06, -.128)), HC + V((-.09, .02, -.17)), HC + V((-.16, -.1
 
 # ---------------------------------------------------------------- finish
 parts = list(kit.parts.values())
+loose = loose_ends.report(parts, '--check' in argv)
+if '--check' in argv:
+    sys.exit(0)
 print('AO...')
 ao = mk.bake_ao(parts, rays=28 if LOW else 40)
 
