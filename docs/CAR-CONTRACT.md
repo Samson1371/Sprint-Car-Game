@@ -12,7 +12,7 @@ file and Part A disagree, Part A wins. Updated 2026-12-25.
 |---|---|---|---|
 | `frame` | Tube chassis, cage, engine, tanks, torsion bars, wing slider posts and cylinder | Car origin | No |
 | `hood` | Hood and nose panels | Front mount | Yes |
-| `panel_left`, `panel_right` | Side panels | Front edge | Yes |
+| `panel_left`, `panel_right` | Side panels, with the pointed panel beside the headrest | Front edge | Yes |
 | `wing_top` | Top wing with side boards and wicker bill, 1.52 x 1.52 m | Center mount | Yes |
 | `wing_front` | Nose wing with side boards and wicker bill, 0.91 x 0.61 m | Center mount | Yes |
 | `bumper_front`, `bumper_rear` | Bumpers | Center mount | Yes |

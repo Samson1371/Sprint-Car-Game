@@ -25,6 +25,8 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 ## To tell the owner at READY TO PLAY
 
 - Any car sizes that conflicted, and the closest fit used.
+- Ask with the realism pictures: real cars have long side panels from the cockpit to the nose, over the valve covers. Ours
+  has none, so the engine shows. Add them or not?
 - The Artist's guesses to correct: top wing angle 10 degrees, nose wing angle 13, oil tank on the right beside the engine,
   frame and hood shape, wheel offsets.
 
