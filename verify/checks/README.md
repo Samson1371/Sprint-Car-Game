@@ -1,7 +1,7 @@
 # Verifier checks, stage 0
 
 Written from the ACs, not from the game's code. Tools (Playwright, glTF reader) are installed outside
-the game in `C:\Users\bradl\band\sprint-scratch\verifier`; set `VERIFIER_HOME` to use another folder.
+the game in `../sprint-scratch/verifier`, beside the game folder; set `VERIFIER_HOME` to use another folder.
 To rebuild that folder: `npm install --save-exact playwright-core@1.66.1 pngjs@7.0.0 three@0.188.0
 @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 draco3dgltf@1.5.9`.
 

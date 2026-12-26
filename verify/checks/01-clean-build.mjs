@@ -7,7 +7,7 @@ import { HOME, args, report } from './lib.mjs'
 const options = args()
 if (!/^[0-9a-f]{40}$/.test(options.sha ?? '')) throw new Error('--sha must be the full 40-character commit')
 const result = report('01-clean-build', options)
-const repo = path.resolve(options.repo ?? 'C:/Users/bradl/band/sprint-car-game')
+const repo = path.resolve(options.repo ?? path.join(import.meta.dirname, '../..'))
 const clone = path.join(HOME, 'clones', `${options.sha.slice(0, 8)}-${Date.now()}`)
 fs.mkdirSync(path.dirname(clone), { recursive: true })
 

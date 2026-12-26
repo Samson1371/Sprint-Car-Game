@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
-export const HOME = path.resolve(process.env.VERIFIER_HOME ?? 'C:/Users/bradl/band/sprint-scratch/verifier')
+export const HOME = path.resolve(process.env.VERIFIER_HOME ?? path.join(import.meta.dirname, '../../../sprint-scratch/verifier'))
 export const tools = createRequire(path.join(HOME, 'package.json'))
 export const PORT = 4175
 export const BASE = '/Sprint-Car-Game/'

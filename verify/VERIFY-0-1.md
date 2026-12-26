@@ -36,7 +36,7 @@ JSON files in `verify/evidence-0-1/`.
 | Settings | 60.0 | 59.2 | 16.9 ms | 0 s | 35 | 170,069 |
 
 60 is the screen's limit. A separate run confirmed that every frame is really drawn, at the full 1280x720, in about 8 to
-12 ms of graphics chip time.
+12 ms of graphics chip time. The longest frame in any of the three rounds was 18.6 ms (menu, round 1).
 
 Not judged, for information: High on this laptop ran at 42 (helmet) to 60 frames a second over 2.5 s per view. Low at
 1920x1080 ran at 60 in garage, turn and helmet over 3 s.
