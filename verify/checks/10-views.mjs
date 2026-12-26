@@ -73,6 +73,9 @@ await withGame(options, async ({ url, browser, server }) => {
     const seen = covered(wing.faces, poses.helmet.at, poses.helmet.way)
     result.check('AC-0.25', 'the top wing stays out of the view ahead: nothing within 25 degrees of straight ahead and under 5 degrees above level', seen.lowestAhead === null || seen.lowestAhead >= 5,
       `covers ${(100 * seen.share).toFixed(1)}% of the picture; lowest part ahead ${seen.lowestAhead?.toFixed(1) ?? 'none'} degrees above level, lowest anywhere ${seen.lowest?.toFixed(1) ?? 'none'}`)
+    // Lead's ruling on task #11: under 15 degrees is not a FAIL, but the Lead is told, with a picture.
+    result.info('AC-0.25', 'clear view above level, straight ahead', seen.lowestAhead === null ? 'the wing is not in the way ahead at all'
+      : `${seen.lowestAhead.toFixed(1)} degrees${seen.lowestAhead < 15 ? ' - UNDER 15: send the Lead low-helmet.png' : ''}`)
   }
   result.look('AC-0.25', 'the top wing does not block the helmet view', 'open low-helmet.png and high-helmet.png')
   if (poses.turn && poses.grandstand) result.check('AC-0.11', 'turn camera is lower than the grandstand camera', poses.turn.at[1] < poses.grandstand.at[1])

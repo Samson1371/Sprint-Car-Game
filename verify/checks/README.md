@@ -5,7 +5,8 @@ the game in `../sprint-scratch/verifier`, beside the game folder; set `VERIFIER_
 To rebuild that folder: `npm install --save-exact playwright-core@1.66.1 pngjs@7.0.0 three@0.188.0
 @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 draco3dgltf@1.5.9`.
 
-Ask the Lead for the machine before any script marked heavy. Run in this order:
+Ask the Lead for the machine before any script marked heavy. For CHECK attempt 2 the Lead wants the clean build and
+`14-frame-rate.mjs` first, then 16 and the helmet check of 10 on the self-test stand-in, then the game:
 
 | Script | ACs | Heavy |
 |---|---|---|
@@ -19,7 +20,7 @@ Ask the Lead for the machine before any script marked heavy. Run in this order:
 | `13-garage-camera.mjs --clone=<dir>` | 0.8 | yes |
 | `16-failed-loads.mjs --clone=<dir> [--only=<part>]` | 0.13, 0.16 with files or WebGL missing; parts: `first graphics high` | yes |
 | `15-rough-play.mjs --clone=<dir>` | 0.3, 0.16 under rough handling; dev and preview scripts | yes |
-| `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle | yes, last |
+| `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle | yes, alone |
 | `20-web-link.mjs --sha=<commit>` | 0.20, after the push | yes |
 
 Each script takes `--out=<dir>` and writes a JSON file and screenshots there. Exit code 1 means a FAIL.
@@ -38,7 +39,8 @@ Each script takes `--out=<dir>` and writes a JSON file and screenshots there. Ex
 - The top wing's angle is read from its side boards, within half a degree. The foil's top skin is curved and reads steeper.
 - A brace ends "just under" the side board's top edge if the gap is 0.10 m at most. Pieces closer than 0.005 m count as joined.
 - "Doesn't block the helmet view" means no part of the wing within 25 degrees of straight ahead and under 5 degrees above
-  level. These limits are mine, not the spec's, so the pictures decide a close call.
+  level. Report the clear view above level too; under 15 degrees goes to the Lead with a picture and is not a FAIL.
+- The Lead accepted these three limits on task #11.
 - `16-failed-loads.mjs` finds out which files the start and High really ask for, then blocks them one at a time.
 
 Self-test: `selftest/make.mjs [--break=<name>]` makes a small stand-in game, right or broken on purpose.
