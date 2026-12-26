@@ -52,8 +52,17 @@ export class GamepadInput {
   private readonly heldNow = new Set<UiAction>()
   private stick: Direction | null = null
 
-  /** Reads the pads fresh each frame: the browser's connect event can't be relied on. */
-  constructor(private readonly readPads: () => readonly (Pad | null)[]) {}
+  /** Which pads have been seen with no button down. Only used with `skipHeldPads`. */
+  private readonly restedPads = new Set<number>()
+
+  /**
+   * Reads the pads fresh each frame: the browser's connect event can't be relied on.
+   * With `skipHeldPads`, a pad that shows up with a button already down counts only once it is let go.
+   */
+  constructor(
+    private readonly readPads: () => readonly (Pad | null)[],
+    private readonly skipHeldPads = false,
+  ) {}
 
   /** Adds this frame's input. Returns true if a controller was used. */
   collect(frame: InputFrame, dt: number): boolean {
@@ -65,9 +74,15 @@ export class GamepadInput {
     let zoom = 0
     this.heldNow.clear()
 
-    for (const pad of this.readPads()) {
+    const pads = this.readPads()
+    for (let index = 0; index < pads.length; index++) {
+      const pad = pads[index]
       // Other layouts number their buttons differently, so guessing would press the wrong thing.
-      if (!pad?.connected || pad.mapping !== 'standard') continue
+      if (!pad?.connected || pad.mapping !== 'standard') {
+        this.restedPads.delete(index)
+        continue
+      }
+      if (this.skipHeldPads && !this.hasRested(index, pad)) continue
       for (const [button, action] of ACTION_BUTTONS) {
         if (pad.buttons[button]?.pressed) this.heldNow.add(action)
       }
@@ -88,6 +103,13 @@ export class GamepadInput {
     frame.zoom += zoom * zoomSpeed * dt
     const acted = this.repeater.drain(dt, frame.actions)
     return acted || orbitX !== 0 || orbitY !== 0 || zoom !== 0
+  }
+
+  private hasRested(index: number, pad: Pad): boolean {
+    if (!this.restedPads.has(index) && !ACTION_BUTTONS.some(([button]) => pad.buttons[button]?.pressed)) {
+      this.restedPads.add(index)
+    }
+    return this.restedPads.has(index)
   }
 
   private updateHeldActions(): void {

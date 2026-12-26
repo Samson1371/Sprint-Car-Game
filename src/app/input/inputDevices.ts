@@ -7,9 +7,14 @@ import { MouseInput } from './mouseInput'
 export class InputDevices {
   private readonly keyboard = new KeyboardInput()
   private readonly mouse = new MouseInput()
-  private readonly gamepad = new GamepadInput(() => navigator.getGamepads())
+  private readonly gamepad: GamepadInput
   // One object for the whole session, so reading input makes no garbage each frame.
   private readonly frame: InputFrame = { actions: [], orbitX: 0, orbitY: 0, zoom: 0, device: 'mouse' }
+
+  /** With `skipHeldPads`, a controller button already down at the start counts only after it is let go. */
+  constructor(options: { skipHeldPads?: boolean } = {}) {
+    this.gamepad = new GamepadInput(() => navigator.getGamepads(), options.skipHeldPads)
+  }
 
   listen(target: Window, signal: AbortSignal): void {
     this.keyboard.listen(target, signal)

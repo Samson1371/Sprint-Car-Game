@@ -5,7 +5,7 @@ import { unlockAudioOnPress } from './audioUnlock'
 import { FrameTimer } from './frameTimer'
 import { InputDevices } from './input/inputDevices'
 import { browserStorage, loadSettings, saveSettings } from './settings'
-import { showStartFailure } from './startFailure'
+import { reloadOnAccept, showStartFailure } from './startFailure'
 import { createTestHook } from './testHook'
 
 /** Longest step passed on, in seconds. Keeps a stall or a hidden tab from making things jump. */
@@ -71,6 +71,21 @@ function run(host: HTMLElement, activeView: View): void {
   )
 }
 
+/** Lets the keyboard and controller press Reload when there is no view to pass their input to. */
+function waitForReload(): void {
+  // Someone still holding the button that reloaded the page must not reload it again and again.
+  const devices = new InputDevices({ skipHeldPads: true })
+  // The listeners stay until the page goes, so a held Enter can't also click a focused Reload button.
+  devices.listen(window, new AbortController().signal)
+  // Time only drives repeats and orbit, and neither matters here.
+  const checkInput = reloadOnAccept(() => devices.read(0), () => window.location.reload())
+  function frame(): void {
+    requestAnimationFrame(frame)
+    checkInput()
+  }
+  requestAnimationFrame(frame)
+}
+
 async function start(): Promise<void> {
   const host = document.getElementById('game')
   if (!host) throw new Error('index.html has no #game element')
@@ -78,6 +93,7 @@ async function start(): Promise<void> {
     view = await createView(host, state, send)
   } catch (error) {
     showStartFailure(host)
+    waitForReload()
     throw error
   }
   run(host, view)
