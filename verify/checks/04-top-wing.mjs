@@ -3,7 +3,7 @@
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { args, report } from './lib.mjs'
-import { box, crosses, cutAt, linesAt, measurePart, readModel, shells, span, touches } from './model.mjs'
+import { box, crosses, linesAt, measurePart, readModel, rod, shells, span, toTriangle, touches } from './model.mjs'
 
 const options = args()
 if (!options.file) { // both models, High and Low, each with its own report
@@ -27,7 +27,6 @@ if (!result.check(AC, 'foil and both side boards found', Boolean(foil && boards.
 
 // The wing's tilt comes from the side boards. The foil's top skin is curved, so it reads a few degrees steeper.
 const tilt = box([...boards.left, ...boards.right].flatMap(piece => piece.faces.flat().map(point => [point[2], point[1]]))).degrees * Math.PI / 180
-// Braces: everything above the top skin that is not a side board or a bill, cut every half centimetre from the middle out.
 const level = ([z, y]) => [z * Math.cos(tilt) + y * Math.sin(tilt), y * Math.cos(tilt) - z * Math.sin(tilt)] // along the wing, up from it
 /** Height of the top skin at this place along the wing, or null past its edges. */
 const skinTop = (skin, along) => skin.reduce((top, [a, b]) => {
@@ -35,38 +34,34 @@ const skinTop = (skin, along) => skin.reduce((top, [a, b]) => {
   return Math.max(top ?? -Infinity, a[1] + (along - a[0]) / (b[0] - a[0]) * (b[1] - a[1]))
 }, null)
 const known = new Set([foil, ...boards.left, ...boards.right, ...pieces.filter(piece => size(piece, 0) > 1.3)])
-const rest = pieces.filter(piece => !known.has(piece)).flatMap(piece => piece.faces)
+
+// Braces, judged by their two ends (Lead's ruling on task #11): the end braces lean out past the foil's edges, so there is
+// no skin under their whole length. A long piece whose board end is the higher one is a brace; the rods below run downhill.
+const small = pieces.filter(piece => !known.has(piece) && [0, 1, 2].every(axis => size(piece, axis) < 0.1))
+const near = (points, faces) => Math.min(...points.map(point => Math.min(...faces.map(face => toTriangle(point, face)))))
+/** The end lies on these faces, or on a tab or bolt that does. */
+const meets = (points, faces) => near(points, faces) <= TOUCH || small.some(tab => near(points, tab.faces) <= TOUCH && touches(tab, { faces, box: [0, 1, 2].map(axis => span(faces.flat().map(point => point[axis]))) }, TOUCH))
 for (const [side, sign] of [['left', 1], ['right', -1]]) {
-  const inner = Math.min(...boards[side].flatMap(piece => piece.box[0].map(Math.abs)))
-  const edge = span(boards[side].flatMap(piece => piece.faces.flat().map(point => level([point[2], point[1]])[1])))[1]
-  const cuts = []
-  for (let x = inner - 0.008; x > 0.1; x -= 0.005) {
-    const skin = linesAt(foil.faces, sign * x).map(line => line.map(level))
-    const above = cutAt(rest, sign * x).map(level).filter(([along, up]) => {
-      const under = skinTop(skin, along)
-      return under !== null && up > under + 0.003
-    }).sort((a, b) => a[0] - b[0])
-    const groups = []
-    for (const point of above) (groups.length && point[0] - groups.at(-1).at(-1)[0] < 0.04 ? groups.at(-1) : groups[groups.push([]) - 1]).push(point)
-    cuts.push({ x, skin, groups: groups.map(group => ({ along: span(group.map(point => point[0])), up: span(group.map(point => point[1])) })) })
-  }
-  const four = cuts.filter(cut => cut.groups.length === 4)
-  const counts = cuts.map(cut => cut.groups.length)
-  const seen = cuts.filter(cut => cut.groups.length)
-  if (!result.check(AC, `${side}: four braces above the wing`, four.length >= 16 && four.length >= seen.length * 0.8, `braces in each half-centimetre cut, side board to middle: ${counts.join('').replace(/(.)\1*/g, run => `${run[0]} in ${run.length}, `).slice(0, -2)}`)) continue
-  const middle = range => (range[0] + range[1]) / 2
-  for (let n = 0; n < 4; n++) {
-    // Straightness is read off the ends, where tabs and the skin change the outline.
-    const clear = four.filter(cut => cut.groups[n].up[0] > skinTop(cut.skin, middle(cut.groups[n].along)) + 0.006)
-    const inside = clear.slice(Math.ceil(clear.length * 0.1), -Math.ceil(clear.length * 0.1)).map(cut => ({ x: cut.x, along: middle(cut.groups[n].along), up: middle(cut.groups[n].up) }))
-    const [a, b] = [inside[0], inside.at(-1)]
-    if (!result.check(AC, `${side} brace ${n + 1}: stands clear of the skin`, inside.length >= 3, `${inside.length} clear cuts`)) continue
-    const bend = Math.max(...inside.map(p => { const t = (p.x - a.x) / (b.x - a.x); return Math.hypot(p.along - a.along - t * (b.along - a.along), p.up - a.up - t * (b.up - a.up)) }))
-    const under = edge - four[0].groups[n].up[1]
-    const foot = Math.min(...four.map(cut => cut.groups[n].up[0] - skinTop(cut.skin, middle(cut.groups[n].along))))
-    result.check(AC, `${side} brace ${n + 1}: straight, from the top skin to just under the side board's top edge`,
-      bend <= 0.01 && four[0].x >= inner - 0.02 && under >= -0.002 && under <= 0.1 && foot <= 0.015,
-      `bend ${bend.toFixed(3)} m, reaches ${(inner - four[0].x).toFixed(3)} m from the board, ${under.toFixed(3)} m under its top edge, foot ${foot.toFixed(3)} m above the skin`)
+  const boardFaces = boards[side].flatMap(piece => piece.faces)
+  const spots = boardFaces.flat().map(point => level([point[2], point[1]]))
+  const edge = span(spots.map(spot => spot[1]))[1], [rear, nose] = span(spots.map(spot => spot[0]))
+  const braces = pieces.filter(piece => !known.has(piece) && piece.box[0].every(x => x * sign > 0) && size(piece, 0) > 0.1).map(piece => {
+    const { ends, ...shape } = rod(piece)
+    const [foot, head] = ends.sort((a, b) => Math.abs(a.middle[0]) - Math.abs(b.middle[0])).map(end => ({ ...end, spot: level([end.middle[2], end.middle[1]]), up: span(end.points.map(point => level([point[2], point[1]])[1])) }))
+    return { ...shape, foot, head }
+  }).filter(brace => brace.head.spot[1] > brace.foot.spot[1]).sort((a, b) => b.head.spot[0] - a.head.spot[0])
+  result.check(AC, `${side}: exactly four braces above the wing`, braces.length === 4, `${braces.length}, board ends at ${braces.map(brace => `${(100 * (nose - brace.head.spot[0]) / (nose - rear)).toFixed(0)}%`).join(', ')} of the board from its front`)
+  for (const [n, { foot, head, bend, thick, length }] of braces.entries()) {
+    const name = `${side} brace ${n + 1}, front to back`
+    const skin = skinTop(linesAt(foil.faces, foot.middle[0]).map(line => line.map(level)), foot.spot[0])
+    const gap = skin === null ? null : foot.up[0] - skin
+    const through = gap !== null && gap <= 0 && foot.up[1] >= skin // part of the end above the skin, part below: it is in the skin
+    result.check(AC, `${name}: lower end meets the wing's top skin`, gap !== null && gap >= -0.03 && gap <= 0.015 && (through || meets(foot.points, foil.faces)),
+      gap === null ? 'no skin under its lower end' : `${gap.toFixed(3)} m above the skin, nearest point ${near(foot.points, foil.faces).toFixed(3)} m away`)
+    const under = edge - head.up[1]
+    result.check(AC, `${name}: upper end meets the side board, 0.10 m or less below its top edge`, under >= -0.002 && under <= 0.1 && meets(head.points, boardFaces),
+      `${under.toFixed(3)} m below the edge, nearest point ${near(head.points, boardFaces).toFixed(3)} m away`)
+    result.check(AC, `${name}: one straight tube`, bend <= 0.01 && thick <= 0.05, `${length.toFixed(3)} m long, ${thick.toFixed(3)} m thick, bend ${Math.max(0, bend).toFixed(3)} m`)
   }
 }
 

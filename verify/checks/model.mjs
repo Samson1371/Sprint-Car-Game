@@ -92,7 +92,8 @@ export function hit(from, way, [a, b, c]) {
   const q = cross(s, e1), v = dot(way, q) / det
   return v < 0 || u + v > 1 ? null : dot(e2, q) / det
 }
-function toTriangle(p, [a, b, c]) {
+/** Distance from a point to a triangle. */
+export function toTriangle(p, [a, b, c]) {
   const n = cross(sub(b, a), sub(c, a)), size = Math.sqrt(dot(n, n))
   if (size > 1e-12 && [[a, b], [b, c], [c, a]].every(([from, to]) => dot(cross(sub(to, from), sub(p, from)), n) >= 0)) return Math.abs(dot(sub(p, a), n)) / size
   return Math.min(...[[a, b], [b, c], [c, a]].map(([from, to]) => {
@@ -122,6 +123,25 @@ export function touches(a, b, reach) {
   if (!close(a.box, b.box, reach)) return false
   const near = (one, two) => one.faces.some(face => face.some(point => close(point.map(value => [value, value]), two.box, reach) && two.faces.some(other => toTriangle(point, other) <= reach)))
   return crosses(a, b) || near(a, b) || near(b, a)
+}
+
+/** The two ends of a long thin piece, how thick it is, and how far it strays from a straight line between them. */
+export function rod(piece) {
+  const points = [...new Map(piece.faces.flat().map(point => [point.map(value => value.toFixed(5)).join(), point])).values()]
+  const mean = list => [0, 1, 2].map(axis => list.reduce((sum, point) => sum + point[axis], 0) / list.length)
+  let from = points[0], to = points[0]
+  for (const a of points) for (const b of points) if (Math.hypot(...sub(a, b)) > Math.hypot(...sub(from, to))) [from, to] = [a, b]
+  let ends
+  for (let turn = 0; turn < 4; turn++) { // start from the longest diagonal, then settle on the middle line
+    const way = sub(to, from), length = Math.hypot(...way), place = point => dot(sub(point, from), way) / length
+    const [low, high] = span(points.map(place))
+    ends = [points.filter(point => place(point) < low + 0.025), points.filter(point => place(point) > high - 0.025)]
+    ;[from, to] = ends.map(mean)
+  }
+  const way = sub(to, from), length = Math.hypot(...way)
+  const off = point => Math.hypot(...cross(sub(point, from), way)) / length
+  const thick = Math.max(...ends.flat().map(off))
+  return { ends: [from, to].map((middle, i) => ({ middle, points: ends[i] })), length, thick: 2 * thick, bend: Math.max(...points.map(off)) - thick }
 }
 
 /** How much of a picture these triangles cover, seen from `eye`. `way(x, y)` gives the direction of a spot in the picture. */

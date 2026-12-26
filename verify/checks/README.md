@@ -37,7 +37,9 @@ Each script takes `--out=<dir>` and writes a JSON file and screenshots there. Ex
 - Chrome holds sound until a key or click, so a player with only a controller hears nothing. Known limit.
 - `14-frame-rate.mjs --half` repeats the test at half resolution, to tell a slow graphics chip from slow code.
 - The top wing's angle is read from its side boards, within half a degree. The foil's top skin is curved and reads steeper.
-- A brace ends "just under" the side board's top edge if the gap is 0.10 m at most. Pieces closer than 0.005 m count as joined.
+- Braces are judged by their two ends: the lower on the top skin, the upper on the side board and "just under" its top edge,
+  which means 0.10 m below it at most. The end braces lean out past the foil, so skin under their whole length is not needed.
+- Pieces closer than 0.005 m count as joined.
 - "Doesn't block the helmet view" means no part of the wing within 25 degrees of straight ahead and under 5 degrees above
   level. Report the clear view above level too; under 15 degrees goes to the Lead with a picture and is not a FAIL.
 - The Lead accepted these three limits on task #11.
@@ -45,5 +47,5 @@ Each script takes `--out=<dir>` and writes a JSON file and screenshots there. Ex
 
 Self-test: `selftest/make.mjs [--break=<name>]` makes a small stand-in game, right or broken on purpose.
 `selftest/pure.mjs` tests everything that needs no browser. Faults: `part pivot wing chord overhang nose tire parent asset` (scripts 02
-and 03), `angle height brace lowbrace loose slider cage` (02 and 04), `outside missing paint quality` (10),
+and 03), `angle height brace endbrace endfoot fifth bent lowbrace loose slider cage` (02 and 04), `outside missing paint quality` (10),
 `pad forget` (11), `saved forget silent` (12), `floor through` (13), `stuck blank plain cause endless stayhigh quiet` (16). Browser faults can be joined with commas to test several in one run.

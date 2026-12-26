@@ -59,13 +59,20 @@ function topWing() {
     ...[0.25, -0.25, 0].map(x => [[0.04, 0.05, 0.6], [x, -0.05, 0]])]
   const shape = boxes(list), primitive = shape.listPrimitives()[0]
   const positions = [...primitive.getAttribute('POSITION').getArray()], indices = [...primitive.getIndices().getArray()]
-  const beam = ([x1, y1], [x2, y2], z) => {
+  const beam = points => { // a bar through these points, in one piece
     const start = positions.length / 3
-    for (const [x, y] of [[x1, y1], [x2, y2]]) for (const up of [0, 0.02]) for (const ahead of [-0.01, 0.01]) positions.push(x, y + up, z + ahead)
-    indices.push(...box([1, 1, 1]).listPrimitives()[0].getIndices().getArray().map(index => index + start))
+    for (const [x, y, z] of points) for (const up of [0, 0.02]) for (const ahead of [-0.01, 0.01]) positions.push(x, y + up, z + ahead)
+    const one = box([1, 1, 1]).listPrimitives()[0].getIndices().getArray()
+    for (let i = 0; i < points.length - 1; i++) indices.push(...one.map(index => index + start + 4 * i))
   }
-  for (const side of [1, -1]) for (const z of wrong === 'brace' ? [-0.5, 0, 0.5] : [-0.6, -0.2, 0.2, 0.6]) {
-    beam([side * 0.4, wrong === 'loose' && z === 0.2 ? 0.05 : 0.02], [side * (wrong === 'loose' && z === 0.2 ? 0.74 : 0.757), wrong === 'lowbrace' ? 0.15 : 0.33], z)
+  // Foot and board end of each brace along the wing. The end braces lean out past the foil, whose edges are at 0.76.
+  const places = [[0.72, 0.82], [0.25, 0.27], [-0.25, -0.27], [-0.72, -0.82]]
+  if (wrong === 'fifth') places.push([0, 0])
+  for (const side of [1, -1]) for (const [n, [foot, head]] of places.entries()) {
+    if (side === 1 && ((wrong === 'brace' && n === 1) || (wrong === 'endbrace' && n === 3))) continue
+    const loose = wrong === 'loose' && n === 1
+    const low = [side * 0.55, loose ? 0.05 : 0.02, wrong === 'endfoot' && n === 0 && side === 1 ? 0.8 : foot], high = [side * (loose ? 0.74 : 0.757), wrong === 'lowbrace' ? 0.15 : 0.33, head]
+    beam(wrong === 'bent' && n === 2 ? [low, [side * 0.65, 0.12, foot], high] : [low, high])
   }
   return tilted(mesh(positions, indices), wrong === 'angle' ? 10 : 22)
 }
