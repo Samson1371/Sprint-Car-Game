@@ -3,36 +3,6 @@ import type { BufferGeometry, Mesh } from 'three'
 /** The shape of the oval, from docs/CAR-CONTRACT.md. Metres. */
 const HALF_STRAIGHT = 42
 const INSIDE_RADIUS = 26
-/** Where a lap is measured, out from the inside edge. */
-const LAP_LINE = 8.5
-const TURN = Math.PI * (INSIDE_RADIUS + LAP_LINE)
-const LAP = 4 * HALF_STRAIGHT + 2 * TURN
-
-/** Metres out from the inside edge of the clay. Negative on the infield, 17.3 at the wall. */
-export function outAt(x: number, z: number): number {
-  return Math.hypot(Math.max(0, Math.abs(x) - HALF_STRAIGHT), z) - INSIDE_RADIUS
-}
-
-/** Share of a lap, 0 to 1, in the racing direction from the start of the front straight. */
-export function lapShareAt(x: number, z: number): number {
-  if (Math.abs(x) <= HALF_STRAIGHT) return (z >= 0 ? x + HALF_STRAIGHT : 3 * HALF_STRAIGHT + TURN - x) / LAP
-  const side = x > 0 ? 1 : -1
-  const turned = Math.atan2(side * (x - side * HALF_STRAIGHT), side * z) / Math.PI
-  return ((side > 0 ? 2 * HALF_STRAIGHT : 4 * HALF_STRAIGHT + TURN) + turned * TURN) / LAP
-}
-
-/** The other way round: a place on the lap line. */
-export function placeOnLap(share: number): { x: number; z: number } {
-  const along = (share - Math.floor(share)) * LAP, radius = INSIDE_RADIUS + LAP_LINE
-  if (along < 2 * HALF_STRAIGHT) return { x: along - HALF_STRAIGHT, z: radius }
-  if (along < 2 * HALF_STRAIGHT + TURN) {
-    const turned = ((along - 2 * HALF_STRAIGHT) / TURN) * Math.PI
-    return { x: HALF_STRAIGHT + Math.sin(turned) * radius, z: Math.cos(turned) * radius }
-  }
-  if (along < 4 * HALF_STRAIGHT + TURN) return { x: 3 * HALF_STRAIGHT + TURN - along, z: -radius }
-  const turned = ((along - 4 * HALF_STRAIGHT - TURN) / TURN) * Math.PI
-  return { x: -HALF_STRAIGHT - Math.sin(turned) * radius, z: -Math.cos(turned) * radius }
-}
 
 /** Moves a point straight in toward the infield until it is no further out than `most`. */
 export function keepInside(point: { x: number; z: number }, most: number): void {
