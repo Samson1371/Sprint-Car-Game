@@ -17,7 +17,7 @@ words are shared, or the trade is different.
 
 - Replace, 6 names in 5 groups: Aunt Vesta's Lunch and Aunt Vesta's Pie, Knotty Two-By Lumber, Last Thread Tire Barn,
   Woolly Acre Seed Co., Marguerite's Cut & Curl.
-- Lead to rule: car number 7T. I recommend replacing it.
+- Replace car number 7T (Lead's ruling, 2026-12-25).
 - Keep: everything else.
 
 ## Car sponsors
@@ -52,7 +52,7 @@ Our lettering for all three is Bowlby One, a heavy slanted block with an outline
 | Number | Our look | Real cars found | How close | Verdict |
 |---|---|---|---|---|
 | 63J | Dark red with cream scallops, cream number, gold pinstripe | Chris Herbison, 358-Modified, 2016. https://dirtcar.com/points/358-modified-points/2016-358-modified-series-points/ . Also J.J. Hickle, whose sprint car is plain 63. https://ascsracing.com/series-points/ | No sprint car 63J found. No picture or color description found for either car, so the look is not compared | Keep |
-| 7T | Blue with yellow slashes and checks, yellow number, white halo | Sprint cars, both current: Landon Thompson, Fort Worth, Texas, whose team page is "Landon Thompson Racing #7T", https://www.facebook.com/7TRacing/ ; and Tyler Lee, Cedar Rapids, Iowa, listed as 7T in the 2026 ASCS points, https://ascsracing.com/series-points/ | Same number and letter, same kind of car, and a real team uses it as its name. No picture of either 7T car found, so colors and lettering are not compared. Thompson's September 2026 race photo shows a different car: 31W, white with red | **Lead to rule.** I recommend replacing: AC-0.17 bars any real team's name or branding, and I cannot show that ours looks different |
+| 7T | Blue with yellow slashes and checks, yellow number, white halo | Sprint cars, both current: Landon Thompson, Fort Worth, Texas, whose team page is "Landon Thompson Racing #7T", https://www.facebook.com/7TRacing/ ; and Tyler Lee, Cedar Rapids, Iowa, listed as 7T in the 2026 ASCS points, https://ascsracing.com/series-points/ | Same number and letter, same kind of car, and a real team uses it as its name. No picture of either 7T car found, so colors and lettering are not compared. Thompson's September 2026 race photo shows a different car: 31W, white with red | **Replace** (Lead's ruling): AC-0.17 bars any real team's name or branding, and I cannot show that ours looks different |
 | 29H | White with green swoop, orange number | Matt Horst, sprint car, 2013 Empire Super Sprints. https://www.selinsgrovespeedway.com/otherstatistics/empiresupersprints.html (seen in search results; the page failed to load). Cale Hartnagel, UMP Modified, 2015 to 2023. https://stlracing.com/2023/04/29/highland-speedway-results-4-29-23/ . Chris Hacker, asphalt late model, 2019. https://www.5flagsspeedway.com/press/2019/article/101070 (search results only) | Number is shared. No current sprint car and no team named for it found. No picture or color description found, so the look is not compared | Keep |
 
 ## Track signs (draft, not yet committed)
@@ -82,8 +82,27 @@ Our lettering for all three is Bowlby One, a heavy slanted block with an outline
 Not searched, because they name nobody: "Your sign here", "Hot food", "Cold pop", the scoreboard's bare numbers and the
 sod farm sign's "32".
 
+## Replacements
+
+The Lead ruled that all six names and 7T are replaced. A new number passes if no current sprint car is found with the
+same number and letter. The Artist sent a first choice and a spare for each.
+
+| Replaces | Searched | Closest match | Verdict |
+|---|---|---|---|
+| 7T | 84Q | Not in the 2026 ASCS points, https://ascsracing.com/series-points/ , which list a plain 84 (Scott Bogucki). No match found elsewhere | **Pass, use** |
+| 7T | 57Y | Not in the 2026 ASCS points, which list a plain 57 (Cam Sorrels). No match found elsewhere | Pass, spare |
+| Aunt Vesta's Lunch, Aunt Vesta's Pie | Aunt Orlene's Supper, Aunt Orlene's Pie | Orlene's Kitchen Cafe, Cambridge, England. https://www.facebook.com/OrlenesKitchenCafe/ | Fail |
+| Aunt Vesta's Lunch, Aunt Vesta's Pie | Dorrit's Noon Plate, Dorrit's Pie | Dorry's Diner, White Plains, New York. https://www.mapquest.com/us/new-york/dorrys-diner-1320320 . Different name | **Pass, use** |
+| Knotty Two-By Lumber | Splinter & Shim Lumber | Splinter's Hardwood Flooring and Woodworking, Indiana. https://www.homeadvisor.com/rated.SplintersHardwood.143343457.html . Loose match | Pass, not used: the spare is cleaner |
+| Knotty Two-By Lumber | Warped Plank Lumber | No match found | **Pass, use** |
+| Last Thread Tire Barn | Last Thread Recaps | No match found | **Pass, use** |
+| Last Thread Tire Barn | Bald Spot Recaps | No match found | Pass, spare |
+| Woolly Acre Seed Co. | Wobbly Furrow Seed Co. | Straight Furrow Consulting, a seed dealer in Iowa. https://www.straightfurrowconsulting.com/ . Only the common farm word "furrow" is shared | **Pass, use** |
+| Woolly Acre Seed Co. | Crow Got It Seed Co. | Crow's Seed. https://www.crowsseed.com/ | Fail |
+| Marguerite's Cut & Curl | Ottiline's Cut & Curl | Ottilie Hair, a salon in Sydney. https://www.instagram.com/ottiliehair/ . Nearly the same name, same trade | Fail |
+| Marguerite's Cut & Curl | Verbena's Cut & Curl | Several salons named Verbena. https://www.verbenathesalon.com/ | Fail |
+
 ## Still open
 
-- Replacement names from the Artist: search each one.
-- Lead's ruling on 7T. If it changes, search the new number.
-- Compare `liveries.js` and `world.js` with the versions above once they are committed.
+- Two new choices from the Artist for the salon sign.
+- Compare `liveries.js` and `world.js` with this file once they are committed.
