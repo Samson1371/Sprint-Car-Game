@@ -1,0 +1,119 @@
+import { CylinderGeometry, Group, type Material, Mesh, Scene, SphereGeometry, type Texture, Vector3, type WebGLRenderer, type WebGLRenderTarget } from 'three'
+import type { Quality } from '../../shared/view'
+import type { CarModel } from '../car/carModel'
+import { loadModel, loadTexture, meshNamed } from '../render/assets'
+import { release } from '../render/release'
+import { CarLight, trackReflections } from './carLight'
+import { CarShadow } from './carShadow'
+import { createGlare } from './glare'
+import { type Pole, readPoles } from './poles'
+import { Roost } from './roost'
+import { createBakedMaterial, createClayMaterial, createFenceMaterial, createGlowMaterial, createSkyMaterial, createSoilMaterial, createTreeMaterial } from './surfaces'
+
+/** Front wheels turned to the right, against the slide. */
+const COUNTER_STEER = -0.42
+
+/** The oval at night, with the car caught sideways in turn one. */
+export class TrackScene {
+  readonly scene = new Scene()
+  /** Where the car stands and how it is turned. Cameras are placed from this. */
+  readonly spot = new Group()
+  private readonly poles: Pole[]
+  private readonly time = { value: 0 }
+  private readonly shadow: CarShadow
+  private readonly light: CarLight
+  private readonly reflections: WebGLRenderTarget<Texture>
+  private readonly roost: Roost
+
+  private constructor(
+    renderer: WebGLRenderer,
+    track: Group,
+    private readonly textures: Record<'light' | 'clay' | 'groove' | 'detail' | 'world' | 'fence' | 'trees', Texture>,
+    quality: Quality,
+  ) {
+    this.poles = readPoles(track)
+    const mark = track.getObjectByName('spot_car')
+    const travelMark = track.getObjectByName('spot_travel')
+    if (!mark || !travelMark) throw new Error('The track model has no mark for the car')
+    this.spot.position.copy(mark.position)
+    this.spot.quaternion.copy(mark.quaternion)
+    this.spot.updateMatrixWorld(true)
+    const travel = travelMark.position.clone().sub(mark.position).normalize()
+
+    this.shadow = new CarShadow(quality === 'high' ? 1024 : 512)
+    this.light = new CarLight(this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)), quality)
+    this.reflections = trackReflections(renderer, this.poles, this.spot.position.clone().add(new Vector3(0, 0.8, 0)))
+    this.scene.environment = this.reflections.texture
+
+    const dress = (name: string, material: Material, order = 0): void => {
+      const mesh = meshNamed(track, name)
+      ;(mesh.material as Material).dispose()
+      mesh.material = material
+      mesh.renderOrder = order
+      mesh.matrixAutoUpdate = false
+    }
+    const soil = createSoilMaterial(textures)
+    // Big, near things first, so the graphics card can skip what they hide.
+    dress('props', createBakedMaterial(textures.world, 0.72), -3)
+    const people = createBakedMaterial(textures.world, 0.5, this.time)
+    dress('crowd', people, -3)
+    dress('crowd_more', people, -3)
+    // Half the crowd still fills the stand.
+    if (quality === 'low') meshNamed(track, 'crowd_more').removeFromParent()
+    dress('clay', createClayMaterial(textures, this.poles, this.shadow.uniforms, quality), -2)
+    dress('ground', soil, -1)
+    dress('ground_out', soil, -1)
+    dress('glow', createGlowMaterial(textures.world), -1)
+    dress('fence', createFenceMaterial(textures.fence), 4)
+
+    const sky = new Mesh(new SphereGeometry(1, 24, 12), createSkyMaterial())
+    sky.frustumCulled = false
+    sky.renderOrder = 1
+    const trees = new Mesh(new CylinderGeometry(118, 118, 15, 48, 1, true), createTreeMaterial(textures.trees))
+    trees.position.y = 6.2
+    trees.renderOrder = 2
+    this.roost = new Roost(this.spot, travel, { key: this.light.directions[0]!, strength: this.light.keyStrength }, quality)
+    this.scene.add(track, sky, trees, createGlare(this.poles, quality), this.light.group, this.roost.group, this.spot)
+  }
+
+  static async load(renderer: WebGLRenderer, quality: Quality, shared: { detail: Texture }): Promise<TrackScene> {
+    const low = quality === 'low'
+    const suffix = low ? '-low' : ''
+    const [track, light, clay, groove, world, fence, trees] = await Promise.all([
+      loadModel('track'),
+      loadTexture(`track-light${suffix}`),
+      loadTexture('clay', { repeat: true, anisotropy: low ? 4 : 12 }),
+      loadTexture('groove', { repeat: true, anisotropy: low ? 4 : 12 }),
+      loadTexture(`world${suffix}`, { colour: true, anisotropy: low ? 2 : 8 }),
+      loadTexture('fence', { repeat: true, anisotropy: low ? 2 : 8 }),
+      loadTexture('trees', { colour: true, repeat: true }),
+    ])
+    return new TrackScene(renderer, track, { light, clay, groove, world, fence, trees, detail: shared.detail }, quality)
+  }
+
+  /** Puts the car on its mark, sideways, with its shadows drawn. */
+  takeCar(renderer: WebGLRenderer, car: CarModel): void {
+    car.root.position.copy(this.spot.position)
+    car.root.quaternion.copy(this.spot.quaternion)
+    car.setGround(new Vector3(0, 1, 0).applyQuaternion(this.spot.quaternion))
+    car.setSteer(COUNTER_STEER)
+    car.setMud(0.55)
+    this.scene.add(car.root)
+    this.shadow.draw(renderer, car.root, this.light.directions, this.light.shares)
+    this.light.refreshShadow()
+  }
+
+  update(dt: number): void {
+    this.time.value += dt
+    this.roost.update(dt)
+  }
+
+  dispose(): void {
+    release(this.scene)
+    this.shadow.dispose()
+    this.light.dispose()
+    this.reflections.dispose()
+    const { detail: _shared, ...own } = this.textures
+    for (const texture of Object.values(own)) texture.dispose()
+  }
+}

@@ -1,0 +1,86 @@
+import type { PerspectiveCamera, Texture, WebGLRenderer } from 'three'
+import type { AppState, InputFrame, Quality, SchemeId } from '../shared/view'
+import { CarModel } from './car/carModel'
+import { GarageScene } from './garage/garageScene'
+import { loadTexture } from './render/assets'
+import type { Picture } from './render/picture'
+import { SHOTS, type ShotId, aim } from './track/shots'
+import { TrackScene } from './track/trackScene'
+
+/** Seconds of spray thrown before the first picture, so the dirt is already in the air. */
+const HEAD_START = 6
+
+/** Everything in 3D at one quality level: the track, the garage and the car that moves between them. */
+export class Stage {
+  private place: 'track' | 'garage' | null = null
+  private scheme: SchemeId | null = null
+  private time = 0
+
+  private constructor(
+    readonly quality: Quality,
+    private readonly car: CarModel,
+    private readonly track: TrackScene,
+    private readonly garage: GarageScene,
+    private readonly shared: readonly Texture[],
+  ) {}
+
+  static async load(renderer: WebGLRenderer, quality: Quality): Promise<Stage> {
+    const low = quality === 'low'
+    const tiling = { repeat: true, anisotropy: low ? 2 : 8 }
+    const [detail, thrown, tire] = await Promise.all([loadTexture('detail', tiling), loadTexture('thrown', tiling), loadTexture(low ? 'tire-low' : 'tire', { repeat: true, anisotropy: low ? 4 : 12 })])
+    const [car, track, garage] = await Promise.all([CarModel.load(quality, { detail, thrown, tire }), TrackScene.load(renderer, quality, { detail }), GarageScene.load(quality, detail)])
+    track.update(HEAD_START)
+    return new Stage(quality, car, track, garage, [detail, thrown, tire])
+  }
+
+  /** Draws both places once out of sight, so the graphics card builds every shader before the player can ask for it. */
+  warmUp(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>): void {
+    this.setScheme(state.scheme)
+    for (const place of ['garage', 'track'] as const) {
+      this.moveCar(picture.renderer, place)
+      this.aimAt(camera, place === 'garage' ? 'garage' : 'turn')
+      picture.draw(this[place].scene, camera)
+    }
+  }
+
+  draw(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, input: Readonly<InputFrame>, dt: number): void {
+    this.time += dt
+    this.setScheme(state.scheme)
+    if (state.screen === 'garage') {
+      if (this.place !== 'garage') this.garage.orbit.reset()
+      this.moveCar(picture.renderer, 'garage')
+      this.garage.orbit.update(input, dt)
+      this.aimAt(camera, 'garage')
+      picture.draw(this.garage.scene, camera)
+      return
+    }
+    this.moveCar(picture.renderer, 'track')
+    this.track.update(dt)
+    this.aimAt(camera, state.screen === 'track' ? state.camera : state.screen)
+    picture.draw(this.track.scene, camera)
+  }
+
+  dispose(): void {
+    this.car.dispose()
+    this.track.dispose()
+    this.garage.dispose()
+    for (const texture of this.shared) texture.dispose()
+  }
+
+  private aimAt(camera: PerspectiveCamera, shot: ShotId | 'garage'): void {
+    if (shot === 'garage') this.garage.orbit.place(camera)
+    else aim(camera, SHOTS[shot], this.track.spot, this.time)
+  }
+
+  private setScheme(scheme: SchemeId): void {
+    if (scheme === this.scheme) return
+    this.car.setScheme(scheme)
+    this.scheme = scheme
+  }
+
+  private moveCar(renderer: WebGLRenderer, place: 'track' | 'garage'): void {
+    if (place === this.place) return
+    this[place].takeCar(renderer, this.car)
+    this.place = place
+  }
+}
