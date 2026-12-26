@@ -5,13 +5,13 @@ Every file in `public/` has a row here. See `skills/asset-log/SKILL.md`.
 | File | What it is | Made by | Tool and plan | License / proof | Date |
 |---|---|---|---|---|---|
 | `public/models/car.glb`, `public/models/car-low.glb` | Winged sprint car with driver, 22 named parts, High and Low | Artist seat (Claude Opus 5.6) | Our script `tools/blender/build_car.py` in Blender 5.3; packed with glTF Transform (MIT) by `tools/blender/pack.mjs` | Original work, ours. No outside model or texture used | 2026-12-25 |
-| `public/models/track.glb` | The oval, wall, fence, grandstand, crowd, poles, signs and pits, with baked light | Artist seat (Claude Opus 5.6) | Our script `tools/blender/build_track.py` in Blender 5.3, light baked with Cycles; packed with `tools/blender/pack.mjs` | Original work, ours. The track and its name are made up | 2026-12-25 |
+| `public/models/track.glb` | The oval, wall, fence, grandstand, crowd, poles, signs and pits, with baked light | Artist seat (Claude Opus 5.6) | Our script `tools/blender/build_track.py` (people: `tools/blender/people.py`) in Blender 5.3, light baked with Cycles; packed with `tools/blender/pack.mjs` | Original work, ours. The track and its name are made up | 2026-12-25 |
 | `public/models/garage.glb` | The race shop, with baked light | Artist seat (Claude Opus 5.6) | Our script `tools/blender/build_garage.py` in Blender 5.3; packed with `tools/blender/pack.mjs` | Original work, ours | 2026-12-25 |
 | `public/textures/livery-0.webp`, `public/textures/livery-1.webp`, `public/textures/livery-2.webp` | Three paint schemes: 63J, 84Q, 29H. All numbers, names and sponsors are made up | Artist seat (Claude Opus 5.6) | Drawn by our code, `tools/blender/livery/liveries.js`, in headless Chrome | Original work, ours. Lettering set in Alfa Slab One, Racing Sans One, Passion One, Kaushan Script, Bowlby One and Barlow Condensed, all SIL Open Font License 1.1, from https://github.com/google/fonts/tree/main/ofl | 2026-12-25 |
 | `public/textures/world.webp`, `public/textures/world-low.webp` | Wall signs, billboards, haulers, scoreboard, wood, tin and concrete. All names are made up | Artist seat (Claude Opus 5.6) | Signs drawn by our code, `tools/blender/livery/world.js`, in headless Chrome. Wood, tin, siding, concrete and the wear over the signs come from CC0 pictures | Signs: original work, ours, lettering set in the fonts above plus Oleo Script and Cabin Sketch, all SIL Open Font License 1.1, from https://github.com/google/fonts/tree/main/ofl. Photos: Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
 | `public/textures/trees.webp` | Tree line | Artist seat (Claude Opus 5.6) | Drawn by our code, `tools/blender/livery/world.js`, in headless Chrome | Original work, ours | 2026-12-25 |
 | `public/textures/fence.webp` | Chain-link | Artist seat (Claude Opus 5.6) | Saved by `tools/blender/livery/render-world.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
-| `public/textures/track-light.webp`, `public/textures/track-light-low.webp` | Baked light on the ground | Artist seat (Claude Opus 5.6) | Baked by `tools/blender/build_track.py` in Blender 5.3; saved by `tools/blender/pack-light.mjs` | Original work, ours | 2026-12-25 |
+| `public/textures/track-light.webp`, `public/textures/track-light-low.webp` | Baked light on the ground | Artist seat (Claude Opus 5.6) | Baked by `tools/blender/build_track.py` (people: `tools/blender/people.py`) in Blender 5.3; saved by `tools/blender/pack-light.mjs` | Original work, ours | 2026-12-25 |
 | `public/textures/detail.webp` | Grain and scratches | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
 | `public/textures/clay.webp`, `public/textures/clods.webp`, `public/textures/mud.webp` | Packed clay, loose dried clods, wet mud | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
 | `public/textures/grass.webp` | Infield grass and weeds | Artist seat (Claude Opus 5.6) | Mixed by our code, `tools/blender/textures.mjs` | Our edit of CC0 pictures; each source and link is in "Picture sources" below | 2026-12-25 |
@@ -62,8 +62,8 @@ The code here is our own. Where it uses a texture, that file is logged above. Al
 |---|---|
 | `src/view/track/roost.ts` | Thrown clay and dust |
 | `src/view/track/glare.ts` | Glow round the lamps and the shafts of light under them |
-| `src/view/track/surfaces.ts` | Clay, soil, sky, fence and crowd shading |
-| `src/view/track/carShadow.ts`, `src/view/track/carLight.ts` | The car's shadows on the ground, and what its paint reflects |
+| `src/view/track/surfaces.ts`, `src/view/shading/baked.ts` | Clay, soil, sky, fence and crowd shading |
+| `src/view/shading/carShadow.ts`, `src/view/track/carLight.ts` | The car's shadows on the ground, and what its paint reflects |
 | `src/view/garage/garageScene.ts` | Garage floor stains, joints and lighting |
 | `src/view/car/carMaterial.ts` | Clay, dust, scuffs and dents on the car, and the tires' squat, wrinkles and wear |
 | `src/view/ui/overlay.css` | Program paper, pit board and helmet edge |

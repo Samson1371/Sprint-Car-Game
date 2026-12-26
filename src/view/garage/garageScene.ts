@@ -3,8 +3,8 @@ import type { Quality } from '../../shared/view'
 import type { CarModel } from '../car/carModel'
 import { loadModel, loadTexture, meshNamed } from '../render/assets'
 import { release } from '../render/release'
-import { CarShadow } from '../track/carShadow'
-import { CAR_SHADOW, type CarShadowUniforms, createBakedMaterial, createGlowMaterial } from '../track/surfaces'
+import { createBakedMaterial, createGlowMaterial } from '../shading/baked'
+import { CAR_SHADOW, CarShadow, type CarShadowUniforms } from '../shading/carShadow'
 import { Orbit } from './orbit'
 
 const TUBE_COLOUR = new Color(1, 0.93, 0.8)

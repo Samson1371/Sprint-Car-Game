@@ -1,8 +1,30 @@
 import {
   AdditiveBlending, Color, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, type Object3D, OrthographicCamera, PlaneGeometry, Plane, Scene, ShaderMaterial, UnsignedByteType, Vector2,
-  Vector3, WebGLRenderTarget, type WebGLRenderer, Matrix4,
+  type Texture, Vector3, WebGLRenderTarget, type WebGLRenderer, Matrix4,
 } from 'three'
-import type { CarShadowUniforms } from './surfaces'
+
+/** Where the car's shadows fall. Shared by every surface the car can stand on. */
+export interface CarShadowUniforms {
+  uShadowMap: { value: Texture | null }
+  uShadowMatrix: { value: Matrix4[] }
+  /** How much of the light here comes from each of the three nearest poles. */
+  uShadowShare: { value: Vector3 }
+}
+
+/** carShade(p): how much light still reaches the ground at p, past the car. */
+export const CAR_SHADOW = /* glsl */ `
+  uniform sampler2D uShadowMap; uniform mat4 uShadowMatrix[4]; uniform vec3 uShadowShare;
+  vec2 shadowTile(int i, vec2 corner, vec3 p) {
+    vec3 q = (uShadowMatrix[i] * vec4(p, 1.0)).xyz * 0.5 + 0.5;
+    if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return vec2(0.0);
+    return texture2D(uShadowMap, (corner + q.xy) * 0.5).rg;
+  }
+  float carShade(vec3 p) {
+    vec3 blocked = vec3(shadowTile(0, vec2(0.0, 0.0), p).r, shadowTile(1, vec2(1.0, 0.0), p).r, shadowTile(2, vec2(0.0, 1.0), p).r);
+    // Red is the wide soft patch under the car, green the dark line where the tires touch.
+    vec2 under = shadowTile(3, vec2(1.0, 1.0), p);
+    return (1.0 - dot(blocked, uShadowShare)) * (1.0 - 0.86 * under.r) * (1.0 - 0.92 * smoothstep(0.0, 0.75, under.g));
+  }`
 
 /** Half the width of ground each shadow picture covers, in metres. */
 const REACH = 3.4

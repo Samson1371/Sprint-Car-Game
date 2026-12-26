@@ -22,6 +22,13 @@ for (const mesh of doc.getRoot().listMeshes()) for (const primitive of mesh.list
   // With the light baked in, the normals have done their work.
   if (baked) primitive.setAttribute('COLOR_0', baked).setAttribute('COLOR_1', null).setAttribute('NORMAL', null)
 }
+// The track is big and still: a millimetre and 4,096 steps of light are plenty, and they pack much smaller.
+if (process.argv.includes('--color16')) for (const mesh of doc.getRoot().listMeshes()) for (const primitive of mesh.listPrimitives()) {
+  for (const [name, steps] of [['POSITION', 1024], ['COLOR_0', 65535 / 16]]) {
+    const attribute = primitive.getAttribute(name)
+    if (attribute) attribute.setArray(Float32Array.from(attribute.getArray(), (v, i) => Math.round((attribute.getNormalized() ? v / 65535 : v) * steps) / steps)).setNormalized(false)
+  }
+}
 // Positions stay as floats: quantizing them would move every part's pivot.
 await doc.transform(weld(), reorder({ encoder: MeshoptEncoder }), quantize({ pattern: /^(NORMAL|TEXCOORD_\d|COLOR_\d)$/, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: process.argv.includes('--color16') ? 16 : 8 }))
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE })

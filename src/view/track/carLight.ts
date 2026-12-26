@@ -4,7 +4,8 @@ import {
 } from 'three'
 import type { Quality } from '../../shared/view'
 import { release } from '../render/release'
-import { LAMP_COLOUR, type Pole, poleStrength, strongestPoles } from './poles'
+import { LAMP_COLOUR } from '../shading/common'
+import { type Pole, poleStrength, strongestPoles } from './poles'
 import { createSkyMaterial } from './surfaces'
 
 /** The car stands right under a pole. At full strength its paint and rubber wash out, the way a photo of it would. */

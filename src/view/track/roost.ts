@@ -1,6 +1,6 @@
 import { Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, NormalBlending, type Object3D, PlaneGeometry, ShaderMaterial, Vector3 } from 'three'
 import type { Quality } from '../../shared/view'
-import { LAMP_COLOUR } from './poles'
+import { LAMP_COLOUR } from '../shading/common'
 
 /** The still car, moving dirt: thrown clay runs slower than life so the shape of the spray can be read. */
 const PACE = 0.55
@@ -45,14 +45,14 @@ export class Roost {
   constructor(car: Object3D, travel: Vector3, light: RoostLight, quality: Quality) {
     const count = quality === 'high' ? 3400 : 1300
     const puffs = quality === 'high' ? 70 : 34
-    this.group.add(this.clods(car, travel, light, count), this.dust(car, travel, light, puffs))
+    this.group.add(this.clods(car, travel, light, count, quality), this.dust(car, travel, light, puffs))
   }
 
   update(dt: number): void {
     this.time.value += dt * PACE
   }
 
-  private clods(car: Object3D, travel: Vector3, light: RoostLight, count: number): Mesh {
+  private clods(car: Object3D, travel: Vector3, light: RoostLight, count: number, quality: Quality): Mesh {
     const r = random(12)
     const start = new Float32Array(count * 3)
     const velocity = new Float32Array(count * 3)
@@ -75,11 +75,12 @@ export class Roost {
           .addScaledVector(travel, -2.4 * spot.strength)
         from.toArray(start, index * 3)
         v.toArray(velocity, index * 3)
-        const size = 0.006 + 0.032 * r() ** 5
+        // Damp clay shears off the tread as crumbs. The biggest lumps are about the size of a walnut.
+        const size = 0.006 + 0.013 * r() ** 4
         shape.set([size, r(), 0.75 + r() * 0.75, r()], index * 4)
       }
     }
-    const base = new IcosahedronGeometry(1, 0)
+    const base = new IcosahedronGeometry(1, quality === 'high' ? 1 : 0)
     const geometry = new InstancedBufferGeometry()
     geometry.setAttribute('position', base.getAttribute('position'))
     geometry.setAttribute('normal', base.getAttribute('normal'))
@@ -96,7 +97,7 @@ export class Roost {
           vPiece = position + shape.w * 7.0;
           float t = fract(uTime / shape.z + shape.y) * shape.z;
           // Air slows the small pieces first.
-          float drag = mix(2.2, 0.55, clamp(shape.x * 38.0, 0.0, 1.0));
+          float drag = mix(2.2, 0.55, clamp(shape.x * 60.0, 0.0, 1.0));
           float run = (1.0 - exp(-drag * t)) / drag;
           vec3 v = velocity * exp(-drag * t); v.y -= ${GRAVITY.toFixed(1)} * t;
           vec3 centre = start + velocity * run; centre.y -= ${(GRAVITY / 2).toFixed(1)} * t * t;
@@ -104,11 +105,14 @@ export class Roost {
           float size = shape.x * step(-0.10, height);
           float a = uTime * (6.0 + 9.0 * shape.w) + shape.w * 40.0, c = cos(a), s = sin(a);
           mat3 tumble = mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0) * mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c);
-          vec3 p = tumble * (position * vec3(1.0, 0.72, 1.3)) * size;
+          // No two lumps alike: each is pinched and torn its own way, never a cut stone.
+          vec3 k = position * 2.3 + shape.w * 41.0;
+          float lump = 1.0 + 0.30 * sin(k.x + 1.9 * sin(k.y)) + 0.22 * sin(k.z * 1.7 + k.x);
+          vec3 p = tumble * (position * lump * vec3(1.0, 0.62 + 0.3 * shape.w, 1.25)) * size;
           // Fast pieces smear along the way they fly.
           vec3 way = normalize(v);
           p += way * dot(p, way) * length(v) * 0.16;
-          vLit = 0.30 + 1.15 * max(dot(tumble * normalize(normal * 0.45 + position), uKey), 0.0);
+          vLit = 0.36 + 0.95 * max(dot(tumble * normalize(normal * 0.25 + position), uKey), 0.0);
           vTone = shape.w;
           gl_Position = projectionMatrix * viewMatrix * vec4(centre + p, 1.0);
         }`,

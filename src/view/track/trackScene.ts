@@ -4,11 +4,12 @@ import type { CarModel } from '../car/carModel'
 import { loadModel, loadTexture, meshNamed } from '../render/assets'
 import { release } from '../render/release'
 import { CarLight, trackReflections } from './carLight'
-import { CarShadow } from './carShadow'
+import { createBakedMaterial, createGlowMaterial } from '../shading/baked'
+import { CarShadow } from '../shading/carShadow'
 import { createGlare } from './glare'
 import { type Pole, readPoles } from './poles'
 import { Roost } from './roost'
-import { createBakedMaterial, createClayMaterial, createFenceMaterial, createGlowMaterial, createSkyMaterial, createSoilMaterial, createTreeMaterial } from './surfaces'
+import { createClayMaterial, createFenceMaterial, createSkyMaterial, createSoilMaterial, createTreeMaterial } from './surfaces'
 
 /** Front wheels turned to the right, against the slide. */
 const COUNTER_STEER = -0.42

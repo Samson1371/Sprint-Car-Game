@@ -30,12 +30,6 @@ export class Orbit {
     Object.assign(this.shown, START)
   }
 
-  /** Jumps to a set view. */
-  pose(turn: number, rise: number, zoom: number): void {
-    Object.assign(this, { turn, rise, zoom })
-    Object.assign(this.shown, { turn, rise, zoom })
-  }
-
   update(input: Readonly<InputFrame>, dt: number): void {
     // Dragging right pulls the near side of the car to the right.
     this.turn -= input.orbitX

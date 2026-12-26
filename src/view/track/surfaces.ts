@@ -1,44 +1,8 @@
-import { BackSide, Color, DoubleSide, Matrix4, ShaderMaterial, type Texture, Vector3, Vector4 } from 'three'
+import { BackSide, DoubleSide, ShaderMaterial, type Texture, Vector4 } from 'three'
 import type { Quality } from '../../shared/view'
-import { LAMP_COLOUR, LIGHT_SCALE, type Pole } from './poles'
-
-/** Where the car's shadows fall. Shared by every surface the car can stand on. */
-export interface CarShadowUniforms {
-  uShadowMap: { value: Texture | null }
-  uShadowMatrix: { value: Matrix4[] }
-  /** How much of the light here comes from each of the three nearest poles. */
-  uShadowShare: { value: Vector3 }
-}
-
-export const haze = {
-  uHazeColour: { value: new Color(0.026, 0.020, 0.016) },
-  uHazeDensity: { value: 0.0062 },
-}
-
-const HAZE = /* glsl */ `
-  uniform vec3 uHazeColour; uniform float uHazeDensity;
-  vec3 addHaze(vec3 colour, float distance) { return mix(uHazeColour, colour, exp(-distance * uHazeDensity)); }`
-
-const FINISH = /* glsl */ `
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>`
-
-const DECODE = /* glsl */ `vec3 bakedLight(vec3 stored) { return stored * stored * ${LIGHT_SCALE.toFixed(1)}; }`
-
-/** carShade(p): how much light still reaches the ground at p, past the car. */
-export const CAR_SHADOW = /* glsl */ `
-  uniform sampler2D uShadowMap; uniform mat4 uShadowMatrix[4]; uniform vec3 uShadowShare;
-  vec2 shadowTile(int i, vec2 corner, vec3 p) {
-    vec3 q = (uShadowMatrix[i] * vec4(p, 1.0)).xyz * 0.5 + 0.5;
-    if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return vec2(0.0);
-    return texture2D(uShadowMap, (corner + q.xy) * 0.5).rg;
-  }
-  float carShade(vec3 p) {
-    vec3 blocked = vec3(shadowTile(0, vec2(0.0, 0.0), p).r, shadowTile(1, vec2(1.0, 0.0), p).r, shadowTile(2, vec2(0.0, 1.0), p).r);
-    // Red is the wide soft patch under the car, green the dark line where the tires touch.
-    vec2 under = shadowTile(3, vec2(1.0, 1.0), p);
-    return (1.0 - dot(blocked, uShadowShare)) * (1.0 - 0.86 * under.r) * (1.0 - 0.92 * smoothstep(0.0, 0.75, under.g));
-  }`
+import { CAR_SHADOW, type CarShadowUniforms } from '../shading/carShadow'
+import { DECODE, FINISH, HAZE, haze, LAMP_COLOUR } from '../shading/common'
+import type { Pole } from './poles'
 
 const GROUND_VERTEX = /* glsl */ `
   attribute vec2 uv1;
@@ -169,67 +133,6 @@ export function createSoilMaterial(textures: GroundTextures): ShaderMaterial {
   })
 }
 
-/**
- * Anything that stands still under the poles. Its light is baked into the corners of its triangles; share is how much of it shows.
- * With a clock it becomes the crowd: people shift about, and their clothes are duller than painted signs.
- */
-export function createBakedMaterial(map: Texture, share: number, cheer?: { value: number }, air = haze): ShaderMaterial {
-  return new ShaderMaterial({
-    defines: cheer ? { CHEER: 1 } : {},
-    side: DoubleSide,
-    uniforms: { ...air, uMap: { value: map }, uShare: { value: share }, uTime: cheer ?? { value: 0 } },
-    vertexShader: /* glsl */ `
-      attribute vec4 color; uniform float uTime;
-      varying vec2 vUv; varying vec3 vLight; varying float vDistance;
-      void main() {
-        vUv = uv; vLight = color.rgb;
-        vec3 p = position;
-        #ifdef CHEER
-          // People shift about a little. Everyone in a small patch moves together, so nobody comes apart.
-          vec2 seat = floor(p.xz * vec2(1.92, 1.28));
-          p.x += sin(uTime * 1.3 + dot(seat, vec2(1.7, 4.1))) * 0.012 * smoothstep(0.0, 1.0, fract(p.y));
-        #endif
-        vec4 view = modelViewMatrix * vec4(p, 1.0);
-        vDistance = -view.z;
-        gl_Position = projectionMatrix * view;
-      }`,
-    fragmentShader: /* glsl */ `
-      #include <common>
-      uniform sampler2D uMap; uniform float uShare; varying vec2 vUv; varying vec3 vLight; varying float vDistance;
-      ${HAZE} ${DECODE}
-      void main() {
-        vec3 paint = texture2D(uMap, vUv).rgb;
-        #ifdef CHEER
-          paint = mix(vec3(dot(paint, vec3(0.30, 0.59, 0.11))), paint, 0.68) * 0.85;
-        #endif
-        vec3 colour = paint * (bakedLight(vLight) * uShare + vec3(0.022, 0.019, 0.018));
-        gl_FragColor = vec4(addHaze(colour, vDistance), 1.0);
-        ${FINISH}
-      }`,
-  })
-}
-
-/** Lamps, lit windows and scoreboard bulbs. */
-export function createGlowMaterial(map: Texture): ShaderMaterial {
-  return new ShaderMaterial({
-    side: DoubleSide,
-    uniforms: { uMap: { value: map }, uStrength: { value: 9 } },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `
-      #include <common>
-      uniform sampler2D uMap; uniform float uStrength; varying vec2 vUv;
-      void main() {
-        vec3 c = texture2D(uMap, vUv).rgb;
-        // Pure white is a lamp. Everything else on this sheet is a window or a bulb.
-        float lamp = step(0.97, min(c.r, min(c.g, c.b)));
-        gl_FragColor = vec4(c * mix(vec3(1.5), vec3(1.0, 0.88, 0.70) * uStrength, lamp), 1.0);
-        ${FINISH}
-      }`,
-  })
-}
-
 /** Chain-link. Far away the wires melt into an even veil instead of shimmering. */
 export function createFenceMaterial(map: Texture): ShaderMaterial {
   return new ShaderMaterial({
@@ -246,8 +149,10 @@ export function createFenceMaterial(map: Texture): ShaderMaterial {
       ${HAZE}
       void main() {
         // Double weight up close, where a thin wire would break up between pixels.
-        float wire = mix(min(texture2D(uMap, vUv).a * 1.5, 1.0), 0.17, smoothstep(12.0, 30.0, vDistance));
-        gl_FragColor = vec4(addHaze(vec3(0.20, 0.187, 0.168), vDistance), wire * 0.62);
+        float wire = mix(min(texture2D(uMap, vUv).a * 1.5, 1.0), 0.42, smoothstep(14.0, 42.0, vDistance));
+        // Far off the wires run together into a pale, lamp-lit veil.
+        vec3 steel = mix(vec3(0.20, 0.187, 0.168), vec3(0.40, 0.375, 0.335), smoothstep(14.0, 42.0, vDistance));
+        gl_FragColor = vec4(addHaze(steel, vDistance), wire * 0.62);
         ${FINISH}
       }`,
   })

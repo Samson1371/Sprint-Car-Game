@@ -1,4 +1,4 @@
-import { Color, type Group, Vector3 } from 'three'
+import { type Group, Vector3 } from 'three'
 
 /** The light banks, read from the model so the picture, the baked light and the reflections always agree. */
 export interface Pole {
@@ -9,10 +9,6 @@ export interface Pole {
   cosInner: number
   cosOuter: number
 }
-
-export const LAMP_COLOUR = new Color(1, 0.86, 0.68)
-/** Baked light is stored as the square root of light / LIGHT_SCALE. Matches build_track.py. */
-export const LIGHT_SCALE = 6
 
 export function readPoles(track: Group): Pole[] {
   const poles: Pole[] = []

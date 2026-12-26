@@ -1,6 +1,7 @@
 import { AdditiveBlending, type BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial } from 'three'
 import type { Quality } from '../../shared/view'
-import { LAMP_COLOUR, type Pole } from './poles'
+import { LAMP_COLOUR } from '../shading/common'
+import type { Pole } from './poles'
 
 /** The glow round each bank of lamps, and the dusty shafts of light under them. */
 export function createGlare(poles: readonly Pole[], quality: Quality): Group {

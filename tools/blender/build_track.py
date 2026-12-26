@@ -17,6 +17,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector as V, noise  # noqa: E402
 import mesh_kit as mk  # noqa: E402
+from people import person  # noqa: E402
 from mesh_kit import curve, lerp, smooth  # noqa: E402
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -170,6 +171,7 @@ apron = ground('ground_out', [17.4, 19.5, 22, 24.5, 27.3, 36, 60, 110], lambda s
 props = kit.part('props', (0, 0, 0))
 crowd = kit.part('crowd', (0, 0, 0))
 crowd_more = kit.part('crowd_more', (0, 0, 0))   # left out on Low
+crowd.beats, crowd_more.beats = [], []
 glow = kit.part('glow', (0, 0, 0))
 mesh_part = kit.part('fence', (0, 0, 0))
 
@@ -259,51 +261,13 @@ ROWS, DEEP, STEP = 13, .78, .42
 bays = 16
 
 
-def person(p, face, seated, seed, crowd=crowd):
-    r = random.Random(seed)
-    # Mostly work shirts and hoodies, with a bright one here and there.
-    shirt = r.choice(['black', 'black', 'black', 'grey', 'grey', 'denim', 'denim', 'camo', 'camo', 'maroon', 'blue', 'green', 'khaki', 'teal', 'purple', 'white', 'cream', 'red', 'orange'])
-    legs = r.choice(['denim', 'denim', 'denim', 'khaki', 'black', 'camo'])
-    skin = r.choice(['skin1', 'skin1', 'skin1', 'skin2', 'skin3'])
-    capped = r.random() < .55
-    hair = r.choice(['black', 'black', 'grey', 'camo', 'red', 'blue', 'white', 'khaki'] if capped else ['hairdark', 'hairdark', 'hairdark', 'hairlight', 'grey'])
-    R = ry(face + r.uniform(-.35, .35))
-    k = r.uniform(.88, 1.08)
+# The grandstand shot in src/view/track/shots.ts sits among these people, so the nearest get faces, hands and folds.
+STAND_CAMERA, STAND_LOOK = V((-22, 10.4, 61.8)), V((42, -9.8, -33.8)).normalized()
 
-    def b(c, size, mat, rot=None):
-        crowd.box(p + R @ (V(c) * k), V(size) * k, mat, R @ rot if rot is not None else R)
-    # face is the angle that turns local +Z toward the track
-    if seated:
-        b((0, .50, .22), (.34, .15, .46), legs)
-        b((0, .26, .42), (.30, .44, .14), legs)
-        ty = .52
-    else:
-        b((0, .42, 0), (.30, .84, .20), legs)
-        ty = .84
-    lean = rx(r.uniform(-.05, .3))
 
-    def at_(c):                                # a point on the leaning upper body
-        return p + R @ ((V((0, ty, .04)) + lean @ V(c)) * k)
-    wide = r.uniform(.92, 1.12)
-    rings = []
-    for y, w, d in ((-.02, .165, .125), (.34, .205 * wide, .125), (.47, .15 * wide, .09), (.55, .055, .055)):
-        rings.append([at_((math.sin(a) * w, y, math.cos(a) * d)) for a in [2 * math.pi * q / 6 for q in range(6)]])
-    crowd.loft(rings, shirt)
-    up = r.random() < (.10 if seated else .30)
-    if up:
-        for sx in (-1, 1):
-            crowd.tube([at_((sx * .19 * wide, .42, 0)), at_((sx * .30, .66, .06)), at_((sx * .25, .95, .04))], .042, shirt, sides=4, segs=0)
-    else:
-        for sx in (-1, 1):
-            crowd.tube([at_((sx * .20 * wide, .42, 0)), at_((sx * .27 * wide, .16, .04)), at_((sx * .08, .06, .27))], .044, shirt, sides=4, segs=0)
-    c = p + R @ (V((0, ty + .66, .08)) * k)
-    crowd.ball(c, (.090 * k, .125 * k, .100 * k), skin, 7, 4)
-    # Hair comes down the back of the head. A cap sits higher and has a bill.
-    def turn(_, q):
-        return R @ (rx(-.18 if capped else -.62) @ q)
-    crowd.ball(c + R @ V((0, .012, -.006)) * k, (.104 * k, .132 * k, .116 * k), hair, 7, 4, warp=turn, keep=lambda u, v: v < .5)
-    if capped:
-        crowd.box(c + R @ V((0, .045, .135)) * k, (.15 * k, .018 * k, .12 * k), hair, R @ rx(.12))
+def near_camera(p):
+    away = p + V((0, .9, 0)) - STAND_CAMERA
+    return away.length < 9 and away.normalized().dot(STAND_LOOK) > .55
 
 
 spots = []
@@ -330,7 +294,8 @@ for row in range(ROWS):
 rnd.shuffle(spots)                         # either half alone still fills the whole stand
 for i, (x, y, z, row) in enumerate(spots):
     seated = rnd.random() < .84
-    person(V((x, y, z + (.0 if seated else -.18))), math.pi, seated, i, (crowd, crowd_more)[i % 2])
+    at_seat = V((x, y, z + (.0 if seated else -.18)))
+    person((crowd, crowd_more)[i % 2], at_seat, math.pi, seated, i, fine=near_camera(at_seat))
 top_y, top_z = SY + ROWS * STEP, SZ + ROWS * DEEP
 for i in range(bays + 1):                  # legs and braces under the stand
     x = lerp(SX0, SX1, i / bays)
@@ -367,8 +332,15 @@ FY = height(HALF, WALL_T) + WALL_H + 2.35
 fz = R_IN + WALL_T + .35
 for x in (-1.1, 1.1):
     for z in (fz + .1, fz + 1.7):
-        props.tube([(x, 0, z), (x, FY + (3.1 if z > fz + 1 else 1.05), z)], .05, 'steel', sides=5, segs=0)
+        gy = height(HALF + x, z - R_IN)
+        props.tube([(x, gy, z), (x, FY + (3.1 if z > fz + 1 else 1.05), z)], .05, 'steel', sides=5, segs=0)
+        props.box((x, gy + .06, z + (.06 if z < fz + 1 else 0)), (.50, .34, .50), 'grey', bevel=.03)          # poured concrete footing
+        props.box((x, gy + .24, z), (.24, .03, .24), 'steel')                                                # base plate
     props.tube([(x, FY - 1.7, fz + .1), (x, FY, fz + 1.7)], .03, 'steel', sides=4, segs=0)
+for z in (fz + .1, fz + 1.7):                                           # cross braces, side to side
+    gy = height(HALF, z - R_IN) + .42
+    props.tube([(-1.1, gy, z), (1.1, FY - .3, z)], .022, 'steel', sides=4, segs=0)
+    props.tube([(1.1, gy, z), (-1.1, FY - .3, z)], .022, 'steel', sides=4, segs=0)
 props.box((0, FY, fz + .8), (2.6, .10, 2.3), 'galv')
 panel(props, V((-1.3, 0, fz - .36)), V((1.3, 0, fz - .36)), FY + .02, FY + .92, 'checker', 0, .66)
 panel(props, V((-1.3, 0, fz + 1.9)), V((-1.3, 0, fz - .3)), FY + .02, FY + .92, 'checker', 0, .55)
@@ -376,8 +348,7 @@ panel(props, V((1.3, 0, fz - .3)), V((1.3, 0, fz + 1.9)), FY + .02, FY + .92, 'c
 props.box((0, FY + 3.1, fz + .9), (2.9, .08, 2.6), 'red')
 for x in (-1.1, 1.1):
     props.tube([(x, FY + 3.05, fz + 1.7), (x, FY + 3.05, fz - .3)], .035, 'steel', sides=4, segs=0)
-person(V((.15, FY + .05, fz + .3)), math.pi, False, 901)
-crowd.box((.55, FY + 1.45, fz + .1), (.08, .08, .5), 'white')
+person(crowd, V((.15, FY + .05, fz + .3)), math.pi, False, 901, fine=True)
 
 # --- light poles. Each carries two rows of lamps on a crossarm.
 POLES = []
@@ -500,13 +471,13 @@ panel(props, V((FX + 4.5, 0, FZ - .06)), V((FX - 4.5, 0, FZ - .06)), 2.6, 3.75, 
 props.box((FX, 2.45, FZ - .7), (9.4, .06, 1.5), 'red', rx(.25))
 WARM.append(V((FX, 2.0, FZ - 1.6)))
 for i in range(9):                         # queue
-    person(V((FX - 3.4 + i * .8 + rnd.uniform(-.2, .2), 0, FZ - 1.6 - rnd.random() * 1.8)), rnd.uniform(-.5, .5), False, 700 + i)
+    person(crowd, V((FX - 3.4 + i * .8 + rnd.uniform(-.2, .2), 0, FZ - 1.6 - rnd.random() * 1.8)), rnd.uniform(-.5, .5), False, 700 + i)
 for i in range(14):                        # string of bulbs from the stand to the food stand
     t = i / 13
     glow.ball((lerp(24, 40.5, t), lerp(4.8, 4.2, t) - 1.0 * math.sin(math.pi * t), lerp(51, 57.5, t)), .06, 'warm', 5, 4)
 for i in range(16):                        # people along the infield and pit fence
     x = rnd.uniform(-40, 40)
-    person(V((x, 0, -R_IN - WIDTH - 11.5 - rnd.random())), rnd.uniform(-.4, .4), False, 800 + i)
+    person(crowd, V((x, 0, -R_IN - WIDTH - 11.5 - rnd.random())), rnd.uniform(-.4, .4), False, 800 + i)
 for w in WARM:
     ld = bpy.data.lights.new('warm', 'POINT')
     ld.energy, ld.color, ld.shadow_soft_size = 260, (1.0, .72, .42), .3
@@ -551,8 +522,11 @@ for part in (props, crowd, crowd_more, glow, mesh_part):
         me.set_sharp_from_angle(angle=math.radians(85))   # soft shoulders and heads
     objs[part.name] = o
     print(f'{part.name:8s} tris {part.tri_count()}')
+print('fine people', sum(near_camera(V((x, y, z))) for x, y, z, _ in spots))
 print('people', len(spots), 'poles', len(POLES), 'lap', round(LAP, 1), 'm')
 print('clay tris', len(clay.data.polygons) * 2, 'car at', tuple(round(c, 2) for c in p))
+if '--count' in argv:
+    sys.exit(0)
 objs['fence'].visible_shadow = False
 objs['glow'].hide_render = True
 
@@ -588,6 +562,10 @@ for name in ('props', 'crowd', 'crowd_more', 'fence'):
     select(objs[name])
     if name == 'fence':
         objs[name].data.materials[0] = principled('fence', (.4, .4, .4))
+    # The stands get the glow of a whole lit track and a press box, more than two bounces can carry.
+    sky = scene.world.node_tree.nodes['Background'].inputs
+    sky[0].default_value = (.80, .66, .48, 1) if name.startswith('crowd') else (.35, .45, .75, 1)
+    sky[1].default_value = .060 if name.startswith('crowd') else .012
     bpy.ops.object.bake(type='DIFFUSE')
     me = objs[name].data
     a = np.empty(len(me.loops) * 4, np.float32)
@@ -597,6 +575,10 @@ for name in ('props', 'crowd', 'crowd_more', 'fence'):
     print(name, 'light mean', lum.mean().round(3), 'p99', np.percentile(lum, 99).round(3), 'max', lum.max().round(3), round(time.time() - t0), 's')
     a[:, :3] = np.sqrt(np.clip(a[:, :3] / SCALE, 0, 1))
     a[:, 3] = 1
+    if hasattr(kit.parts[name], 'beats'):
+        corner = np.empty(len(me.loops), np.int32)
+        me.loops.foreach_get('vertex_index', corner)
+        a[:, 3] = np.array(kit.parts[name].beats, np.float32)[corner]
     me.color_attributes['Light'].data.foreach_set('color', a.ravel())
 me = objs['glow'].data
 me.color_attributes['Light'].data.foreach_set('color', [1.0] * (len(me.loops) * 4))
