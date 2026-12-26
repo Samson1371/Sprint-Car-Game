@@ -9,13 +9,18 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | BUILD stage 0 | Developer | Dec 25 | READY at e2d60e8 |
 | BUILD stage 0 | Artist | Dec 25 | open |
 | PREP stage 0 | Reviewer | Dec 25 | done, bf63e55 |
-| PREP stage 0 | Verifier | Dec 25 | open |
+| PREP stage 0 | Verifier | Dec 25 | scripts in at 8937855; test run of scripts 10 to 13 allowed, no frame rate |
 
 ## Machine board
 
 | Holder | For | Since |
 |---|---|---|
 | Artist | Blender builds, bakes, renders | Dec 25, from BUILD until READY |
+
+## Known limits to tell the owner
+
+- A real controller has not been tested, only a simulated one.
+- The browser may keep sound off until a key or click, so a controller-only player may hear nothing at first (being measured).
 
 ## Check rounds
 
