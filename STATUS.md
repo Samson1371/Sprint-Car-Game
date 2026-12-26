@@ -7,8 +7,8 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. Physics 64efc5c. New heights, wall and R fixes 4f9471d. F2 panel and F8 b54ebb2, both worked in Chrome. Not committed: wall rebuilt as one surface (the old one could stop a car dead on a seam), some hits not reported yet, riding it now takes 15 to 17 s against 13.6 s clean; steering help damping, because 1 beginner seed of 10 misses the 60 s lap. Then: Steering speed on the keys, F8 waits for the picked quality, full tests, bots. READY aim Sun 8:00 AM |
-| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at a876ff0, Dec 26, 2:01 PM. Reopened for small fixes 2:14 PM: `ViewStats.quality`, dirt that vanishes in slow spins, helmet view on Low, pops on every lift, two tidy-ups. Due 4:00 PM. In: `ViewStats.quality` 540b8c1, pops 5d424e8, tidy-ups 79b0b8d. Pictures look good to the Lead. Weakest by the Artist's own word: the engine sound, one supercharged V8 taped from a distance |
+| #1 BUILD stage 1 | Developer | Dec 26, 12:09 PM | in progress. Physics 64efc5c. Heights and R 4f9471d. F2 panel and F8 b54ebb2. New wall dc0d2bb: no joints, no catch, riding it takes 14.7 s at best against 13.8 s clean (own numbers). Now: steering help (1 beginner seed of 10 misses 60 s) with Steering speed on the keys. Then: F8 waits for the picked quality, full tests, 200 bots. READY aim Sun 8:00 AM |
+| #2 BUILD stage 1 | Artist | Dec 26, 12:09 PM | READY at a876ff0, Dec 26, 2:01 PM. Reopened for small fixes 2:14 PM: `ViewStats.quality`, dirt that vanishes in slow spins, helmet view on Low, pops on every lift, two tidy-ups. Due 4:00 PM. In: `ViewStats.quality` 540b8c1, pops 5d424e8, tidy-ups 79b0b8d, dirt in slow spins 5543819. Pictures look good to the Lead. Weakest by the Artist's own word: the engine sound, one supercharged V8 taped from a distance |
 | #3 PREP stage 1 | Reviewer | Dec 26, 12:09 PM | done, 07a89a4 (review/CHECKLIST-1.md) |
 | #4 PREP stage 1 | Verifier | Dec 26, 12:09 PM | done, 360dd6d. Every check script has run on a real build, no verdict yet. Not proven before the CHECK: 34 with 6 lifts, 38 with the controller, 35 on the real physics, the full 200 bots |
 | #5 Early check of the track sound, d797d37 | Reviewer | Dec 26, 12:22 PM | done, 0e61104: nothing blocks, both recordings stay. Repeats go back to the Artist on #2 |
@@ -20,10 +20,11 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Holder | For | Since |
 |---|---|---|
-| Developer | Node: wall check on the new wall, then tuning runs for the steering help | Dec 26, 2:25 PM |
-| Artist | One Chrome window, to look: dirt in slow spins, helmet view on Low | Dec 26, 2:25 PM |
+| Developer | Node: tuning runs for the steering help and Steering speed | Dec 26, 2:25 PM |
+| Artist | Blender, car models only (gauges, gloves, lettering seen from the helmet), and Chrome to look. Never both at once | Dec 26, 2:26 PM |
+| Verifier | Node: new wall, 20 laps and 10 beginners on dc0d2bb | Dec 26, 2:30 PM, about 4 minutes |
 | then: Artist, alone | Helmet and thick dust frame rate drives | when the Artist is ready |
-| then: Verifier | 34 lifts, 38 controller, 35, 6 minutes of Chrome. New wall on a clean clone, 2 minutes | after the wall is committed |
+| then: Verifier | 34 lifts, 38 controller, 35, 6 minutes of Chrome | after the steering help is committed |
 | later: Verifier | The full 200 bots, 5 minutes | in the CHECK |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
