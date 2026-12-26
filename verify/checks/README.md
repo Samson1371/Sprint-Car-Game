@@ -35,7 +35,7 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 | `31-ground-wall.mjs --clone=<dir> [--only=<part>]` | 1.10, 1.12, 1.13, touches reported for 1.37; parts: `ground wall rub solids reset`. `--speed=26` for one rub | no, 10 s each |
 | `32-bots.mjs --clone=<dir> [--only=<part>]` | 1.5, 1.8, 1.16, 1.19, 1.20; parts: `beginner test laps bots`. `--share=0.1` for a small batch, `--run=wild:17` to replay one | only `bots` in full |
 | `33-sound-files.mjs --clone=<dir>` | 1.30 on the files | no, 10 s |
-| `34-running-mix.mjs --clone=<dir> [--only=<part>]` | 1.30, 1.36, 1.37 on what is played; parts: `background plan drive` | yes, 4 min |
+| `34-running-mix.mjs --clone=<dir> [--only=<part>]` | 1.30, 1.36, 1.37 on what is played; parts: `background plan drive` | yes, 5 min |
 | `35-drive.mjs --clone=<dir> [--only=<part>]` | 1.1, 1.2 real time, 1.13 to 1.16, 1.21; parts: `start controls pause lap hook` | yes |
 | `36-panel-testlap.mjs --clone=<dir> --sha=<commit> [--only=<part>]` | 1.17, 1.18, 1.2 with slow frames; parts: `panel testlap` | yes |
 | `37-car-camera.mjs --clone=<dir> [--only=<part>]` | 1.31 to 1.35, 1.41; parts: `paint parts chase helmet dirt` | yes |

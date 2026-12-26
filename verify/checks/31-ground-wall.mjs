@@ -185,7 +185,7 @@ if (wanted('rub')) {
     allKnocks.push(...knock.knocks)
     // Pressing without a report, found from where the car is: as close as it gets when it does report. Where it never
     // reports, the usual closest place on the rest of the lap counts. Each sixteenth of a lap has its own closest place, because the drawn and the solid wall differ by some cm.
-    const part = mark => Math.floor(mark.s / LAP * 16), known = Array.from({ length: 16 }, (_, n) => { const list = marks.filter(mark => mark.pressing && mark.gap < 0.3 && part(mark) === n).map(mark => mark.gap); return list.length >= 10 ? share(list, 0.25) : null })
+    const part = mark => Math.floor(mark.s / LAP * 16), known = Array.from({ length: 16 }, (_, n) => { const list = marks.filter(mark => mark.pressing && mark.gap < 0.3 && part(mark) === n).map(mark => mark.gap); return list.length >= 10 ? share(list, 0.5) : null })
     const usual = known.filter(gap => gap !== null), closest = known.map(gap => gap ?? (usual.length ? share(usual, 0.5) : 0))
     let silent = 0, longest = { steps: 0, s: null }
     // A car rubbing along bounces off by a centimetre or so, so the touching steps add up until a report comes or it is 10 cm away.

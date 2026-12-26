@@ -59,9 +59,10 @@ await withGame(options, async ({ url, browser }) => {
         if (stick) { await hands(page, { gas: 1 }); await sleep(900); await hands(page, { gas: 1, steer: 1 }); await sleep(1300); await hands(page) }
         else { await page.keyboard.down('ArrowUp'); await sleep(900); await page.keyboard.down('ArrowLeft'); await sleep(1300); await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowUp') }
       })
-      const go = rows.findIndex(row => row.gas > 0.01), turn = rows.findIndex(row => row.steer > 0.005), most = Math.max(...rows.map(row => row.steer))
+      // Steering help moves the front wheels a little from the start, so the turn begins at a tenth of the most, after 0.7 s of gas.
+      const go = rows.findIndex(row => row.gas > 0.01), most = Math.max(...rows.map(row => row.steer)), turn = rows.findIndex(row => row.now > rows[go].now + 700 && row.steer >= most * 0.1)
       const near = (from, seconds) => rows.slice(from).find(row => row.now - rows[from].now >= seconds * 1000) ?? rows.at(-1)
-      const end = near(turn, 1.1), there = rows.findIndex(row => row.steer >= most * 0.6), before = rows[there - 1]
+      const end = near(turn, 1.1), there = rows.findIndex((row, i) => i > turn && row.steer >= most * 0.6), before = rows[there - 1]
       const reached = before.now + (rows[there].now - before.now) * (most * 0.6 - before.steer) / (rows[there].steer - before.steer)
       return { launch: near(go, 0.25).speed, slide: Math.max(...rows.slice(turn, rows.indexOf(end) + 1).map(row => row.slide)), gone: Math.hypot(end.p[0] - rows[turn].p[0], end.p[2] - rows[turn].p[2]), turnIn: (reached - rows[turn].now) / 1000 }
     }

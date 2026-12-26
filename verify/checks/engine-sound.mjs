@@ -45,7 +45,7 @@ export function judgeEngine(tape, name) {
   // with spinning wheels it drops to idle in less than half a second, and there is little left to hear.
   const lifts = tape.samples.filter((item, i) => i > 25 && item.gas < 0.1 && tape.samples[i - 25].gas > 0.7 && tape.samples[i - 1].gas >= 0.1 && item.rpm > 3000 && tape.samples[i + 30]?.rpm > 3000).map(item => item.at - tape.from)
   const after = lifts.map(at => pops(tape.stems[name].subarray(at * RATE, (at + 1.2) * RATE))).filter(Number.isFinite), under = on.map(item => pops(item.cut(name)))
-  rows.push({ what: 'it pops on a lift, and does not on steady gas', ok: after.length >= 2 && middle(after) >= 1.5 && middle(after) > (middle(under) ?? 0) + 1, got: `${after.length} lifts: ${after.map(value => value.toFixed(1)).join(', ')} knocks a second; on the gas ${middle(under)?.toFixed(1)}` })
+  rows.push({ what: 'it pops on a lift, and does not on steady gas', lifts: after.length, ok: after.length >= 2 && middle(after) >= 1.5 && middle(after) > (middle(under) ?? 0) + 1, got: `${after.length} lifts: ${after.map(value => value.toFixed(1)).join(', ')} knocks a second; on the gas ${middle(under)?.toFixed(1)}` })
   // Whine: a high tone that stays at one place while the engine speed changes, or one line far above the rest at a steady speed.
   const race = all.length ? tape.stems[name].subarray(all[0].at * RATE, (all.at(-1).at + 0.5) * RATE) : new Float32Array(RATE)
   const fixed = highTones(race).steady.filter(item => item.under < 40)

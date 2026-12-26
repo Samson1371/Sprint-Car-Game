@@ -114,7 +114,7 @@ await withGame(options, async ({ url, browser }) => {
     await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0.7 }))
     // Lifts the way a driver does: up to speed on each straight with the tires gripping, then off the gas from the middle on.
     await press(page, 'KeyR')
-    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 16, lock: LOCK })(frame); if (!car.turn) { controls.gas = (car.z > 0 ? car.x < -5 : car.x > 5) ? 1 : 0; controls.brake = 0 } return controls }, 35)
+    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 16, lock: LOCK })(frame); if (!car.turn) { controls.gas = (car.z > 0 ? car.x < -5 : car.x > 5) ? 1 : 0; controls.brake = 0 } return controls }, 80)
     await press(page, 'KeyR'); await slide(); await press(page, 'KeyR'); await rub(9)
     await press(page, 'Escape'); await until(page, { screen: 'pause' }); await sleep(3000)
     await page.evaluate(() => window.__game.goto('race')); await sleep(1500)
@@ -128,7 +128,10 @@ await withGame(options, async ({ url, browser }) => {
     const wall = options.wall ?? extra.filter(name => name !== engine && heard[name].rubbing > 0.5).sort((a, b) => heard[a].always - heard[b].always)[0] // the tires are heard while rubbing too, but not only then
     const tires = options.tires ?? extra.filter(name => name !== engine && name !== wall).sort((a, b) => heard[b].sliding - heard[a].sliding)[0]
     if (result.check('AC-1.36', 'an engine is heard the whole drive', Boolean(engine), { engine, tires, wall, kinds: [...new Set(kinds)] })) {
-      for (const row of judgeEngine(tape, engine)) result.check('AC-1.36', `engine: ${row.what}`, row.ok, row.got)
+      for (const row of judgeEngine(tape, engine)) {
+        result.check('AC-1.36', `engine: ${row.what}`, row.ok, row.got)
+        if (row.lifts !== undefined) result.check('AC-1.36', 'at least 6 lifts at speed to judge the pops by', row.lifts >= 6, row.lifts)
+      }
       const quiet = judgePause(tape, engine)
       result.check('AC-1.36', 'engine is quiet while paused', quiet.ok, quiet.got)
       for (const [what, name] of [['tires', tires], ['wall', wall]]) {
