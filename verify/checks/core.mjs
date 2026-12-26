@@ -10,7 +10,7 @@ export async function loadCore(options) {
   if (!file) throw new Error(`No index in ${folder}`)
   const core = await import(pathToFileURL(file).href)
   const need = (...names) => { const name = names.find(item => core[item]); if (!name) throw new Error(`src/core has no ${names.join(' or ')}: update core.mjs from src/core/README.md`); return core[name] }
-  await (core.ready?.() ?? core.init?.())
+  await core.loadPhysics?.()
   const Simulation = need('Simulation'), createInput = need('createDriverInput')
   // A first visit's settings, as the player gets them.
   const settings = path.join(folder, '../../config/settings.ts')
@@ -32,12 +32,12 @@ export async function loadCore(options) {
       setHelp: value => 'steeringHelp' in simulation ? simulation.steeringHelp = value : simulation.setSteeringHelp(value),
     }
   }
-  /** The F8 driver: a function from the drive to controls. Its name is settled when the Developer writes it. */
+  /** The F8 driver: a function from the drive to controls. It fills in the input before each step. */
   const testDriver = () => {
     const make = need('createTestDriver', 'TestDriver')
     const driver = /^class/.test(String(make)) ? new make() : make()
     const input = createInput()
-    return { step(drive) { const own = driver.drive?.(drive.simulation.frame, input) ?? input; drive.simulation.step(own); return drive.simulation.frame } }
+    return { step(drive) { const own = driver.drive(drive.simulation.frame, input); drive.simulation.step(own && typeof own === 'object' ? own : input); return drive.simulation.frame } }
   }
   return { STEP: need('STEP'), start, testDriver, defaults, names: Object.keys(core) }
 }

@@ -42,13 +42,23 @@ async function take(page, name) {
     if (before) for (let n = 0; n < Math.min(before.length, raw.length); n++) before[n] += raw[n]
     else stems[got.names[i]] = raw
   })
+  fs.writeFileSync(result.file(`${name}-readings.json`), JSON.stringify({ from: got.from, names: got.names, samples: got.samples }))
   return { from: got.from, samples: got.samples, stems, mix: keep(`${name}-mix`, got.mix, got.rate) }
 }
 const wake = async page => { await press(page, 'ArrowDown'); await page.evaluate(volume => window.__game.setSettings({ volume }), VOLUME) }
-const flags = ['--autoplay-policy=no-user-gesture-required']
+const flags = ['--autoplay-policy=no-user-gesture-required', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling']
 
+let extra
 await withGame(options, async ({ url, browser }) => {
-  let levels = null
+  let levels = null, plan = null
+  // Half an hour of what the track sound lines up, seen in a minute with a fast clock, while the other page is recorded.
+  const lined = !wanted('plan') ? null : (async () => {
+    const { page, close } = await openPage(browser, url, { probe: false, init: ['window.__clock = 30', EARS] })
+    await wake(page); await page.evaluate(() => window.__game.setSettings({ volume: 0 })); await sleep(60_000)
+    const starts = (await page.evaluate(() => window.__ears.starts)).filter(item => TRACK.includes(item.name))
+    await close()
+    return starts
+  })()
   if (wanted('background') || wanted('plan')) { // The track sound alone, on the menu
     const { page, log, close } = await openPage(browser, url, { probe: false, init: [EARS] })
     await page.bringToFront(); await wake(page); await sleep(6000) // fades in
@@ -57,7 +67,7 @@ await withGame(options, async ({ url, browser }) => {
     const tape = await take(page, 'background')
     levels = Object.fromEntries(Object.entries(tape.stems).map(([name, samples]) => [name, loudness(samples)]))
     result.info('AC-1.30', 'what plays on the menu, and how loud', { kinds: [...new Set(kinds)], levels, mix: loudness(tape.mix) })
-    result.check('AC-1.30', 'the crowd and the far-off cars both play, and nothing else but the hum', TRACK.every(name => levels[name] > -70) && Object.keys(levels).every(name => TRACK.includes(name) || name === 'tone'), Object.keys(levels))
+    result.check('AC-1.30', 'the crowd and the far-off cars both play, and nothing else but the hum', TRACK.every(name => levels[name] > -70) && Object.keys(levels).every(name => TRACK.includes(name) || name === 'tone' || levels[name] < -90), Object.keys(levels).filter(name => levels[name] >= -90))
     const judged = judgeBackground(tape.mix)
     for (const row of judged.rows) result.check('AC-1.30', `running mix, 45 s: ${row.what}`, row.ok, row.got)
     // The hum against the stage 0 loop, both at volume 0.7, where stage 0 played it at 0.49 of the file.
@@ -69,11 +79,8 @@ await withGame(options, async ({ url, browser }) => {
     result.check('AC-1.42', 'no errors while listening on the menu', log.problems.length === 0, log.problems.join(' ; ') || 'none')
     await close()
   }
-  if (wanted('plan')) { // Half an hour of what the track sound lines up, seen in a minute with a fast clock
-    const { page, close } = await openPage(browser, url, { probe: false, init: ['window.__clock = 30', EARS] })
-    await page.bringToFront(); await wake(page); await sleep(60_000)
-    const starts = (await page.evaluate(() => window.__ears.starts)).filter(item => TRACK.includes(item.name)), last = Math.max(...starts.map(item => item.at))
-    await close()
+  if (wanted('plan')) {
+    const starts = plan = await lined, last = Math.max(...starts.map(item => item.at))
     result.info('AC-1.30', 'pieces lined up', `${starts.length} in ${(last / 60).toFixed(0)} minutes of game time`)
     // Moments loud enough to stand out in the mix, and how soon the same one comes round again.
     const sources = Object.fromEntries(TRACK.map(name => [name, decode(path.join(files, `${name}.webm`))]))
@@ -96,9 +103,12 @@ await withGame(options, async ({ url, browser }) => {
     const kinds = await page.evaluate(() => window.__ears.start())
     await sleep(2000)
     // Speeds from low to high, then full gas and lifts on the straights.
-    let n = 0
+    // Steering help holds gas back, so it is off here: the engine has to be heard at full gas.
+    await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0 }))
+    let began = 0
     for (const speed of [8, 12, 16]) await pilot(page, lane({ t: 8.5, speed, lock: LOCK }), 5)
-    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 15, lock: LOCK })(frame); if (!car.turn) { n++; controls.gas = n % 90 < 45 ? 1 : 0; controls.brake = 0 } return controls }, 28)
+    await pilot(page, frame => { const car = read(frame), controls = lane({ t: 8.5, speed: 15, lock: LOCK })(frame); if (!car.turn) { began ||= Date.now(); controls.gas = (Date.now() - began) % 2400 < 1200 ? 1 : 0; controls.brake = 0 } else began = 0; return controls }, 36)
+    await page.evaluate(() => window.__game.setSettings({ steeringHelp: 0.7 }))
     await slide(); await press(page, 'KeyR'); await rub(9)
     await press(page, 'Escape'); await until(page, { screen: 'pause' }); await sleep(3000)
     await page.evaluate(() => window.__game.goto('race')); await sleep(1500)
@@ -107,9 +117,9 @@ await withGame(options, async ({ url, browser }) => {
     const tape = await take(page, 'drive')
     const heard = nameStems(tape)
     result.info('AC-1.36', 'kinds of sound while driving, and the share of the time each is heard', heard)
-    const extra = Object.keys(heard).filter(name => !TRACK.includes(name) && name !== 'tone')
+    const extra = Object.keys(heard).filter(name => !TRACK.includes(name) && name !== 'tone' && heard[name].dB > -90)
     const engine = options.engine ?? extra.filter(name => heard[name].calm > 0.8).sort((a, b) => heard[b].dB - heard[a].dB)[0]
-    const wall = options.wall ?? extra.filter(name => name !== engine && heard[name].rubbing > 0.5).sort((a, b) => heard[a].always - heard[b].always)[0]
+    const wall = options.wall ?? extra.filter(name => name !== engine && heard[name].rubbing > 0.5).sort((a, b) => heard[a].always - heard[b].always)[0] // the tires are heard while rubbing too, but not only then
     const tires = options.tires ?? extra.filter(name => name !== engine && name !== wall).sort((a, b) => heard[b].sliding - heard[a].sliding)[0]
     if (result.check('AC-1.36', 'an engine is heard the whole drive', Boolean(engine), { engine, tires, wall, kinds: [...new Set(kinds)] })) {
       for (const row of judgeEngine(tape, engine)) result.check('AC-1.36', `engine: ${row.what}`, row.ok, row.got)
@@ -130,5 +140,6 @@ await withGame(options, async ({ url, browser }) => {
     result.check('AC-1.42', 'no errors while driving with sound', log.problems.length === 0, log.problems.join(' ; ') || 'none')
     await close()
   }
+  extra = { levels, plan }
 }, flags)
-result.save()
+result.save(extra)

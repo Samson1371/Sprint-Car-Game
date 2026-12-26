@@ -61,8 +61,8 @@ await withGame(options, async ({ url, browser }) => {
     const pause = async () => { if (name === 'controller') await tap(page, 9); else await press(page, 'Escape'); return until(page, { screen: 'pause' }) }
     say('pauses', await pause())
     await page.screenshot({ path: result.file(`${name}-pause.png`) })
-    const clock = JSON.stringify((await race(page))?.car.position)
     if (say('opens Settings from the pause screen', await choose(page, device, /settings/i, 'settings'))) {
+      const clock = JSON.stringify((await race(page))?.car.position)
       await page.screenshot({ path: result.file(`${name}-settings.png`) })
       const seen = await moveHelp(page, device)
       say('steering help goes to 0 and to 100%', seen.includes(0) && seen.includes(1), seen)

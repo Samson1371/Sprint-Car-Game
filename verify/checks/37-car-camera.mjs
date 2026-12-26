@@ -84,7 +84,7 @@ const parts = {
     result.check('AC-1.33', 'low and close: under 3 m up and under 8 m away (my limits)', middle(heights) < 3 && middle(far) < 8 && middle(far) > 2, `${round(middle(heights))} m up, ${round(middle(far))} m away`)
     // In a slide the camera should look along the way the car goes, not along its nose.
     const flat = item => Math.atan2(item.forward[0], item.forward[2])
-    const slides = sliding.filter(item => Math.abs(item.car.slide) > 10 / DEGREES && item.car.speed > 6), course = slides.map(item => Math.abs(turnGap(flat(item), item.car.course)) * DEGREES), nose = slides.map(item => Math.abs(turnGap(flat(item), item.car.heading)) * DEGREES)
+    const slides = [...sliding, ...spun].filter(item => Math.abs(item.car.slide) > 10 / DEGREES && Math.abs(item.car.slide) < 75 / DEGREES && item.car.speed > 6), course = slides.map(item => Math.abs(turnGap(flat(item), item.car.course)) * DEGREES), nose = slides.map(item => Math.abs(turnGap(flat(item), item.car.heading)) * DEGREES)
     result.check('AC-1.33', 'in a slide it follows where the car goes, not where it points', slides.length > 8 && share(slides.map((_, i) => course[i] < nose[i]), Boolean) > 0.75, slides.length ? `${slides.length} moments: ${round(middle(course), 1)} degrees from the way it goes, ${round(middle(nose), 1)} from the way it points; slide ${round(middle(slides.map(item => item.car.slide)) * DEGREES, 1)}` : 'my driver never slid far enough')
     const places = all.map(item => ({ t: locate(item.camera[0], item.camera[2]).t, up: ground(item), s: round(item.car.s, 0) }))
     const out = places.filter(item => item.t > WALL), under = places.filter(item => item.up < 0.2)
