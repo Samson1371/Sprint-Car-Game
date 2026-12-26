@@ -10,10 +10,10 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 | BUILD stage 0 | Artist | Dec 25 | READY at 4f8fdcf |
 | CHECK attempt 1, commit 4f8fdcf | Verifier | Dec 25 | VERIFY PASS (a3ae36f) |
 | CHECK attempt 1, commit 4f8fdcf | Reviewer | Dec 25 | REVIEW CHANGES (4373b7b): R1 floating bars, R2 striped rubber, R3 High download retry |
-| FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | R1 at 9a56f7d, R2 at 21cddff, R3 at 6150e3d, license files at a9d1baf; polish under way; READY due Sat Dec 26, 10:00 PM Central |
+| FIX attempt 1, part 1: R1 to R3 and polish | Artist | Dec 25 | R1 at 9a56f7d, R2 at 21cddff, R3 at 6150e3d, license files at a9d1baf; polish at 5b09da7 and 8338ce2; READY due Sat Dec 26, 10:00 PM Central |
 | FIX attempt 1: load-failure fallback in main.ts (N2) | Developer | Dec 25 | READY at d33942f, 69 tests passed; real failed load not checked yet |
 | FIX attempt 1, part 2: top wing, 22 degrees at 2.40 m, braces (AC-0.25) | Artist | Dec 25 | open; same READY as part 1 |
-| Update the wing height and pivot in the check scripts | Verifier | Dec 25 | open |
+| PREP attempt 2: wing sizes, AC-0.25, failed loads | Verifier | Dec 25 | done, e15437d; browser parts not run yet |
 | Side panels, top wing | Owner | Dec 25 | answered: panels stay off; braces and steeper; 22 degrees at 2.40 m |
 | FIX car, owner's six notes | Artist | Dec 25 | in 4f8fdcf, under check |
 | FIX realism, owner's second notes | Artist | Dec 25 | in 4f8fdcf, under check |
@@ -34,6 +34,9 @@ Owner: Lead. Stage 0 (look test) is open. Deadline for READY TO PLAY: Sun Dec 27
 - Verifier: block a model file on first load and look for the styled card with the real cause. Turn WebGL off and look for
   the card or the plain text. Never a blank page, and never stuck on the loading screen.
 - Verifier: block a High file and look for a message, with no endless retry (R3).
+- Verifier: after the frame rate test, a few extra minutes to try script 16 and the helmet camera check on the stand-in.
+- Limits ruled Dec 25: wing angle 22 +/- 0.5 along the side boards; brace gap to the board's top edge 0.10 m at most; helmet
+  view fails under 5 degrees above level. Report the measured view, and tell the Lead if it is under 15.
 
 ## To tell the owner at READY TO PLAY
 
