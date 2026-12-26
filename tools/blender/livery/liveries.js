@@ -164,7 +164,7 @@ function draw(canvas, atlas, S, seed) {
       text(S.small[2], w * (dir > 0 ? 0.42 : 0.58), h * 0.86, w * 0.5, h * 0.06, { font: 'Barlow Condensed', weight: 700, fill: '#ffffff', stroke: S.dark, line: 4 })
     })
   }
-  inRect('tank_top', (w, h) => { g.fillStyle = S.style === 'swoop' ? S.second : S.base; g.fillRect(-2, -2, w + 4, h + 4); poly([[w * 0.40, 0], [w * 0.60, 0], [w * 0.60, h], [w * 0.40, h]], S.style === 'swoop' ? S.dark : S.second); number(w / 2, h * 0.88, w * 0.34, h * 0.16, { skew: 0 }) })
+  inRect('tank_top', (w, h) => { g.fillStyle = S.style === 'swoop' ? S.second : S.base; g.fillRect(-2, -2, w + 4, h + 4); poly([[w * 0.40, 0], [w * 0.60, 0], [w * 0.60, h], [w * 0.40, h]], S.style === 'swoop' ? S.dark : S.second) })
   inRect('chest', (w, h) => {
     g.fillStyle = S.suit; g.fillRect(-2, -2, w + 4, h + 4)
     poly([[0, h * 0.10], [w, h * 0.10], [w, h * 0.20], [0, h * 0.20]], S.suit2)

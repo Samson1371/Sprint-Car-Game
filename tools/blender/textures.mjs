@@ -174,7 +174,9 @@ await sharp(photo.file('garage_floor', 'Diffuse')).webp({ quality: 80, smartSubs
     // The edge that bites is worn round, the edge behind it stays square. A wear pin sits in the middle of each block.
     const lead = step(9, 0, long / 2 + x) * 0.34 + step(4, 0, long / 2 - x) * 0.14
     const pin = 0.55 * step(1.9, 1.1, Math.hypot(x, y))
-    return step(1.9, 3.6, groove) * (1 - lead - pin + (id - 0.5) * 0.10)
+    // A thin slit cuts each block in two, along the tire on one and across it on the next.
+    const turned = (Math.floor(a) + row) % 2 === 0, slit = turned ? Math.max(Math.abs(y), Math.abs(x) - long * 0.36) : Math.max(Math.abs(x), Math.abs(y) - wide * 0.36)
+    return step(1.4, 2.8, groove) * (1 - lead - pin - 0.50 * step(1.3, 0.6, slit) + (id - 0.5) * 0.16)
   }
   const frontTread = (u, t) => {
     // Finer: ribs that wander from side to side, cut across by short bent slits.

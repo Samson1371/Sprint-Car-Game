@@ -75,7 +75,7 @@ export class Roost {
           .addScaledVector(travel, -2.4 * spot.strength)
         from.toArray(start, index * 3)
         v.toArray(velocity, index * 3)
-        const size = 0.007 + 0.040 * r() ** 5
+        const size = 0.006 + 0.032 * r() ** 5
         shape.set([size, r(), 0.75 + r() * 0.75, r()], index * 4)
       }
     }
@@ -91,8 +91,9 @@ export class Roost {
       uniforms: { uTime: this.time, uKey: { value: light.key }, uStrength: { value: light.strength }, uLamp: { value: LAMP_COLOUR }, uUp: { value: up } },
       vertexShader: /* glsl */ `
         attribute vec3 start; attribute vec3 velocity; attribute vec4 shape;
-        uniform float uTime; uniform vec3 uKey; uniform vec3 uUp; varying float vLit; varying float vTone;
+        uniform float uTime; uniform vec3 uKey; uniform vec3 uUp; varying float vLit; varying float vTone; varying vec3 vPiece;
         void main() {
+          vPiece = position + shape.w * 7.0;
           float t = fract(uTime / shape.z + shape.y) * shape.z;
           // Air slows the small pieces first.
           float drag = mix(2.2, 0.55, clamp(shape.x * 38.0, 0.0, 1.0));
@@ -107,15 +108,18 @@ export class Roost {
           // Fast pieces smear along the way they fly.
           vec3 way = normalize(v);
           p += way * dot(p, way) * length(v) * 0.16;
-          vLit = 0.30 + 1.15 * max(dot(tumble * normal, uKey), 0.0);
+          vLit = 0.30 + 1.15 * max(dot(tumble * normalize(normal * 0.45 + position), uKey), 0.0);
           vTone = shape.w;
           gl_Position = projectionMatrix * viewMatrix * vec4(centre + p, 1.0);
         }`,
       fragmentShader: /* glsl */ `
         #include <common>
-        uniform float uStrength; uniform vec3 uLamp; varying float vLit; varying float vTone;
+        uniform float uStrength; uniform vec3 uLamp; varying float vLit; varying float vTone; varying vec3 vPiece;
         void main() {
-          vec3 clay = mix(vec3(0.115, 0.060, 0.034), vec3(0.36, 0.225, 0.140), vTone * vTone);
+          // Crumbly, not carved: pits and damp spots break up the flat sides.
+          vec3 q = vPiece * 3.1;
+          float crumb = 0.5 + 0.25 * (sin(q.x * 2.3 + 1.7 * sin(q.y * 1.9)) + sin(q.z * 2.9 + 1.3 * sin(q.x * 3.7 + q.y)));
+          vec3 clay = mix(vec3(0.095, 0.050, 0.029), vec3(0.27, 0.165, 0.100), vTone * vTone) * (0.45 + 0.85 * crumb);
           gl_FragColor = vec4(clay * uLamp * vLit * uStrength, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>

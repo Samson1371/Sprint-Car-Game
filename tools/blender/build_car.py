@@ -111,6 +111,12 @@ for z in (-1.28, -.86, .10, .88, 1.30):
 for z in (-1.28, -.86, 1.30):
     f.tube([(-rail_x(z), rail_y(z), z), (rail_x(z), rail_y(z), z)], t2, segs=0)
 f.tube([(-.285, .985, -.01), (-.2, 1.0, -.005), (.2, 1.0, -.005), (.285, .985, -.01)], t2, bend=.05)
+# foam padding on the cage beside and behind the helmet, held on with ties
+both(lambda s: f.tube([(s * .250, 1.392, -.34), (s * .250, 1.398, -.75)], .032, 'seat', segs=0))
+f.tube([(-.17, 1.402, -.80), (.17, 1.402, -.80)], .030, 'seat', segs=0)
+if not LOW:
+    for z in (-.40, -.545, -.69):
+        both(lambda s: f.tube([(s * .250, 1.395, z - .003), (s * .250, 1.395, z + .003)], .0332, 'black', segs=0))
 # belly pan
 f.sheet(lambda u, v: (lerp(-.285, .285, u), .185, lerp(-.95, .15, v)), 2, 3, .004, 'alu_dull', 'alu_dull')
 # torsion tubes, arms, radius rods, shocks
@@ -230,6 +236,13 @@ f.sheet(lambda u, v: (lerp(-.262, .262, u), lerp(.80, .965, v), lerp(.035, .055,
         back_uv=lambda u, v: kit.rect_uv('gauges', 1 - u, 1 - v))
 for x in (.126, -.026, -.157):
     f.lathe([(.040, 0), (.040, .022), (.034, .026), (.033, .018)], (x, .885, .042), (0, 0, -1), 'chrome', segs=10 if LOW else 24)
+# dash switches under the gauges, brake balance knob, and the gear lever by the driver's left knee
+for k, x in enumerate((-.09, -.055, .055, .09)):
+    f.lathe([(.008, 0), (.008, .004), (0, .005)], (x, .826, .036), (0, 0, -1), 'chrome', segs=8)
+    f.tube([(x, .826, .034), (x, .836 if k % 2 else .818, .016)], .0032, 'chrome', segs=0)
+f.lathe([(.012, 0), (.012, .016), (0, .018)], (-.20, .826, .036), (0, 0, -1), 'anod_red', segs=8 if LOW else 14)
+f.tube([(.205, .33, -.16), (.215, .52, -.20), (.205, .665, -.245)], .0075, 'steel', bend=.06)
+f.ball((.205, .675, -.248), .019, 'black', 8 if LOW else 12, 6 if LOW else 8)
 # drive line and seat
 f.tube([(0, .36, .20), (0, .385, -.92)], .036, 'steel', segs=0)
 seat = [(.56, .10), (.50, .17), (.40, .19)]
@@ -661,11 +674,20 @@ sw_ax = V((0, .40, -1)).normalized()
 st = kit.part('steering_wheel', SW_C)
 sx, sy = V((1, 0, 0)), sw_ax.cross(V((1, 0, 0)))
 ring = [SW_C + sw_ax * .035 + (sx * math.cos(a) + sy * math.sin(a)) * .165 for a in [2 * math.pi * i / 32 for i in range(32)]]
-st.tube(ring, .0145, 'black', closed=True, sides=8 if LOW else 10)
+st.tube(ring, .0122, 'seat', closed=True, sides=8 if LOW else 12)
 for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6):
     d = sx * math.cos(a) + sy * math.sin(a)
-    st.tube([SW_C + d * .03, SW_C + d * .10 + sw_ax * .012, SW_C + d * .160 + sw_ax * .034], .010, 'alu', bend=.05)
-st.lathe([(.045, -.01), (.045, .012), (.034, .03), (0, .032)], SW_C, sw_ax, 'black')
+    # flat spokes: two thin rails side by side
+    flat = d.cross(sw_ax) * .0085
+    for q in (flat, -flat):
+        st.tube([SW_C + q + d * .03, SW_C + q * .9 + d * .10 + sw_ax * .012, SW_C + q * .8 + d * .160 + sw_ax * .034], .0072, 'alu', bend=.05)
+st.lathe([(.052, -.004), (.052, .010), (.044, .030), (.018, .036), (0, .036)], SW_C, sw_ax, 'seat', segs=10 if LOW else 24)
+# quick-release: the collar the driver pulls to take the wheel off
+st.lathe([(.022, -.052), (.030, -.050), (.030, -.036), (.024, -.032), (.024, -.004)], SW_C, sw_ax, 'anod_red', segs=10 if LOW else 20)
+for s in (1, -1):    # wing slider buttons, by the thumbs
+    q = SW_C + sx * (s * .092) - sy * .052 + sw_ax * .020
+    st.tube([q - sw_ax * .010, q + sw_ax * .004], .012, 'black', segs=0)
+    st.tube([q + sw_ax * .003, q + sw_ax * .010], .0075, 'anod_red' if s > 0 else 'anod_blue', segs=0)
 st.tube([SW_C, SW_C - sw_ax * .16], .013, 'steel', segs=0)
 
 # ---------------------------------------------------------------- driver
@@ -708,6 +730,10 @@ for s in (1, -1):
     d.limb([(s * .10, .44, -.60), (s * .135, .52, -.40), (s * .13, .57, -.22), (s * .11, .44, .0), (s * .10, .31, .08)],
            [.088, .080, .062, .050, .042], 'suit', 10, folds=.05)
     d.box((s * .10, .30, .095), (.075, .15, .05), 'shoe', bevel=.015)
+    # arm restraint: a cuff round the forearm and a strap down to the buckle
+    d.limb([(s * .238, .862, -.338), (s * .224, .879, -.304)], [.0525, .0510], 'belt', 12)
+    d.sheet(lambda u, v, s=s: (s * lerp(.205, .022, v) + (u - .5) * .006, curve([(0, .838), (.35, .700), (1, .640)], v) + (u - .5) * .024,
+                               curve([(0, -.330), (.5, -.455), (1, -.512)], v)), 1, 8, .003, 'belt', 'belt')
     # shoulder belts: wide webbing from behind the seat, over the collar, down to the buckle
     def strap(u, v, s=s):
         y = lerp(1.050, .640, v)
@@ -758,9 +784,18 @@ def visor_pt(u, v):
 
 
 d.sheet(visor_pt, 10 if LOW else 22, 3 if LOW else 6, .003, 'visor', 'visor', flip=True)
+# tear-offs: a stack of clear films on the visor, their tabs folded out at the left post, and the black strip across the top
+d.sheet(lambda u, v: HC + (V(visor_pt(u, v * .17)) - HC) * 1.012, 10 if LOW else 22, 1, .001, 'black', 'black', flip=True)
+for k in range(3):
+    q = HC + (V(visor_pt(.985, .46 + .07 * k)) - HC) * 1.02
+    d.box(q + V((.004, 0, -.006 - .003 * k)), (.003, .016, .030), 'head', rz(.12 * (k - 1)), bevel=.001)
 for s in (1, -1):
     d.lathe([(.017, 0), (.017, .006), (.010, .010), (0, .010)], HC + V((s * .121, .010, .012)), (s, 0, 0), 'black', segs=8 if LOW else 14)
     d.tube([HC + V((s * .118, -.05, -.02)), HC + V((s * .14, -.12, -.06)), HC + V((s * .09, -.17, -.10))], .006, 'black', bend=.03)
+# dark head sock at the neck and a thick foam collar round it
+d.lathe([(.064, 0), (.067, .03), (.066, .085)], (0, 1.022, -.682), (0, 1, .10), 'black', segs=12 if LOW else 22)
+d.tube([(.098 * math.sin(a), 1.043 + .012 * math.cos(a), -.676 + .092 * math.cos(a)) for a in [2 * math.pi * i / 16 for i in range(16)]], .030, 'seat',
+       closed=True, sides=7 if LOW else 12)
 # head-and-neck collar, fresh air hose
 d.sheet(lambda u, v: (math.sin(lerp(-2.0, 2.0, u)) * (.125 + .02 * v), lerp(1.02, 1.085, v), -.715 - math.cos(lerp(-2.0, 2.0, u)) * .10),
         8 if LOW else 14, 1, .012, 'black', 'black')
@@ -802,8 +837,10 @@ def mud_bias(p, n, mult, part):
         v = .09 + (.04 if part.startswith('wheel_r') else 0)
     if part.startswith('axle_front'):
         v = .16 + .10 * max(0, -n.y)
-    if part in ('driver', 'steering_wheel'):
+    if part == 'steering_wheel':
         v = .07
+    if part == 'driver':
+        v = .10 + .08 * smooth(.70, .95, p.y) * smooth(-.70, -.50, p.z)
     if part.startswith(('bumper', 'nerf')):
         v *= .62
     if part == 'frame' and p.z > .92:
@@ -823,6 +860,8 @@ for p in parts:
     a, nrm = ao[p.name]
     if p.name in ('driver', 'steering_wheel') or p.name.startswith('axle_front'):
         a = [1 - .45 * (1 - o) for o in a]       # tucked away, but the owner wants to see them
+    if p.name == 'wing_top':                     # the sheet is thinner than the shadow test can tell apart
+        a = [max(o, .62) for o in a]
     if p.name == 'frame':                        # the front shocks, up behind the nose wing
         a = [1 - .35 * (1 - o) if v.z > .90 and v.y > .36 and abs(v.x) > .15 else o for v, o in zip(p.verts, a)]
     cols = [(mud_bias(v, n.normalized() if n.length > 1e-9 else n, m[2], p.name), o, m[0], m[1]) for v, n, m, o in zip(p.verts, nrm, p.mat, a)]

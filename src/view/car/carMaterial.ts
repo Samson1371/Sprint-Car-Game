@@ -185,12 +185,13 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
         // Clay packs the grooves, smears along the sidewalls and wipes thin where the rubber runs.
         float smear = 0.92 * smoothstep(0.36, 0.84, wash.r * 0.75 + drag.r * 0.35) * (1.0 - isTread);
         float edges = isTread * smoothstep(0.62, 0.74, skin.b) * (1.0 - smoothstep(0.78, 0.90, skin.b));
-        float dust = (0.05 + 0.62 * smear + 0.80 * groove * smoothstep(0.38, 0.66, wash.r) + 0.05 * isTread * wash.g + 0.10 * edges * wornOut) * (0.45 + 0.95 * uMud);
+        float dust = (0.05 + 0.62 * smear + 0.62 * groove * smoothstep(0.36, 0.74, wash.r * 0.6 + drag.r * 0.4) + 0.05 * isTread * wash.g + 0.10 * edges * wornOut) * (0.45 + 0.95 * uMud);
         dust += 0.26 * smoothstep(0.35, 1.0, sin(vFold.x + 2.6)) * vFold.y;
         vec3 rubber = mix(vec3(0.0225, 0.0230, 0.0240), vec3(0.052, 0.052, 0.053), wash.g * 0.55 + drag.g * 0.35 + isTread * (0.18 + 0.22 * wornOut));
         // Fine scuffs run round the tread the way the tire slides.
         rubber += vec3(0.030, 0.029, 0.027) * isTread * texture2D(uDetail, vec2(vSkin.x * 5.0, vSkin.y * 26.0)).b * (0.6 + wornOut);
-        vec3 clay = mix(uClayWet, uClayDry, 0.40 + 0.60 * wash.g) * 0.72;
+        // Packed into the tread it stays damp and dark; on the sidewall it dries.
+        vec3 clay = mix(uClayWet, uClayDry, 0.40 + 0.60 * wash.g) * mix(0.72, 0.50, isTread);
         // The name, twice round the outer sidewall, with the size between. Off-white, scrubbed, and dusty like the rest.
         float up = fract(vSkin.y * 2.0), high = up / mix(0.285, 0.215, rearTire);
         float outer = step(up, 0.5), halfTurn = fract(-vSkin.x * 2.0);
