@@ -8,7 +8,7 @@ import { reportLines } from '../src/app/panels/testLapReport'
 import { describeTuning } from '../src/app/panels/tuningPanel'
 import { RaceScreen } from '../src/app/raceScreen'
 import * as core from '../src/core'
-import type { AppState, Intent, UiAction } from '../src/shared/view'
+import type { AppState, Intent, UiAction, ViewStats } from '../src/shared/view'
 import { type FakeElement, useFakePage } from './support/fakePage'
 
 beforeAll(core.loadPhysics)
@@ -20,6 +20,7 @@ function openGame() {
   const page = useFakePage()
   let state: AppState = createAppState({ ...defaultSettings }, 'abc1234')
   const frameTimer = new FrameTimer()
+  const stats: ViewStats = { drawCalls: 1, triangles: 1, gpu: 'Test card', quality: state.settings.quality }
   const heard = new Map<string, (event: object) => void>()
   const send = (intent: Intent): void => {
     state = applyIntent(state, intent)
@@ -30,7 +31,7 @@ function openGame() {
     host: page as unknown as HTMLElement,
     getState: () => state,
     send,
-    getStats: () => ({ drawCalls: 1, triangles: 1, gpu: 'Test card', quality: 'high' }),
+    getStats: () => stats,
     frameTimer,
   })
   const target = { addEventListener: (type: string, listener: (event: object) => void) => heard.set(`${type}${heard.has(type) ? '2' : ''}`, listener), document: { addEventListener: () => {}, hidden: false } }
@@ -45,6 +46,7 @@ function openGame() {
   return {
     page: page as FakeElement,
     race,
+    stats,
     send,
     run,
     get state() {
@@ -56,6 +58,11 @@ function openGame() {
       this.down(code)
       this.up(code)
       run(FRAME)
+    },
+    /** One picture that takes this many seconds. */
+    freeze(seconds: number): void {
+      frameTimer.recordFrame(seconds * 1000)
+      race.update(seconds, [])
     },
     /** The window loses focus. Both the keys and the race screen listen for that. */
     blur() {
@@ -222,6 +229,43 @@ describe('the F8 test lap (AC-1.18)', () => {
       game.send({ type: 'goto', screen: 'race' })
       game.run(FRAME)
     }
+  })
+
+  it('stands still and counts no time until the quality the player picked is on screen', () => {
+    game.send({ type: 'settings', settings: { quality: 'high' } })
+    game.stats.quality = 'low'
+    game.press('F8')
+    const start = carX()
+    game.run(testLapConfig.seconds + 2)
+    expect(carX()).toBe(start)
+    expect(game.page.find('.test-lap-note')!.textContent).toContain('waiting')
+    expect(game.page.find('.report')).toBeNull()
+
+    // The switch itself takes a long frame. It belongs to no lap.
+    game.stats.quality = 'high'
+    game.freeze(3)
+    game.run(testLapConfig.seconds - 1)
+    expect(game.page.find('.test-lap-note')!.textContent).not.toContain('waiting')
+    expect(game.page.find('.report')).toBeNull()
+    game.run(1 + FRAME)
+    const report = game.page.find('.report')!.textContent
+    expect(report).toContain('High')
+    expect(report).toContain('30.0 fps')
+    expect(report).not.toContain('29.')
+  })
+
+  it('can be stopped while it waits, and starts by itself when High fails and the setting goes back to Low', () => {
+    game.send({ type: 'settings', settings: { quality: 'high' } })
+    game.stats.quality = 'low'
+    game.press('F8')
+    game.press('Escape')
+    expect(game.state.screen).toBe('menu')
+    expect(game.page.find('.test-lap-note')).toBeNull()
+    game.press('F8')
+    const start = carX()
+    game.send({ type: 'settings', settings: { quality: 'low' } })
+    game.run(3)
+    expect(carX()).toBeGreaterThan(start + 1)
   })
 
   it('ignores the player’s own tuning and steering help', () => {

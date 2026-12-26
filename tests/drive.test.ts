@@ -59,9 +59,10 @@ describe('the F8 test lap (AC-1.18)', () => {
   /** Runs the whole lap at one frame rate and returns where the car ended up. */
   function wholeLap(frameMs: number) {
     const timer = new FrameTimer()
-    // Frames from before the lap don't count.
-    timer.recordFrame(500)
     const lap = new TestLap(core, 1, timer)
+    // Frames from before the lap begins don't count.
+    timer.recordFrame(500)
+    lap.begin()
     let seconds = 0
     let report = null
     while (!report && seconds < 2 * testLapConfig.seconds) {

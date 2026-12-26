@@ -22,6 +22,7 @@ const TEST_LAP_SCREENS: readonly ScreenId[] = ['race', 'pause', 'menu']
 
 interface RunningTestLap {
   lap: TestLap
+  note: HTMLElement
   /** What the player had before, to put back. */
   screen: ScreenId
   raceCamera: RaceCameraId
@@ -155,8 +156,17 @@ export class RaceScreen {
     // The race screen comes first: anything sent from the menu ends whatever drive there is.
     this.send({ type: 'goto', screen: 'race' })
     this.send({ type: 'raceCamera', raceCamera: 'chase' })
-    this.testLap = { lap: new TestLap(this.core, DRIVE_SEED, this.frameTimer), screen, raceCamera }
-    this.panels.append(el('p', 'paper test-lap-note', 'Test lap. Esc stops it.'))
+    const note = el('p', 'paper test-lap-note', 'Test lap: waiting for the picture to load. Esc stops it.')
+    this.panels.append(note)
+    this.testLap = { lap: new TestLap(this.core, DRIVE_SEED, this.frameTimer), note, screen, raceCamera }
+    this.beginWhenLoaded(this.testLap)
+  }
+
+  /** A quality the player just picked can still be loading. Timing it then would measure the old one, and the switch. */
+  private beginWhenLoaded({ lap, note }: RunningTestLap): void {
+    if (this.getStats().quality !== this.getState().settings.quality) return
+    lap.begin()
+    note.textContent = 'Test lap. Esc stops it.'
   }
 
   private runTestLap(running: RunningTestLap, dt: number): void {
@@ -168,14 +178,18 @@ export class RaceScreen {
       this.pause()
       return
     }
+    if (!running.lap.begun) {
+      this.beginWhenLoaded(running)
+      return
+    }
     const frames = running.lap.run(dt)
     if (frames) this.finishTestLap(running, frames)
   }
 
   private finishTestLap(running: RunningTestLap, frames: FrameReport): void {
     this.stopTestLap(running)
-    const { buildId, settings } = this.getState()
-    this.report = testLapReport({ buildId, quality: settings.quality, gpu: this.getStats().gpu, frames }, () => this.closeReport())
+    const { gpu, quality } = this.getStats()
+    this.report = testLapReport({ buildId: this.getState().buildId, quality, gpu, frames }, () => this.closeReport())
     this.panels.append(this.report)
   }
 
@@ -187,10 +201,10 @@ export class RaceScreen {
 
   private dropTestLap(): void {
     if (!this.testLap) return
-    const { lap, raceCamera } = this.testLap
+    const { lap, note, raceCamera } = this.testLap
     this.testLap = null
     lap.dispose()
-    this.panels.querySelector('.test-lap-note')?.remove()
+    note.remove()
     this.send({ type: 'raceCamera', raceCamera })
     this.drive?.cut()
   }

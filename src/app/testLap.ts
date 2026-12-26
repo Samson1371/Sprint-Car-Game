@@ -11,23 +11,37 @@ export class TestLap {
   private readonly drive: Drive
   private readonly driver
   private readonly input
-  private readonly finishTiming: () => FrameReport
+  /** Null until the lap begins. */
+  private finishTiming: (() => FrameReport) | null = null
   private stepsLeft: number
 
-  constructor(core: Core, seed: number, timer: Pick<FrameTimer, 'start'>) {
+  constructor(
+    core: Core,
+    seed: number,
+    private readonly timer: Pick<FrameTimer, 'start'>,
+  ) {
     this.drive = new Drive(core, new core.Simulation({ seed, steeringHelp: defaultSettings.steeringHelp }))
     this.driver = new core.TestDriver()
     this.input = core.createDriverInput()
     this.stepsLeft = Math.round(testLapConfig.seconds / core.STEP)
-    this.finishTiming = timer.start()
   }
 
   get frame(): Readonly<RaceFrame> {
     return this.drive.frame
   }
 
+  get begun(): boolean {
+    return this.finishTiming !== null
+  }
+
+  /** Until this is called the car stands still on the track and no frame counts. */
+  begin(): void {
+    this.finishTiming = this.timer.start()
+  }
+
   /** Drives on for `dt` seconds. Returns the frame times once the whole lap is done, and null until then. */
   run(dt: number): FrameReport | null {
+    if (!this.finishTiming) return null
     this.drive.run(dt, (now) => {
       if (this.stepsLeft === 0) return null
       this.stepsLeft--
@@ -39,7 +53,7 @@ export class TestLap {
 
   /** Call it at the end, finished or not. */
   dispose(): void {
-    this.finishTiming()
+    this.finishTiming?.()
     this.drive.dispose()
   }
 }
