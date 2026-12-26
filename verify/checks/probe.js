@@ -36,7 +36,7 @@
   })
   const drew = count => function (args) {
     const data = current ? dataOf(current) : {}
-    draws.push({ canvas: this.canvas, triangles: args[0] === 4 ? count(args) / 3 : 0, target, p: data.projectionMatrix, mv: data.modelViewMatrix })
+    draws.push({ canvas: this.canvas, triangles: args[0] === 4 ? count(args) / 3 : 0, points: args[0] === 0 ? count(args) : 0, target, p: data.projectionMatrix, mv: data.modelViewMatrix })
   }
   wrap(gl, 'drawElements', drew(args => args[1]))
   wrap(gl, 'drawArrays', drew(args => args[2]))
@@ -63,9 +63,10 @@
 
   // The main picture is the perspective drawing, shaped like its canvas, with the most triangles.
   // Positions are kept as the camera sees them: three.js drops viewMatrix when a material has no use for it.
-  const camera = () => {
+  // fresh: the picture just drawn, for comparing with the race state of the same moment.
+  const camera = fresh => {
     const groups = new Map()
-    for (const { p, mv, canvas, target, triangles } of last) {
+    for (const { p, mv, canvas, target, triangles } of fresh && draws.length ? draws : last) {
       if (!p || !mv || Math.abs(p[11] + 1) > 1e-3) continue
       if (Math.abs(p[5] / p[0] / (canvas.width / canvas.height) - 1) > 0.03) continue
       if (!groups.has(target)) groups.set(target, { p, triangles: 0, models: [] })
@@ -96,7 +97,7 @@
 
   window.__probe = {
     camera,
-    counts: () => ({ drawCalls: last.length, triangles: Math.round(last.reduce((sum, draw) => sum + draw.triangles, 0)) }),
+    counts: () => ({ drawCalls: last.length, triangles: Math.round(last.reduce((sum, draw) => sum + draw.triangles, 0)), points: last.reduce((sum, draw) => sum + draw.points, 0) }),
     gpu: () => contexts.map(context => {
       const info = context.getExtension('WEBGL_debug_renderer_info')
       return context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER)

@@ -25,7 +25,7 @@ await withGame(options, async ({ url, browser, server }) => {
   result.check('AC-0.6', 'build id is shown on the menu and is short', menuText.toLowerCase().includes(start.buildId.toLowerCase()) && start.buildId.length <= 12, start.buildId)
   const order = ['drive', 'garage', 'track', 'settings'].map(word => menuText.toLowerCase().search(new RegExp(`\\b${word}\\b`)))
   result.look('AC-0.6', 'position of Drive, Garage, Track, Settings in the page text; order must rise', order)
-  result.check('AC-0.6', 'menu says "Coming in stage 1"', /coming in stage 1/i.test(menuText))
+  result.check('AC-1.39', 'menu no longer says "Coming in stage 1"', !/coming in stage 1/i.test(menuText))
 
   const gpu = await page.evaluate(() => window.__probe.gpu())
   result.check('AC-0.5', 'graphics card name is real and matches my own reading', gpu.some(name => name === hook.stats.gpu) && !SOFTWARE_GPU.test(hook.stats.gpu), `hook ${hook.stats.gpu}, mine ${gpu.join(' / ')}`)

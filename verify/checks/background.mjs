@@ -23,3 +23,29 @@ export function judgeBackground(samples, { loop = null } = {}) {
   }
   return { rows, hum: hum(samples), loudness: loudness(samples) }
 }
+
+/** One recording once through, with the others going round under it, each at its level in the running game. */
+export function mixed(sources, levels, name) {
+  const mix = new Float32Array(sources[name].length)
+  for (const [other, data] of Object.entries(sources)) {
+    const gain = 10 ** ((levels[other] - loudness(data)) / 20)
+    for (let i = 0; i < mix.length; i++) mix[i] += gain * data[i % data.length]
+  }
+  return mix
+}
+/** Moments in the track recordings that still stand out once everything plays together at its measured level. */
+export function standsOut(sources, levels, over = LIMITS.event) {
+  return Object.keys(sources).flatMap(name => {
+    const mix = mixed(sources, levels, name)
+    const own = new Set(events(sources[name], over).map(item => Math.round(item.at))), near = at => [at - 1, at, at + 1].some(second => own.has(second))
+    const loudest = new Map()
+    for (const item of events(mix, over)) { const at = Math.round(item.at); if (near(at) && !(loudest.get(at)?.over > item.over)) loudest.set(at, item) }
+    return [...loudest.values()].map(({ at, over: by }) => ({ name, at, over: by }))
+  })
+}
+/** How soon a moment in a recording is heard again, from the list of pieces the game lined up. */
+export function soonAgain(starts, { name, at }) {
+  const times = starts.filter(item => item.name === name && at > item.offset + 0.5 && at < item.offset + item.length - 0.5).map(item => item.at + (at - item.offset) / item.rate).sort((a, b) => a - b)
+  const gaps = times.slice(1).map((time, i) => time - times[i]).sort((a, b) => a - b)
+  return { played: times.length, shortest: gaps[0] ?? null, usual: gaps[gaps.length >> 1] ?? null }
+}

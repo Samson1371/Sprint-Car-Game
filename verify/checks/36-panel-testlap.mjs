@@ -1,0 +1,154 @@
+// AC-1.17, 1.18, and 1.2 with slow frames. HEAVY: needs the machine. About 2 minutes.
+// node 36-panel-testlap.mjs --clone=<dir> --sha=<commit> [--only=panel|testlap] [--out=<dir>]
+import { args, isBuildOf, report, withGame } from './lib.mjs'
+import { visibleText } from './messages.mjs'
+import { hands, openDrive, pathGap, press, race, record, sleep, startDrive, state, until } from './drive.mjs'
+
+const options = args(), wanted = part => !options.only || options.only === part
+const result = report(options.only ? `36-panel-testlap-${options.only}` : '36-panel-testlap', options)
+const round = (value, digits = 2) => value === null || value === undefined ? null : +value.toFixed(digits)
+const PLAIN = ['Rear grip', 'Slide forgiveness', 'Throttle bite', 'Steering speed']
+
+/** Every slider on screen, with the words beside it. */
+const sliders = page => page.evaluate(() => [...document.querySelectorAll('input[type=range],[role=slider]')].filter(item => item.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(item => {
+  let row = item, text = (item.labels?.[0]?.innerText ?? item.getAttribute('aria-label') ?? '').trim()
+  while (!text && row.parentElement && row.parentElement.querySelectorAll('input[type=range],[role=slider]').length === 1) { row = row.parentElement; text = row.innerText.trim() }
+  const box = item.getBoundingClientRect()
+  return { text: text.replace(/\s+/g, ' '), value: Number(item.value ?? item.getAttribute('aria-valuenow')), min: Number(item.min ?? item.getAttribute('aria-valuemin')), max: Number(item.max ?? item.getAttribute('aria-valuemax')), x: box.x, y: box.y + box.height / 2, width: box.width }
+}))
+const button = async (page, pattern) => page.evaluateHandle(source => [...document.querySelectorAll('button,[role=button]')].filter(item => item.checkVisibility({ opacityProperty: true, visibilityProperty: true })).find(item => new RegExp(source, 'i').test(item.innerText || item.getAttribute('aria-label') || '')) ?? null, pattern.source).then(handle => handle.asElement())
+const setSlider = async (page, name, share) => {
+  const item = (await sliders(page)).find(slider => slider.text.toLowerCase().includes(name.toLowerCase()))
+  if (!item) return null
+  await page.mouse.click(item.x + 3 + (item.width - 6) * share, item.y); await sleep(150)
+  return (await sliders(page)).find(slider => slider.text.toLowerCase().includes(name.toLowerCase())).value
+}
+const clipboard = page => page.evaluate(() => navigator.clipboard.readText()).catch(error => `cannot read: ${error.message}`)
+const permissions = ['clipboard-read', 'clipboard-write']
+
+await withGame(options, async ({ url, browser }) => {
+  if (wanted('panel')) {
+    const { page, log, close } = await openDrive(browser, url, { permissions })
+    await startDrive(page)
+    result.check('AC-1.17', 'no panel until F2', (await sliders(page)).length === 0)
+    await press(page, 'F2'); await sleep(300)
+    const first = await sliders(page)
+    await page.screenshot({ path: result.file('panel.png') })
+    result.check('AC-1.17', 'F2 opens a panel with 8 to 10 sliders', first.length >= 8 && first.length <= 10, first.map(item => item.text))
+    result.check('AC-1.17', 'with these four among them, and a name on each', PLAIN.every(name => first.some(item => item.text.toLowerCase().includes(name.toLowerCase()))) && first.every(item => /[a-z]{3}/i.test(item.text)))
+    result.check('AC-1.17', 'the drive goes on with the panel open', (await state(page)).screen === 'race')
+
+    // After a click on a slider the keys must still drive, and must not move the slider.
+    for (const [name, up, left] of [['arrows', 'ArrowUp', 'ArrowLeft'], ['WASD', 'KeyW', 'KeyA']]) {
+      await setSlider(page, first[0].text.slice(0, 12), 0.5)
+      const before = (await sliders(page)).map(item => item.value)
+      const rows = await record(page, async () => { await page.keyboard.down(up); await page.keyboard.down(left); await sleep(900); await page.keyboard.up(left); await page.keyboard.up(up) })
+      const after = (await sliders(page)).map(item => item.value)
+      result.check('AC-1.17', `${name} still drive after clicking a slider, and leave the sliders alone`, Math.max(...rows.map(row => row.gas)) > 0.3 && Math.max(...rows.map(row => row.steer)) > 0.05 && JSON.stringify(before) === JSON.stringify(after), { gas: round(Math.max(...rows.map(row => row.gas))), steer: round(Math.max(...rows.map(row => row.steer))), before, after })
+      await press(page, 'KeyR')
+    }
+    const reset = await button(page, /reset|default/), start = first.map(item => item.value)
+    const shown = async () => (await sliders(page)).map(item => item.value)
+    if (result.check('AC-1.17', 'there is a button that resets the sliders', Boolean(reset))) { await reset.click(); await sleep(200); result.check('AC-1.17', 'reset puts every slider back', JSON.stringify(await shown()) === JSON.stringify(start), await shown()) }
+
+    // The same short drive with each named slider at both ends, next to itself run twice.
+    const trial = async () => {
+      await press(page, 'KeyR'); await sleep(500)
+      const rows = await record(page, async () => { await hands(page, { gas: 1 }); await sleep(900); await page.keyboard.down('ArrowLeft'); await sleep(900); await page.keyboard.up('ArrowLeft'); await hands(page) })
+      const from = rows[0].p, at = rows.at(-1), turning = rows.filter(row => row.steer > 0.005)
+      const rise = turning.length > 3 ? (turning[3].steer - turning[0].steer) / (turning[3].now - turning[0].now) * 1000 : 0
+      return { gone: Math.hypot(at.p[0] - from[0], at.p[2] - from[2]), slide: Math.max(...rows.map(row => row.slide)), slip: Math.max(...rows.map(row => Math.max(row.wheels[2][2], row.wheels[3][2]))), rise }
+    }
+    const apart = (a, b) => Math.max(...['gone', 'slide', 'slip', 'rise'].map(key => Math.abs(a[key] - b[key]) / (Math.abs(a[key]) + Math.abs(b[key]) + 0.1)))
+    const same = apart(await trial(), await trial())
+    for (const name of PLAIN) {
+      const low = await setSlider(page, name, 0), one = await trial(), high = await setSlider(page, name, 1), two = await trial()
+      result.check('AC-1.17', `${name} changes the driving at once`, low !== null && high > low && apart(one, two) > Math.max(0.05, 1.5 * same), { from: low, to: high, difference: round(apart(one, two)), 'same setting twice': round(same) })
+      if (reset) await reset.click()
+    }
+    // Changing one while moving must not restart or move the car.
+    const rows = await record(page, async () => { await hands(page, { gas: 0.6 }); await sleep(600); await setSlider(page, PLAIN[0], 0.9); await sleep(500); await hands(page) })
+    const jump = Math.max(...rows.slice(1).map((row, i) => Math.hypot(row.p[0] - rows[i].p[0], row.p[2] - rows[i].p[2]) - row.speed * (row.now - rows[i].now) / 1000))
+    result.check('AC-1.17', 'moving a slider while driving does not make the car jump', jump < 0.5, `${round(jump)} m`)
+
+    const copy = await button(page, /copy/)
+    if (result.check('AC-1.17', 'there is a button that copies the settings', Boolean(copy))) {
+      await copy.click(); await sleep(300)
+      const one = await clipboard(page)
+      await setSlider(page, PLAIN[1], 0.2); await copy.click(); await sleep(300)
+      const two = await clipboard(page), now = await sliders(page)
+      const words = text => text.toLowerCase().replace(/[^a-z]/g, '')
+      result.check('AC-1.17', 'what is copied names the settings and follows the sliders', one !== two && PLAIN.every(name => words(two).includes(words(name))) && (two.match(/-?\d+(\.\d+)?/g) ?? []).length >= now.length, two.slice(0, 600))
+    }
+    await press(page, 'F2'); await sleep(300)
+    result.check('AC-1.17', 'F2 closes the panel', (await sliders(page)).length === 0)
+    result.check('AC-1.42', 'no errors with the panel', log.problems.length === 0, log.problems.join(' ; ') || 'none')
+    await close()
+  }
+
+  if (wanted('testlap')) {
+    // Two drives side by side: one player has changed everything, the other nothing and has a slow computer. F8 has to drive
+    // exactly the same path in both, because it always uses the defaults and slow frames change nothing.
+    const choices = { quality: 'low', volume: 0.3, steeringHelp: 0.2 }
+    const lap = async slow => {
+      const opened = await openDrive(browser, url, { permissions, plugged: false }), { page, ctx } = opened
+      const before = {}
+      if (!slow) {
+        await page.evaluate(value => window.__game.setSettings(value), choices)
+        await startDrive(page); await press(page, 'KeyC')
+        await press(page, 'F2'); await sleep(300)
+        before.grip = await setSlider(page, PLAIN[0], 0.1); before.sliders = (await sliders(page)).map(item => item.value)
+        await press(page, 'F2')
+      } else {
+        await startDrive(page)
+        await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })
+      }
+      before.state = await state(page)
+      const text = await visibleText(page)
+      let shown = false
+      const rows = await record(page, async () => {
+        await press(page, 'F8')
+        shown = await page.waitForFunction(() => /slowest/i.test(document.body.innerText) && /1 ?%/.test(document.body.innerText), null, { timeout: 90_000, polling: 250 }).then(() => true, () => false)
+      })
+      await page.screenshot({ path: result.file(`report-${slow ? 'slow' : 'player'}.png`) })
+      return { ...opened, before, rows, shown, words: (await visibleText(page)).filter(line => !text.includes(line)) }
+    }
+    const [mine, slow] = await Promise.all([lap(false), lap(true)])
+    for (const [name, run] of [['player', mine], ['slow computer', slow]]) {
+      // The drive begins where the car jumps to the start, and ends with the report.
+      const moving = run.rows.filter(row => row.speed > 0.3), seconds = moving.length ? (moving.at(-1).now - moving[0].now) / 1000 : 0
+      run.moving = moving
+      result.check('AC-1.18', `${name}: F8 drives for 60 seconds by itself, then shows a report`, run.shown && Math.abs(seconds - 60) < 3, { seconds: round(seconds, 1), report: run.shown, frames: moving.length, 'frames a second': round(moving.length / seconds, 1) })
+    }
+    if (mine.moving.length > 100 && slow.moving.length > 100) {
+      result.check('AC-1.18', 'the same path both times, with other settings and at another frame rate (AC-1.2)', pathGap(mine.moving, slow.moving) < 0.15 && pathGap(slow.moving, mine.moving) < 0.15, `furthest apart ${round(pathGap(mine.moving, slow.moving), 3)} m`)
+      const laps = [mine, slow].map(run => [...new Set(run.rows.map(row => row.lap.last).filter(value => value !== null))])
+      result.check('AC-1.18', 'the same lap times to the last digit', laps[0].length > 0 && JSON.stringify(laps[0]) === JSON.stringify(laps[1]), laps)
+    }
+    result.check('AC-1.18', 'the chase camera the whole way, for a player who had the helmet camera', mine.before.state.raceCamera === 'helmet' && mine.moving.slice(5, -5).every(row => row.view === 'chase'), [...new Set(mine.moving.map(row => row.view))])
+    const { page } = mine, words = mine.words.join(' | '), now = await state(page)
+    const { gpu } = await page.evaluate(() => window.__game.stats()), own = mine.moving.length / ((mine.moving.at(-1).now - mine.moving[0].now) / 1000)
+    const average = Number(/average[^0-9]*(\d+(?:\.\d+)?)/i.exec(words)?.[1]), slowest = Number(/slowest[^0-9]*1 ?%[^0-9]*(\d+(?:\.\d+)?)/i.exec(words)?.[1])
+    result.check('AC-1.18', 'the report shows build, quality, graphics card, average and slowest 1%', words.toLowerCase().includes(now.buildId.toLowerCase()) && (!options.sha || isBuildOf(now.buildId, options.sha)) && /\blow\b/i.test(words) && words.includes(gpu.slice(0, 20)) && average > 0 && slowest > 0, words.slice(0, 700))
+    result.check('AC-1.18', 'its average agrees with my own count within 10%', Math.abs(average / own - 1) < 0.1, `${average} and ${round(own, 1)}`)
+    const copy = await button(page, /copy/)
+    if (result.check('AC-1.18', 'the report has a copy button', Boolean(copy))) {
+      await copy.click(); await sleep(300)
+      const text = await clipboard(page)
+      result.check('AC-1.18', 'what is copied has the same facts', text.includes(now.buildId) && /low/i.test(text) && text.includes(gpu.slice(0, 20)) && [average, slowest].every(value => text.includes(String(value))), text.slice(0, 700))
+    }
+    // Back to the player's own choices.
+    await press(page, 'Escape'); await sleep(400)
+    if ((await state(page)).screen !== 'race') await page.evaluate(() => window.__game.goto('race'))
+    await until(page, { screen: 'race' })
+    const after = await state(page)
+    await press(page, 'F2'); await sleep(300)
+    const values = (await sliders(page)).map(item => item.value)
+    result.check('AC-1.18', 'afterward the player has their own settings, camera and tuning again', JSON.stringify(after.settings) === JSON.stringify(mine.before.state.settings) && after.raceCamera === 'helmet' && JSON.stringify(values) === JSON.stringify(mine.before.sliders), { settings: after.settings, camera: after.raceCamera, before: mine.before.sliders, after: values })
+    await press(page, 'F2')
+    const free = await record(page, async () => { await page.keyboard.down('ArrowUp'); await sleep(900); await page.keyboard.up('ArrowUp') })
+    result.check('AC-1.18', 'and the player drives again', free.at(-1)?.gas > 0.3 && await race(page) !== null, round(free.at(-1)?.gas))
+    for (const [name, run] of [['player', mine], ['slow computer', slow]]) { result.check('AC-1.42', `no errors in the test lap, ${name}`, run.log.problems.length === 0, run.log.problems.join(' ; ') || 'none'); await run.close() }
+  }
+}, ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'])
+result.save()

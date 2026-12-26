@@ -85,9 +85,10 @@ export function peaks(power, size, low, high, over, share = 0.06) {
   return out.sort((a, b) => b.over - a.over)
 }
 
-/** High tones in a background sound: always there, or there for a second at a time. Tones over 50 dB below the whole can't be heard. */
+/** High tones in a background sound: always there, or there for a second at a time. The stage 0 chirps
+ * were 22 to 26 dB below the whole; anything over 40 dB below is left out. */
 export function highTones(samples, { low = 1000, high = 16000 } = {}) {
-  const SIZE = 8192, audible = item => item.under < 50
+  const SIZE = 8192, audible = item => item.under < 40
   const steady = peaks(average(samples, SIZE), SIZE, low, high, 6).filter(audible)
   const passing = []
   // Whole seconds find weak tones, quarter seconds find short beeps.

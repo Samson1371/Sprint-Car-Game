@@ -29,7 +29,8 @@ result.check('AC-0.1', 'checkout of the commit', checkout.ok, options.sha)
 
 const manifest = JSON.parse(fs.readFileSync(path.join(clone, 'package.json'), 'utf8'))
 const listed = { ...manifest.dependencies, ...manifest.devDependencies, ...manifest.optionalDependencies }
-for (const [name, version] of Object.entries({ three: '0.188.0', vite: '8.4.6', vitest: '5.1.2', typescript: '7.1.2' })) {
+for (const [name, version] of Object.entries({ three: '0.188.0', vite: '8.4.6', vitest: '5.1.2', typescript: '7.1.2', '@dimforge/rapier3d-compat': '0.21.0' })) {
+  if (name.startsWith('@dimforge') && !listed[name]) { result.info('AC-1.43', 'Rapier is not used', ''); continue } // allowed from stage 1 on, not asked for
   result.check('AC-0.1', `package.json pins ${name} exactly`, listed[name] === version, `want ${version}, got ${listed[name]}`)
 }
 result.check('AC-0.1', '@types/three is listed and pinned', /^\d+\.\d+\.\d+$/.test(listed['@types/three'] ?? ''), listed['@types/three'] ?? 'missing')
@@ -42,12 +43,8 @@ for (const folder of ['src/core', 'src/shared', 'src/app', 'src/view', 'config']
 
 const install = run('npm-ci', 'npm ci')
 result.check('AC-0.1', 'npm ci', install.ok, `exit ${install.exit}, ${install.seconds} s`)
-// Lead's ruling: the copy that @types/three pulls into node_modules is allowed.
 const filesIn = folder => fs.existsSync(folder) ? fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name)) : []
-const naming = (files, pattern) => files.filter(file => pattern.test(path.basename(file)) || pattern.test(fs.readFileSync(file, 'latin1'))).map(file => path.relative(clone, file))
-result.check('AC-0.1', 'Rapier is not in package.json', !/rapier/i.test(JSON.stringify(listed)))
-const code = naming([...filesIn(path.join(clone, 'src')), ...filesIn(path.join(clone, 'config')), path.join(clone, 'index.html')].filter(file => fs.existsSync(file)), /@dimforge|rapier3d/i)
-result.check('AC-0.1', 'Rapier is not in the game code', code.length === 0, code.join(' ') || 'none')
+result.info('AC-1.43', 'every package the game ships or builds with', Object.entries(listed).map(([name, version]) => `${name} ${version}`).join(', '))
 for (const name of ['three', 'vite', 'vitest', 'typescript']) {
   const file = path.join(clone, 'node_modules', name, 'package.json')
   const version = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).version : 'missing'
@@ -68,8 +65,6 @@ result.check('AC-0.1', 'install, tests and build leave the clone clean', status.
 const publish = run('build-published', 'npm run build', clone, { VITE_BUILD_SHA: options.sha })
 result.check('AC-0.1', 'npm run build the way the publish workflow does it', publish.ok, `exit ${publish.exit}`)
 const dist = path.join(clone, 'dist')
-const built = naming(filesIn(dist), /@dimforge|rapier/i)
-result.check('AC-0.1', 'Rapier is not in the build', built.length === 0, built.join(' ') || 'none')
 const files = fs.existsSync(dist) ? fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()) : []
 const bytes = files.reduce((sum, entry) => sum + fs.statSync(path.join(entry.parentPath, entry.name)).size, 0)
 result.info('AC-0.1', 'dist', `${files.length} files, ${(bytes / 1e6).toFixed(1)} MB`)

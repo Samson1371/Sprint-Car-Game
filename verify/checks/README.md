@@ -1,6 +1,6 @@
-# Verifier checks, stage 0
+# Verifier checks
 
-Written from the ACs, not from the game's code. Tools (Playwright, glTF reader) are installed outside
+Written from the ACs, not from the game's code. Stage 0 first, then stage 1. Tools (Playwright, glTF reader) are installed outside
 the game in `../sprint-scratch/verifier`, beside the game folder; set `VERIFIER_HOME` to use another folder.
 To rebuild that folder: `npm install --save-exact playwright-core@1.66.1 pngjs@7.0.0 three@0.188.0
 @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 draco3dgltf@1.5.9`.
@@ -24,6 +24,51 @@ Ask the Lead for the machine before any script marked heavy. For CHECK attempt 2
 | `15-rough-play.mjs --clone=<dir>` | 0.3, 0.16 under rough handling; dev and preview scripts | yes |
 | `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle | yes, alone |
 | `20-web-link.mjs --sha=<commit>` | 0.20, after the push | yes |
+
+## Stage 1
+
+Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 and 20 are changed where stage 1 replaces an AC.
+
+| Script | ACs | Heavy |
+|---|---|---|
+| `30-physics.mjs --clone=<dir>` | 1.1 to 1.7, 1.9, 1.11 on `src/core` in Node | no, 20 s |
+| `31-ground-wall.mjs --clone=<dir> [--only=<part>]` | 1.10, 1.12, 1.13; parts: `ground wall solids reset` | no, 10 s each |
+| `32-bots.mjs --clone=<dir> [--only=<part>]` | 1.5, 1.8, 1.16, 1.19, 1.20; parts: `beginner test laps bots`. `--share=0.1` for a small batch, `--run=wild:17` to replay one | only `bots` in full |
+| `33-sound-files.mjs --clone=<dir>` | 1.30 on the files | no, 10 s |
+| `34-running-mix.mjs --clone=<dir> [--only=<part>]` | 1.30, 1.36, 1.37 on what is played; parts: `background plan drive` | yes, 4 min |
+| `35-drive.mjs --clone=<dir> [--only=<part>]` | 1.1, 1.2 real time, 1.13 to 1.16, 1.21; parts: `start controls pause lap hook` | yes |
+| `36-panel-testlap.mjs --clone=<dir> --sha=<commit> [--only=<part>]` | 1.17, 1.18, 1.2 with slow frames; parts: `panel testlap` | yes |
+| `37-car-camera.mjs --clone=<dir> [--only=<part>]` | 1.31 to 1.35, 1.41; parts: `paint parts chase helmet dirt` | yes |
+| `38-screens.mjs --clone=<dir> [--only=<device>]` | 1.39, 1.9 after a reload; `mouse keyboard controller` | yes |
+| `39-drive-frame-rate.mjs --clone=<dir>` | 1.40; `--high` for 1.41, reported only | yes, alone |
+| `20-web-link.mjs --sha=<commit>` | 0.20 and 1.45, after the push | yes |
+
+AC-1.42 (no errors) is a row in every browser script. AC-1.38, 1.43 and 1.44 are the Reviewer's.
+
+How they work, and what they can't tell:
+- `core.mjs` is the only file that knows the names in `src/core/README.md`. My drivers, lap counter, track shape and ways of
+  reading the car are my own (`drivers.mjs`, `track.mjs`) and come from the contract and `track.glb`, not from the game's code.
+- The engine's power can't be proved by driving: the tires slip first. 30 only shows it is never more than 900 hp allows.
+- The beginner uses keys only, sees the car 0.25 s late, and presses R when lost for 2 s. It doesn't hold gas and steering together
+  under 9.5 m/s, because AC-1.7 asks for a spin there.
+- A hit counts as under 45 degrees only if both the car's course and its nose are.
+- Bots: stuck means it can't get 10 m away on gas and steering, unless it stands nosed into something, or can't after R.
+- Track sound limits, all mine: no high tone less than 40 dB under the whole (the old chirps were 22 to 26), regularity under 0.25,
+  no moment 4 dB over the usual level that comes back within a minute, hum 6 dB lower than stage 0.
+- 34 runs the audio clock 30 times too fast to see half an hour of the track sound's pieces in a minute.
+- Engine limits, all mine: pitch within 5% of the engine speed, 1.5 dB louder and 1 dB brighter on the gas, 1.5 knocks a second after
+  a lift, no steady high tone. They show that it changes the right way. Whether it sounds like a sprint car is for the owner.
+- Chase camera "low and close" is under 3 m up and 8 m away: my limits.
+- 36 runs two test laps side by side, one with every choice changed and one on a slowed page. They must drive the same path.
+- Not checked by a script: how the dirt looks and whether handling is fun. `LOOK` rows give the pictures.
+
+Self-tests: `selftest/core/index.mjs` is a stand-in car with the same way in as `src/core`. Run 30 to 32 on it with
+`--core=selftest/core --models=../../public/models`, and break it with `BREAK=<name>`: `mass onegrip pastline nohelp nowing openaxle
+surface nan` (30), `wall wallpart nowall sticky fly sink ghosts ground noreset resetback` (31), `laps steersign nan sticky fly sink
+nowall noreset` (32). `selftest/sound.mjs` proves the stage 0 loop fails, `selftest/pure-race.mjs` tests the engine, repeat and path rules,
+`selftest/pure-view.mjs` the camera and wheel readings.
+
+## All scripts
 
 Each script takes `--out=<dir>` and writes a JSON file and screenshots there. Exit code 1 means a FAIL.
 `LOOK` rows are not passed by a script: open the picture and decide.

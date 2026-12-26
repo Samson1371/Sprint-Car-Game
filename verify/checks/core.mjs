@@ -12,8 +12,11 @@ export async function loadCore(options) {
   const need = (...names) => { const name = names.find(item => core[item]); if (!name) throw new Error(`src/core has no ${names.join(' or ')}: update core.mjs from src/core/README.md`); return core[name] }
   await (core.ready?.() ?? core.init?.())
   const Simulation = need('Simulation'), createInput = need('createDriverInput')
+  // A first visit's settings, as the player gets them.
+  const settings = path.join(folder, '../../config/settings.ts')
+  const defaults = fs.existsSync(settings) ? (await import(pathToFileURL(settings).href)).defaultSettings : {}
   /** A drive as the Drive button starts it. Controls: { steer, gas, brake } and { left, right, up, down } for held keys. */
-  const start = ({ seed = 1, steeringHelp, tuning } = {}) => {
+  const start = ({ seed = 1, steeringHelp = defaults.steeringHelp, tuning } = {}) => {
     const simulation = new Simulation({ seed, ...(steeringHelp === undefined ? {} : { steeringHelp }), ...(tuning ? { tuning } : {}) })
     const input = createInput()
     return {
@@ -36,5 +39,5 @@ export async function loadCore(options) {
     const input = createInput()
     return { step(drive) { const own = driver.drive?.(drive.simulation.frame, input) ?? input; drive.simulation.step(own); return drive.simulation.frame } }
   }
-  return { STEP: need('STEP'), start, testDriver, names: Object.keys(core) }
+  return { STEP: need('STEP'), start, testDriver, defaults, names: Object.keys(core) }
 }

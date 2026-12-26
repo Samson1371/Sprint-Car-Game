@@ -4,8 +4,8 @@ import { args, openPage, ready, report, sleep, state, withGame } from './lib.mjs
 
 const options = args()
 const result = report('12-settings', options)
-const same = (a, b) => JSON.stringify([a.quality, a.volume]) === JSON.stringify([b.quality, b.volume])
-const valid = settings => ['low', 'high'].includes(settings?.quality) && Number.isFinite(settings.volume) && settings.volume >= 0 && settings.volume <= 1
+const same = (a, b) => a.quality === b.quality && a.volume === b.volume && (b.steeringHelp === undefined || a.steeringHelp === b.steeringHelp)
+const valid = settings => ['low', 'high'].includes(settings?.quality) && Number.isFinite(settings.volume) && settings.volume >= 0 && settings.volume <= 1 && Number.isFinite(settings.steeringHelp) && settings.steeringHelp >= 0 && settings.steeringHelp <= 1
 
 await withGame(options, async ({ url, browser }) => {
   const opened = Date.now()
@@ -15,19 +15,19 @@ await withGame(options, async ({ url, browser }) => {
   result.check('AC-0.4', 'first visit starts with valid defaults', valid(defaults), defaults)
   result.check('AC-0.4', 'defaults are Low and volume 0.7', same(defaults, { quality: 'low', volume: 0.7 }), defaults)
 
-  for (const wanted of [{ quality: 'high', volume: 0.25 }, { quality: 'low', volume: 0.75 }, { quality: 'low', volume: 0 }, { quality: 'high', volume: 1 }]) {
+  for (const wanted of [{ quality: 'high', volume: 0.25, steeringHelp: 0 }, { quality: 'low', volume: 0.75, steeringHelp: 1 }, { quality: 'low', volume: 0, steeringHelp: 0.35 }, { quality: 'high', volume: 1, steeringHelp: 0.7 }]) {
     await page.evaluate(value => window.__game.setSettings(value), wanted)
     await sleep(400)
     await page.reload()
     await ready(page)
     const got = (await state(page)).settings
-    result.check('AC-0.4', `kept after a reload: ${wanted.quality}, volume ${wanted.volume}`, same(got, wanted), got)
+    result.check('AC-0.4', `kept after a reload: ${wanted.quality}, volume ${wanted.volume}, steering help ${wanted.steeringHelp}`, same(got, wanted), got)
   }
 
   const saved = await page.evaluate(() => Object.entries(localStorage))
   if (result.check('AC-0.4', 'saved data found in localStorage', saved.length > 0, saved)) {
     const bad = ['', 'garbage{', 'null', '[]', '{}', '0', '"high"', '{"quality":"ultra","volume":0.5}', '{"quality":"low","volume":9}', '{"quality":"low","volume":-1}',
-      '{"quality":"low","volume":"loud"}', '{"quality":"low","volume":null}', '{"quality":7}', '{"__proto__":{"quality":"ultra"}}', 'x'.repeat(100_000)]
+      '{"quality":"low","volume":"loud"}', '{"quality":"low","volume":null}', '{"quality":"low","volume":0.7}', '{"quality":"low","volume":0.7,"steeringHelp":7}', '{"quality":"low","volume":0.7,"steeringHelp":"much"}', '{"quality":7}', '{"__proto__":{"quality":"ultra"}}', 'x'.repeat(100_000)]
     // The same damage inside whatever shape the game really saves.
     for (const [, text] of saved) {
       try {

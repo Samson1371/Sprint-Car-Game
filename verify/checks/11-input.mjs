@@ -77,7 +77,9 @@ await withGame(options, async ({ url, browser }) => {
     })
     if (result.check('AC-0.6', 'Drive is on the menu', Boolean(drive))) {
       await device.click(drive.x, drive.y)
-      result.check('AC-0.6', 'clicking Drive goes nowhere', (await state(page)).screen === 'menu')
+      result.check('AC-1.39', 'clicking Drive starts a drive', await until(page, { screen: 'race' }))
+      await page.evaluate(() => window.__game.goto('menu'))
+      await until(page, { screen: 'menu' })
     }
     await useEverything(page, device, async say => {
       const spot = await freePoint(page)

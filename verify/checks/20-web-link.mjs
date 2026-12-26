@@ -1,4 +1,4 @@
-// AC-0.20, after the push to main. Needs the network and the machine.
+// AC-0.20 and 1.45, after the push to main. Needs the network and the machine.
 // node 20-web-link.mjs --sha=<commit> [--url=<link>] [--out=<dir>]
 import { VIEWS, args, brightness, isBuildOf, launch, openPage, picture, report, show, sleep, state } from './lib.mjs'
 
@@ -30,6 +30,15 @@ try {
       result.check('AC-0.20', `${view.name} loads and draws (${quality})`, shown && light.spread > 8 && (await state(page)).settings.quality === quality, { ...light, triangles: await drawn() })
     }
   }
+  // The published game drives.
+  await page.evaluate(() => { window.__game.setSettings({ quality: 'low' }); window.__game.goto('menu') })
+  await page.keyboard.press('Enter', { delay: 60 })
+  const driving = await page.waitForFunction(() => window.__game.state.screen === 'race' && window.__game.race, null, { timeout: 10_000 }).then(() => true, () => false)
+  await page.keyboard.down('ArrowUp'); await sleep(2500)
+  const speed = await page.evaluate(() => window.__game.race?.car.speed ?? 0)
+  await page.keyboard.up('ArrowUp')
+  await picture(page, result.file('drive.png'))
+  result.check('AC-1.45', 'Drive starts a drive from the link, and the car goes', driving && speed > 3, `${speed.toFixed(1)} m/s after 2.5 s of gas`)
   result.check('AC-0.20', 'no console errors, page errors or failed requests', log.problems.length === 0, log.problems.join(' ; ') || 'none')
   result.check('AC-0.20', 'no request to any other host', log.outside.length === 0, log.outside.join(' ') || 'none')
 } catch (error) {
