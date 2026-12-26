@@ -30,7 +30,7 @@ describe('the test driver over 20 laps (AC-1.5, 1.19)', () => {
     const input = createDriverInput()
     const spun = spinWatch()
     let inside = 0
-    let clock = 0
+    let counted: number | null = null
     for (let i = 0; i < 450 / STEP && lapTimes.length < 20; i++) {
       driver.drive(run.frame, input)
       run.step(input)
@@ -45,10 +45,9 @@ describe('the test driver over 20 laps (AC-1.5, 1.19)', () => {
         passes.at(-1)!.slide.push(now.slide * DEGREES)
         passes.at(-1)!.steer.push(car.steer)
       }
-      if (lap.current !== null) {
-        if (lap.current < clock && lap.last !== null) lapTimes.push(lap.last)
-        clock = lap.current
-      }
+      // The clock only writes a new time for a lap it counted.
+      if (lap.last !== null && lap.last !== counted) lapTimes.push(lap.last)
+      counted = lap.last
     }
     recoveries = run.recoveries
     run.dispose()

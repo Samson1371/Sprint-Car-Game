@@ -2,6 +2,7 @@ import { trackConfig } from '../../config/track'
 import type { Simulation } from '../../src/core'
 import type { RaceFrame } from '../../src/shared/race'
 import { type Controls, everyNumberIsReal, type Reading } from './driving'
+import { WallHitWatch } from './stand'
 
 /** Metres a second. The car has nowhere near the power for this, so it means a number has gone wrong. */
 const IMPOSSIBLE = 75
@@ -10,6 +11,7 @@ const IMPOSSIBLE = 75
 export class Guard {
   highest = 0
   hits = 0
+  readonly wallHits = new WallHitWatch()
   private steps = 0
   private aloft = 0
 
@@ -17,6 +19,7 @@ export class Guard {
 
   check(car: Reading, frame: Readonly<RaceFrame>): void {
     this.steps++
+    this.wallHits.check(car, frame)
     this.highest = Math.max(this.highest, car.height)
     this.aloft = car.height > 0.6 ? this.aloft + 1 : 0
     this.hits += frame.events.filter((event) => event.type === 'hit').length

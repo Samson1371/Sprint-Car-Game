@@ -1,49 +1,68 @@
 import { expect } from 'vitest'
-import type { Simulation } from '../../src/core'
+import { type Simulation, STEP } from '../../src/core'
 import { createRandom } from '../../src/core/random'
 import { wrapAngle } from '../../src/core/track/shape'
 import { type Controls, DEGREES, drive, follow, newDrive, read, type Reading } from '../support/driving'
 import { Guard, wildDriver } from '../support/guard'
+import { noseAgainst, type Stand } from '../support/stand'
 
 /** BOTS=0.1 runs a tenth of them. One seed: npm run bots -- -t "wild 17" */
 export const seeds = (all: number): number[] => Array.from({ length: Math.max(1, Math.round(all * Number(process.env.BOTS ?? 1))) }, (_, i) => i + 1)
 
 const SECONDS = 60
 
-/** Metres from the middle of the car to its nose. */
-const NOSE = 1.6
-
-/** Stopped with the nose square to the wall, or in among the marker tires and what stands behind them. The car has no reverse. */
-function noseIn(car: Reading): boolean {
-  const intoWall = car.out > 14 && Math.abs(car.pointing + Math.PI / 2) < Math.PI / 4
-  return intoWall || car.out - Math.sin(car.pointing) * NOSE < -1
+/** Presses on like a person: light gas at first, then more, then the steering held over to one side and the other. */
+function getaway(): (car: Reading) => Controls {
+  const easy = follow(8.5, 11)
+  let still = 0
+  return (car) => {
+    still = car.speed < 2 ? still + STEP : 0
+    const controls = easy(car)
+    if (still < 1.5) return controls
+    const steer = [controls.steer, 1, -1][Math.floor((still - 1.5) / 2.5) % 3]
+    return { steer, gas: Math.min(1, still * 0.35) }
+  }
 }
 
-/** Tries to drive off: ten metres from here, and rolling. */
-function drivesOff(simulation: Simulation, guard: Guard, seconds: number): boolean {
+/** Tries to drive off: ten metres from here, and rolling. If it can't, gives what its nose was against in the last second. */
+function tryToDriveOff(simulation: Simulation, guard: Guard, seconds: number): { away: boolean; stand: Stand | null } {
   const from = read(simulation.frame)
   const away = (car: Reading): boolean => Math.hypot(car.x - from.x, car.z - from.z) > 10 && car.speed > 3
-  return away(drive(simulation, seconds, follow(8.5, 11), (car, frame) => {
+  let stand: Stand | null = null
+  let since = 0
+  const end = drive(simulation, seconds, getaway(), (car, frame) => {
     guard.check(car, frame)
+    const now = noseAgainst(car)
+    since = now ? 0 : since + STEP
+    if (now) stand = now
+    else if (since > 1) stand = null
     return away(car)
-  }))
+  })
+  return { away: away(end), stand }
 }
 
-/** After whatever happened, the car has to drive on. Nose-in against something it may take R first. Returns true if it did. */
-function driveOn(simulation: Simulation, guard: Guard): boolean {
-  const before = read(simulation.frame)
-  if (drivesOff(simulation, guard, 12)) return false
-  const after = read(simulation.frame)
-  if (!noseIn(before) && !noseIn(after)) guard.fail(`stuck ${after.along.toFixed(0)} m around, ${after.out.toFixed(1)} m out, pointing ${(after.pointing * DEGREES).toFixed(0)} degrees off`)
+/**
+ * After whatever happened, the car has to drive on. It may take R only with its nose square against something, and at
+ * the wall only after a hit of 45 degrees or more. Returns what it stood against if it did.
+ */
+function driveOn(simulation: Simulation, guard: Guard): Stand | null {
+  const { away, stand } = tryToDriveOff(simulation, guard, 12)
+  if (away) return null
+  const car = read(simulation.frame)
+  const place = `${car.along.toFixed(0)} m around, ${car.out.toFixed(1)} m out, pointing ${(car.pointing * DEGREES).toFixed(0)} degrees off`
+  if (!stand) guard.fail(`stuck ${place}`)
+  const angle = guard.wallHits.hit?.angle ?? 0
+  if (stand.what === 'wall' && angle < 45) guard.fail(`stuck nose in after a hit at ${angle.toFixed(0)} degrees, ${place}`)
   simulation.reset()
-  if (!drivesOff(simulation, guard, 8)) guard.fail('does not drive off after R')
-  return true
+  if (!tryToDriveOff(simulation, guard, 8).away) guard.fail(`does not drive off after R, ${place}`)
+  return stand
 }
 
 export interface BotResult {
   highest: number
   hits: number
-  resets: number
+  /** What the car stood against each time it needed R. */
+  stands: Stand[]
 }
 
 /** A minute of random controls. */
@@ -54,9 +73,9 @@ export function wildRun(seed: number): BotResult {
     guard.check(car, frame)
     return false
   })
-  const resets = Number(driveOn(simulation, guard))
+  const stand = driveOn(simulation, guard)
   simulation.dispose()
-  return { highest: guard.highest, hits: guard.hits, resets }
+  return { highest: guard.highest, hits: guard.hits, stands: stand ? [stand] : [] }
 }
 
 /** A minute of driving into the wall at many speeds and angles, and off it again. */
@@ -64,7 +83,7 @@ export function wallRun(seed: number): BotResult {
   const simulation = newDrive({ seed })
   const guard = new Guard(simulation)
   const random = createRandom(seed * 104729)
-  let resets = 0
+  const stands: Stand[] = []
   for (let left = SECONDS; left > 0; ) {
     const angle = (4 + 84 * random()) / DEGREES
     const speed = 7 + 27 * random()
@@ -86,17 +105,22 @@ export function wallRun(seed: number): BotResult {
         return false
       }).seconds
     }
-    resets += Number(driveOn(simulation, guard))
+    const stand = driveOn(simulation, guard)
+    if (stand) stands.push(stand)
     left -= 3
   }
   simulation.dispose()
   expect(guard.hits, 'it did hit the wall').toBeGreaterThan(0)
-  return { highest: guard.highest, hits: guard.hits, resets }
+  return { highest: guard.highest, hits: guard.hits, stands }
 }
 
 /** The worst cases, for the report. */
 export function describeWorst(kind: string, results: readonly BotResult[]): string {
   const highest = Math.max(...results.map((result) => result.highest))
-  const total = (key: 'hits' | 'resets'): number => results.reduce((sum, result) => sum + result[key], 0)
-  return `${kind}: ${results.length} runs, ${total('hits')} hits, highest ${highest.toFixed(2)} m, R needed ${total('resets')} times`
+  const hits = results.reduce((sum, result) => sum + result.hits, 0)
+  const against = (what: Stand['what']): string => {
+    const list = results.flatMap((result) => result.stands).filter((stand) => stand.what === what)
+    return `${list.length} times against the ${what}${list.length ? `, at most ${Math.max(...list.map((stand) => stand.off)).toFixed(0)} degrees off square` : ''}`
+  }
+  return `${kind}: ${results.length} runs, ${hits} hits, highest ${highest.toFixed(2)} m. R needed ${against('wall')}; ${against('infield')}`
 }
