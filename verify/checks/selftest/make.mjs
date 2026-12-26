@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { HOME, args, tools } from '../lib.mjs'
+import { HOME, HUBS, PIVOTS, TIRE_WIDTHS, args, tools } from '../lib.mjs'
 
 const wrong = args().break ?? ''
 const root = path.join(HOME, 'selftest', wrong || 'good')
@@ -30,6 +30,20 @@ function box([w, h, l]) {
   for (const x of [-w / 2, w / 2]) for (const y of [-h / 2, h / 2]) for (const z of [-l / 2, l / 2]) positions.push(x, y, z)
   return mesh(positions, [0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3])
 }
+/** Several boxes in one object: [size, middle] each. */
+function boxes(list) {
+  const positions = [], indices = []
+  for (const [size, middle] of list) {
+    const primitive = box(size).listPrimitives()[0]
+    const start = positions.length / 3
+    positions.push(...primitive.getAttribute('POSITION').getArray().map((value, i) => value + middle[i % 3]))
+    indices.push(...primitive.getIndices().getArray().map(index => index + start))
+  }
+  return mesh(positions, indices)
+}
+/** Foil, two side boards and a wicker bill, with a rail underneath. */
+const wing = (width, chord, long, tall, bill) => boxes([[[width, 0.05, chord], [0, 0, 0]], [[0.01, tall, long], [width / 2, 0, 0]], [[0.01, tall, long], [-width / 2, 0, 0]],
+  [[width, bill, 0.004], [0, 0.025 + bill / 2, 0.002 - chord / 2]], [[0.04, 0.05, 0.6], [0.03 * width, -0.05, 0]]])
 function tube(radius, width, sides = 32) {
   const positions = [], indices = []
   for (let i = 0; i < sides; i++) for (const x of [-width / 2, width / 2]) positions.push(x, radius * Math.cos(2 * Math.PI * i / sides), radius * Math.sin(2 * Math.PI * i / sides))
@@ -40,7 +54,10 @@ function tube(radius, width, sides = 32) {
   return mesh(positions, indices)
 }
 const part = (name, at, shape, parent = car) => {
-  const node = document.createNode(name).setTranslation(at).setMesh(shape)
+  const pivot = PIVOTS[name] ?? at
+  const position = shape.listPrimitives()[0].getAttribute('POSITION')
+  position.setArray(position.getArray().map((value, i) => value + at[i % 3] - pivot[i % 3]))
+  const node = document.createNode(name).setTranslation(wrong === 'pivot' && name === 'hood' ? pivot.map(value => value + 0.05) : pivot).setMesh(shape)
   parent.addChild(node)
   return node
 }
@@ -48,24 +65,26 @@ part('hood', [0, 0.6, 0.9], box([0.5, 0.3, 0.9]))
 part('frame', [0, 0, 0], box([0.6, 0.5, 2.4]))
 part('panel_left', [0.35, 0.6, 0], box([0.03, 0.4, 1]))
 part('panel_right', [-0.35, 0.6, 0], box([0.03, 0.4, 1]))
-part('wing_top', [0, 1.75, -0.2], box([1.5, 0.7, wrong === 'wing' ? 2.4 : 1.8]))
-part('wing_front', [0, 0.7, 1.6], box([0.9, 0.2, 0.6]))
-part('bumper_front', [0, 0.4, 1.9], box([0.5, 0.1, 0.1]))
+part('wing_top', [-0.07, 1.72, wrong === 'overhang' ? -0.9 : -0.55], wing(1.52, wrong === 'chord' ? 1.7 : 1.52, wrong === 'wing' ? 1.95 : 1.83, 0.76, 0.038))
+part('wing_front', [0, 0.75, wrong === 'nose' ? 1.45 : 1.3], wing(0.91, 0.61, 0.66, 0.3, 0.05))
+part('bumper_front', [0, 0.4, 1.65], box([0.5, 0.1, 0.1]))
 part('bumper_rear', [0, 0.4, -1.7], box([0.5, 0.1, 0.1]))
 part('nerf_left', [0.5, 0.35, 0], box([0.1, 0.1, 0.8]))
 part('nerf_right', [-0.5, 0.35, 0], box([0.1, 0.1, 0.8]))
-part('axle_front', [0, 0.32, 1.1], box([1.1, 0.06, 0.06]))
+part('axle_front', [0, 0.344, 1.1], box([1.1, 0.06, 0.06]))
 part('axle_rear', [0, 0.4, -1.1], box([1.1, 0.06, 0.06]))
 part('steering_wheel', [0, 0.95, 0.15], box([0.35, 0.3, 0.03]))
 if (wrong !== 'part') part('driver', [0, 0.85, -0.4], box([0.45, 0.8, 0.4]))
-for (const [corner, x, z, radius, width] of [['fl', 0.66, 1.1, 0.32, 0.22], ['fr', -0.66, 1.1, 0.32, 0.22], ['rl', 0.76, -1.1, 0.38, 0.36], ['rr', -0.855, -1.1, wrong === 'tire' ? 0.46 : 0.42, 0.41]]) {
-  const wheel = part(`wheel_${corner}`, [x, radius, z], tube(radius * 0.5, width * 0.8))
+for (const [corner, [x, height, z]] of Object.entries(HUBS)) {
+  const width = TIRE_WIDTHS[corner], radius = wrong === 'tire' && corner === 'rr' ? 0.46 : height
+  const wheel = part(`wheel_${corner}`, [x, radius, z], tube(0.381 / 2, width * 0.8))
   part(`tire_${corner}`, [0, 0, 0], tube(radius, width), wrong === 'parent' ? car : wheel)
 }
 await new NodeIO().write(path.join(root, 'public/models/car.glb'), document)
-fs.copyFileSync(path.join(root, 'public/models/car.glb'), path.join(dist, 'models/car.glb'))
+fs.copyFileSync(path.join(root, 'public/models/car.glb'), path.join(root, 'public/models/car-low.glb'))
+fs.cpSync(path.join(root, 'public/models'), path.join(dist, 'models'), { recursive: true })
 fs.writeFileSync(path.join(root, 'docs/ASSETS.md'), '| File | What | By | Tool | License | Date |\n|---|---|---|---|---|---|\n'
-  + (wrong === 'asset' ? '' : '| `public/models/car.glb` | Test car | Verifier | gltf-transform | own work | 2026-12-25 |\n'))
+  + (wrong === 'asset' ? '' : '| `public/models/car.glb`, `public/models/car-low.glb` | Test car | Verifier | gltf-transform | own work | 2026-12-25 |\n'))
 
 const three = path.join(HOME, 'node_modules/three')
 for (const [from, to] of [['build/three.module.js', 'three.module.js'], ['build/three.core.js', 'three.core.js'], ['examples/jsm/loaders/GLTFLoader.js', 'loaders/GLTFLoader.js'],

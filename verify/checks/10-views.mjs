@@ -1,6 +1,6 @@
 // AC-0.2, 0.5, 0.11, 0.13 (picture), 0.15, 0.16. HEAVY: needs the machine.
 // node 10-views.mjs --clone=<dir> --sha=<commit> [--out=<dir>]
-import { SOFTWARE_GPU, VIEWS, args, aroundCar, brightness, camera, difference, findCar, isBuildOf, openPage, picture, report, show, sleep, state, until, withGame } from './lib.mjs'
+import { SOFTWARE_GPU, VIEWS, args, aroundCar, brightness, difference, isBuildOf, openPage, picture, report, show, sleep, state, until, withGame } from './lib.mjs'
 
 const options = args()
 const result = report('10-views', options)
@@ -47,8 +47,7 @@ await withGame(options, async ({ url, browser, server }) => {
       result.check('AC-0.5', `draw calls and triangles match my count (${view.name}, ${quality})`, Math.abs(ratio - 1) < 0.15 && Math.abs(stats.hook.triangles / stats.mine.triangles - 1) < 0.15, `hook ${stats.hook.drawCalls}/${stats.hook.triangles}, mine ${stats.mine.drawCalls}/${stats.mine.triangles}`)
       result.check('AC-0.16', `no errors in ${view.name} (${quality})`, log.problems.length === before, log.problems.slice(before).join(' ; '))
       pictures[`${quality}-${view.name}`] = image
-      const seen = await camera(page)
-      poses[view.name] = seen && { position: seen.position, car: findCar(seen.models), seen: await aroundCar(page) }
+      poses[view.name] = await aroundCar(page)
     }
   }
   result.check('AC-0.13', 'quality changes without a page reload', await page.evaluate(() => window.__marker === true))
@@ -62,14 +61,13 @@ await withGame(options, async ({ url, browser, server }) => {
   for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) {
     result.check('AC-0.11', `${names[a]} and ${names[b]} are different views`, difference(pictures[`low-${names[a]}`], pictures[`low-${names[b]}`]) > 0.2)
   }
-  const text = pose => pose ? `camera ${pose.position.map(value => value.toFixed(2))}; car ${pose.car ? `${pose.car.origin.map(value => value.toFixed(2))} nose ${pose.car.nose.map(value => value.toFixed(2))}` : 'not found'}` : 'no camera read'
-  for (const name of names) result.info('AC-0.11', `${name} position`, text(poses[name]))
-  const helmet = poses.helmet?.seen
-  if (helmet?.found) {
-    const [x, y, z] = helmet.at
-    result.check('AC-0.11', 'helmet camera is at the driver\'s head', Math.abs(x) < 0.35 && y > 0.7 && y < 1.7 && z > -1.1 && z < 0.7, helmet.at.map(value => value.toFixed(2)).join())
+  for (const name of names) result.info('AC-0.11', `${name} camera, metres from the car's own origin (left, up, ahead)`, poses[name]?.at.map(value => value.toFixed(2)).join() ?? 'car not found in the drawing')
+  if (poses.helmet) {
+    const [x, y, z] = poses.helmet.at
+    result.check('AC-0.11', 'helmet camera is at the driver\'s head', Math.abs(x) < 0.35 && y > 0.7 && y < 1.7 && z > -1.1 && z < 0.7)
   } else result.look('AC-0.11', 'helmet camera is inside the helmet', 'judge low-helmet.png')
-  if (poses.turn && poses.grandstand) result.check('AC-0.11', 'turn camera is lower than the grandstand camera', poses.turn.position[1] < poses.grandstand.position[1])
+  if (poses.turn && poses.grandstand) result.check('AC-0.11', 'turn camera is lower than the grandstand camera', poses.turn.at[1] < poses.grandstand.at[1])
+  else result.look('AC-0.11', 'turn camera is low, grandstand camera is high', 'judge the pictures')
 
   // Paint schemes, on the car, not on the menu text.
   await show(page, VIEWS[1])
@@ -121,7 +119,7 @@ await withGame(options, async ({ url, browser, server }) => {
 
   result.check('AC-0.2', 'no request to any outside host', log.outside.length === 0, log.outside.join(' ') || `${log.requests.length} requests, all local`)
   result.check('AC-0.2', 'every file loads from /Sprint-Car-Game/ (letter case counts)', server.missing.length === 0, server.missing.join(' ') || 'none missing')
-  result.check('AC-0.7', 'the game loads models/car.glb', log.requests.some(item => /\/models\/car\.glb/.test(item)))
+  result.check('AC-0.7', 'the game loads both car models', ['car.glb', 'car-low.glb'].every(name => log.requests.some(item => item.includes(`/models/${name}`))), log.requests.filter(item => item.includes('.glb')).join(' '))
   result.check('AC-0.16', 'no console errors, page errors or failed requests in the whole run', log.problems.length === 0, log.problems.join(' ; ') || 'none')
   result.info('AC-0.16', 'console warnings', [...new Set(log.warnings)].join(' ; ') || 'none')
   await close()

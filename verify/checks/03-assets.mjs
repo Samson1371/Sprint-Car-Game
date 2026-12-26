@@ -14,7 +14,7 @@ const list = folder => fs.existsSync(path.join(root, folder))
     .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/')) : []
 
 for (const file of list('public')) {
-  const row = rows.find(cells => [file, file.replace(/^public\//, '')].includes(cells[0].replace(/^\.?\//, '')))
+  const row = rows.find(cells => cells[0].split(/[,;\s]+/).some(name => [file, file.replace(/^public\//, '')].includes(name.replace(/^\.?\//, ''))))
   result.check('AC-0.17', `${file} has a full row`, row?.length >= 6 && row.every(Boolean), row ? row.join(' | ') : 'no row')
 }
 const media = list('src').filter(file => /\.(png|jpe?g|webp|svg|ktx2|hdr|exr|glb|gltf|mp3|m4a|ogg|wav|woff2?|ttf)$/i.test(file))

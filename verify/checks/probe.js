@@ -4,8 +4,9 @@
 (() => {
   const programs = new WeakMap()
   const locations = new WeakMap()
-  const WATCHED = ['projectionMatrix', 'viewMatrix', 'modelMatrix']
+  const WATCHED = ['projectionMatrix', 'modelViewMatrix']
   let current = null
+  let target = null
   let draws = []
   let last = []
   const contexts = []
@@ -25,6 +26,7 @@
   }
   const gl = WebGL2RenderingContext.prototype
   wrap(gl, 'useProgram', args => { current = args[0] })
+  wrap(gl, 'bindFramebuffer', args => { if (args[0] !== 0x8CA8) target = args[1] }) // not the read-only binding
   wrap(gl, 'getUniformLocation', null, (args, location) => {
     if (location && WATCHED.includes(args[1])) locations.set(location, { program: args[0], name: args[1] })
   })
@@ -34,7 +36,7 @@
   })
   const drew = count => function (args) {
     const data = current ? dataOf(current) : {}
-    draws.push({ canvas: this.canvas, triangles: args[0] === 4 ? count(args) / 3 : 0, p: data.projectionMatrix, v: data.viewMatrix, m: data.modelMatrix })
+    draws.push({ canvas: this.canvas, triangles: args[0] === 4 ? count(args) / 3 : 0, target, p: data.projectionMatrix, mv: data.modelViewMatrix })
   }
   wrap(gl, 'drawElements', drew(args => args[1]))
   wrap(gl, 'drawArrays', drew(args => args[2]))
@@ -59,28 +61,20 @@
   }
   requestAnimationFrame(frame)
 
-  // The main camera is the perspective camera, shaped like its canvas, that draws the most triangles.
+  // The main picture is the perspective drawing, shaped like its canvas, with the most triangles.
+  // Positions are kept as the camera sees them: three.js drops viewMatrix when a material has no use for it.
   const camera = () => {
     const groups = new Map()
-    for (const draw of last) {
-      const { p, v, canvas } = draw
-      if (!p || !v || Math.abs(p[11] + 1) > 1e-3) continue
+    for (const { p, mv, canvas, target, triangles } of last) {
+      if (!p || !mv || Math.abs(p[11] + 1) > 1e-3) continue
       if (Math.abs(p[5] / p[0] / (canvas.width / canvas.height) - 1) > 0.03) continue
-      const key = v.map(value => value.toFixed(4)).join()
-      if (!groups.has(key)) groups.set(key, { p, v, triangles: 0, models: [] })
-      const group = groups.get(key)
-      group.triangles += draw.triangles
-      if (draw.m) group.models.push(draw.m)
+      if (!groups.has(target)) groups.set(target, { p, triangles: 0, models: [] })
+      const group = groups.get(target)
+      group.triangles += triangles
+      group.models.push(mv)
     }
     const best = [...groups.values()].sort((a, b) => b.triangles - a.triangles)[0]
-    if (!best) return null
-    const { p, v } = best
-    const position = [0, 1, 2].map(i => -(v[i * 4] * v[12] + v[i * 4 + 1] * v[13] + v[i * 4 + 2] * v[14]))
-    return {
-      position, forward: [-v[2], -v[6], -v[10]],
-      fov: 2 * Math.atan(1 / p[5]) * 180 / Math.PI,
-      models: best.models,
-    }
+    return best ? { fov: 2 * Math.atan(1 / best.p[5]) * 180 / Math.PI, models: best.models } : null
   }
 
   // Sound: everything that reaches the speakers also reaches a meter.

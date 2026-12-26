@@ -27,8 +27,9 @@ function presser(name, page, press) {
     /** From the menu, tries every item until the wanted screen opens. */
     async enter(screen) {
       if ((await state(page)).screen === screen) return true
-      for (const direction of [null, ...DIRECTIONS.flatMap(item => Array(6).fill(item))]) {
-        if (direction) await press(direction)
+      // The menu may start at the top each time or remember the last item, so count the steps each try.
+      for (const [direction, steps] of DIRECTIONS.flatMap(item => [0, 1, 2, 3, 4].map(count => [item, count]))) {
+        for (let step = 0; step < steps; step++) await press(direction)
         await press('accept')
         const now = (await state(page)).screen
         if (now === screen) return true
@@ -36,15 +37,19 @@ function presser(name, page, press) {
       }
       return false
     },
-    /** Walks over everything on a screen and calls note() after each press. */
-    async walk(screen, note) {
+    /** Walks over everything on a screen, calls note() after each press, and stops once done() is true. */
+    async walk(screen, note, done) {
       for (const direction of DIRECTIONS) {
         for (let step = 0; step < 7; step++) {
           for (const action of [direction, 'accept', 'right', 'left']) {
             await press(action)
             await note()
-            if ((await state(page)).screen !== screen && !(await device.enter('menu') || await device.back())) return
-            if ((await state(page)).screen !== screen && !await device.enter(screen)) return
+            if (done()) return
+            if ((await state(page)).screen === screen) continue
+            // That was the way out. Come back and step past it.
+            if ((await state(page)).screen !== 'menu' && !await device.back()) return
+            if (!await device.enter(screen)) return
+            for (let past = 0; past <= step; past++) await press(direction)
           }
         }
       }
@@ -94,7 +99,7 @@ export function mouse(page) {
       if (item) await click(item.x, item.y)
       return (await state(page)).screen === screen
     },
-    async walk(screen, note) {
+    async walk(screen, note, done) {
       const count = (await clickable(page)).length
       for (let index = 0; index < count; index++) {
         for (const share of [0.5, 0.1, 0.9]) {
@@ -102,6 +107,7 @@ export function mouse(page) {
           if (!item || (share !== 0.5 && item.width < 80)) continue
           await click(item.left + item.width * share, item.y)
           await note()
+          if (done()) return
           if ((await state(page)).screen !== screen) {
             if ((await state(page)).screen !== 'menu') await device.back()
             if (!await device.enter(screen)) return

@@ -136,7 +136,7 @@ export async function openPage(browser, url, { probe = true, init = [], ...conte
   return { ctx, page, log, close: () => ctx.close() }
 }
 
-export const ready = page => page.waitForFunction(() => window.__game?.ready === true, null, { timeout: 90_000 })
+export const ready = (page, timeout = 90_000) => page.waitForFunction(() => window.__game?.ready === true, null, { timeout })
 
 export const state = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__game.state)))
 
@@ -192,7 +192,7 @@ export function brightness(image) {
   return { mean: +mean.toFixed(1), spread: +Math.sqrt(squares / count - mean * mean).toFixed(1) }
 }
 
-/** The main 3D camera read from what the game sends to the graphics card, or null. */
+/** The main 3D picture's camera and object places, read from what the game sends to the graphics card, or null. */
 export async function camera(page) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))))
   return page.evaluate(() => window.__probe.camera())
@@ -219,50 +219,48 @@ export const PAD = `(() => {
 export const powershell = command =>
   execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { encoding: 'utf8' }).trim()
 
-const HUBS = { fl: [0.66, 0.32, 1.1], fr: [-0.66, 0.32, 1.1], rl: [0.76, 0.38, -1.1], rr: [-0.855, 0.42, -1.1] }
+// docs/CAR-CONTRACT.md, commit 30e9b8f. Hub height is also the tire's radius.
+export const HUBS = { fl: [0.66, 0.344, 1.1], fr: [-0.66, 0.344, 1.1], rl: [0.73, 0.38, -1.1], rr: [-0.855, 0.42, -1.1] }
+export const TIRE_WIDTHS = { fl: 0.2, fr: 0.2, rl: 0.38, rr: 0.41 }
+export const PIVOTS = {
+  frame: [0, 0, 0], hood: [0, 0.52, 1.36], panel_left: [0.325, 0.66, 0.14], panel_right: [-0.325, 0.66, 0.14],
+  wing_top: [0, 1.511, -0.47], wing_front: [0, 0.66, 1.255], bumper_front: [0, 0.36, 1.36], bumper_rear: [0, 0.52, -1.32],
+  nerf_left: [0.31, 0.27, 0.5], nerf_right: [-0.31, 0.27, 0.5], axle_front: [0, 0.344, 1.1], axle_rear: [0, 0.398, -1.1],
+  steering_wheel: [0, 0.905, -0.14], driver: [0, 0.36, -0.62],
+}
 const sub = (a, b) => a.map((value, i) => value - b[i])
 const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0)
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-const unit = a => a.map(value => value / Math.hypot(...a))
-const frame = (a, b, c) => {
-  const x = unit(sub(b, a)), z = unit(cross(x, sub(c, a)))
-  return [x, cross(z, x), z]
-}
+const PLACES = [...Object.values(PIVOTS), ...Object.values(HUBS)]
 
-/** Finds the drawn car by its four hub positions from the contract. Null if the wheels were merged. */
+/**
+ * Finds the drawn car by its parts' pivots from the contract, in the axes of the given matrices. Tries each
+ * object as each body part and keeps the guess that puts the most other parts in the right place, so it
+ * still works when most of the car is out of the picture. Null if fewer than four parts agree.
+ */
 export function findCar(models) {
-  const places = [...new Map(models.map(m => [m.slice(12, 15).map(value => value.toFixed(3)).join(), m.slice(12, 15)])).values()]
-  const matches = (a, b, one, two) => Math.abs(Math.hypot(...sub(a, b)) - Math.hypot(...sub(HUBS[one], HUBS[two]))) < 0.05
-  const local = frame(HUBS.rl, HUBS.rr, HUBS.fl)
-  for (const rl of places) for (const rr of places) {
-    if (rl === rr || !matches(rl, rr, 'rl', 'rr')) continue
-    for (const fl of places) {
-      if (!matches(rl, fl, 'rl', 'fl') || !matches(rr, fl, 'rr', 'fl')) continue
-      const world = frame(rl, rr, fl)
-      const turn = (point, from, to) => [0, 1, 2].map(i => from.reduce((sum, axis, k) => sum + to[k][i] * dot(axis, point), 0))
-      const toWorld = point => turn(sub(point, HUBS.rl), local, world).map((value, i) => value + rl[i])
-      const toLocal = point => turn(sub(point, rl), world, local).map((value, i) => value + HUBS.rl[i])
-      const up = sub(toWorld([0, 1, 0]), toWorld([0, 0, 0]))
-      if (up[1] > 0.8 && places.some(place => Math.hypot(...sub(place, toWorld(HUBS.fr))) < 0.06)) {
-        const nose = sub(toWorld([0, 0, 1]), toWorld([0, 0, 0]))
-        return { origin: toWorld([0, 0, 0]), nose, toLocal }
-      }
+  const objects = [...new Map(models.map(m => [m.map(value => value.toFixed(3)).join(), m])).values()]
+  let best = { count: 3 }
+  for (const m of objects) {
+    const axes = [0, 4, 8].map(start => { const axis = m.slice(start, start + 3); return axis.map(value => value / Math.hypot(...axis)) })
+    for (const pivot of Object.values(PIVOTS)) {
+      const toWorld = point => [0, 1, 2].map(i => m[12 + i] + sub(point, pivot).reduce((sum, value, k) => sum + value * axes[k][i], 0))
+      const spots = PLACES.map(toWorld)
+      const count = spots.filter(spot => objects.some(other => Math.hypot(other[12] - spot[0], other[13] - spot[1], other[14] - spot[2]) < 0.015)).length
+      if (count > best.count) best = { count, origin: toWorld([0, 0, 0]), toLocal: point => axes.map((axis, k) => dot(sub(point, m.slice(12, 15)), axis) + pivot[k]) }
+      if (best.count >= 10) return best
     }
   }
-  return null
+  return best.origin ? best : null
 }
 
-/** Camera seen from the car: angle around it, height angle, distance from its middle. */
+/** Camera seen from the car: place in car axes, angle around it, height angle, distance. Null if no car is found. */
 export async function aroundCar(page) {
   const view = await camera(page)
-  if (!view) return null
-  const car = findCar(view.models)
-  const at = car ? car.toLocal(view.position) : view.position
+  const car = view && findCar(view.models)
+  if (!car) return null
+  const at = car.toLocal([0, 0, 0]) // the models are placed as the camera sees them, so the camera is at zero
   const from = sub(at, [0, 0.8, 0])
-  return {
-    at, found: Boolean(car), fov: view.fov, world: view.position,
-    angle: Math.atan2(from[0], from[2]), rise: Math.atan2(from[1], Math.hypot(from[0], from[2])), distance: Math.hypot(...from),
-  }
+  return { at, fov: view.fov, angle: Math.atan2(from[0], from[2]), rise: Math.atan2(from[1], Math.hypot(from[0], from[2])), distance: Math.hypot(...from) }
 }
 export const angleGap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
 

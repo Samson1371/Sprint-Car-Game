@@ -1,11 +1,11 @@
-// Stand-in game for testing the checks. window.BREAK names one fault to show on purpose.
+// Stand-in game for testing the checks. window.BREAK names the faults to show on purpose.
 import * as THREE from 'three'
 import { GLTFLoader } from './three/loaders/GLTFLoader.js'
 
-const wrong = window.BREAK
+const broken = new Set(window.BREAK.split(','))
 const defaults = { quality: 'low', volume: 0.7 }
 const read = () => {
-  if (wrong === 'saved') return { ...defaults, ...JSON.parse(localStorage.getItem('settings') ?? '{}') }
+  if (broken.has('saved')) return { ...defaults, ...JSON.parse(localStorage.getItem('settings') ?? '{}') }
   try {
     const { quality, volume } = JSON.parse(localStorage.getItem('settings')) ?? {}
     if (['low', 'high'].includes(quality) && volume >= 0 && volume <= 1 && typeof volume === 'number') return { quality, volume }
@@ -27,7 +27,7 @@ const poles = Array.from({ length: 12 }, (_, i) => {
   return pole
 })
 scene.add(ground, ...poles)
-const { scene: model } = await new GLTFLoader().loadAsync('./models/car.glb')
+const [{ scene: model }] = await Promise.all(['./models/car.glb', './models/car-low.glb'].map(file => new GLTFLoader().loadAsync(file)))
 model.traverse(node => { if (node.isMesh) { node.geometry.computeVertexNormals(); node.material = node.material.clone(); node.material.side = THREE.DoubleSide } })
 const holder = new THREE.Group()
 holder.position.set(2, 0, 3)
@@ -45,7 +45,7 @@ const sound = () => {
   audio = { gain }
 }
 const save = () => localStorage.setItem('settings', JSON.stringify(state.settings))
-const apply = change => { Object.assign(state.settings, change); if (wrong !== 'forget') save(); draw() }
+const apply = change => { Object.assign(state.settings, change); if (!broken.has('forget')) save(); draw() }
 const go = screen => { state.screen = screen; focus = 0; draw() }
 
 let focus = 0
@@ -94,8 +94,8 @@ addEventListener('pointerdown', sound)
 const orbit = { angle: 0.5, rise: 0.3, distance: 6 }
 const turn = (x, y, zoom) => {
   orbit.angle += x
-  orbit.rise = Math.min(1.2, Math.max(wrong === 'floor' ? -0.6 : 0.05, orbit.rise + y))
-  orbit.distance = Math.min(9, Math.max(wrong === 'through' ? 0.5 : 3.5, orbit.distance * Math.exp(zoom)))
+  orbit.rise = Math.min(1.2, Math.max(broken.has('floor') ? -0.6 : 0.05, orbit.rise + y))
+  orbit.distance = Math.min(9, Math.max(broken.has('through') ? 0.5 : 3.5, orbit.distance * Math.exp(zoom)))
 }
 let dragging = false
 renderer.domElement.addEventListener('pointerdown', () => { dragging = true })
@@ -105,7 +105,7 @@ renderer.domElement.addEventListener('wheel', event => turn(0, 0, event.deltaY *
 
 let pressed = new Set()
 const controller = dt => {
-  const pad = wrong === 'pad' ? null : navigator.getGamepads().find(Boolean)
+  const pad = broken.has('pad') ? null : navigator.getGamepads().find(Boolean)
   if (!pad) return
   const now = new Set([[12, 'up'], [13, 'down'], [14, 'left'], [15, 'right'], [0, 'accept'], [1, 'back']].filter(([index]) => pad.buttons[index].pressed).map(([, action]) => action))
   if (pad.axes[1] > 0.5) now.add('down')
@@ -124,9 +124,9 @@ renderer.setAnimationLoop(now => {
   if (held.has('KeyD')) turn(dt * 2, 0, 0)
   if (held.has('Equal')) turn(0, 0, -dt)
   if (held.has('Minus')) turn(0, 0, dt)
-  if (audio) audio.gain.gain.value = wrong === 'silent' ? 0.1 : state.settings.volume * 0.1
-  model.traverse(node => { if (node.isMesh) node.material.color.setHex([0xdd2211, 0x1144dd, 0xeecc11][wrong === 'paint' ? 0 : state.scheme]) })
-  scene.background = new THREE.Color(state.settings.quality === 'high' && wrong !== 'quality' ? 0x203050 : 0x050508)
+  if (audio) audio.gain.gain.value = broken.has('silent') ? 0.1 : state.settings.volume * 0.1
+  model.traverse(node => { if (node.isMesh) node.material.color.setHex([0xdd2211, 0x1144dd, 0xeecc11][broken.has('paint') ? 0 : state.scheme]) })
+  scene.background = new THREE.Color(state.settings.quality === 'high' && !broken.has('quality') ? 0x203050 : 0x050508)
   const inside = state.screen === 'track' && state.camera === 'helmet'
   if (state.screen === 'garage') {
     camera.position.setFromSphericalCoords(orbit.distance, Math.PI / 2 - orbit.rise, orbit.angle).add(holder.position).add(new THREE.Vector3(0, 0.8, 0))
@@ -149,8 +149,8 @@ renderer.setAnimationLoop(now => {
   for (const meter of meters) meter(now)
 })
 draw()
-if (wrong === 'outside') fetch('https://example.com/').catch(() => {})
-if (wrong === 'missing') fetch('/logo.png')
+if (broken.has('outside')) fetch('https://example.com/').catch(() => {})
+if (broken.has('missing')) fetch('/logo.png')
 
 const context = renderer.getContext()
 window.__game = {

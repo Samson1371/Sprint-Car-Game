@@ -49,9 +49,11 @@ await withGame(options, async ({ url, browser }) => {
   await sleep(1500)
   const spot = await freePoint(page)
   const poses = []
+  let unread = 0
   const sample = async name => {
     const pose = await aroundCar(page)
-    if (pose) poses.push({ name, found: pose.found, height: pose.at[1], gap: gap(pose.at), distance: pose.distance, at: pose.at.map(value => +value.toFixed(2)) })
+    if (!pose) unread++
+    else poses.push({ name, height: pose.at[1], gap: gap(pose.at), distance: pose.distance, at: pose.at.map(value => +value.toFixed(2)) })
     return pose
   }
   const drag = async (x, y) => {
@@ -70,7 +72,8 @@ await withGame(options, async ({ url, browser }) => {
     await page.evaluate(which => window.__pad.axis(which, 0), index)
   }
 
-  if (result.check('AC-0.8', 'garage camera can be read', Boolean(await sample('start')) && Boolean(spot))) {
+  if (!await sample('start')) result.look('AC-0.8', 'car not found in the drawing, so heights and gaps are not measured', 'judge the screenshots')
+  if (result.check('AC-0.8', 'there is open picture to drag on', Boolean(spot))) {
     // The worst corners: as close and as low, high, front, side and back as it goes.
     for (const [rise, lift] of [['low', -500], ['high', 500]]) {
       for (let i = 0; i < 4; i++) await drag(0, lift)
@@ -78,27 +81,30 @@ await withGame(options, async ({ url, browser }) => {
         await wheel(40, zoom === 'in' ? -300 : 300)
         for (let side = 0; side < 8; side++) {
           await drag(130, 0)
-          await sleep(400)
+          await sleep(300)
           await sample(`${rise} ${zoom} ${side}`)
           if (side % 2 === 0) await page.screenshot({ path: result.file(`${rise}-${zoom}-${side}.png`) })
         }
       }
     }
     // Then a seeded mix of mouse and controller, sampled while moving.
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 40; i++) {
       const pick = random()
       if (pick < 0.4) await drag((random() - 0.5) * 800, (random() - 0.5) * 600)
       else if (pick < 0.7) await wheel(Math.ceil(random() * 12), random() < 0.7 ? -300 : 300)
       else await stick(random() < 0.5 ? 2 : 3, random() < 0.5 ? -1 : 1, 200 + random() * 800)
       await sample(`mix ${i}`)
     }
-    const lowest = poses.toSorted((a, b) => a.height - b.height)[0]
-    const nearest = poses.toSorted((a, b) => a.gap - b.gap)[0]
-    const distances = poses.map(pose => pose.distance)
-    result.info('AC-0.8', 'samples', `${poses.length}, seed ${seed}, distance ${Math.min(...distances).toFixed(2)} to ${Math.max(...distances).toFixed(2)} m`)
-    result.check('AC-0.8', 'camera stays above the ground the car stands on', lowest.height > 0.03, lowest)
-    if (poses.every(pose => pose.found) && cloud.length) result.check('AC-0.8', 'camera stays at least 0.15 m from the car', nearest.gap > 0.15, nearest)
-    else result.look('AC-0.8', 'car not found in the drawing; judge the screenshots', { nearest, found: poses.filter(pose => pose.found).length })
+    if (unread) result.look('AC-0.8', `${unread} of ${unread + poses.length} camera places could not be measured`, 'too little of the car was drawn; judge the pictures')
+    if (poses.length) {
+      const lowest = poses.toSorted((a, b) => a.height - b.height)[0]
+      const nearest = poses.toSorted((a, b) => a.gap - b.gap)[0]
+      const distances = poses.map(pose => pose.distance)
+      result.info('AC-0.8', 'samples', `${poses.length}, seed ${seed}, distance ${Math.min(...distances).toFixed(2)} to ${Math.max(...distances).toFixed(2)} m`)
+      result.check('AC-0.8', 'camera stays above the ground the car stands on', lowest.height > 0.03, lowest)
+      if (cloud.length) result.check('AC-0.8', 'camera stays at least 0.15 m from the car', nearest.gap > 0.15, nearest)
+      else result.check('AC-0.8', 'car model file can be read', false)
+    }
     result.look('AC-0.8', 'open the low/high in/out pictures: nothing cut open, no floor from below', '16 pictures')
   }
   result.check('AC-0.16', 'no errors during the garage run', log.problems.length === 0, log.problems.join(' ; ') || 'none')

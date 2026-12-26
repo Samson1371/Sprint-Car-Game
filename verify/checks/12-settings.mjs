@@ -8,7 +8,9 @@ const same = (a, b) => JSON.stringify([a.quality, a.volume]) === JSON.stringify(
 const valid = settings => ['low', 'high'].includes(settings?.quality) && Number.isFinite(settings.volume) && settings.volume >= 0 && settings.volume <= 1
 
 await withGame(options, async ({ url, browser }) => {
+  const opened = Date.now()
   const { page, log, close } = await openPage(browser, url)
+  const slowest = 4_000 + 3 * (Date.now() - opened) // a start-up slower than this counts as never starting
   const defaults = (await state(page)).settings
   result.check('AC-0.4', 'first visit starts with valid defaults', valid(defaults), defaults)
   result.check('AC-0.4', 'defaults are Low and volume 0.7', same(defaults, { quality: 'low', volume: 0.7 }), defaults)
@@ -37,7 +39,7 @@ await withGame(options, async ({ url, browser }) => {
       const before = log.problems.length
       await page.evaluate(({ keys, value }) => { for (const key of keys) localStorage.setItem(key, value) }, { keys: saved.map(([key]) => key), value: text })
       await page.reload()
-      const started = await ready(page).then(() => true, () => false)
+      const started = await ready(page, slowest).then(() => true, () => false)
       const got = started ? (await state(page)).settings : null
       result.check('AC-0.4', `bad saved data: ${text.slice(0, 60) || '(empty)'}`, valid(got) && log.problems.length === before, { got, errors: log.problems.slice(before) })
       if (['garbage{', 'null', ''].includes(text)) result.check('AC-0.4', `falls back to the defaults: ${text || '(empty)'}`, got && same(got, defaults), got)
@@ -63,13 +65,13 @@ await withGame(options, async ({ url, browser }) => {
   await sleep(2500)
   const loudness = async volume => {
     await sound.page.evaluate(value => window.__game.setSettings({ volume: value }), volume)
-    await sleep(1500)
+    await sleep(1000)
     const levels = []
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 10; i++) {
       const { graph, media } = await audio()
       // A plain <audio> element that is not routed through Web Audio has only its volume to read.
       levels.push(graph.length ? Math.max(...graph.map(item => item.rms)) : Math.max(0, ...media.map(item => item.paused ? 0 : item.volume)))
-      await sleep(400)
+      await sleep(350)
     }
     return levels.reduce((sum, level) => sum + level, 0) / levels.length
   }

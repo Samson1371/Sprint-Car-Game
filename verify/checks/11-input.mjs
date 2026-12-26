@@ -1,10 +1,14 @@
 // AC-0.3, and the by-hand half of 0.4, 0.8 and 0.13. HEAVY: needs the machine.
-// node 11-input.mjs --clone=<dir> [--out=<dir>]
+// node 11-input.mjs --clone=<dir> [--only=mouse|keyboard|controller|switching] [--out=<dir>]
+import path from 'node:path'
 import { PAD, angleGap, aroundCar, openPage, ready, report, args, sleep, state, until, withGame } from './lib.mjs'
 import { clickable, freePoint, gamepad, keyboard, mouse } from './devices.mjs'
 
 const options = args()
-const result = report('11-input', options)
+const PARTS = ['mouse', 'keyboard', 'controller', 'switching']
+if (options.only && !PARTS.includes(options.only)) throw new Error(`--only must be one of ${PARTS}`)
+const wanted = part => !options.only || options.only === part
+const result = report(options.only ? `11-input-${options.only}` : '11-input', options)
 const ORBIT_KEYS = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyQ', 'KeyE', 'KeyJ', 'KeyL', 'KeyI', 'KeyK', 'KeyZ', 'KeyX', 'KeyR', 'KeyF', 'KeyC', 'KeyV',
   'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'PageUp', 'PageDown', 'BracketLeft', 'BracketRight', 'Comma', 'Period',
   'Shift+ArrowLeft', 'Shift+ArrowRight', 'Shift+ArrowUp', 'Shift+ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']
@@ -12,7 +16,7 @@ const ORBIT_KEYS = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyQ', 'KeyE', 'KeyJ', 'Key
 /** What moving a control did to the camera, compared with the garage left alone for the same time. */
 async function effect(page, move) {
   const rest = await aroundCar(page)
-  await sleep(700)
+  await sleep(500)
   const before = await aroundCar(page)
   await move()
   const after = await aroundCar(page)
@@ -36,11 +40,15 @@ async function useEverything(page, device, garage) {
     seen.quality.add(now.settings.quality)
     if (seen.volume.at(-1) !== now.settings.volume) seen.volume.push(now.settings.volume)
   }
+  const bothWays = () => seen.volume.some((value, i) => value > seen.volume[i - 1]) && seen.volume.some((value, i) => value < seen.volume[i - 1])
+  const done = {
+    garage: () => seen.scheme.size === 3, track: () => seen.camera.size === 3, settings: () => seen.quality.size === 2 && bothWays(),
+  }
   await note()
   for (const screen of ['garage', 'track', 'settings']) {
     if (!say(`opens ${screen} from the menu`, await device.enter(screen))) continue
     if (screen === 'garage') await garage(say)
-    await device.walk(screen, note)
+    await device.walk(screen, note, done[screen])
     await page.screenshot({ path: result.file(`${device.name}-${screen}.png`) })
     if ((await state(page)).screen === screen || await device.enter(screen)) say(`goes back from ${screen}`, await device.back(), (await state(page)).screen)
     else say(`goes back from ${screen}`, false, 'could not return to the screen to try')
@@ -48,8 +56,7 @@ async function useEverything(page, device, garage) {
   say('reaches all three cameras', seen.camera.size === 3, [...seen.camera])
   say('reaches all three paint schemes', seen.scheme.size === 3, [...seen.scheme])
   say('sets both qualities', seen.quality.size === 2, [...seen.quality])
-  const steps = seen.volume.slice(1).map((value, i) => value - seen.volume[i])
-  say('turns volume up and down', steps.some(step => step > 0) && steps.some(step => step < 0), seen.volume.map(value => +value.toFixed(2)))
+  say('turns volume up and down', bothWays(), seen.volume.map(value => +value.toFixed(2)))
   const kept = (await state(page)).settings
   await page.reload()
   await ready(page)
@@ -59,7 +66,7 @@ async function useEverything(page, device, garage) {
 await withGame(options, async ({ url, browser }) => {
   const errors = (name, log) => result.check('AC-0.16', `no errors during the ${name} run`, log.problems.length === 0, log.problems.join(' ; ') || 'none')
 
-  { // Mouse
+  if (wanted('mouse')) { // Mouse
     const { page, log, close } = await openPage(browser, url)
     const device = mouse(page)
     result.info('AC-0.3', 'clickable on the menu', (await clickable(page)).map(item => item.text))
@@ -92,7 +99,7 @@ await withGame(options, async ({ url, browser }) => {
     await close()
   }
 
-  { // Keyboard
+  if (wanted('keyboard')) { // Keyboard
     const { page, log, close } = await openPage(browser, url)
     await useEverything(page, keyboard(page), async say => {
       const found = {}
@@ -106,6 +113,8 @@ await withGame(options, async ({ url, browser }) => {
         })
         if (spun(moved)) found[key] = 'spin'
         else if (zoomed(moved)) found[key] = moved.zoom < 0 ? 'zoom in' : 'zoom out'
+        const kinds = Object.values(found)
+        if (['spin', 'zoom in', 'zoom out'].every(kind => kinds.includes(kind))) break
         if ((await state(page)).screen !== 'garage') await page.evaluate(() => window.__game.goto('garage'))
       }
       const kinds = Object.values(found)
@@ -117,7 +126,7 @@ await withGame(options, async ({ url, browser }) => {
     await close()
   }
 
-  { // Controller, plugged in after the page has loaded
+  if (wanted('controller')) { // Controller, plugged in after the page has loaded
     const { page, log, close } = await openPage(browser, url, { init: [PAD] })
     await page.evaluate(() => window.__pad.plug(true))
     await useEverything(page, gamepad(page), async say => {
@@ -132,7 +141,8 @@ await withGame(options, async ({ url, browser }) => {
       const one = await push('button', 6, 1), two = await push('button', 7, 1)
       say('zooms both ways with the triggers', zoomed(one) && zoomed(two) && Math.sign(one.zoom) !== Math.sign(two.zoom), { left: one, right: two })
     })
-    result.info('AC-0.13', 'sound after controller presses only (Chrome may hold sound until a key or click)', await page.evaluate(() => window.__probe.audio()))
+    await page.evaluate(() => window.__pad.plug(true)) // the reload unplugged it
+    await sleep(300)
     // The left stick moves through menus too.
     const before = await page.screenshot()
     await page.evaluate(() => window.__pad.axis(1, 1))
@@ -144,7 +154,35 @@ await withGame(options, async ({ url, browser }) => {
     await close()
   }
 
-  { // Switching between devices, every order, no reload
+  if (wanted('controller')) { // Sound with a controller only
+    // Playwright's own calls into a page count as a click for Chrome's sound rule. So the page presses the
+    // pretend controller by itself, nothing is called until it has finished, and the page keeps the log.
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') })
+    await page.addInitScript(PAD)
+    await page.addInitScript(() => {
+      window.__sound = []
+      const wait = setInterval(() => {
+        if (!window.__game?.ready) return
+        clearInterval(wait)
+        window.__pad.plug(true)
+        const presses = [13, 0, 1, 13, 0, 1]
+        presses.forEach((button, i) => {
+          setTimeout(() => window.__pad.button(button, 1), 500 + i * 500)
+          setTimeout(() => window.__pad.button(button, 0), 700 + i * 500)
+        })
+        setTimeout(() => window.__sound.push({ clicked: navigator.userActivation.hasBeenActive, screen: window.__game.state.screen, audio: window.__probe.audio(), media: window.__probe.media() }), 5500)
+      }, 100)
+    })
+    await page.goto(url)
+    await sleep(15_000)
+    const heard = await page.evaluate(() => window.__sound)
+    result.info('AC-0.13', 'sound with controller presses only; blocked by Chrome is a known limit, not a FAIL', heard.length ? heard[0] : 'the game was not ready in time, measure again')
+    await context.close()
+  }
+
+  if (wanted('switching')) { // Switching between devices, every order, no reload
     const { page, log, close } = await openPage(browser, url, { init: [PAD, 'window.__pad.plug(true)'] })
     const devices = { m: mouse(page), k: keyboard(page), g: gamepad(page) }
     const screens = ['garage', 'track', 'settings']
@@ -163,7 +201,7 @@ await withGame(options, async ({ url, browser }) => {
         const { settings } = await state(page)
         seen.add(settings.quality)
         volumes.add(settings.volume)
-      })
+      }, () => seen.size === 2 && volumes.size > 1)
       result.check('AC-0.3', `${device.name} takes over in settings after a mouse click`, seen.size === 2 && volumes.size > 1, { quality: [...seen], volumes: volumes.size })
       if (slider) await devices.m.click(slider.left + slider.width * 0.6, slider.y)
     }

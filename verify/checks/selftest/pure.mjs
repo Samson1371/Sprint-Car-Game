@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { HOME, angleGap, brightness, difference, findCar, isBuildOf, serve, tools } from '../lib.mjs'
+import { HOME, HUBS, PIVOTS, angleGap, brightness, difference, findCar, isBuildOf, serve, tools } from '../lib.mjs'
 import { longestSlow, summary } from '../frames.mjs'
 
 const frames = parts => {
@@ -26,21 +26,23 @@ const { Group, Vector3 } = await import(pathToFileURL(path.join(HOME, 'node_modu
 const car = new Group()
 car.position.set(12, 0.3, -7)
 car.rotation.set(0.05, 2.2, 0.08)
-const hubs = [[0.66, 0.32, 1.1], [-0.66, 0.32, 1.1], [0.76, 0.38, -1.1], [-0.855, 0.42, -1.1]].map(at => {
-  const hub = new Group()
-  hub.position.set(...at)
-  hub.rotation.y = 0.3
-  car.add(hub)
-  return hub
-})
+const add = (at, turn = 0) => {
+  const item = new Group()
+  item.position.set(...at)
+  item.rotation.y = turn
+  car.add(item)
+  return item
+}
+const hubs = Object.values(HUBS).map(at => add(at, 0.3))
+const body = Object.values(PIVOTS).map(at => add(at))
 car.updateMatrixWorld(true)
 const noise = Array.from({ length: 40 }, (_, i) => { const item = new Group(); item.position.set(Math.sin(i) * 20, i % 5, Math.cos(i * 3) * 20); item.updateMatrixWorld(); return item })
-const found = findCar([...noise, ...hubs].map(item => item.matrixWorld.toArray()))
-assert.ok(found, 'car found from its hubs')
+const found = findCar([...noise, ...hubs, ...body].map(item => item.matrixWorld.toArray()))
+assert.ok(found, 'car found from its parts')
 const eye = [0.1, 1.2, -0.4]
 found.toLocal(car.localToWorld(new Vector3(...eye)).toArray()).forEach((value, i) => assert.ok(Math.abs(value - eye[i]) < 1e-3))
-const nose = new Vector3(0, 0, 1).applyQuaternion(car.quaternion).toArray()
-found.nose.forEach((value, i) => assert.ok(Math.abs(value - nose[i]) < 1e-3))
+const few = findCar([...noise, ...body.slice(-5)].map(item => item.matrixWorld.toArray()))
+few.toLocal(car.localToWorld(new Vector3(...eye)).toArray()).forEach((value, i) => assert.ok(Math.abs(value - eye[i]) < 1e-3, 'five parts are enough'))
 assert.equal(findCar(noise.map(item => item.matrixWorld.toArray())), null)
 assert.ok(Math.abs(angleGap(3.1, -3.1) - 0.0832) < 1e-3)
 
