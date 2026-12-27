@@ -10,7 +10,7 @@ Check rounds: 3 of 5 used, the next is attempt 4. Base for round 1: 257ab01, the
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1, now FIX attempt 3: AC-1.8 only | Developer | Dec 27, 12:53 PM | 1:26 PM: clean version written, 279 tests and 42-keys 0 FAIL. Beginner 10 of 10, 37 of 40, 112 of 120 (257ab01: 113). New tests, commit, 200 bots and browser drive to come. READY aimed at 3:30 PM |
+| #1 FIX round 1, now FIX attempt 3: AC-1.8 only | Developer | Dec 27, 12:53 PM | 1:42 PM: 0b9075b committed, the fallback: beginner 10 of 10, 287 tests, 200 bots running on it. Not good enough yet: a short tap left moves the car up to 1.27 m in a second, a tap right can end 0.26 m left. One more try until 2:30 PM (key start by cornering, not by speed). READY 4:00 PM, 4:30 PM at the latest |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Extra time in 32-bots.mjs done, 10af897 (assumption 18). Wall hits kept past 10 m and every such run listed, c03fe71, 11:21 AM. Script frozen, ready for the CHECK. The Lead looks at each listed run |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
@@ -21,7 +21,7 @@ Check rounds: 3 of 5 used, the next is attempt 4. Base for round 1: 257ab01, the
 | #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | done, 11:53 AM: REVIEW OK, 7cc6998 (review/REVIEW-1-3.md) |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
-Plan: Developer READY 3:30 PM, CHECK attempt 4 done by about 5:30 PM, handoff well before 8:00 PM. The Artist has nothing to fix.
+Plan: Developer READY 4:00 PM, CHECK attempt 4 done by about 6:00 PM, handoff well before 8:00 PM. The Artist has nothing to fix.
 Still owed in attempt 4: three F8 runs on Low, the helmet run, High, script 14 (AC-1.40, AC-0.14), and why the game's own report
 said 37.4 for the slowest 1% on the early run when the Verifier measured 59.1.
 
@@ -108,8 +108,8 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 - Round 1, same version: let go just out of a corner under 18 m/s (40 mph) and the car turns on, up to 14 degrees at 10 m/s, before the help holds it straight. The old build turned 31 to 33.
 - Round 1, same version, weak spots: 3 of the Developer's 94 extra stops go a little over his limits on the gas (worst 2.27 degrees, 0.56 m).
   The Developer's own beginner touches the wall 22 times in 20 runs, 12 on f2f026f. The Lead counts it on the Verifier's beginner too.
-- Round 1, same version: just out of a corner, a short tap right at 12 to 17 m/s (27 to 38 mph) can leave the car up to 0.12 m further left
-  a second later than no tap at all, and a short tap left at 20 m/s moves it up to 0.70 m (0.32 on the old build). Ask: do taps feel right there?
+- Round 1, if 0b9075b ships as it is: just out of a corner a short tap left moves the car up to 1.27 m in a second (0.69 on the old build), and a
+  short tap right can leave it up to 0.26 m further left than no tap. Ask: do taps feel right there?
 - Round 1: he asked to start from 1.8 per second for the key build-up at 25 m/s. It is 2.0: at 1.8 the thrown-in slide drops to 11.4 degrees, under his 12.
 - Round 1: the car holds the way it stands. Stopped a little crooked, under 1 degree, it can end up to 0.97 m aside of the track's line after 3 s.
 - Round 1: if the slide feels too small, F2 has Rear grip and Slide forgiveness, and Copy settings lets him send what he likes.
