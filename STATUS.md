@@ -10,12 +10,13 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | second commit b15cf37, 10:36 AM, 242 tests pass. Spin, tap, build-up, catch, holding a slide and letting go in a turn now meet their numbers. 10:44 AM: steering after R fixed, not committed yet; tuning frozen. Open: tests for 1.57, README, build, browser drive, 200 bots. READY by 2:30 PM |
+| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | 1d6873e, 10:51 AM: 270 tests pass and no failed row in 42-keys.mjs, both by the Developer's word. Open: 200 bots, browser drive. READY by 2:30 PM |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Ready for the CHECK |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
 | #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | done, 9:47 AM, 98cdded. No hidden forces, no trim. P1 and P2 became AC-1.57. R1: marker tires flat up close. N1: arch cuts the names on the nose wing |
 | #6 FIX from the early review: marker tires, nose wing names | Artist | Dec 27, 9:48 AM | done, 10:10 AM: names 1fd2265, tires ca7d9c9. Reviewer's early verdict OK, 6e53b8d. Judged again in the CHECK |
+| #7 Early read of the driving code, 1d6873e | Reviewer | Dec 27, 10:53 AM | open, target 11:20 AM |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
 Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time for one more fix round.
@@ -46,7 +47,7 @@ Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time fo
 
 | Holder | For | Since |
 |---|---|---|
-| Developer | 200 bots, whenever the build is ready for them. Free until the Developer posts a start | Dec 27, 10:39 AM |
+| Developer | 200 bots, then a browser drive, 1d6873e | Dec 27, 10:51 AM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
