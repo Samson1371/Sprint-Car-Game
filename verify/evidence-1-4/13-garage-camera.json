@@ -1,0 +1,46 @@
+{
+  "name": "13-garage-camera",
+  "time": "2026-12-27T21:28:12.358Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.8",
+      "result": "PASS",
+      "what": "there is open picture to drag on",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.8",
+      "result": "INFO",
+      "what": "samples",
+      "got": "73, seed 1, distance 2.61 to 4.41 m"
+    },
+    {
+      "ac": "AC-0.8",
+      "result": "PASS",
+      "what": "camera stays above the ground the car stands on",
+      "got": "{\"name\":\"low out 1\",\"height\":0.2525158750418417,\"gap\":2.6681297683056884,\"distance\":4.189328303953452,\"at\":[-2.97,0.25,2.9]}"
+    },
+    {
+      "ac": "AC-0.8",
+      "result": "PASS",
+      "what": "camera stays at least 0.15 m from the car",
+      "got": "{\"name\":\"mix 39\",\"height\":2.781704501829773,\"gap\":0.8423396160454156,\"distance\":2.9417077823273026,\"at\":[1.26,2.78,-1.77]}"
+    },
+    {
+      "ac": "AC-0.8",
+      "result": "LOOK",
+      "what": "open the low/high in/out pictures: nothing cut open, no floor from below",
+      "got": "16 pictures"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the garage run",
+      "got": "none"
+    }
+  ],
+  "extra": {
+    "seed": 1
+  }
+}

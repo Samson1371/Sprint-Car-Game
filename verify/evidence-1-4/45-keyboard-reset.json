@@ -1,0 +1,31 @@
+{
+  "name": "45-keyboard-reset",
+  "time": "2026-12-27T21:10:08.122Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.50",
+      "result": "PASS",
+      "what": "on the keys: after R with the keys let go, no gas and next to no steering for half a second",
+      "got": "[{\"keys\":\"ArrowUp+ArrowLeft\",\"still held\":false,\"reset\":true,\"first frame\":{\"steer\":0,\"gas\":0},\"most steer in 0.5 s\":0,\"most gas\":0},{\"keys\":\"ArrowUp+ArrowRight\",\"still held\":false,\"reset\":true,\"first frame\":{\"steer\":0,\"gas\":0},\"most steer in 0.5 s\":0,\"most gas\":0},{\"keys\":\"ArrowLeft\",\"still held\":false,\"reset\":true,\"first frame\":{\"steer\":0,\"gas\":0},\"most steer in 0.5 s\":0,\"most gas\":0},{\"keys\":\"ArrowUp\",\"still held\":false,\"reset\":true,\"first frame\":{\"steer\":0,\"gas\":0},\"most steer in 0.5 s\":0,\"most gas\":0}]"
+    },
+    {
+      "ac": "AC-1.50",
+      "result": "PASS",
+      "what": "a key still held through R counts from zero again",
+      "got": "[{\"keys\":\"ArrowUp+ArrowLeft\",\"still held\":true,\"reset\":true,\"first frame\":{\"steer\":0.009,\"gas\":0.029},\"most steer in 0.5 s\":0.592,\"most gas\":1},{\"keys\":\"ArrowUp+ArrowRight\",\"still held\":true,\"reset\":true,\"first frame\":{\"steer\":-0.009,\"gas\":0.029},\"most steer in 0.5 s\":0.432,\"most gas\":1},{\"keys\":\"ArrowLeft\",\"still held\":true,\"reset\":true,\"first frame\":{\"steer\":0.009,\"gas\":0},\"most steer in 0.5 s\":0.42,\"most gas\":0},{\"keys\":\"ArrowUp\",\"still held\":true,\"reset\":true,\"first frame\":{\"steer\":0,\"gas\":0.029},\"most steer in 0.5 s\":0.149,\"most gas\":1}]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "reset: no console errors, page errors or failed requests",
+      "got": "[]"
+    }
+  ]
+}

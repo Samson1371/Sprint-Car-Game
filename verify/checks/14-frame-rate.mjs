@@ -1,11 +1,12 @@
 // AC-0.14. HEAVY: every other seat must be idle. About 8 minutes.
-// node 14-frame-rate.mjs --clone=<dir> [--half | --high] [--rounds=1] [--out=<dir>]   --high: one round on High, for information only
+// node 14-frame-rate.mjs --clone=<dir> [--half | --high] [--rounds=1] [--views=menu,garage] [--out=<dir>]   --high: one round on High, for information only
 import fs from 'node:fs'
 import { LIMIT, longestSlow, summary } from './frames.mjs'
-import { SOFTWARE_GPU, VIEWS, args, openPage, powershell, report, show, sleep, withGame } from './lib.mjs'
+import { SOFTWARE_GPU, VIEWS as ALL, args, openPage, powershell, report, show, sleep, withGame } from './lib.mjs'
 
 const options = args()
 const result = report(options.half ? '14-frame-rate-half' : options.high ? '14-frame-rate-high' : '14-frame-rate', options)
+const VIEWS = options.views ? ALL.filter(view => options.views.split(',').includes(view.name)) : ALL // --views to repeat the ones that somebody's hand on the mouse spoiled
 const WARM_UP = 5, SECONDS = 20, ROUNDS = options.high ? 1 : Number(options.rounds ?? 3), QUALITY = options.high ? 'high' : 'low'
 
 const load = () => powershell(`$a=@{};Get-Process|%{if($_.CPU){$a[$_.Id]=$_.CPU}};Start-Sleep 3;Get-Process|?{$_.CPU -and $a.ContainsKey($_.Id)}|%{[pscustomobject]@{Name=$_.ProcessName;Id=$_.Id;CpuSeconds=[math]::Round($_.CPU-$a[$_.Id],2)}}|Sort-Object CpuSeconds -Descending|Select-Object -First 12|ConvertTo-Json -Compress`)

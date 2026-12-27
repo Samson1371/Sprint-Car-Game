@@ -1,0 +1,115 @@
+{
+  "name": "43-round1-car",
+  "time": "2026-12-27T20:46:31.140Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.46",
+      "result": "INFO",
+      "what": "wheel travel in 4 minutes of laps, slides and wall hits, metres, left and right",
+      "got": "{\"front\":[[-0.04,0.2],[-0.05,0.18]],\"rear\":[[-0.08,0.18],[-0.06,0.17]]}"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "PASS",
+      "what": "simulation: left rear hub at +0.65, right rear at -0.855",
+      "got": "{\"left\":0.65,\"right\":-0.855}"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "INFO",
+      "what": "left rear hub worked out from the four loads, standing on the infield",
+      "got": "{\"x\":0.65,\"speed\":0,\"up\":1}"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "PASS",
+      "what": "at rest the left rear tire clears every other part by 1 cm or more",
+      "got": "[\"frame 0.068 m at 0.39,0.45,-0.82\",\"panel_left 0.128 m at 0.34,0.57,-0.82\",\"axle_rear 0.151 m at 0.44,0.43,-1.14\",\"bumper_rear 0.186 m at 0.3,0.47,-1.51\"]"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "PASS",
+      "what": "it touches nothing through the travel the drive uses",
+      "got": "[\"frame 0.045 m at 0.42,0.28,-1.09, travel 0.18,0.06\",\"panel_left 0.098 m at 0.34,0.73,-0.86, travel 0.15,-0.05\",\"bumper_rear 0.174 m at 0.31,0.55,-1.52, travel 0.13,-0.06\"]"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "PASS",
+      "what": "none of the files the owner named still has 0.73, 1.585 or 1.98",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "LOOK",
+      "what": "the same numbers anywhere else, and every 0.92: is one of them the old place?",
+      "got": "[\"src/view/car/carMaterial.ts:202 float smear = 0.92 * smoothstep(0.36, 0.84, wash.r * 0.75 + drag.r * 0.35) * (1.0 - isTread);\",\"src/view/race/raceCamera.ts:8 const CHASE = { back: 5.3, height: 1.72, lookUp: 0.92, lookAhead: 1.6, fov: 54, fovFast: 68, follow: 4.5, fast\",\"src/view/shading/carShadow.ts:30 return (1.0 - dot(blocked, uShadowShare)) * (1.0 - 0.86 * under.r) * (1.0 - 0.92 * smoothstep(0.0, 0.75, under\",\"tools/blender/car/base.py:50 return curve([(-1.30, .60), (-0.85, .70), (0.08, .73), (0.95, .52), (1.30, .43)], z)\",\"tools/blender/car/body.py:38 return not (.26 < z < .73 and abs(u - .5) < .165)\",\"tools/blender/car/body.py:43 both(lambda s: hood.tube([(s * .083, hood_top(z) + .008, z) for z in (.25, .48, .73)], .007, 'accent', bend=.2\",\"tools/blender/car/body.py:45 hood.tube([(-.083, hood_top(.73) + .008, .73), (.083, hood_top(.73) + .008, .73)], .007, 'accent', segs=0)\",\"tools/blender/car/cockpit.py:64 f.tube([(0, .846, .012), (.255, .73, -.03)], .010, 'steel', segs=0)        # cross shaft from the column\",\"tools/blender/livery/liveries.js:234 for (const r of ['panel_l', 'panel_r']) rivets(r, [[0.02, 0.92, 0.98, 0.92]])\",\"tools/blender/livery/trucks.js:45 shade(0, Y(0.86), 0, h, [[0, 'rgba(118,80,52,0)'], [0.6, 'rgba(118,80,52,0.45)'], [1, 'rgba(104,68,44,0.92)']]\",\"tools/blender/livery/world.js:47 ['#d9a320', (w, h) => { text('MUDDY LANE EXCAVATING', w / 2, h * 0.45, w * 0.92, h * 0.44, P, '#1b1a18'); g.fi\",\"tools/blender/textures.mjs:138 const t = k / s.len, half = s.wide * (t < 0.08 ? Math.sqrt(t / 0.08) : (1 - (t - 0.08) / 0.92) ** 0.8), cy = s\"]"
+    },
+    {
+      "ac": "AC-1.47",
+      "result": "PASS",
+      "what": "the back of the left rear wheel is closed: something solid within 6 cm of its back edge, all over from 5 to 16.5 cm out",
+      "got": "[\"0.05 m: 100%, 0.002 to 0.002 m deep\",\"0.07 m: 100%, 0.007 to 0.007 m deep\",\"0.09 m: 100%, 0.009 to 0.009 m deep\",\"0.11 m: 100%, 0.004 to 0.004 m deep\",\"0.13 m: 100%, 0.012 to 0.012 m deep\",\"0.15 m: 100%, 0.012 to 0.012 m deep\",\"0.165 m: 100%, 0.011 to 0.011 m deep\"]"
+    },
+    {
+      "ac": "AC-1.47",
+      "result": "PASS",
+      "what": "and it is round: each ring lies at one depth, within 1 cm",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.47",
+      "result": "LOOK",
+      "what": "thin: wide flat pieces of wheel_rl, by how deep they are and where",
+      "got": "[\"0.048 m deep, 0.35 m across, at x 0.62\",\"0.006 m deep, 0.35 m across, at x 0.6\",\"0.024 m deep, 0.44 m across, at x 0.81\",\"0.023 m deep, 0.41 m across, at x 0.46\"]"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "INFO",
+      "what": "tire_fl standing still, at any steering",
+      "got": "{\"gap\":0.056,\"at\":[0.46,0.48,1.43],\"steer\":-0.75,\"travel\":[0,0]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "PASS",
+      "what": "the nose wing clears tire_fl at any steering up to 0.75 rad either way, with either wheel up by as much as 0.13 m",
+      "got": "{\"gap\":0.007,\"at\":[0.46,0.77,1.14],\"steer\":-0.75,\"travel\":[0.13,0]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "INFO",
+      "what": "tire_fl in harder landings than that",
+      "got": "{\"gap\":0,\"at\":[0.46,0.77,1.16],\"steer\":-0.75,\"travel\":[0.14,-0.02]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "INFO",
+      "what": "tire_fr standing still, at any steering",
+      "got": "{\"gap\":0.056,\"at\":[-0.46,0.48,1.42],\"steer\":0.75,\"travel\":[0,0]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "PASS",
+      "what": "the nose wing clears tire_fr at any steering up to 0.75 rad either way, with either wheel up by as much as 0.13 m",
+      "got": "{\"gap\":0.007,\"at\":[-0.46,0.77,1.14],\"steer\":0.75,\"travel\":[0,0.13]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "INFO",
+      "what": "tire_fr in harder landings than that",
+      "got": "{\"gap\":0,\"at\":[-0.46,0.77,1.01],\"steer\":-0.75,\"travel\":[0.04,0.16]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "PASS",
+      "what": "from the driver's eyes the nose wing hides clay out to 6.9 m at most, and 8.9 m in the two strips behind its side boards",
+      "got": "wing 6.86 m, boards 8.88 m, past 6.95 m only from 15.3 to 17.3 degrees to each side"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "PASS",
+      "what": "the simulation's wing numbers are the ones of 257ab01. 30 measures the load they give",
+      "got": "same"
+    }
+  ]
+}

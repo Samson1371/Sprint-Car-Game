@@ -1,0 +1,31 @@
+{
+  "name": "45-keyboard-slide",
+  "time": "2026-12-27T21:11:34.511Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.54",
+      "result": "PASS",
+      "what": "on the keys, driver \"low\": thrown in and held with the gas for 40 s without a spin or the wall",
+      "got": "{\"spin\":false,\"wall\":0,\"turns\":[\"1: 13.5 on average, 3.9 to 16.4\",\"2: 15.5 on average, 3.4 to 19.4\",\"1: 12.1 on average, 4.2 to 17.2\",\"2: 11.5 on average, 4.4 to 14.3\"]}"
+    },
+    {
+      "ac": "AC-1.54",
+      "result": "PASS",
+      "what": "on the keys, driver \"fast\": thrown in and held with the gas for 40 s without a spin or the wall",
+      "got": "{\"spin\":false,\"wall\":0,\"turns\":[\"1: 12.5 on average, 6.8 to 23.3\",\"2: 17.7 on average, 10.9 to 23.1\",\"1: 18.7 on average, 3.3 to 23\",\"2: 12.9 on average, 8.3 to 23.2\",\"1: 13.3 on average, 3.4 to 23\"]}"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "slide: no console errors, page errors or failed requests",
+      "got": "[]"
+    }
+  ]
+}

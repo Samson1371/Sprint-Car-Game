@@ -1,0 +1,172 @@
+{
+  "name": "30-physics",
+  "time": "2026-12-27T20:46:13.609Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.2",
+      "result": "INFO",
+      "what": "names found in src/core",
+      "got": "[\"Beginner\",\"STEP\",\"Simulation\",\"TestDriver\",\"blendFrames\",\"createDriverInput\",\"createRaceFrame\",\"loadPhysics\"]"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "starts on the front straight, up to 40 m behind the line, over the clay",
+      "got": "8.0 m behind, t 8.5"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "faces the racing direction, engine turning",
+      "got": "{\"heading\":0,\"rpm\":1700}"
+    },
+    {
+      "ac": "AC-1.1",
+      "result": "PASS",
+      "what": "gas works at once: moving half a second after the start",
+      "got": "2.9 m/s"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "weighs 646 kg: tire loads at rest",
+      "got": "642 kg"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "left alone it stays put and does not shake",
+      "got": "0.01 m/s, moved 0.08 m"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "same seed and inputs, same 60 s, every number of every step",
+      "got": "[\"5012a000d0ee9ebb\",\"bbe16c66a24192eb\",\"b9c5ff3fa8edb85d\",\"0018b3226ae086a7\"]"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "every number is a real number",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "different inputs give a different drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "INFO",
+      "what": "fastest on the straight",
+      "got": "43.4 m/s"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "both rear wheels always turn at one speed",
+      "got": "most apart 0.0000 rad/s"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "no gears: engine speed over axle speed never changes",
+      "got": "ratio 75.439, spread 0.0%, top 9256 rpm"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "11 inches of stagger, from how fast each rear tire slips",
+      "got": "11.0 in; radius 0.381 and 0.425 m"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "never gains speed faster than 900 hp could give",
+      "got": "most 259 kW of 671 kW"
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "LOOK",
+      "what": "about 900 hp: tires slip long before full power, so running can only show the upper limit. The Reviewer reads the number",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.2",
+      "result": "PASS",
+      "what": "wing load grows with speed: more at each step, and faster than the speed itself",
+      "got": "12.0 m/s +351 N (3 passes), 20.2 m/s +1055 N (3 passes), 32.6 m/s +2816 N (3 passes)"
+    },
+    {
+      "ac": "AC-1.3",
+      "result": "PASS",
+      "what": "the back steps out further on a lift in at least 5 of 6 tries, by 2 degrees or more in the middle one",
+      "got": "[{\"speed\":16,\"steer\":0.5,\"gas\":0.36,\"steady\":11.6,\"lifted\":18.8,\"ok\":true},{\"speed\":16,\"steer\":1,\"gas\":0.36,\"steady\":23.5,\"lifted\":30.3,\"ok\":true},{\"speed\":20.2,\"steer\":0.5,\"gas\":0.35,\"steady\":11.8,\"lifted\":20.8,\"ok\":true},{\"speed\":20.2,\"steer\":1,\"gas\":0.35,\"steady\":24.6,\"lifted\":28.5,\"ok\":true},{\"speed\":25.5,\"steer\":0.5,\"gas\":0.32,\"steady\":10.5,\"lifted\":19.8,\"ok\":true},{\"speed\":25.5,\"steer\":1,\"gas\":0.32,\"steady\":21.8,\"lifted\":25.8,\"ok\":true}]"
+    },
+    {
+      "ac": "AC-1.4",
+      "result": "INFO",
+      "what": "even slides found, and those that stay steady when nothing changes",
+      "got": "12 and 12"
+    },
+    {
+      "ac": "AC-1.4",
+      "result": "PASS",
+      "what": "found at least four steady slides to test",
+      "got": "12"
+    },
+    {
+      "ac": "AC-1.4",
+      "result": "PASS",
+      "what": "more gas gives a bigger slide half a second later than the same gas",
+      "got": "[{\"driver\":\"test driver\",\"slide\":14.9,\"gas\":0.49,\"same\":16.1,\"more\":18.1,\"less\":13.9},{\"driver\":\"test driver\",\"slide\":20.9,\"gas\":0.52,\"same\":20.8,\"more\":21.8,\"less\":18.7},{\"driver\":\"test driver\",\"slide\":20.5,\"gas\":0.52,\"same\":20.2,\"more\":21.4,\"less\":18.1},{\"driver\":\"test driver\",\"slide\":19.9,\"gas\":0.52,\"same\":19.7,\"more\":20.8,\"less\":17.6},{\"driver\":\"mine, 14.3 degrees\",\"slide\":9.1,\"gas\":0.44,\"same\":9,\"more\":11.6,\"less\":8.2},{\"driver\":\"mine, 14.3 degrees\",\"slide\":9.2,\"gas\":0.44,\"same\":9.3,\"more\":12,\"less\":8.4},{\"driver\":\"mine, 14.3 degrees\",\"slide\":9.2,\"gas\":0.44,\"same\":9.2,\"more\":11.9,\"less\":8.4},{\"driver\":\"mine, 14.3 degrees\",\"slide\":9.2,\"gas\":0.44,\"same\":9.3,\"more\":11.9,\"less\":8.3},{\"driver\":\"mine, 25.8 degrees\",\"slide\":8.3,\"gas\":0.43,\"same\":8.3,\"more\":10.8,\"less\":7.6},{\"driver\":\"mine, 25.8 degrees\",\"slide\":8.7,\"gas\":0.43,\"same\":8.9,\"more\":11.3,\"less\":7.9},{\"driver\":\"mine, 25.8 degrees\",\"slide\":8.7,\"gas\":0.43,\"same\":8.8,\"more\":11.4,\"less\":7.9},{\"driver\":\"mine, 25.8 degrees\",\"slide\":8.6,\"gas\":0.43,\"same\":8.8,\"more\":11.2,\"less\":7.9}]"
+    },
+    {
+      "ac": "AC-1.4",
+      "result": "PASS",
+      "what": "less gas gives a smaller one",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.4",
+      "result": "INFO",
+      "what": "read word for word: slide grows from where it was on more gas, shrinks on less",
+      "got": "12 and 12 of 12"
+    },
+    {
+      "ac": "AC-1.6",
+      "result": "INFO",
+      "what": "the test driver's top speed",
+      "got": "34.7 m/s"
+    },
+    {
+      "ac": "AC-1.6",
+      "result": "PASS",
+      "what": "corners at least 1.3 times harder at 40.0 m/s than at 12 m/s",
+      "got": "{\"asked for\":40,\"times\":1.89,\"slow\":\"1.21 g\",\"fast\":\"2.29 g\",\"details\":[{\"grip\":11.881225065972043,\"steer\":0.75,\"from\":12,\"at\":9.3},{\"grip\":22.500431130107735,\"steer\":0.75,\"from\":39.8,\"at\":34.7}]}"
+    },
+    {
+      "ac": "AC-1.9",
+      "result": "PASS",
+      "what": "0, 50 and 100% help drive differently on the same inputs",
+      "got": "[67.7,8.6]"
+    },
+    {
+      "ac": "AC-1.9",
+      "result": "PASS",
+      "what": "changing it while driving works at once",
+      "got": "0.033 apart after half a second"
+    },
+    {
+      "ac": "AC-1.11",
+      "result": "PASS",
+      "what": "most grip at the bottom, less in the middle, and the loose dirt is different again",
+      "got": "[{\"name\":\"tacky\",\"grip\":1.58},{\"name\":\"slick\",\"grip\":1.1},{\"name\":\"loose\",\"grip\":1.04}]"
+    }
+  ],
+  "extra": {
+    "lock": 0.41936094591486395
+  }
+}

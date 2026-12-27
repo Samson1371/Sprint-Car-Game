@@ -1,0 +1,31 @@
+{
+  "name": "45-keyboard-taps",
+  "time": "2026-12-27T21:07:33.340Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "INFO",
+      "what": "on the keys at speed, gas held, 1 s from the press. Hands off only 0.7 s before, so not judged",
+      "got": "[{\"key\":\"none\",\"ms\":0,\"ok\":true,\"speed\":26.8,\"to the left, m\":1.54,\"slide\":1.2},{\"key\":\"ArrowLeft\",\"ms\":100,\"ok\":true,\"speed\":26.4,\"to the left, m\":1.57,\"slide\":0.9},{\"key\":\"ArrowRight\",\"ms\":100,\"ok\":true,\"speed\":25.8,\"to the left, m\":1.48,\"slide\":1.7},{\"key\":\"ArrowLeft\",\"ms\":300,\"ok\":true,\"speed\":25.6,\"to the left, m\":2.85,\"slide\":3.2},{\"key\":\"ArrowRight\",\"ms\":300,\"ok\":true,\"speed\":26,\"to the left, m\":0.86,\"slide\":3.7}]"
+    },
+    {
+      "ac": "AC-1.57",
+      "result": "INFO",
+      "what": "let go of left in turn 1 and coast: the turn eases off and doesn't stop dead",
+      "got": "[{\"ok\":true,\"speed\":7.8,\"course change in the next second\":29.8},{\"ok\":true,\"speed\":14,\"course change in the next second\":24}]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "taps: no console errors, page errors or failed requests",
+      "got": "[]"
+    }
+  ]
+}

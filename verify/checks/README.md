@@ -22,7 +22,7 @@ Ask the Lead for the machine before any script marked heavy. For CHECK attempt 2
 | `17-card-buttons.mjs --clone=<dir> [--only=<part>]` | 0.3 on the failure cards: mouse, Enter, Space, Tab, controller, held buttons; the menu behind stays still; parts: `download lost graphics` | yes |
 | `18-failed-start.mjs --clone=<dir>` | 0.3 on the plain text page; 0.16, the original error stays in the console | yes |
 | `15-rough-play.mjs --clone=<dir>` | 0.3, 0.16 under rough handling; dev and preview scripts | yes |
-| `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle | yes, alone |
+| `14-frame-rate.mjs --clone=<dir>` | 0.14; every other seat idle. `--views=menu,garage` repeats views that a hand on the mouse spoiled | yes, alone |
 | `20-web-link.mjs --sha=<commit>` | 0.20, after the push | yes |
 
 ## Stage 1
@@ -46,7 +46,7 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 | `42-keys.mjs --clone=<dir> --only=<part>` | 1.7, 1.50 to 1.55, 1.57; parts: `spin spin0 reset straight taps build letgo turntaps catch hold grip`. Run about four side by side | no, 2 min in all |
 | `43-round1-car.mjs --clone=<dir>` | 1.46 to 1.48 on both models and the simulation | no, 1 min |
 | `44-pictures.mjs --clone=<dir>` | 1.56, the helmet view for 1.48, and the mud cover for 1.47 from my own spot | yes, under a minute |
-| `45-keyboard.mjs --clone=<dir> [--only=<part>]` | the built game in Chrome on real key events, held and tapped: 1.7, 1.8, 1.50 to 1.52, 1.54, 1.57; parts: `start straight taps reset slide beginner`. 32 and 42 judge the exact numbers | yes, 7 min |
+| `45-keyboard.mjs --clone=<dir> [--only=<part>]` | the built game in Chrome on real key events, held and tapped: 1.7, 1.8, 1.50 to 1.52, 1.54, 1.57; parts: `start straight taps corner reset slide beginner`. 32 and 42 judge the exact numbers | yes, 7 min |
 | `20-web-link.mjs --sha=<commit>` | 0.20 and 1.45, after the push | yes |
 
 AC-1.42 (no errors) is a row in every browser script. AC-1.38, 1.43 and 1.44 are the Reviewer's.

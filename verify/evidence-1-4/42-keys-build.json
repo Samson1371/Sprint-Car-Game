@@ -1,0 +1,28 @@
+{
+  "name": "42-keys-build",
+  "time": "2026-12-27T20:46:47.056Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "PASS",
+      "what": "a held key gets to full steering at every speed",
+      "got": "[{\"speed\":0,\"key\":\"left\",\"seconds\":0.41,\"wheels then, degrees\":24.1,\"full stick\":24.1,\"slide then\":0},{\"speed\":0,\"key\":\"right\",\"seconds\":0.41,\"wheels then, degrees\":24.1,\"full stick\":24.1,\"slide then\":0},{\"speed\":5,\"key\":\"left\",\"seconds\":0.41,\"wheels then, degrees\":22.8,\"full stick\":22.8,\"slide then\":6.6},{\"speed\":5,\"key\":\"right\",\"seconds\":0.41,\"wheels then, degrees\":22.9,\"full stick\":22.8,\"slide then\":4.7},{\"speed\":8,\"key\":\"left\",\"seconds\":0.41,\"wheels then, degrees\":22.3,\"full stick\":22.2,\"slide then\":3.9},{\"speed\":8,\"key\":\"right\",\"seconds\":0.41,\"wheels then, degrees\":22.4,\"full stick\":22.2,\"slide then\":2.6},{\"speed\":12,\"key\":\"left\",\"seconds\":0.41,\"wheels then, degrees\":21.6,\"full stick\":21.4,\"slide then\":0.2},{\"speed\":12,\"key\":\"right\",\"seconds\":0.41,\"wheels then, degrees\":21.6,\"full stick\":21.4,\"slide then\":0.6},{\"speed\":18.1,\"key\":\"left\",\"seconds\":0.41,\"wheels then, degrees\":20.2,\"full stick\":19.8,\"slide then\":5.3},{\"speed\":18.1,\"key\":\"right\",\"seconds\":0.41,\"wheels then, degrees\":20.2,\"full stick\":19.8,\"slide then\":5.7},{\"speed\":27.2,\"key\":\"left\",\"seconds\":0.54,\"wheels then, degrees\":18.4,\"full stick\":17.5,\"slide then\":14.3},{\"speed\":27.2,\"key\":\"right\",\"seconds\":0.53,\"wheels then, degrees\":18.2,\"full stick\":17.5,\"slide then\":6.3}]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "PASS",
+      "what": "and takes 0.4 s or more to get there (the Lead's ruling on task #1)",
+      "got": "[0.41,0.41,0.41,0.41,0.41,0.41,0.41,0.41,0.41,0.41,0.54,0.53]"
+    }
+  ],
+  "extra": {
+    "lock": 0.41936094591486395
+  }
+}

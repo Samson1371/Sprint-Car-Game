@@ -1,6 +1,6 @@
 // The owner's way of playing: the built game in Chrome on real key events, held and tapped. AC-1.7, 1.8, 1.50 to 1.52, 1.54 and 1.57 as he would feel
 // them. 42 and 32 judge the exact numbers in Node; this shows that the game in the browser does the same. HEAVY: needs the machine.
-// node 45-keyboard.mjs --clone=<dir> [--only=start|straight|taps|reset|slide|beginner] [--seeds=4,7,2] [--out=<dir>]
+// node 45-keyboard.mjs --clone=<dir> [--only=start|straight|taps|corner|reset|slide|beginner] [--seeds=4,7,2] [--out=<dir>]
 import { args, report, withGame } from './lib.mjs'
 import { DEGREES, beginner, keySlider, lane, lapCounter, read, spinWatch } from './drivers.mjs'
 import { turnGap } from './track.mjs'
@@ -103,6 +103,20 @@ const parts = {
       turns.push({ ok, speed: round(tape[0].speed), 'course change in the next second': round(turnGap(tape.at(-1).course, tape[0].course) * DEGREES) })
     }
     result.info('AC-1.57', 'let go of left in turn 1 and coast: the turn eases off and doesn\'t stop dead', turns)
+  },
+  /** Just out of turn 1, gas held: hands off, or a short tap 0.4 s after letting go. */
+  async corner(page) {
+    const rows = []
+    for (const speed of [12, 15]) for (const [key, ms] of [[null, 0], [LEFT, 100], [RIGHT, 100], [RIGHT, 200]]) {
+      await fresh(page)
+      let near = false
+      await pilot(page, lane({ t: 8.5, look: 0.8, speed, lock: LOCK }), 45, car => near = car.s > 156 && car.s < 166)
+      await down(page, GAS); await sleep(400)
+      const tape = cars(await record(page, async () => { if (key) await page.keyboard.press(key, { delay: ms }); await sleep(1000 - ms) }))
+      await up(page, GAS)
+      rows.push({ key: key ?? 'none', ms, ok: near, speed: round(tape[0].speed), 'to the left, m': round(tape[0].t - tape.at(-1).t, 2), 'course turns left by': round(turnGap(tape.at(-1).course, tape[0].course) * DEGREES), slide: round(most(tape, car => car.slide) * DEGREES) })
+    }
+    result.info('AC-1.57', 'on the keys just out of turn 1, gas held, 1 s from the tap. Reported only (assumption 21)', rows)
   },
   async reset(page) {
     const rows = []

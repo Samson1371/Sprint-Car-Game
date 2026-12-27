@@ -61,7 +61,9 @@ await withGame(options, async ({ url, browser }) => {
       // The 60 seconds before the report.
       const end = got.times.at(-1) - 500, times = got.times.filter(time => time > end - 59_000 && time < end)
       const { drawCalls, triangles } = await page.evaluate(() => window.__game.stats())
-      runs.push({ ...summary(times), shown, stray: got.stray, hidden: got.hidden, drawCalls, triangles, reported: { average: number(text, /average[^0-9]*(\d+(?:\.\d+)?)/i), slowest1: number(text, /slowest[^0-9]*1 ?%[^0-9]*(\d+(?:\.\d+)?)/i) } })
+      // The game's own slowest 1% may differ from mine, which leaves out both ends: so where are the slow frames? Seconds since F8, and ms.
+      const slowFrames = got.times.slice(1).map((time, i) => ({ at: +((time - got.times[0]) / 1000).toFixed(1), ms: +(time - got.times[i]).toFixed(1), counted: time > end - 59_000 && time < end })).filter(frame => frame.ms > 20)
+      runs.push({ ...summary(times), shown, stray: got.stray, hidden: got.hidden, drawCalls, triangles, slowFrames, reported: { average: number(text, /average[^0-9]*(\d+(?:\.\d+)?)/i), slowest1: number(text, /slowest[^0-9]*1 ?%[^0-9]*(\d+(?:\.\d+)?)/i) } })
       console.log(`run ${round}: ${JSON.stringify(runs.at(-1))}`)
       await press(page, 'Escape'); await sleep(500)
     }
@@ -85,6 +87,7 @@ const text = run => `average ${run.average}, slowest 1% ${run.slowest1}, longest
 if (options.high || options.half || options.one) result.info(options.high ? 'AC-1.41' : 'AC-1.40', options.high ? 'F8 on High, reported and not judged' : options.one ? 'one F8 run on Low, an early look and not judged' : 'F8 at half resolution, to tell a slow graphics chip from slow code', runs.map(text))
 else if (options.helmet) result.check('AC-1.40', 'the helmet run really drove in the helmet camera', helmet?.view === 'helmet' && helmet.speed > 4, helmet && { camera: helmet.view, speed: +helmet.speed.toFixed(1) })
 else if (runs.length === ROUNDS) {
+  result.info('AC-1.18', 'slowest 1%: the game\'s own report, and mine', runs.map(run => `${run.reported.slowest1} and ${run.slowest1}`))
   const [warm, ...three] = runs, middle = three.toSorted((a, b) => a.average - b.average)[1], averages = three.map(run => run.average)
   result.info('AC-1.40', 'warm-up run, not counted', text(warm))
   result.check('AC-1.40', 'F8 on Low in the chase camera: the middle of three averages 30 or better', middle.average >= LIMIT, `${averages.join(' / ')}; middle: ${text(middle)}`)

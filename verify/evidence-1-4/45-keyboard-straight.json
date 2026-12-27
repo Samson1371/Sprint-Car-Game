@@ -1,0 +1,31 @@
+{
+  "name": "45-keyboard-straight",
+  "time": "2026-12-27T21:06:05.315Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "PASS",
+      "what": "on the keys, no steering key, from a stop: within 0.5 m and 2 degrees for 3 s",
+      "got": "[{\"name\":\"from Drive\",\"starts\":{\"speed\":0.01,\"nose\":0},\"gas\":\"held\",\"side\":0.26,\"nose\":1.6,\"top speed\":24.9},{\"name\":\"after R, left and gas held before it\",\"starts\":{\"speed\":0.01,\"nose\":0},\"gas\":\"held\",\"side\":0.26,\"nose\":1.6,\"top speed\":23.8},{\"name\":\"from Drive\",\"starts\":{\"speed\":0.01,\"nose\":0},\"gas\":\"tapped\",\"side\":0.04,\"nose\":0.4,\"top speed\":9.1},{\"name\":\"after R, left and gas held before it\",\"starts\":{\"speed\":0.01,\"nose\":0},\"gas\":\"tapped\",\"side\":0.04,\"nose\":0.5,\"top speed\":9.3}]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "the same, but already rolling when the 3 s began",
+      "got": "[{\"name\":\"after R, right and gas still held when R was pressed\",\"starts\":{\"speed\":0.99,\"nose\":1.5},\"gas\":\"held\",\"side\":0.19,\"nose\":2.2,\"top speed\":24.7},{\"name\":\"after R, right and gas still held when R was pressed\",\"starts\":{\"speed\":1,\"nose\":1.4},\"gas\":\"tapped\",\"side\":0.17,\"nose\":1.5,\"top speed\":9.5}]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "straight: no console errors, page errors or failed requests",
+      "got": "[]"
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "name": "11-input",
+  "time": "2026-12-27T21:26:06.712Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.3",
+      "result": "INFO",
+      "what": "clickable on the menu",
+      "got": "[\"DRIVE\",\"GARAGE\",\"TRACK\",\"SETTINGS\"]"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "PASS",
+      "what": "Drive is on the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "clicking Drive starts a drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: opens garage from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: there is open picture to drag on in the garage",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: spins the car by dragging",
+      "got": "{\"spin\":1.101800724104034,\"rise\":0.0010708353523293246,\"zoom\":-0.022729737740665446,\"idle\":0}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: zooms in with the wheel",
+      "got": "{\"spin\":-0.13996685387262542,\"rise\":0.017422900733081503,\"zoom\":-0.9954076402996277,\"idle\":0.07282549404417538}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: zooms out with the wheel",
+      "got": "{\"spin\":0.005130063096428994,\"rise\":0.017499749648111212,\"zoom\":0.9954104571695357,\"idle\":0.000028738546981155185}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: goes back from garage",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: opens track from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: goes back from track",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: opens settings from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: goes back from settings",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: reaches all three cameras",
+      "got": "[\"grandstand\",\"turn\",\"helmet\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: reaches all three paint schemes",
+      "got": "[0,1,2]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: sets both qualities",
+      "got": "[\"low\",\"high\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "mouse alone: turns volume up and down",
+      "got": "[0.7,0.5,0.1,0.9]"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "settings chosen with mouse are kept after a reload",
+      "got": "{\"quality\":\"high\",\"volume\":0.9,\"steeringHelp\":0.8}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the mouse run",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: opens garage from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: spins the car",
+      "got": "{\"KeyA\":\"spin\",\"KeyD\":\"spin\",\"KeyS\":\"zoom in\",\"Equal\":\"zoom in\",\"Minus\":\"zoom out\"}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: zooms in and out",
+      "got": "{\"KeyA\":\"spin\",\"KeyD\":\"spin\",\"KeyS\":\"zoom in\",\"Equal\":\"zoom in\",\"Minus\":\"zoom out\"}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "LOOK",
+      "what": "the garage tells the player these keys",
+      "got": "GARAGE W A S D spin Q E zoom Arrows pick paint Esc back 63J 84Q 29H BACK"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: goes back from garage",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: opens track from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: goes back from track",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: opens settings from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: goes back from settings",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: reaches all three cameras",
+      "got": "[\"grandstand\",\"turn\",\"helmet\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: reaches all three paint schemes",
+      "got": "[0,1,2]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: sets both qualities",
+      "got": "[\"low\",\"high\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard alone: turns volume up and down",
+      "got": "[0.7,0.8,0.7]"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "settings chosen with keyboard are kept after a reload",
+      "got": "{\"quality\":\"high\",\"volume\":0.7,\"steeringHelp\":0.8}"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the keyboard run",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: opens garage from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: spins the car both ways with the right stick",
+      "got": "{\"left\":{\"spin\":1.5714059761497396,\"rise\":0.007484476331726747,\"zoom\":0.16682802398366947,\"idle\":0},\"right\":{\"spin\":1.4892333497632748,\"rise\":0.0073263508113866616,\"zoom\":-0.16367379028567575,\"idle\":0.020291007068114375}}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: zooms both ways with the triggers",
+      "got": "{\"left\":{\"spin\":-0.03437293452276835,\"rise\":0.004286979669509167,\"zoom\":0.3711202970722387,\"idle\":0.018212591757305385},\"right\":{\"spin\":0.008998161145019723,\"rise\":0.020016015546473254,\"zoom\":-1.311650781739651,\"idle\":0.0000011766463559048645}}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: goes back from garage",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: opens track from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: goes back from track",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: opens settings from the menu",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: goes back from settings",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: reaches all three cameras",
+      "got": "[\"grandstand\",\"turn\",\"helmet\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: reaches all three paint schemes",
+      "got": "[0,1,2]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: sets both qualities",
+      "got": "[\"low\",\"high\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller alone: turns volume up and down",
+      "got": "[0.7,0.8,0.7]"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "settings chosen with controller are kept after a reload",
+      "got": "{\"quality\":\"high\",\"volume\":0.7,\"steeringHelp\":0.8}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "LOOK",
+      "what": "left stick moves the menu selection",
+      "got": "picture changed: true"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the controller run",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "INFO",
+      "what": "sound with controller presses only; blocked by Chrome is a known limit, not a FAIL",
+      "got": "{\"clicked\":false,\"screen\":\"menu\",\"audio\":[{\"state\":\"suspended\",\"rms\":0}],\"media\":[]}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 1: mouse opens garage and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 2: keyboard opens track and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 3: controller opens settings and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 4: keyboard opens garage and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 5: mouse opens track and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 6: controller opens settings and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "switching, turn 7: mouse opens garage and goes back",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard takes over in settings after a mouse click",
+      "got": "{\"quality\":[\"low\",\"high\"],\"volumes\":2}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "controller takes over in settings after a mouse click",
+      "got": "{\"quality\":[\"high\",\"low\"],\"volumes\":2}"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "keyboard still goes back after the controller is unplugged",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the switching run",
+      "got": "none"
+    }
+  ]
+}

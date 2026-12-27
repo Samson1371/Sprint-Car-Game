@@ -1,0 +1,49 @@
+{
+  "name": "31-ground-wall-hard",
+  "time": "2026-12-27T20:48:40.005Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "every nose-first tire hit: m/s, degrees off square, m up, s in the air",
+      "got": "9 0 0.04 0; 12 0 0.03 0; 16 0 0.03 0; 21 0 0.14 0; 9 0 0.08 0; 12 0 0.03 0; 16 0 0.03 0; 21 0 0.13 0.02; 9 21 0.05 0; 12 21 0.04 0; 16 21 0.03 0; 21 20 0.12 0.13; 9 5 0.04 0; 12 5 0.06 0; 16 5 0.04 0; 21 6 0.05 0; 9 14 0.06 0; 12 14 0.22 0; 16 14 0.14 0; 21 15 0.14 0.08; 9 0 0.05 0; 12 27 0.05 0; 16 28 0.04 0; 21 28 0.17 0.21; 9 0 0.15 0; 12 0 0.08 0; 16 0 0.03 0; 21 0 0.11 0.13; 9 0 0.03 0; 12 0 0.03 0; 16 0 0.03 0; 21 0 0.18 0; 9 0 0.01 0; 12 0 0.05 0; 16 0 0.02 0; 21 0 0.2 0; 9 0 0.02 0; 12 0 0.08 0; 16 0 0.05 0; 21 0 0.07 0; 9 0 0.03 0; 12 0 0.03 0; 16 0 0.09 0; 9 6 0.05 0; 12 6 0.04 0; 16 6 0.04 0; 21 5 0.15 0; 9 3 0.04 0; 12 3 0.05 0; 16 3 0.04 0; 21 3 0.07 0; 9 16 0.2 0; 12 16 0.16 0; 16 16 0.14 0.08; 21 16 0.14 0; 9 0 0.05 0; 12 29 0.05 0; 16 30 0.04 0; 21 30 0.17 0.21; 9 0 0.04 0; 12 0 0.07 0; 16 0 0.06 0; 21 0 0.13 0.15"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "nose first into marker tires: at least 40 hits",
+      "got": "63, 9 to 21 m/s"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "nose first into marker tires: never flies or tips over",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "LOOK",
+      "what": "nose first into marker tires: highest m, most tipped degrees, longest with all wheels off the ground s",
+      "got": "{\"high\":\"0.22 (tire 6, 12 m/s, 14 deg)\",\"tip\":\"21.27 (tire 6, 21 m/s, 15 deg)\",\"air\":\"0.21 (tire 7, 21 m/s, 28 deg)\",\"over 0.6 m up, s\":\"0 (tire 1, 9 m/s, 0 deg)\"}"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "flat out into the wall: at least 80 hits",
+      "got": "114, 19 to 45 m/s"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "flat out into the wall: never flies or tips over",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "LOOK",
+      "what": "flat out into the wall: highest m, most tipped degrees, longest with all wheels off the ground s",
+      "got": "{\"high\":\"0.53 (s 313, then steering away, 33 m/s, 31 deg)\",\"tip\":\"25.4 (s 265, then steering away, 32 m/s, 43 deg)\",\"air\":\"0.53 (s 313, then steering away, 33 m/s, 31 deg)\",\"over 0.6 m up, s\":\"0 (s 0, then steering into it, 45 m/s, 30 deg)\"}"
+    }
+  ]
+}

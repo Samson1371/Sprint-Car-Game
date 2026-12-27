@@ -1,0 +1,221 @@
+{
+  "name": "39-drive-frame-rate",
+  "time": "2026-12-27T21:47:10.162Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "laptop is plugged in",
+      "got": "Online"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "LOOK",
+      "what": "CPU seconds used in 3 s before the test, top 5",
+      "got": "[\"msedgewebview2 0.89\",\"msedgewebview2 0.86\",\"logioptionsplus_agent 0.27\",\"powershell 0.22\",\"LogiPluginService 0.06\"]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the frame rate runs",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "real graphics card, not software",
+      "got": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "INFO",
+      "what": "slowest 1%: the game's own report, and mine",
+      "got": "[\"41.3 and 49.5\",\"59.4 and 59.4\",\"59.4 and 59.4\",\"59.3 and 59.3\"]"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "INFO",
+      "what": "warm-up run, not counted",
+      "got": "average 59.9, slowest 1% 49.5, longest frame 33.5 ms, under 30 for 0 s, 57 draw calls, 327146 triangles"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "F8 on Low in the chase camera: the middle of three averages 30 or better",
+      "got": "60 / 60 / 60; middle: average 60, slowest 1% 59.4, longest frame 17 ms, under 30 for 0 s, 57 draw calls, 327146 triangles"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "and never stays below 30 for 3 s or longer",
+      "got": "[\"0 s\",\"0 s\",\"0 s\"]"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "INFO",
+      "what": "slowest 1%, reported and not judged",
+      "got": "[59.4,59.4,59.3]"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "helmet camera for 30 s: averages 30 or better, and never below it for 3 s",
+      "got": "average 58.9, slowest 1% 29.9, longest frame 33.5 ms, under 30 for 0 s, - draw calls, - triangles"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "the helmet run really drove in the helmet camera",
+      "got": "{\"camera\":\"helmet\",\"speed\":12.4}"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "the test was fair: window visible, no stray input, runs within 10%",
+      "got": "a FAIL here means measure again, not a slow game"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "the report agrees with my own count within 5%",
+      "got": "[\"60 and 60\",\"60 and 60\",\"60 and 60\"]"
+    }
+  ],
+  "extra": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "runs": [
+      {
+        "average": 59.9,
+        "slowest1": 49.5,
+        "longestMs": 33.5,
+        "slowSeconds": 0,
+        "frames": 3534,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 327146,
+        "slowFrames": [
+          {
+            "at": 0.2,
+            "ms": 66.5,
+            "counted": false
+          },
+          {
+            "at": 0.2,
+            "ms": 33.4,
+            "counted": false
+          },
+          {
+            "at": 0.5,
+            "ms": 33.4,
+            "counted": true
+          },
+          {
+            "at": 0.6,
+            "ms": 33.4,
+            "counted": true
+          },
+          {
+            "at": 0.7,
+            "ms": 33.3,
+            "counted": true
+          },
+          {
+            "at": 31.3,
+            "ms": 33.3,
+            "counted": true
+          },
+          {
+            "at": 31.5,
+            "ms": 33.3,
+            "counted": true
+          },
+          {
+            "at": 31.6,
+            "ms": 33.3,
+            "counted": true
+          },
+          {
+            "at": 31.8,
+            "ms": 33.5,
+            "counted": true
+          },
+          {
+            "at": 59.7,
+            "ms": 33.1,
+            "counted": false
+          }
+        ],
+        "reported": {
+          "average": 59.8,
+          "slowest1": 41.3
+        }
+      },
+      {
+        "average": 60,
+        "slowest1": 59.4,
+        "longestMs": 16.9,
+        "slowSeconds": 0,
+        "frames": 3541,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 327146,
+        "slowFrames": [],
+        "reported": {
+          "average": 60,
+          "slowest1": 59.4
+        }
+      },
+      {
+        "average": 60,
+        "slowest1": 59.4,
+        "longestMs": 17,
+        "slowSeconds": 0,
+        "frames": 3541,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 327146,
+        "slowFrames": [],
+        "reported": {
+          "average": 60,
+          "slowest1": 59.4
+        }
+      },
+      {
+        "average": 60,
+        "slowest1": 59.3,
+        "longestMs": 17,
+        "slowSeconds": 0,
+        "frames": 3541,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 327146,
+        "slowFrames": [],
+        "reported": {
+          "average": 60,
+          "slowest1": 59.3
+        }
+      }
+    ],
+    "helmet": {
+      "average": 58.9,
+      "slowest1": 29.9,
+      "longestMs": 33.5,
+      "slowSeconds": 0,
+      "frames": 1767,
+      "stray": 0,
+      "hidden": false,
+      "view": "helmet",
+      "speed": 12.350762975362638,
+      "moved": 9.717107563054679
+    }
+  }
+}

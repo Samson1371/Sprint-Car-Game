@@ -1,0 +1,34 @@
+{
+  "name": "42-keys-letgo",
+  "time": "2026-12-27T20:45:58.988Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.57",
+      "result": "INFO",
+      "what": "every release",
+      "got": "[{\"speed\":8,\"let go at\":8.7,\"turn\":1,\"through\":0.12,\"t\":6,\"held\":0.08,\"turning at, deg/s\":26,\"after 0.5 s\":11.6,\"change\":21.9,\"slide\":3,\"ok\":true},{\"speed\":8,\"let go at\":8.6,\"turn\":1,\"through\":0.12,\"t\":9,\"held\":0.11,\"turning at, deg/s\":26.3,\"after 0.5 s\":13.2,\"change\":23.4,\"slide\":3,\"ok\":true},{\"speed\":8,\"let go at\":8.4,\"turn\":1,\"through\":0.35,\"t\":6,\"held\":0.05,\"turning at, deg/s\":32.7,\"after 0.5 s\":11.1,\"change\":21.4,\"slide\":3,\"ok\":true},{\"speed\":8,\"let go at\":8.5,\"turn\":1,\"through\":0.35,\"t\":9,\"held\":0.05,\"turning at, deg/s\":28.4,\"after 0.5 s\":11.8,\"change\":22.5,\"slide\":2,\"ok\":true},{\"speed\":8,\"let go at\":8.5,\"turn\":2,\"through\":0.12,\"t\":6,\"held\":0.13,\"turning at, deg/s\":27.7,\"after 0.5 s\":14,\"change\":23.7,\"slide\":3,\"ok\":true},{\"speed\":8,\"let go at\":8.6,\"turn\":2,\"through\":0.12,\"t\":9,\"held\":0.12,\"turning at, deg/s\":26.1,\"after 0.5 s\":13.4,\"change\":23.3,\"slide\":2,\"ok\":true},{\"speed\":8,\"let go at\":8.3,\"turn\":2,\"through\":0.35,\"t\":6,\"held\":0.11,\"turning at, deg/s\":25.4,\"after 0.5 s\":13.2,\"change\":22.9,\"slide\":3,\"ok\":true},{\"speed\":8,\"let go at\":8.5,\"turn\":2,\"through\":0.35,\"t\":9,\"held\":0.05,\"turning at, deg/s\":29.3,\"after 0.5 s\":11.6,\"change\":22.1,\"slide\":2,\"ok\":true},{\"speed\":14,\"let go at\":15.2,\"turn\":1,\"through\":0.12,\"t\":6,\"held\":0.23,\"turning at, deg/s\":27.7,\"after 0.5 s\":11.7,\"change\":20.2,\"slide\":6,\"ok\":true},{\"speed\":14,\"let go at\":15,\"turn\":1,\"through\":0.12,\"t\":9,\"held\":0.23,\"turning at, deg/s\":28,\"after 0.5 s\":11.4,\"change\":20.8,\"slide\":6,\"ok\":true},{\"speed\":14,\"let go at\":15.1,\"turn\":1,\"through\":0.35,\"t\":6,\"held\":0.13,\"turning at, deg/s\":28.1,\"after 0.5 s\":9.4,\"change\":16.1,\"slide\":4,\"ok\":true},{\"speed\":14,\"let go at\":15.1,\"turn\":1,\"through\":0.35,\"t\":9,\"held\":0.16,\"turning at, deg/s\":27.5,\"after 0.5 s\":9.8,\"change\":18.2,\"slide\":4,\"ok\":true},{\"speed\":14,\"let go at\":15.1,\"turn\":2,\"through\":0.12,\"t\":6,\"held\":0.17,\"turning at, deg/s\":28.9,\"after 0.5 s\":9.5,\"change\":17.3,\"slide\":5,\"ok\":true},{\"speed\":14,\"let go at\":14.9,\"turn\":2,\"through\":0.12,\"t\":9,\"held\":0.18,\"turning at, deg/s\":28.4,\"after 0.5 s\":9.7,\"change\":18.7,\"slide\":5,\"ok\":true},{\"speed\":14,\"let go at\":14.6,\"turn\":2,\"through\":0.35,\"t\":6,\"held\":0.07,\"turning at, deg/s\":27.8,\"after 0.5 s\":8.3,\"change\":15.8,\"slide\":3,\"ok\":true},{\"speed\":14,\"let go at\":15,\"turn\":2,\"through\":0.35,\"t\":9,\"held\":0.13,\"turning at, deg/s\":27.2,\"after 0.5 s\":9,\"change\":17.3,\"slide\":3,\"ok\":true},{\"speed\":16,\"let go at\":17.2,\"turn\":1,\"through\":0.12,\"t\":6,\"held\":0.26,\"turning at, deg/s\":32,\"after 0.5 s\":12.3,\"change\":20.6,\"slide\":6,\"ok\":true},{\"speed\":16,\"let go at\":17,\"turn\":1,\"through\":0.12,\"t\":9,\"held\":0.28,\"turning at, deg/s\":32,\"after 0.5 s\":12.2,\"change\":21.8,\"slide\":7,\"ok\":true},{\"speed\":16,\"let go at\":17.2,\"turn\":1,\"through\":0.35,\"t\":6,\"held\":0.18,\"turning at, deg/s\":32,\"after 0.5 s\":10.3,\"change\":17.1,\"slide\":5,\"ok\":true},{\"speed\":16,\"let go at\":16.9,\"turn\":1,\"through\":0.35,\"t\":9,\"held\":0.21,\"turning at, deg/s\":32.3,\"after 0.5 s\":10.2,\"change\":19.4,\"slide\":5,\"ok\":true},{\"speed\":16,\"let go at\":16.4,\"turn\":2,\"through\":0.12,\"t\":6,\"held\":0.15,\"turning at, deg/s\":31.8,\"after 0.5 s\":8.8,\"change\":16.1,\"slide\":5,\"ok\":true},{\"speed\":16,\"let go at\":16.8,\"turn\":2,\"through\":0.12,\"t\":9,\"held\":0.2,\"turning at, deg/s\":31.8,\"after 0.5 s\":9.5,\"change\":18.1,\"slide\":5,\"ok\":true},{\"speed\":16,\"let go at\":16.6,\"turn\":2,\"through\":0.35,\"t\":6,\"held\":0.1,\"turning at, deg/s\":31.4,\"after 0.5 s\":8.6,\"change\":15.1,\"slide\":3,\"ok\":true},{\"speed\":16,\"let go at\":16.6,\"turn\":2,\"through\":0.35,\"t\":9,\"held\":0.14,\"turning at, deg/s\":32,\"after 0.5 s\":8.8,\"change\":17.4,\"slide\":4,\"ok\":true}]"
+    },
+    {
+      "ac": "AC-1.57",
+      "result": "PASS",
+      "what": "my driver let go at the asked speed and turning, and touched nothing",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.57",
+      "result": "PASS",
+      "what": "let go of left in a turn: the course changes in the next second at least three quarters as much as on 257ab01 (23.5, 18.4, 18.8 degrees), average of 8 releases per speed",
+      "got": "{\"8\":22.6,\"14\":18.1,\"16\":18.2}"
+    }
+  ],
+  "extra": {
+    "lock": 0.41936094591486395
+  }
+}

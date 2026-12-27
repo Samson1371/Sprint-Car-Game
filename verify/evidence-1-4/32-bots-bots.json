@@ -1,0 +1,85 @@
+{
+  "name": "32-bots-bots",
+  "time": "2026-12-27T20:48:41.351Z",
+  "failures": 1,
+  "rows": [
+    {
+      "ac": "AC-1.8",
+      "result": "INFO",
+      "what": "steering help used, as on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "FAIL",
+      "what": "200 runs of 60 s, none broken or stuck",
+      "got": "[\"wall:22 stuck nose in after a hit at 42 degrees: s 59, t 15.8, heading -84 off, 1.6 m/s\"]"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "INFO",
+      "what": "wild: worst cases",
+      "got": "highest 0.51 (seed 21) m, lowest -0.2 (seed 43) m, most tipped 0.93 (seed 94), fastest 43.3 (seed 69) m/s, hardest hit 38.61 (seed 115) m/s"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "INFO",
+      "what": "wall: worst cases",
+      "got": "highest 0.39 (seed 9) m, lowest -0.2 (seed 55) m, most tipped 0.92 (seed 32), fastest 43.85 (seed 20) m/s, hardest hit 32.98 (seed 77) m/s"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wild: stops that needed R, all nose in, and the most degrees off square",
+      "got": "tire 16, up to 0; wall 85, up to 13; barrel 4, up to 0; truck 1, up to 0"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wild: of those, stopped by the corner of a solid thing",
+      "got": "19"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wild: went to the wall at under 45 degrees with the nose at 45 or more, then needed R: seed, m/s, travel, nose, and whether it leaves when driven away from that hit on",
+      "got": "2: 47 1.4 -174 109 STAYS; 105 15.6 42 52 STAYS"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wall: stops that needed R, all nose in, and the most degrees off square",
+      "got": "wall 36, up to 23; tire 6, up to 0; truck 3, up to 15"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wall: of those, stopped by the corner of a solid thing",
+      "got": "6"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wall: went to the wall at under 45 degrees with the nose at 45 or more, then needed R: seed, m/s, travel, nose, and whether it leaves when driven away from that hit on",
+      "got": "9: 4 15.1 43 51 STAYS; 34 2.6 2 84 STAYS; 46 4.2 0 53 STAYS; 46 12.3 31 59 STAYS; 17 15.4 38 50 STAYS; 58 21.4 42 61 STAYS; 74 2.3 4 67 STAYS; 72 4.4 1 85 STAYS; 43 1 -7 73 STAYS"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "excused by a hit more than 10 m back along the wall, with the nose in the wall ever since and no new touch: seed, hit angle, metres since the hit",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "INFO",
+      "what": "runs that used the extra 6 s after the nose came free from something on the infield: when it came free, and when it was away",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "PASS",
+      "what": "every wall run did hit the wall",
+      "got": "791 hits in 449 tries"
+    }
+  ]
+}

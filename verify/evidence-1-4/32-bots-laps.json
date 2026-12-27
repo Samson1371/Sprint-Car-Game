@@ -1,0 +1,73 @@
+{
+  "name": "32-bots-laps",
+  "time": "2026-12-27T20:46:24.584Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.8",
+      "result": "INFO",
+      "what": "steering help used, as on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "no lap times before the first lap, and the clock starts at the line",
+      "got": "{\"first\":{\"current\":null,\"last\":null,\"best\":null},\"started\":{\"x\":0.1,\"current\":0.007}}"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "three laps driven, three lap times, each within 0.1 s of mine",
+      "got": "{\"game\":[25.289,25.468,25.468],\"mine\":[25.283,25.467,25.475]}"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "best is the quickest of them, and the current time only runs forward",
+      "got": "{\"current\":0.007143792626900235,\"last\":25.46801617527234,\"best\":25.288802292809425}"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "cutting across the infield past turns 1 and 2 never counts",
+      "got": "{\"finished\":true,\"crossed\":{\"forward\":2,\"back\":0},\"clock\":{\"current\":1.861416363255387,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "cutting across the infield past turns 3 and 4 never counts",
+      "got": "{\"finished\":true,\"crossed\":{\"forward\":2,\"back\":0},\"clock\":{\"current\":1.9851673085748514,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "going back over the line and over it again never counts",
+      "got": "{\"finished\":true,\"crossed\":{\"forward\":2,\"back\":1},\"clock\":{\"current\":1.8586422450981723,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "a lap the wrong way round never counts",
+      "got": "{\"finished\":true,\"crossed\":{\"forward\":1,\"back\":2},\"clock\":{\"current\":58.092816739605645,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "the wrong way round, then turning and crossing the line, never counts",
+      "got": "{\"finished\":true,\"crossed\":{\"forward\":2,\"back\":2},\"clock\":{\"current\":1.6418346217559328,\"last\":null,\"best\":null}}"
+    },
+    {
+      "ac": "AC-1.16",
+      "result": "PASS",
+      "what": "after that, a proper lap counts again",
+      "got": "{\"current\":0.002992360156155532,\"last\":26.855649884941137,\"best\":26.855649884941137}"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "PASS",
+      "what": "left alone for a minute it stays put",
+      "got": "0.08 m or m/s at most"
+    }
+  ]
+}

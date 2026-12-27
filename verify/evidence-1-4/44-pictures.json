@@ -1,0 +1,67 @@
+{
+  "name": "44-pictures",
+  "time": "2026-12-27T21:12:11.742Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.56",
+      "result": "PASS",
+      "what": "high is what is drawn",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.56",
+      "result": "PASS",
+      "what": "standing after Drive, the camera is straight behind, within 5 degrees",
+      "got": "-2"
+    },
+    {
+      "ac": "AC-1.47",
+      "result": "PASS",
+      "what": "the mud cover and the corner were drawn from my spots",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.56",
+      "result": "PASS",
+      "what": "pictures from behind",
+      "got": "[{\"file\":\"behind-1.png\",\"before\":-2,\"after\":-2,\"speed\":0},{\"file\":\"behind-2.png\",\"before\":-2,\"after\":-2,\"speed\":2},{\"file\":\"behind-3.png\",\"before\":-2,\"after\":-2,\"speed\":5}]"
+    },
+    {
+      "ac": "AC-1.56",
+      "result": "PASS",
+      "what": "pictures from left-rear-corner-gas-0.6",
+      "got": "[{\"file\":\"left-rear-corner-gas-0.6-1.png\",\"before\":25,\"after\":58,\"speed\":13},{\"file\":\"left-rear-corner-gas-0.6-2.png\",\"before\":30,\"after\":122,\"speed\":6}]"
+    },
+    {
+      "ac": "AC-1.56",
+      "result": "PASS",
+      "what": "pictures from left-rear-corner-gas-1",
+      "got": "[{\"file\":\"left-rear-corner-gas-1-1.png\",\"before\":28,\"after\":122,\"speed\":15}]"
+    },
+    {
+      "ac": "AC-1.56",
+      "result": "LOOK",
+      "what": "choose one from behind and one from the left rear corner: the car whole, sharp and lit, no dust over the wheel",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.47",
+      "result": "LOOK",
+      "what": "mud-cover: the inside of the left rear wheel is closed by a thin round cover",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "LOOK",
+      "what": "helmet.png: the track past 6.6 m, the wall and the turn are open over the nose wing",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors",
+      "got": "none"
+    }
+  ]
+}

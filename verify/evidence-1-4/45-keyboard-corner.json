@@ -1,0 +1,25 @@
+{
+  "name": "45-keyboard-corner",
+  "time": "2026-12-27T21:09:39.562Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.57",
+      "result": "INFO",
+      "what": "on the keys just out of turn 1, gas held, 1 s from the tap. Reported only (assumption 21)",
+      "got": "[{\"key\":\"none\",\"ms\":0,\"ok\":true,\"speed\":14,\"to the left, m\":1.42,\"course turns left by\":2.4,\"slide\":1.6},{\"key\":\"ArrowLeft\",\"ms\":100,\"ok\":true,\"speed\":13.2,\"to the left, m\":1.73,\"course turns left by\":5.4,\"slide\":1.9},{\"key\":\"ArrowRight\",\"ms\":100,\"ok\":true,\"speed\":13.2,\"to the left, m\":1.19,\"course turns left by\":2.9,\"slide\":1.2},{\"key\":\"ArrowRight\",\"ms\":200,\"ok\":true,\"speed\":13.2,\"to the left, m\":0.5,\"course turns left by\":-0.2,\"slide\":3.9},{\"key\":\"none\",\"ms\":0,\"ok\":true,\"speed\":16.3,\"to the left, m\":1.85,\"course turns left by\":2.7,\"slide\":1.6},{\"key\":\"ArrowLeft\",\"ms\":100,\"ok\":true,\"speed\":16.3,\"to the left, m\":2.28,\"course turns left by\":4.3,\"slide\":2.3},{\"key\":\"ArrowRight\",\"ms\":100,\"ok\":true,\"speed\":16.3,\"to the left, m\":1.67,\"course turns left by\":1.9,\"slide\":1.5},{\"key\":\"ArrowRight\",\"ms\":200,\"ok\":true,\"speed\":16.3,\"to the left, m\":1.22,\"course turns left by\":0.4,\"slide\":2.6}]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "corner: no console errors, page errors or failed requests",
+      "got": "[]"
+    }
+  ]
+}

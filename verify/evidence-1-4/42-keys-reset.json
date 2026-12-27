@@ -1,0 +1,28 @@
+{
+  "name": "42-keys-reset",
+  "time": "2026-12-27T20:46:02.084Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.50",
+      "result": "PASS",
+      "what": "one step after R with no keys: steering, gas and brake are 0, after nine kinds of input held 0.1 and 1 s",
+      "got": "[{\"held\":\"left+up\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"left+up\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"right+up\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"right+up\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"left\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"left\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"right\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"right\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"up\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"up\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"down\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"down\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"left+up+down\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"left+up+down\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"steer+gas\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"steer+gas\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"steer+brake\",\"seconds\":0.1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0},{\"held\":\"steer+brake\",\"seconds\":1,\"steer\":0,\"gas\":0,\"brake\":0,\"steer in the next 0.5 s\":0,\"gas in the next 0.5 s\":0}]"
+    },
+    {
+      "ac": "AC-1.50",
+      "result": "PASS",
+      "what": "and nothing old comes through in the half second after that: under 2% steering, no gas",
+      "got": ""
+    }
+  ],
+  "extra": {
+    "lock": 0.41936094591486395
+  }
+}

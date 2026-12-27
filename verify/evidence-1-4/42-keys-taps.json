@@ -1,0 +1,64 @@
+{
+  "name": "42-keys-taps",
+  "time": "2026-12-27T20:46:40.952Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "INFO",
+      "what": "all runs, hands off the steering for 1 s first. tap: metres toward the key 1 s after it. press: largest slide",
+      "got": "[{\"straight\":\"back\",\"t\":6,\"gas\":\"held\",\"speed\":26.8,\"slide without\":4.48,\"ok\":true,\"left\":{\"tap\":0.093,\"least\":0,\"most\":0.093,\"press\":7.24},\"right\":{\"tap\":0.101,\"least\":0,\"most\":0.101,\"press\":3.22}},{\"straight\":\"back\",\"t\":6,\"gas\":\"off\",\"speed\":26.8,\"slide without\":1.93,\"ok\":true,\"left\":{\"tap\":0.093,\"least\":0,\"most\":0.093,\"press\":3.94},\"right\":{\"tap\":0.098,\"least\":0,\"most\":0.098,\"press\":3.91}},{\"straight\":\"back\",\"t\":9,\"gas\":\"held\",\"speed\":27.6,\"slide without\":0.91,\"ok\":true,\"left\":{\"tap\":0.101,\"least\":0,\"most\":0.101,\"press\":3.53},\"right\":{\"tap\":0.097,\"least\":0,\"most\":0.097,\"press\":3.47}},{\"straight\":\"back\",\"t\":9,\"gas\":\"off\",\"speed\":27.6,\"slide without\":0.6,\"ok\":true,\"left\":{\"tap\":0.081,\"least\":0,\"most\":0.081,\"press\":4.13},\"right\":{\"tap\":0.077,\"least\":0,\"most\":0.077,\"press\":3.19}},{\"straight\":\"front\",\"t\":6,\"gas\":\"held\",\"speed\":27.6,\"slide without\":0.32,\"ok\":true,\"left\":{\"tap\":0.116,\"least\":0,\"most\":0.116,\"press\":4.68},\"right\":{\"tap\":0.112,\"least\":0,\"most\":0.112,\"press\":3.01}},{\"straight\":\"front\",\"t\":6,\"gas\":\"off\",\"speed\":27.6,\"slide without\":0.23,\"ok\":true,\"left\":{\"tap\":0.087,\"least\":0,\"most\":0.087,\"press\":3.83},\"right\":{\"tap\":0.085,\"least\":0,\"most\":0.085,\"press\":3.08}},{\"straight\":\"front\",\"t\":9,\"gas\":\"held\",\"speed\":27.5,\"slide without\":0.84,\"ok\":true,\"left\":{\"tap\":0.101,\"least\":0,\"most\":0.101,\"press\":3.53},\"right\":{\"tap\":0.097,\"least\":0,\"most\":0.097,\"press\":3.41}},{\"straight\":\"front\",\"t\":9,\"gas\":\"off\",\"speed\":27.5,\"slide without\":0.58,\"ok\":true,\"left\":{\"tap\":0.082,\"least\":0,\"most\":0.082,\"press\":4.13},\"right\":{\"tap\":0.078,\"least\":0,\"most\":0.078,\"press\":3.15}}]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "PASS",
+      "what": "my driver got to 27 m/s on a straight, with room for the whole second",
+      "got": "[26.8,26.8,27.6,27.6,27.6,27.6,27.5,27.5]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "PASS",
+      "what": "a 0.1 s tap moves the car toward the key, 1 cm or more after 1 s, and never the other way",
+      "got": "[0.093,0.101,0.093,0.098,0.101,0.097,0.081,0.077,0.116,0.112,0.087,0.085,0.101,0.097,0.082,0.078]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "PASS",
+      "what": "and never more than 0.15 m within the second",
+      "got": "[0.093,0.101,0.093,0.098,0.101,0.097,0.081,0.077,0.116,0.112,0.087,0.085,0.101,0.097,0.082,0.078]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "PASS",
+      "what": "a 0.3 s press slides it no more than 5 degrees, where the car goes straight without it",
+      "got": "[{\"on\":\"back, t 6, gas off, left\",\"press\":3.94,\"without\":1.93},{\"on\":\"back, t 6, gas off, right\",\"press\":3.91,\"without\":1.93},{\"on\":\"back, t 9, gas held, left\",\"press\":3.53,\"without\":0.91},{\"on\":\"back, t 9, gas held, right\",\"press\":3.47,\"without\":0.91},{\"on\":\"back, t 9, gas off, left\",\"press\":4.13,\"without\":0.6},{\"on\":\"back, t 9, gas off, right\",\"press\":3.19,\"without\":0.6},{\"on\":\"front, t 6, gas held, left\",\"press\":4.68,\"without\":0.32},{\"on\":\"front, t 6, gas held, right\",\"press\":3.01,\"without\":0.32},{\"on\":\"front, t 6, gas off, left\",\"press\":3.83,\"without\":0.23},{\"on\":\"front, t 6, gas off, right\",\"press\":3.08,\"without\":0.23},{\"on\":\"front, t 9, gas held, left\",\"press\":3.53,\"without\":0.84},{\"on\":\"front, t 9, gas held, right\",\"press\":3.41,\"without\":0.84},{\"on\":\"front, t 9, gas off, left\",\"press\":4.13,\"without\":0.58},{\"on\":\"front, t 9, gas off, right\",\"press\":3.15,\"without\":0.58}]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "PASS",
+      "what": "and adds no more than 3 degrees where it still slides without it",
+      "got": "[{\"on\":\"back, t 6, gas held, left\",\"press\":7.24,\"without\":4.48},{\"on\":\"back, t 6, gas held, right\",\"press\":3.22,\"without\":4.48}]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "PASS",
+      "what": "12 of the 16 presses or more were on a car going straight",
+      "got": "14 of 16"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "INFO",
+      "what": "with the stick let go only 0.2 s before, not judged: tap in metres, slide of the press",
+      "got": "[\"0.118 / 3.46\",\"0.117 / 2.82\",\"0.095 / 4.67\",\"0.094 / 2.4\",\"0.113 / 4.53\",\"0.11 / 2.24\",\"0.089 / 4.1\",\"0.087 / 2.9\",\"0.12 / 3.23\",\"0.118 / 2.97\",\"0.095 / 4.75\",\"0.095 / 2.28\",\"0.115 / 4.54\",\"0.113 / 2.5\",\"0.092 / 4.15\",\"0.09 / 2.91\"]"
+    }
+  ],
+  "extra": {
+    "lock": 0.41936094591486395
+  }
+}

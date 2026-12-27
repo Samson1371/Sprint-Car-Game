@@ -1,0 +1,18 @@
+AFTER R {"away":true,"stand":null,"took":2.4} exact hit {"s":58.09114973344876,"speed":0.9556135745641413,"course":41.64918652048495,"nose":41.64918652048495,"angle":41.64918652048495,"along":1.223772677916088,"step":1158}
+DRIVEN AWAY FROM THE HIT ON {"away":false,"stand":{"what":"wall","off":0.25684874848995515},"took":12}
+{
+  "kind": "wall",
+  "seed": 22,
+  "fault": {
+    "why": "stuck nose in after a hit at 42 degrees: s 59, t 15.8, heading -84 off, 1.6 m/s"
+  },
+  "high": 0.20710441970636317,
+  "low": -0.06592737080366451,
+  "tip": 0.9390672976906584,
+  "fastest": 24.630840948523694,
+  "hits": 2,
+  "hardest": 16.960851341223705,
+  "stands": [],
+  "freed": [],
+  "tries": 2
+}

@@ -1,0 +1,199 @@
+{
+  "name": "36-panel-testlap",
+  "time": "2026-12-27T21:16:53.512Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "no panel until F2",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "F2 opens a panel with 8 to 10 sliders",
+      "got": "[\"Rear grip 100%\",\"Front grip 100%\",\"Slide forgiveness 100%\",\"Throttle bite 100%\",\"Lift rotation 100%\",\"Steering speed 100%\",\"Steering reach 100%\",\"Wing grip 100%\",\"Brake power 100%\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "with these four among them, and a name on each",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "the drive goes on with the panel open",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "arrows still drive after clicking a slider, and leave the sliders alone",
+      "got": "{\"gas\":1,\"steer\":0.53,\"before\":[1,1,1,1,1,1,1,1,1],\"after\":[1,1,1,1,1,1,1,1,1]}"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "WASD still drive after clicking a slider, and leave the sliders alone",
+      "got": "{\"gas\":1,\"steer\":0.54,\"before\":[1,1,1,1,1,1,1,1,1],\"after\":[1,1,1,1,1,1,1,1,1]}"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "there is a button that resets the sliders",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "reset puts every slider back",
+      "got": "[1,1,1,1,1,1,1,1,1]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Rear grip changes the driving at once, on the keys",
+      "got": "[\"slide 0.287 at 0.7, 0.227 at 1.3, two runs alike differ 0\",\"gone 6.027 at 0.7, 14.033 at 1.3, two runs alike differ 0.001\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Slide forgiveness changes the driving at once, on the keys",
+      "got": "[\"slide 0.5 at 0, 0.471 at 2, two runs alike differ 0\",\"gone 9.029 at 0, 9.815 at 2, two runs alike differ 0.001\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Throttle bite changes the driving at once, on the keys",
+      "got": "[\"launch 0.595 at 0.5, 1.37 at 1.5, two runs alike differ 0.001\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Steering speed changes the driving at once, on the keys",
+      "got": "[\"turnIn 0.263 at 0.5, 0.277 at 2, two runs alike differ 0.001\",\"early 0.198 at 0.5, 0.468 at 2, two runs alike differ 0.001\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Steering speed changes the driving at once, with the stick",
+      "got": "[\"turnIn 0.289 at 0.5, 0.21 at 2, two runs alike differ 0.001\",\"early 0.449 at 0.5, 0.442 at 2, two runs alike differ 0.001\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "moving a slider while driving does not make the car jump",
+      "got": "0.01 m"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "there is a button that copies the settings",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "what is copied names the settings and follows the sliders",
+      "got": "Car tuning, build 64f652d\r\nRear grip: 125%\r\nFront grip: 100%\r\nSlide forgiveness: 37%\r\nThrottle bite: 100%\r\nLift rotation: 100%\r\nSteering speed: 100%\r\nSteering reach: 100%\r\nWing grip: 100%\r\nBrake power: 100%\r\nSteering help: 80%"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "F2 closes the panel",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors with the panel",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "player: F8 drives for 60 seconds by itself, then shows a report",
+      "got": "{\"seconds\":59.9,\"report\":true,\"frames\":3525,\"frames a second\":58.9}"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "slow computer, from the menu: F8 drives for 60 seconds by itself, then shows a report",
+      "got": "{\"seconds\":59.8,\"report\":true,\"frames\":786,\"frames a second\":13.1}"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "the same path both times, with other settings and at another frame rate (AC-1.2)",
+      "got": "furthest apart 0.002 m"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "the same lap times to the last digit",
+      "got": "[[14.351044500718292,13.636631422816704,13.618934328809956,13.618569601252021],[14.351044500718292,13.636631422816704,13.618934328809956,13.618569601252021]]"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "the chase camera the whole way, for a player who had the helmet camera",
+      "got": "[\"chase\"]"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "the report shows build, quality, graphics card, average and slowest 1%",
+      "got": "Test lap | Build | 64f652d | Quality | Low | Graphics card | ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11) | Average | 58.8 fps | Slowest 1% | 30.0 fps | Done | Copy report"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "its average agrees with my own count within 10%",
+      "got": "58.8 and 58.9"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "the report has a copy button",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "what is copied has the same facts",
+      "got": "Test lap\r\nBuild: 64f652d\r\nQuality: Low\r\nGraphics card: ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)\r\nAverage: 58.8 fps\r\nSlowest 1%: 30.0 fps"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "started on the menu, it goes back to the menu",
+      "got": "{\"before\":\"menu\",\"after\":\"menu\"}"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "afterward the player has their own settings, camera and tuning again",
+      "got": "{\"settings\":{\"quality\":\"low\",\"volume\":0.3,\"steeringHelp\":0.2},\"camera\":\"helmet\",\"before\":[0.75,1,1,1,1,1,1,1,1],\"after\":[0.75,1,1,1,1,1,1,1,1]}"
+    },
+    {
+      "ac": "AC-1.18",
+      "result": "PASS",
+      "what": "and the player drives again",
+      "got": "0.75"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the test lap, player",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the test lap, slow computer",
+      "got": "none"
+    }
+  ]
+}

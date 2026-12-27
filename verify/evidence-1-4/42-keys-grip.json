@@ -1,0 +1,28 @@
+{
+  "name": "42-keys-grip",
+  "time": "2026-12-27T20:46:04.896Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.55",
+      "result": "PASS",
+      "what": "rear peakAcross is between 0.28 and 0.30",
+      "got": "{\"rear\":0.3,\"front\":0.22}"
+    },
+    {
+      "ac": "AC-1.55",
+      "result": "LOOK",
+      "what": "every changed line in the tests: none may be looser, except AC-1.7 as the owner decided. 01 runs the tests",
+      "got": "{\"file\":\"out\\\\c4\\\\42grip\\\\42-keys-grip-tests.diff\",\"removed\":23,\"added\":434}"
+    }
+  ],
+  "extra": {
+    "lock": 0.41936094591486395
+  }
+}
