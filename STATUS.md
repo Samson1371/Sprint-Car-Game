@@ -21,11 +21,11 @@ Check rounds: attempt 4 of 5 passed both checks. Base for round 1: 257ab01, the 
 | #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | done, 11:53 AM: REVIEW OK, 7cc6998 (review/REVIEW-1-3.md) |
 | #10 CHECK attempt 4 | Verifier | Dec 27, 2:40 PM | done, 4:00 PM: VERIFY PASS, 611e283 (verify/VERIFY-1-4.md) |
 | #11 CHECK attempt 4 | Reviewer | Dec 27, 2:40 PM | done, 2:46 PM: REVIEW OK, 1aed2fa and d86e437 (review/REVIEW-1-4.md) |
+| #12 AC-1.45 and 0.20, the web link, 64f652d | Verifier | Dec 27, 4:02 PM | done, 4:09 PM: PASS, f32589d. The served files are identical to the build of 64f652d |
+| READY TO PLAY round 1, 64f652d | Owner | Dec 27, 4:10 PM | open. Everyone stands by. Round 2 only after the owner has driven round 1 and says so |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
-Plan: CHECK attempt 4 done by about 4:45 PM, handoff well before 8:00 PM. The Artist has nothing to fix.
-Still owed in attempt 4: three F8 runs on Low, the helmet run, High, script 14 (AC-1.40, AC-0.14), and why the game's own report
-said 37.4 for the slowest 1% on the early run when the Verifier measured 59.1.
+Handed over at 4:10 PM, before the 8:00 PM deadline. The Lead waits for the owner's answer.
 
 ## Orders before round 1 (numbers from the last room's board)
 
