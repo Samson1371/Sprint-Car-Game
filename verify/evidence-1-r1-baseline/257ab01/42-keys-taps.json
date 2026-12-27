@@ -1,7 +1,7 @@
 {
   "name": "42-keys-taps",
-  "time": "2026-12-27T15:43:50.379Z",
-  "failures": 2,
+  "time": "2026-12-27T16:42:00.709Z",
+  "failures": 4,
   "rows": [
     {
       "ac": "AC-1.51",
@@ -13,7 +13,7 @@
       "ac": "AC-1.52",
       "result": "INFO",
       "what": "all runs, hands off the steering for 1 s first. tap: metres toward the key 1 s after it. press: largest slide",
-      "got": "[{\"straight\":\"back\",\"t\":6,\"gas\":\"held\",\"speed\":26.5,\"slide without\":5.7,\"ok\":true,\"left\":{\"tap\":0.866,\"least\":0,\"most\":0.866,\"press\":17},\"right\":{\"tap\":0.875,\"least\":0,\"most\":0.875,\"press\":8.1}},{\"straight\":\"back\",\"t\":6,\"gas\":\"off\",\"speed\":26.5,\"slide without\":1.8,\"ok\":true,\"left\":{\"tap\":0.482,\"least\":0,\"most\":0.482,\"press\":12.1},\"right\":{\"tap\":0.494,\"least\":0,\"most\":0.494,\"press\":9.4}},{\"straight\":\"back\",\"t\":9,\"gas\":\"held\",\"speed\":27.2,\"slide without\":6.5,\"ok\":true,\"left\":{\"tap\":0.652,\"least\":0,\"most\":0.652,\"press\":16.3},\"right\":{\"tap\":0.639,\"least\":0,\"most\":0.639,\"press\":10.1}},{\"straight\":\"back\",\"t\":9,\"gas\":\"off\",\"speed\":27.2,\"slide without\":2.4,\"ok\":true,\"left\":{\"tap\":0.408,\"least\":0,\"most\":0.408,\"press\":12.6},\"right\":{\"tap\":0.42,\"least\":0,\"most\":0.423,\"press\":10.2}},{\"straight\":\"front\",\"t\":6,\"gas\":\"held\",\"speed\":27.7,\"slide without\":2.8,\"ok\":true,\"left\":{\"tap\":0.506,\"least\":0,\"most\":0.506,\"press\":12},\"right\":{\"tap\":0.564,\"least\":0,\"most\":0.564,\"press\":7.4}},{\"straight\":\"front\",\"t\":6,\"gas\":\"off\",\"speed\":27.7,\"slide without\":3.2,\"ok\":true,\"left\":{\"tap\":0.269,\"least\":0,\"most\":0.269,\"press\":15.8},\"right\":{\"tap\":0.292,\"least\":0,\"most\":0.292,\"press\":8.1}},{\"straight\":\"front\",\"t\":9,\"gas\":\"held\",\"speed\":26.4,\"slide without\":2.4,\"ok\":true,\"left\":{\"tap\":0.749,\"least\":0,\"most\":0.749,\"press\":11.7},\"right\":{\"tap\":0.779,\"least\":0,\"most\":0.779,\"press\":9.9}},{\"straight\":\"front\",\"t\":9,\"gas\":\"off\",\"speed\":26.4,\"slide without\":2.2,\"ok\":true,\"left\":{\"tap\":0.431,\"least\":0,\"most\":0.431,\"press\":13.4},\"right\":{\"tap\":0.467,\"least\":0,\"most\":0.467,\"press\":9.3}}]"
+      "got": "[{\"straight\":\"back\",\"t\":6,\"gas\":\"held\",\"speed\":26.5,\"slide without\":5.74,\"ok\":true,\"left\":{\"tap\":0.866,\"least\":0,\"most\":0.866,\"press\":16.95},\"right\":{\"tap\":0.875,\"least\":0,\"most\":0.875,\"press\":8.13}},{\"straight\":\"back\",\"t\":6,\"gas\":\"off\",\"speed\":26.5,\"slide without\":1.8,\"ok\":true,\"left\":{\"tap\":0.482,\"least\":0,\"most\":0.482,\"press\":12.1},\"right\":{\"tap\":0.494,\"least\":0,\"most\":0.494,\"press\":9.39}},{\"straight\":\"back\",\"t\":9,\"gas\":\"held\",\"speed\":27.2,\"slide without\":6.45,\"ok\":true,\"left\":{\"tap\":0.652,\"least\":0,\"most\":0.652,\"press\":16.34},\"right\":{\"tap\":0.639,\"least\":0,\"most\":0.639,\"press\":10.12}},{\"straight\":\"back\",\"t\":9,\"gas\":\"off\",\"speed\":27.2,\"slide without\":2.43,\"ok\":true,\"left\":{\"tap\":0.408,\"least\":0,\"most\":0.408,\"press\":12.57},\"right\":{\"tap\":0.42,\"least\":0,\"most\":0.423,\"press\":10.19}},{\"straight\":\"front\",\"t\":6,\"gas\":\"held\",\"speed\":27.7,\"slide without\":2.8,\"ok\":true,\"left\":{\"tap\":0.506,\"least\":0,\"most\":0.506,\"press\":12},\"right\":{\"tap\":0.564,\"least\":0,\"most\":0.564,\"press\":7.37}},{\"straight\":\"front\",\"t\":6,\"gas\":\"off\",\"speed\":27.7,\"slide without\":3.21,\"ok\":true,\"left\":{\"tap\":0.269,\"least\":0,\"most\":0.269,\"press\":15.8},\"right\":{\"tap\":0.292,\"least\":0,\"most\":0.292,\"press\":8.13}},{\"straight\":\"front\",\"t\":9,\"gas\":\"held\",\"speed\":26.4,\"slide without\":2.38,\"ok\":true,\"left\":{\"tap\":0.749,\"least\":0,\"most\":0.749,\"press\":11.7},\"right\":{\"tap\":0.779,\"least\":0,\"most\":0.779,\"press\":9.91}},{\"straight\":\"front\",\"t\":9,\"gas\":\"off\",\"speed\":26.4,\"slide without\":2.21,\"ok\":true,\"left\":{\"tap\":0.431,\"least\":0,\"most\":0.431,\"press\":13.42},\"right\":{\"tap\":0.467,\"least\":0,\"most\":0.467,\"press\":9.35}}]"
     },
     {
       "ac": "AC-1.52",
@@ -36,14 +36,26 @@
     {
       "ac": "AC-1.52",
       "result": "FAIL",
-      "what": "a 0.3 s press slides it no more than 5 degrees",
-      "got": "[17,8.1,12.1,9.4,16.3,10.1,12.6,10.2,12,7.4,15.8,8.1,11.7,9.9,13.4,9.3]"
+      "what": "a 0.3 s press slides it no more than 5 degrees, where the car goes straight without it",
+      "got": "[{\"on\":\"back, t 6, gas off, left\",\"press\":12.1,\"without\":1.8},{\"on\":\"back, t 6, gas off, right\",\"press\":9.39,\"without\":1.8}]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "FAIL",
+      "what": "and adds no more than 3 degrees where it still slides without it",
+      "got": "[{\"on\":\"back, t 6, gas held, left\",\"press\":16.95,\"without\":5.74},{\"on\":\"back, t 6, gas held, right\",\"press\":8.13,\"without\":5.74},{\"on\":\"back, t 9, gas held, left\",\"press\":16.34,\"without\":6.45},{\"on\":\"back, t 9, gas held, right\",\"press\":10.12,\"without\":6.45},{\"on\":\"back, t 9, gas off, left\",\"press\":12.57,\"without\":2.43},{\"on\":\"back, t 9, gas off, right\",\"press\":10.19,\"without\":2.43},{\"on\":\"front, t 6, gas held, left\",\"press\":12,\"without\":2.8},{\"on\":\"front, t 6, gas held, right\",\"press\":7.37,\"without\":2.8},{\"on\":\"front, t 6, gas off, left\",\"press\":15.8,\"without\":3.21},{\"on\":\"front, t 6, gas off, right\",\"press\":8.13,\"without\":3.21},{\"on\":\"front, t 9, gas held, left\",\"press\":11.7,\"without\":2.38},{\"on\":\"front, t 9, gas held, right\",\"press\":9.91,\"without\":2.38},{\"on\":\"front, t 9, gas off, left\",\"press\":13.42,\"without\":2.21},{\"on\":\"front, t 9, gas off, right\",\"press\":9.35,\"without\":2.21}]"
+    },
+    {
+      "ac": "AC-1.52",
+      "result": "FAIL",
+      "what": "12 of the 16 presses or more were on a car going straight",
+      "got": "2 of 16"
     },
     {
       "ac": "AC-1.52",
       "result": "INFO",
       "what": "with the stick let go only 0.2 s before, not judged: tap in metres, slide of the press",
-      "got": "[\"0.705 / 14\",\"0.693 / 11.1\",\"0.5 / 13.8\",\"0.502 / 9.6\",\"0.609 / 15.5\",\"0.607 / 9.5\",\"0.446 / 13.1\",\"0.451 / 10.6\",\"0.847 / 11.8\",\"0.821 / 10.1\",\"0.5 / 14.3\",\"0.485 / 8.8\",\"0.692 / 14.4\",\"0.688 / 8.9\",\"0.433 / 12.7\",\"0.436 / 10.1\"]"
+      "got": "[\"0.705 / 13.99\",\"0.693 / 11.1\",\"0.5 / 13.82\",\"0.502 / 9.64\",\"0.609 / 15.46\",\"0.607 / 9.54\",\"0.446 / 13.07\",\"0.451 / 10.64\",\"0.847 / 11.83\",\"0.821 / 10.1\",\"0.5 / 14.3\",\"0.485 / 8.8\",\"0.692 / 14.37\",\"0.688 / 8.86\",\"0.433 / 12.72\",\"0.436 / 10.1\"]"
     }
   ],
   "extra": {

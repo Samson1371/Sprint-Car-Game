@@ -64,9 +64,11 @@ How they work, and what they can't tell:
   - AC-1.7: the hold is 1.5 s, then left is let go with the gas still held for 1 s. It stops at the first touch. Without help it must
     spin from 3, 5 and 6 m/s at all six places. A run is left
     out only if it touches something first while already over 45 degrees sideways, and 15 of 18 must be left. The highest speed at each is reported beside 257ab01's.
-  - AC-1.51 is judged in the lanes a car starts in or is put back in by R. Other lanes are reported.
+  - AC-1.51 is judged in the lanes a car starts in or is put back in by R. Other lanes are reported. A stop less than 10 m out of the turn,
+    or more than 2 degrees off the track's direction, must stay within 1 m and 3 degrees (PLAN.md assumption 16). Three straight stops must be left.
   - AC-1.52: hands off for 1 s before the tap, so the straight only just has room. The script tries several ways through the turn and takes
     the first that is at 27 m/s and slides under 4 degrees when the tap is due. The build-up is timed at help 0 on the front wheels.
+    A press is judged against 5 degrees where the same drive without it stays within 2, else it may add 3 (assumption 17). 12 of 16 must be the first kind.
   - AC-1.57: left is let go at the same speed and the same turning on every build (25, 27 and 31 degrees a second). 8 releases per speed,
     judged on the average. On 257ab01 the course changed 23.5, 18.4 and 18.8 degrees. The method and these numbers are fixed.
   - AC-1.50 also looks at the next half second: the front wheels take time to turn, so an old key can hide behind them for one step.

@@ -10,16 +10,17 @@ A FAIL here is what we want: the check sees the owner's fault.
 |---|---|---|---|
 | 1.7, help 80% | no spin in the 1.5 s, or in the 1 s after with left let go and gas held | Spins from 3, 6 and 9 m/s at all 3 places, after 1.56 to 1.98 s. From 11 and 14 only on the back straight, after 2.3 to 2.35 s | FAIL |
 | 1.7, largest slide in the 1.5 s | reported | 3 m/s 71, 6 m/s 81, 9 m/s 72, 11 m/s 31, 14 m/s 29 degrees | - |
-| 1.7, help 0 | from 3, 5 and 6 m/s, 15 of 18 runs or more left (ruled after this run) | 17 left, all 17 spin. See the next table | PASS |
+| 1.7, help 0 | from 3, 5 and 6 m/s, 15 of 18 runs or more left (ruled after this run) | 18 left, all 18 spin. See the next table | PASS |
 | 1.46 Hub | +0.65, 1.90 m wide | 0.73 in the simulation and both models, 1.98 m, old numbers in the files. The wheel loads give 0.731 | FAIL |
 | 1.47 Cover | back of the wheel closed | Open from 7 cm out | FAIL |
 | 1.48 Nose wing | 30 +-2 degrees, clear of the tires | 13.0 degrees, touches both front tires at 0.75 rad standing still. From the helmet it hides clay up to 5.6 m away | FAIL |
 | 1.50 R | all 0 one step later | Steering 0.07 of full, gas 0.93, brake 0.92. Steering then climbs to 0.54 to 0.62 in the next half second | FAIL |
 | 1.51 Gas held | 0.5 m, 2 degrees, 3 s | From Drive: nose 4.4 to 5.0 degrees right, 0.25 to 0.57 m right. After R with gas held before it: up to 11.2 degrees, 3.7 m right | FAIL |
 | 1.51 Gas tapped | the same | From Drive: 19.1 to 19.9 degrees, 2.4 to 2.5 m left. **After 5 s: 11.6, 11.6 and 11.9 m left** | FAIL |
+| 1.51 Stop near the turn, x -38 | 1 m, 3 degrees | Held: 6.5 degrees, 0.5 m. Tapped: 20.1 degrees, 2.5 m | FAIL |
 | 1.51 No trim | wheels straight at rest | 0 degrees | PASS |
 | 1.52 Tap, 0.1 s | toward the key, up to 0.15 m in 1 s | Always toward the key, 0.27 to 0.88 m, left and right | FAIL |
-| 1.52 Press, 0.3 s | 5 degrees | 7.4 to 17 degrees | FAIL |
+| 1.52 Press, 0.3 s | 5 degrees, or 3 more than without it if it slides over 2 degrees by itself; 12 of 16 of the first kind | 7.4 to 17 degrees. First kind: 9.4 and 12.1. Only 2 of 16 are the first kind, because this car slides by itself | FAIL |
 | 1.52 Build-up | 0.4 s or more to full steering | 0.29 to 0.30 s at 0, 5, 8, 12, 18 and 27 m/s | FAIL |
 | 1.53 Catch | no slower than this | **1.208 s on average, 32 of 32 caught. This is the limit** | - |
 | 1.54 Whole-turn slide | 10 of 10 turns, no spin (ruled after this run) | **All four of my drivers: 10 of 10**, both ends, no spin, no wall. Average slide in the middle third 13 to 20.6 degrees | PASS |
@@ -37,17 +38,17 @@ Nine speeds at each place: 3, 5, 6, 6.5, 7, 7.25, 7.5, 7.75 and 8 m/s. The steer
 
 | Place, metres from the inside edge | Highest | Speeds that spin |
 |---|---|---|
-| Turn 1, 4.5 | 8.0 | 7 of 9 |
-| Turn 1, 6 | 7.7 | 8 of 9 |
+| Turn 1, 4.5 | 8.0 | 5 of 9 |
+| Turn 1, 6 | 8.0 | 9 of 9 |
 | Turn 1, 11 | 6.0 | 3 of 9 |
-| Turn 2, 4.5 | 8.0 | 8 of 9 |
+| Turn 2, 4.5 | 8.0 | 5 of 9 |
 | Turn 2, 6 | 8.0 | 9 of 9 |
 | Turn 2, 8.5 | 7.0 | 5 of 9 |
 
-From 3, 5 and 6 m/s it spins in 17 of the 18 runs. The one that doesn't is turn 1, 4.5 m out, at 5.85 m/s: it touches something at the inside edge
-at 1.16 s, at 68 degrees of slide.
+From 3, 5 and 6 m/s it spins in all 18 runs, and no run is left out. Highest anywhere: 8.0 m/s.
 
-Highest anywhere: 8.0 m/s. At 11 m out and 7 to 8 m/s the car reaches the wall at about 1.6 s, with 58 to 80 degrees of slide.
+Measured again at 10:43 after a fix in my setup. Before it, my driver reached the spot in turn 1, 4.5 m out, before it had settled, and came in
+up to 0.2 m/s off. That caused the one miss I reported at 5.85 m/s. Now every run comes in within 0.05 m/s.
 
 ## The owner's faults
 
