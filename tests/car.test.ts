@@ -196,6 +196,28 @@ describe('how it slides', () => {
       }
     })
 
+    it('slides no more when it leaves a stop than on a fresh Drive, gas and left held', () => {
+      const biggestSlide = (simulation: Simulation): number => {
+        let most = 0
+        holdKeys(simulation, 3, { gas: true, left: true }, (car, { car: { scrape }, events }) => {
+          if (scrape > 0 || events.some(({ type }) => type === 'hit')) return true
+          most = Math.max(most, Math.abs(car.slide) * DEGREES)
+        })
+        return most
+      }
+      const fresh = biggestSlide(start())
+      expect(fresh).toBeGreaterThan(20)
+      expect(fresh).toBeLessThan(40)
+      for (const along of [10, 30, BACK_MIDDLE - 32, BACK_MIDDLE - 12]) {
+        for (const brake of [0.12, 1]) {
+          const simulation = start()
+          driveTo(simulation, along, { speed: 6 })
+          expect(drive(simulation, 8, () => ({ brake }), (car) => car.speed < 0.05).speed).toBeLessThan(0.05)
+          expect(biggestSlide(simulation), `after ${brake} brake at ${along} m`).toBeLessThan(fresh + 5)
+        }
+      }
+    })
+
     it('spins with no steering help on full gas and only the steering that held the turn', () => {
       for (const speed of [5.5, 6]) {
         const simulation = start({ steeringHelp: 1 })

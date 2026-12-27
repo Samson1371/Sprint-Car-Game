@@ -200,6 +200,6 @@ it('meets a wall with its tires where they are drawn (AC-1.10, 1.46)', () => {
     const side = Math.sign(x)
     const along = points.filter(([pointX, pointZ]) => pointX * side > 0 && Math.abs(pointZ - z) <= radius + 0.1)
     expect(along.length, 'outline points along the tire').toBeGreaterThanOrEqual(2)
-    for (const [pointX] of along) expect(Math.abs(pointX * side + rounding - (Math.abs(x) + halfWidth))).toBeLessThan(0.1)
+    for (const [pointX] of along) expect(Math.abs(pointX * side + rounding - (Math.abs(x) + halfWidth))).toBeLessThan(0.03)
   }
 })

@@ -87,11 +87,11 @@ describe('straight on the gas from other stops on the front straight (AC-1.51)',
 
 describe('steering on the keys (AC-1.52)', () => {
   /** Metres to the left of the same drive without the press, step by step for a second, and the biggest slide in degrees. */
-  function press(side: 'left' | 'right', seconds: number, settle: number): { moved: number[]; slide: number } {
+  function press(side: 'left' | 'right', seconds: number, settle: number, { middle = BACK_MIDDLE, out = 9, gas = true } = {}): { moved: number[]; slide: number } {
     const run = (keys: (time: number) => Partial<HeldKeys>): Reading[] => {
       const simulation = start()
-      driveTo(simulation, BACK_MIDDLE - 41, { out: 9, speed: settle < 1 ? 25 : 19 })
-      drive(simulation, 2, follow(9, 45), (car) => car.speed > 27 - (settle < 1 ? 6.5 : 8) * settle)
+      driveTo(simulation, middle - 41, { out, speed: settle < 1 ? 25 : 19 })
+      drive(simulation, 2, follow(out, 45), (car) => car.speed > 27 - (settle < 1 ? 6.5 : 8) * settle)
       // Hands off until it goes straight, and at 27 m/s when the key goes down.
       holdKeys(simulation, settle, gasHeld)
       expect(Math.abs(read(simulation.frame).speed - 27)).toBeLessThan(1)
@@ -99,8 +99,8 @@ describe('steering on the keys (AC-1.52)', () => {
       holdKeys(simulation, 1, keys, (car) => void path.push(car))
       return path
     }
-    const without = run(gasHeld)
-    const pressed = run((time) => ({ gas: true, [side]: time < seconds - STEP / 2 }))
+    const without = run(() => ({ gas }))
+    const pressed = run((time) => ({ gas, [side]: time < seconds - STEP / 2 }))
     return { moved: pressed.map((car, i) => without[i]!.out - car.out), slide: Math.max(...pressed.map((car) => Math.abs(car.slide))) * DEGREES }
   }
 
@@ -108,6 +108,17 @@ describe('steering on the keys (AC-1.52)', () => {
     for (const settle of [0.3, 0.45, 0.6, 1]) {
       const toThatSide = press(side, 0.1, settle).moved.map((metres) => metres * (side === 'left' ? 1 : -1))
       expect(Math.max(...toThatSide)).toBeGreaterThan(0.01)
+      expect(Math.max(...toThatSide)).toBeLessThan(0.15)
+      expect(Math.min(...toThatSide)).toBeGreaterThan(-0.01)
+    }
+  })
+
+  // The hold keeps its line through a tap and only turns it. Taking a new one would lose the correction it was making.
+  const places = [BACK_MIDDLE, trackConfig.halfStraight].flatMap((middle) => [6, 9].flatMap((out) => [true, false].map((gas) => ({ middle, out, gas }))))
+  it.each(places)('a tap keeps the line and goes toward its key, $out m out, gas $gas, straight around $middle m', (place) => {
+    const [left, right] = (['left', 'right'] as const).map((side) => press(side, 0.1, 1, place).moved.map((metres) => metres * (side === 'left' ? 1 : -1)))
+    for (const toThatSide of [left!, right!]) {
+      expect(toThatSide.at(-1)).toBeGreaterThan(0.01)
       expect(Math.max(...toThatSide)).toBeLessThan(0.15)
       expect(Math.min(...toThatSide)).toBeGreaterThan(-0.01)
     }

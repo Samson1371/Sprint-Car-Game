@@ -170,17 +170,17 @@ export class Car {
     // The angle jumps from PI to -PI as the car goes around backward.
     const slideGrowth = Math.abs(slideTurn) > 1 ? 0 : slideTurn / dt
     this.lastSlide = slide
+    // A car that hardly moves can go any way without sliding.
+    const speed = Math.hypot(forward, left)
+    const sliding = smoothStep(helpConfig.still.from, helpConfig.still.to, speed)
     this.slidBefore *= Math.max(0, 1 - dt / helpConfig.swingBack.memory)
-    if (Math.abs(slide) > Math.abs(this.slidBefore)) this.slidBefore = slide
+    if (Math.abs(slide * sliding) > Math.abs(this.slidBefore)) this.slidBefore = slide * sliding
     // At a crawl there is no direction to follow yet, and a little wheelspin is what gets the car going.
     const rolling = smoothStep(0, helpConfig.followFrom, forward)
     const upTurning = dot(turning, axes.up)
-    // A car that hardly moves can go any way without sliding.
-    const speed = Math.hypot(forward, left)
     const moving = smoothStep(0, helpConfig.followFrom, speed)
     const heading = { x: position.x, z: position.z, nose: headingOf(this.body.rotation()), course: Math.atan2(velocity.x, velocity.z), turning: upTurning, bend: (upTurning - slideGrowth) * moving, slide: slide * moving, forward }
     const hands = { steer: this.hands.step(pedals.steer, heading, dt), holding: this.hands.holding }
-    const sliding = smoothStep(helpConfig.still.from, helpConfig.still.to, speed)
     const motion = { forward, frontLeft: left + upTurning * frontAxle, slide: slide * sliding, slideGrowth: slideGrowth * sliding, slidBefore: this.slidBefore }
     this.steer = turnToward(this.steer, wantedSteer(pedals.steer, motion, rolling, hands, help, tuning), tuning, dt)
     const treadSpeed = (this.rearSpin * (wheelConfig[2].radius + wheelConfig[3].radius)) / 2
