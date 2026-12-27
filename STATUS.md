@@ -19,7 +19,8 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #10 CHECK attempt 1, 08f40bd | Verifier | Dec 26, 3:45 PM | done, 4:54 PM: VERIFY PASS, 888a371 (verify/VERIFY-1-1.md) |
 | #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:45 PM | done, 4:44 PM: REVIEW FIX, e818853 (review/REVIEW-1-1.md). One blocker, for the Artist |
 | #12 FIX attempt 1: lamp glow shines through the car in the helmet view | Artist | Dec 26, 4:55 PM | READY at f2f026f, Dec 26, 5:06 PM. Before and after pictures look right |
-| #13 CHECK attempt 2, f2f026f | Verifier | Dec 26, 5:07 PM | part 2 done, no failure |
+| #13 CHECK attempt 2, f2f026f | Verifier | Dec 26, 5:07 PM | done, 6:16 PM: VERIFY PASS, ba2f4e0 (verify/VERIFY-1-2.md) |
+| #15 AC-1.45, the web link, f2f026f | Verifier | Dec 26, 6:16 PM | sent |
 | #14 CHECK attempt 2, f2f026f | Reviewer | Dec 26, 5:07 PM | done, 5:16 PM: REVIEW OK, 12c5e69 (review/REVIEW-1-2.md) |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
@@ -27,7 +28,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier, alone | CHECK part 4: Chrome and frame rates. Everyone else stopped | Dec 26, 5:17 PM |
+| Verifier | #15, the published web link | Dec 26, 6:16 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -37,20 +38,20 @@ Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30
 | Dec 26, 1:57 PM, new dust, a876ff0 | 60.0 | 51.3 | 38.0 | 0.8 s |
 | Dec 26, 2:35 PM, dirt fix and new car models, 0c0a0a7 without the wall | 60.0 | 56.5 | 49.6 | 0.1 s |
 
-Verifier's frame rates on 08f40bd, machine alone, Intel UHD 620, 1280x720:
+Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 
 | Drive | Average | Slowest 1% | Under 30 |
 |---|---|---|---|
-| Low, F8 chase, three runs | 60, 60, 60 | 59.2 | never |
-| Low, helmet, 30 s | 59.8 | 44.8 | never |
-| High, F8, one run, reported only | 37.9 | 19.7 | 0.5 s |
+| Low, F8 chase, three runs | 60, 60, 60 | 58.9 to 59.2 | never |
+| Low, helmet, 30 s | 60 | 58.8 | never |
+| High, F8, one run, reported only | 38.7 | see verify/VERIFY-1-2.md | see verify/VERIFY-1-2.md |
 
 ## Check rounds
 
 | Attempt | Commit | Review | Verify |
 |---|---|---|---|
 | 1, Dec 26, 3:45 PM | 08f40bd | REVIEW FIX: R1, lamp glow shines through the wing and cage in the helmet view (AC-1.44, 1.41) | VERIFY PASS |
-| 2, Dec 26, 5:07 PM | f2f026f | REVIEW OK | waiting |
+| 2, Dec 26, 5:07 PM | f2f026f | REVIEW OK | VERIFY PASS. Tag `stage-1-ready`, pushed to `main` 6:16 PM |
 
 ## To tell or ask the owner at READY TO PLAY
 
@@ -91,3 +92,4 @@ Verifier's frame rates on 08f40bd, machine alone, Intel UHD 620, 1280x720:
 - High: motion blur shows as stripes on the wall close up (N2, review 1-1).
 - F2: all sliders read 100% but four knobs sit in other places, because their ranges differ (N4, review 1-1).
 - Low, helmet view: a white patch of lamp light sweeps over the roof panel for about 0.2 s in both turns. A dimmer one would look better (N1, review 1-2).
+- Controller: a button pressed and let go while a new quality is being drawn (0.7 to 1.7 s of still picture) is lost. Pressing again works. Ruled a pass on AC-0.3 (Verifier, attempt 2).
