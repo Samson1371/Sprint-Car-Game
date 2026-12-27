@@ -12,6 +12,8 @@ crowd.beats, crowd_more.beats = [], []
 glow = kit.part('glow', (0, 0, 0))
 mesh_part = kit.part('fence', (0, 0, 0))
 markers = kit.part('marker_tires', (0, 0, 0)) if TIRES else props
+props.tints = {}                           # paint and dirt mixed into the baked light, by corner number: (red, green, blue)
+markers.tints = {} if TIRES else props.tints
 
 
 def quad(part, pts, uvs):

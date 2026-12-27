@@ -150,7 +150,8 @@ function draw(canvas, atlas, S, seed) {
     number(w / 2, h * 0.41, w * 0.5, h * 0.46, { skew: 0.08, rot: Math.PI })
     text(S.small[1], w / 2, h * 0.85, w * 0.80, h * 0.12, { rot: Math.PI, font: 'Barlow Condensed', weight: 700, fill: S.style === 'swoop' ? S.base : S.second })
   })
-  for (const [r, dir] of [['fsb_l', 1], ['fsb_r', -1]]) inRect(r, (w, h) => { field(w, h, dir, 0.8); text(S.script, w * (dir > 0 ? 0.40 : 0.60), h * 0.40, w * 0.62, h * 0.36, { font: 'Kaushan Script', fill: nameCol, stroke: nameLine, line: 6 }) })
+  // The boards are cut away in an arch over the tires, up to 0.43 of their height, so the whole name sits above that.
+  for (const [r, dir] of [['fsb_l', 1], ['fsb_r', -1]]) inRect(r, (w, h) => { field(w, h, dir, 0.8); text(S.script, w * 0.5, h * 0.245, w * 0.76, h * 0.25, { font: 'Kaushan Script', fill: nameCol, stroke: nameLine, line: 6 }) })
   for (const [r, dir] of [['panel_l', 1], ['panel_r', -1]]) {
     inRect(r, (w, h) => {
       field(w, h, dir, 0.9)

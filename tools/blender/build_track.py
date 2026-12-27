@@ -89,6 +89,12 @@ for name in ('marker_tires',) if TIRES else ('props', 'crowd', 'crowd_more', 'fe
     a = a.reshape(-1, 4)
     lum = a[:, :3].max(1)
     print(name, 'light mean', lum.mean().round(3), 'p99', np.percentile(lum, 99).round(3), 'max', lum.max().round(3), round(time.time() - t0), 's')
+    if getattr(kit.parts[name], 'tints', None):
+        tint = np.ones((len(me.vertices), 3), np.float32)
+        tint[list(kit.parts[name].tints)] = list(kit.parts[name].tints.values())
+        corner = np.empty(len(me.loops), np.int32)
+        me.loops.foreach_get('vertex_index', corner)
+        a[:, :3] *= tint[corner]
     a[:, :3] = np.sqrt(np.clip(a[:, :3] / SCALE, 0, 1))
     a[:, 3] = 1
     if hasattr(kit.parts[name], 'beats'):
