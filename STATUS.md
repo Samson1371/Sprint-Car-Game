@@ -10,7 +10,7 @@ Check rounds: 3 of 5 used, the next is attempt 4. Base for round 1: 257ab01, the
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1, now FIX attempt 3: AC-1.8 only | Developer | Dec 27, 12:53 PM | 2:10 PM: the try on short taps found nothing better in 14 settings, so 0b9075b goes to the CHECK. Bots 199 of 200, wall 22 after a 42 degree hit (assumption 19). Browser drive, then READY |
+| #1 FIX round 1, now FIX attempt 3: AC-1.8 only | Developer | Dec 27, 12:53 PM | 2:10 PM: the try on short taps found nothing better in 14 settings, so 0b9075b goes to the CHECK. Bots 199 of 200, wall 22 after a 42 degree hit (assumption 19). wall 22 drives away after R. 2:25 PM: in Chrome the beginner makes 7 of 10 on 0b9075b, so the same ten seeds run on 257ab01 until about 2:45 PM, then READY |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Extra time in 32-bots.mjs done, 10af897 (assumption 18). Wall hits kept past 10 m and every such run listed, c03fe71, 11:21 AM. Script frozen, ready for the CHECK. The Lead looks at each listed run |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
@@ -51,7 +51,7 @@ said 37.4 for the slowest 1% on the early run when the Verifier measured 59.1.
 
 | Holder | For | Since |
 |---|---|---|
-| Developer | the 200 bots and the browser drive for AC-1.8 | granted Dec 27, 12:53 PM |
+| Developer | the beginner in Chrome, 257ab01 against 0b9075b, until about 2:45 PM. Nobody else runs anything | Dec 27, 12:53 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
