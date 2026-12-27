@@ -75,11 +75,15 @@ I raised five questions on task #4. The Lead ruled there and in `PLAN.md` at 7cc
 
 ### AC-1.48 Nose wing
 - [ ] [B] 28 to 32 degrees along the side boards, front edge low, in both models.
-- [ ] [B] Clear of both front tires at full steering either way (Q4), at rest and with the wheel up by its full travel of 0.09 m.
+- [ ] [B] Clear of both front tires at 0.75 rad either way, with either wheel up by as much as 0.13 m (assumption 15). A touch
+      in harder landings is a known limit: the Artist's report has to name it.
+- [ ] [B] The arched lower edge of the side boards is allowed. I judge how it looks: a clean, even curve with its edge trim, like
+      cut sheet metal, the same on both sides, lettering not cut off or stretched.
 - [ ] [B] Contract limits still hold: 0.91 x 0.61 m, boards 0.66 x 0.30 m, at most 0.025 m past the front edge, front edge at most
       0.51 m ahead of the axle's front and 0.025 m behind the bumper's front.
-- [ ] [B] Mounts still meet the wing and the frame. The axle, shocks and steering arms can still be seen (owner, 2026-12-25).
-- [ ] [B] Helmet view, Low and High: track ahead as clear as before.
+- [ ] [B] Mounts still meet the wing and the frame, at a believable length and angle, with no gap or rod through the foil. The axle, shocks and steering arms can still be seen (owner, 2026-12-25).
+- [ ] [B] Helmet view, Low and High: hides clay no farther out than about 6.6 m. The track beyond, the wall and the turn stay
+      open. The wing sits no higher than in the pictures the Lead accepted on task #2 (assumption 15).
 - [ ] [B] `config/car.ts` `wings.front` is unchanged.
 
 ### AC-1.49 Marker tires
