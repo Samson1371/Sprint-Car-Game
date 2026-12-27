@@ -10,7 +10,7 @@ Check rounds: 3 of 5 used, the next is attempt 4. Base for round 1: 257ab01, the
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1, now FIX attempt 3: AC-1.8 only | Developer | Dec 27, 12:53 PM | 1:42 PM: 0b9075b committed, the fallback: beginner 10 of 10, 287 tests, 200 bots running on it. Not good enough yet: a short tap left moves the car up to 1.27 m in a second, a tap right can end 0.26 m left. One more try until 2:30 PM (key start by cornering, not by speed). READY 4:00 PM, 4:30 PM at the latest |
+| #1 FIX round 1, now FIX attempt 3: AC-1.8 only | Developer | Dec 27, 12:53 PM | 2:10 PM: the try on short taps found nothing better in 14 settings, so 0b9075b goes to the CHECK. Bots 199 of 200, wall 22 after a 42 degree hit (assumption 19). Browser drive, then READY |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Extra time in 32-bots.mjs done, 10af897 (assumption 18). Wall hits kept past 10 m and every such run listed, c03fe71, 11:21 AM. Script frozen, ready for the CHECK. The Lead looks at each listed run |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
@@ -107,13 +107,12 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
   through the turns. At speed his numbers stay.
 - Round 1, same version: let go just out of a corner under 18 m/s (40 mph) and the car turns on, up to 14 degrees at 10 m/s, before the help holds it straight. The old build turned 31 to 33.
 - Round 1, same version, weak spots: 3 of the Developer's 94 extra stops go a little over his limits on the gas (worst 2.27 degrees, 0.56 m).
-  The Developer's own beginner touches the wall 22 times in 20 runs, 12 on f2f026f. The Lead counts it on the Verifier's beginner too.
-- Round 1, if 0b9075b ships as it is: just out of a corner a short tap left moves the car up to 1.27 m in a second (0.69 on the old build), and a
-  short tap right can leave it up to 0.26 m further left than no tap. Ask: do taps feel right there?
-- Round 1: he asked to start from 1.8 per second for the key build-up at 25 m/s. It is 2.0: at 1.8 the thrown-in slide drops to 11.4 degrees, under his 12.
-- Round 1: the car holds the way it stands. Stopped a little crooked, under 1 degree, it can end up to 0.97 m aside of the track's line after 3 s.
-- Round 1: if the slide feels too small, F2 has Rear grip and Slide forgiveness, and Copy settings lets him send what he likes.
-- Round 1: stopped crooked in the first 10 m out of the turn, the car can wander up to about 0.9 m on the gas. Elsewhere it stays within 0.5 m.
+  The Developer's own beginner touches the wall 22 times in 20 runs, 12 on f2f026f. On the Verifier's beginner the Lead counts
+  17 touches in 40 laps, 4 on the old build, and 37 laps finished, 39 on the old build.
+- Round 1, 0b9075b: below 20 m/s (45 mph) a small tap and an easy car for a beginner pull against each other. Just out of a corner a short tap
+  left moves the car 0.62 m in the middle, 1.27 m at most in a second (0.43 and 0.69 on the old build). A short tap right can leave it up to
+  0.26 m further left than no tap. But after a tap right the car now mostly goes straight or right (+0.7 degrees in the middle), where the old
+  build went on left (-5.0). Ask: which way to lean, smaller taps or an easier car?
 
 - Round 1: at help 0 the old test had full gas spinning the car from 7.8 m/s, but only the wall made it a spin. The test now asks for 6 m/s
   and counts only spins before a touch. A tighter rear spins less easily.
