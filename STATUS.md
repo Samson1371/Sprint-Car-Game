@@ -4,24 +4,26 @@ Owner: Lead. Stage 1 (first drive) is in the owner's round 1 fixes: his notes of
 owner's GO, 2026-12-26 (tag `stage-0-pass`, ac825a5).
 Deadline for READY TO PLAY round 1: Sun Dec 27, 2026, 8:00 PM Central. If the driving needs longer, tell the owner and take it.
 Round 2 (upgrades) is closed until the owner has driven round 1 and says so.
-Check rounds: 3 of 5, the third is running. Base for round 1: 257ab01, the same game as f2f026f.
+Check rounds: 3 of 5 used, the next is attempt 4. Base for round 1: 257ab01, the same game as f2f026f.
 
 ## Open orders, round 1
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | 12:50 PM, private copy: cause of AC-1.8 proven (soft key start plus the hold between taps). Best so far 10 of 10, 38 of 40, swaps like 257ab01, but one stop turns the nose 2.23 degrees (AC-1.51 allows 2). Word by 1:25 PM, READY aimed at 3:30 PM |
+| #1 FIX round 1, now FIX attempt 3: AC-1.8 only | Developer | Dec 27, 12:53 PM | 12:50 PM, private copy: cause of AC-1.8 proven (soft key start plus the hold between taps). Best so far 10 of 10, 38 of 40, swaps like 257ab01, but one stop turns the nose 2.23 degrees (AC-1.51 allows 2). Word by 1:25 PM, READY aimed at 3:30 PM |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Extra time in 32-bots.mjs done, 10af897 (assumption 18). Wall hits kept past 10 m and every such run listed, c03fe71, 11:21 AM. Script frozen, ready for the CHECK. The Lead looks at each listed run |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
 | #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | done, 9:47 AM, 98cdded. No hidden forces, no trim. P1 and P2 became AC-1.57. R1: marker tires flat up close. N1: arch cuts the names on the nose wing |
 | #6 FIX from the early review: marker tires, nose wing names | Artist | Dec 27, 9:48 AM | done, 10:10 AM: names 1fd2265, tires ca7d9c9. Reviewer's early verdict OK, 6e53b8d. Judged again in the CHECK |
 | #7 Early read of the driving code, 1d6873e | Reviewer | Dec 27, 10:53 AM | done, 11:00 AM, a17be6b: nothing blocks. N1 (too much slide on the first turn after a stop), N2 and N3 (two tests) go to the Developer on #1 |
-| #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | step 1 done, 11:45 AM. AC-1.8 FAILS: the beginner finishes 5 of 10 (28 of 40; 257ab01: 39 of 40), he weaves in the turns. Rest of step 1 passes; bots 199 of 200, wild 50 allowed by assumption 19. Browser checks still to come |
+| #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | done, 12:51 PM: VERIFY FAIL, cd83e6c (verify/VERIFY-1-3.md). AC-1.8 only: 5 of 10, 28 of 40 (257ab01: 39 of 40). AC-1.48 accepted by the Lead with a corrected number |
 | #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | done, 11:53 AM: REVIEW OK, 7cc6998 (review/REVIEW-1-3.md) |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
-Both builders were READY at 11:33 AM, three hours early. Aim: CHECK done by 2:00 PM, which leaves time for one more fix round.
+Plan: Developer READY 3:30 PM, CHECK attempt 4 done by about 5:30 PM, handoff well before 8:00 PM. The Artist has nothing to fix.
+Still owed in attempt 4: three F8 runs on Low, the helmet run, High, script 14 (AC-1.40, AC-0.14), and why the game's own report
+said 37.4 for the slowest 1% on the early run when the Verifier measured 59.1.
 
 ## Orders before round 1 (numbers from the last room's board)
 
@@ -49,7 +51,7 @@ Both builders were READY at 11:33 AM, three hours early. Aim: CHECK done by 2:00
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | CHECK attempt 3: browser checks, then one F8 run on Low | Dec 27, 11:53 AM |
+| Developer | the 200 bots and the browser drive for AC-1.8 | granted Dec 27, 12:53 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -73,7 +75,7 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 |---|---|---|---|
 | 1, Dec 26, 3:45 PM | 08f40bd | REVIEW FIX: R1, lamp glow shines through the wing and cage in the helmet view (AC-1.44, 1.41) | VERIFY PASS |
 | 2, Dec 26, 5:07 PM | f2f026f | REVIEW OK | VERIFY PASS. Tag `stage-1-ready`, pushed to `main` 6:16 PM |
-| 3, Dec 27, 11:35 AM, round 1 | 6cbd945 | REVIEW OK, 11:53 AM | open. AC-1.8 already fails: the beginner on the keys finishes 5 of 10 |
+| 3, Dec 27, 11:35 AM, round 1 | 6cbd945 | REVIEW OK, 11:53 AM | VERIFY FAIL, 12:51 PM: AC-1.8, the beginner on the keys finishes 5 of 10 |
 
 ## To tell or ask the owner at READY TO PLAY
 
@@ -88,15 +90,15 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 - With the default steering help an ordinary slide throws only a few clods. The big clouds come with the help at 0. Enough dirt?
 - In a slide the right hand drops out of the helmet picture. It is still on the wheel.
 
-- Round 1: the nose wing now hides the clay closer than about 6.6 m in the helmet view. Its side boards have an arched lower edge to
+- Round 1: the nose wing now hides the clay closer than about 6.4 m in the helmet view, its side boards two thin strips out to 8.9 m. Its side boards have an arched lower edge to
   clear the front tires. In the very hardest landings with the wheels turned, a tire can still touch a board by about 16 mm.
 
 - Round 1: with no key held the help holds the car straight on the straights only. In a turn, letting go eases the turn off as before.
   The Lead's reading of "holds the car straight": say so and ask if it feels right.
 
 - Round 1: correction to what the Lead wrote him earlier: at help 0 the old build spins up to 6 m/s in 18 of 18 runs, not 17.
-- Round 1: the tighter rear makes slides smaller. Two of the Verifier's four key drivers still hold 12 degrees or more in all ten turns, the
-  two gentler ones now get 9 to 12 (13 to 17 before). Ask: can you still throw it in and hold it with the gas?
+- Round 1: the tighter rear makes slides smaller. On 6cbd945 one of the Verifier's four key drivers holds 12 degrees or more in all
+  ten turns, on the old build all four did. Ask: can you still throw it in and hold it with the gas?
 - Round 1, known limit: on the back straight, left and gas held 1.5 s from 14.5 or 15 m/s (about 33 mph) take the car off the track, and it
   can still spin on the infield grass about a second after left is let go. The help is at full lock by then. All speeds he named hold.
 - Round 1, known limit: about 1 wild run in 400 ends nose in at the wall after a hit at 41 to 43 degrees and needs R. The old build did it too.

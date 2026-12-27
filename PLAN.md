@@ -104,7 +104,8 @@ is now allowed (AC-0.1).
     45 degrees. At least 15 of the 18 must be left, and all of those must spin.
 15. Round 1: the nose wing clears the front tires with either wheel up by as much as 0.13 m, 4 cm past the start of the bump
     stop. A touch in harder landings than that is a known limit. In the helmet view it may hide the clay closer than about
-    6.6 m, most of which the intake stacks already hid. The track beyond, the wall and the turn stay open.
+    6.6 m, most of which the intake stacks already hid. The track beyond, the wall and the turn stay open. Corrected in
+    attempt 3: the wing itself hides it to 6.4 m, the edges of its side boards to 8.9 m, in two thin strips about 15 degrees left and right.
 16. Round 1: in the first 10 m out of the turn the banking still pushes a car that stands crooked. Only the front wheels may help, so
     a stop there is reported, not judged against 0.5 m and 2 degrees. It must stay within 1 m and 3 degrees. The owner is told.
 17. Round 1: a car that still slides out of the turn on the gas isn't going straight yet. There, a 0.3 s press may add at most
