@@ -1,9 +1,24 @@
 # Status
 
-Owner: Lead. Stage 1 (first drive) is with the owner: READY TO PLAY posted Dec 26, 6:21 PM. Stage 0 passed on the owner's GO, 2026-12-26 (tag `stage-0-pass`, ac825a5).
-Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs longer, tell the owner and take it.
+Owner: Lead. Stage 1 (first drive) is in the owner's round 1 fixes: his notes of Dec 27, 9:07 AM, not a GO. Stage 0 passed on the
+owner's GO, 2026-12-26 (tag `stage-0-pass`, ac825a5).
+Deadline for READY TO PLAY round 1: Sun Dec 27, 2026, 8:00 PM Central. If the driving needs longer, tell the owner and take it.
+Round 2 (upgrades) is closed until the owner has driven round 1 and says so.
+Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 
-## Open orders
+## Open orders, round 1
+
+| Order | Seat | Sent | State |
+|---|---|---|---|
+| R1-D FIX round 1: AC-1.7, 1.46, 1.50 to 1.55 | Developer | Dec 27 | sent. Left rear hub first, then R, the help, straight on the gas, keys, rear grip |
+| R1-A FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27 | sent. Left rear tire first |
+| R1-V PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27 | sent |
+| R1-R PREP round 1, then early review of the help and key code | Reviewer | Dec 27 | sent |
+| Were there earlier stage 1 notes? None reached the rooms the Lead can read | Owner | Dec 27 | asked, nothing waits for it |
+
+Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time for one more fix round.
+
+## Orders before round 1
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
@@ -21,7 +36,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #12 FIX attempt 1: lamp glow shines through the car in the helmet view | Artist | Dec 26, 4:55 PM | READY at f2f026f, Dec 26, 5:06 PM. Before and after pictures look right |
 | #13 CHECK attempt 2, f2f026f | Verifier | Dec 26, 5:07 PM | done, 6:16 PM: VERIFY PASS, ba2f4e0 (verify/VERIFY-1-2.md) |
 | #15 AC-1.45, the web link, f2f026f | Verifier | Dec 26, 6:16 PM | done, 6:20 PM: PASS, dc4dcb9 |
-| READY TO PLAY stage 1, f2f026f | Owner | Dec 26, 6:21 PM | sent. Waiting for notes or GO. Nobody works until the owner answers |
+| READY TO PLAY stage 1, f2f026f | Owner | Dec 26, 6:21 PM | answered Dec 27, 9:07 AM with fixes, not a GO (docs/PLAYTESTS.md) |
 | #14 CHECK attempt 2, f2f026f | Reviewer | Dec 26, 5:07 PM | done, 5:16 PM: REVIEW OK, 12c5e69 (review/REVIEW-1-2.md) |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
@@ -29,7 +44,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Holder | For | Since |
 |---|---|---|
-| nobody | free | Dec 26, 6:20 PM |
+| Artist | Blender: car model with the new left rear, then the marker tires | Dec 27, with the order |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 

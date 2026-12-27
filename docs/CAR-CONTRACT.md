@@ -6,7 +6,7 @@ Owner: Lead. The Developer and Artist both build to this. Only the Lead changes 
 on the ground, midway between the axles.
 
 **Sizes come from the owner:** Part A of `docs/REAL-CAR-SPECS.md`, copied in full at the end of this file. If this
-file and Part A disagree, Part A wins. Updated 2026-12-25.
+file and Part A disagree, Part A wins. Updated 2026-12-27: the owner moved the left rear hub from +0.73 to +0.65.
 
 | Part name | What it is | Pivot (origin) | Can come off (later stages) |
 |---|---|---|---|
@@ -18,7 +18,7 @@ file and Part A disagree, Part A wins. Updated 2026-12-25.
 | `bumper_front`, `bumper_rear` | Bumpers | Center mount | Yes |
 | `nerf_left`, `nerf_right` | Side bars | Front mount | Yes |
 | `axle_front`, `axle_rear` | Straight solid axles; `axle_rear` includes the quick-change rear end | Axle center | Bends |
-| `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Rims | Hub center | Yes |
+| `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | Rims. `wheel_rl` includes a thin round aluminum mud cover that closes its back, facing the frame | Hub center | Yes |
 | `tire_fl`, `tire_fr`, `tire_rl`, `tire_rr` | Tires, child of the wheel | Hub center | Goes flat, yes |
 | `steering_wheel` | Steering wheel | Hub | No |
 | `driver` | Suited driver with helmet | Seat | Climbs out |
@@ -26,7 +26,7 @@ file and Part A disagree, Part A wins. Updated 2026-12-25.
 | Size | Value |
 |---|---|
 | Wheelbase | 2.20 m (front hubs z = +1.10, rear hubs z = -1.10) |
-| Overall width at rear tires | 1.98 m |
+| Overall width at rear tires | 1.90 m |
 | Height to top of wing | 2.40 m, the highest point of `wing_top` with side boards included (Part A gives no height; the owner chose 2.40 m on 2026-12-25) |
 | Top wing angle | 22 degrees to the ground, measured along the side boards, front edge low, back edge high (owner, 2026-12-25) |
 | Front tires, 85/8.0-15 | radius 0.344 m, width 0.20 m |
@@ -34,12 +34,13 @@ file and Part A disagree, Part A wins. Updated 2026-12-25.
 | Right rear tire, 105/16.0-15 | radius 0.42 m, width 0.41 m |
 | All wheels | 15 inch (0.381 m) diameter |
 | Hub x: front left / front right | +0.66 / -0.66 m (Part A gives no front width) |
-| Hub x: rear left / rear right | +0.73 / -0.855 m |
+| Hub x: rear left / rear right | +0.65 / -0.855 m. The left rear tire spans x = +0.46 to +0.84 |
+| Nose wing angle | 30 degrees to the ground, measured along the side boards, front edge low (owner, 2026-12-27: "about 30") |
 | Hub y: front / rear left / rear right | 0.344 / 0.38 / 0.42 m, so every tire touches y = 0 |
 
 **Lead's readings of Part A**
 - "Must not stick out past the rear tires" covers the sides and the back: all of `wing_top` stays between x = -1.06
-  and +0.92, and no further back than z = -1.52.
+  and +0.84, and no further back than z = -1.52.
 - The slider's posts and cylinder belong to `frame`. The rails on the underside of the wing belong to `wing_top`.
 
 **Model files:** `public/models/car.glb` (High) and `public/models/car-low.glb` (Low), with the same 22 parts, names and
@@ -176,7 +177,7 @@ TIRES AND WHEELS
 - All wheels are 15 inch diameter.
 CHASSIS
 - Wheelbase 2.20 m.
-- Overall width at the rear tires 1.98 m. Left rear hub at x = +0.73, right rear hub at x = -0.855.
+- Overall width at the rear tires 1.90 m. Left rear hub at x = +0.65, right rear hub at x = -0.855.
 - Straight axle front and rear, torsion bar suspension, quick-change rear end. Model them where they can be seen.
 TOP WING (wing_top)
 - Center foil 1.52 x 1.52 m, square corners, up to 0.23 m thick. The top surface goes flat within 0.15 m of the front edge.

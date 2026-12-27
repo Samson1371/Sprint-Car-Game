@@ -89,3 +89,61 @@ The same message opened stage 1. About the sound, he wrote:
 > The background has a high-pitched chirp that is very annoying.
 
 He gave no answers to the four stage 0 questions beyond that, and no test lap report.
+
+## 2026-12-27, stage 1, first fixes (build f2f026f, posted 9:07 AM)
+
+Not a GO. No test lap report in the message. The owner's words:
+
+> MANDATE: stage 1 fixes. Not my GO.
+> This replaces my messages about the left rear tire, mud guard, key steering, control, and going right on the gas. My first stage 1 notes still stand. Where they differ, this one wins.
+> I play on a KEYBOARD. Real sprint cars have more control than this. All numbers below were measured on 257ab01 with steering help at 80%.
+> ROUND 1: DRIVING. Do only this round, then post READY TO PLAY.
+> 1. LEFT REAR TIRE (Developer and Artist, first, because it changes the balance)
+> - Move the left rear hub from x +0.73 to +0.65. The right rear stays at -0.855. Overall width is then about 1.90 m.
+> - The old number is written in all of these, so change them together: docs\CAR-CONTRACT.md, docs\REAL-CAR-SPECS.md, config\car.ts, tools\blender\car\base.py (HUB, and the 1.585 on line 39), src\view\race\dirt.ts, src\view\track\roost.ts, verify\checks\lib.mjs, 30-physics.mjs and selftest\core\index.mjs. Check the wall outline too.
+> - Check that the tire clears the frame, shock, torsion arm and panel.
+> 2. MUD GUARD AND NOSE WING (Artist)
+> - Left rear: a thin round aluminum inner mud cover that closes the back of the wheel, facing the frame. Part of wheel_rl.
+> - Nose wing: from 13 to about 30 degrees, clear of the tires and the driver's view.
+> - Marker tires beside the track: make them round. They look blocky up close.
+> 3. RESET (Developer)
+> - Simulation.reset() never resets the KeyRamp. One step after R with no keys held, steering is still 0.95 and gas 0.93. Clear it.
+> 4. HELP SHUTS ITSELF OFF (Developer)
+> - src\core\car\slideCatch.ts: gas plus steering held from under 10 m/s fades the help out after 0.5 s, and it stays off until I let go. Keys are always full on, so this hits me every time I leave a stop and turn.
+> - Gas plus left held 1.5 s from 3 or 6 m/s spins the car. With the shut-off removed it slides 38 and 32 degrees and holds.
+> - With help on, the help must not turn itself off. At 0% help the car can still spin.
+> - This changes AC-1.7. That is my decision. Update the AC and its tests to match.
+> 5. GOES RIGHT WHEN I HIT THE GAS (Developer)
+> - Cause, proven: the front straight is banked about 6.5 degrees, so the left rear carries more load and pushes the nose right. With the ground made flat the kick drops from 4.1 degrees to 0.1.
+> - Fix: with no steering key pressed and help on, the help holds the car straight, like a driver's hands. Front wheels only, no hidden forces.
+> - The same fix must stop the left pull when I tap the gas (0.3 s on, 0.3 s off: 11.6 m left in 5 s).
+> - No fixed trim. In a trial, -0.013 made the right pull worse.
+> 6. KEY STEERING (Developer)
+> - Now a held key reaches full steering in 0.3 s. Make a tap a small correction and let holding build up.
+> - Start from: 3.0 per second at 5 m/s down to 1.8 at 25 m/s. Each press starts at 40% of that and reaches the full rate after 0.25 s. Return to center 4.5.
+> - Steering into a slide keeps today's rates. A flat slowdown spun the car.
+> 7. REAR GRIP (Developer)
+> - Rear peakAcross is 0.36 and the front is 0.24. Try 0.28 to 0.30.
+> - Keep it a sprint car. I still want to throw it in and hold it with the gas. In trials, 208 of 209 tests passed. AC-1.8 failed because the slide got too small (9.8 degrees, needs 12). Do not loosen that test.
+> CHECKS FOR ROUND 1 (Verifier, keys only, help 80%)
+> - From a stop on the straight, gas held and gas tapped, no steering: within 0.5 m to either side in 3 s, nose within 2 degrees.
+> - Same after R, including when left, right or gas was held before it.
+> - Gas plus left held 1.5 s from 3, 6, 9, 11 and 14 m/s: no spin.
+> - At 27 m/s, a 0.1 s tap moves the car no more than 0.15 m within 1 s, and a 0.3 s press slides it no more than 5 degrees.
+> - Catching a 20 degree slide is no slower than today.
+> - I can hold a slide through a whole turn. All tests pass.
+> - Pictures from straight behind and from the left rear corner.
+> ROUND 2: UPGRADES. Do not start until I have driven round 1 and said so.
+> - Save the best lap, paint choice and F2 tuning, so they are there after quitting or a reload.
+> - Show a short note when a lap doesn't count, and why.
+> - Key steering slider in Settings, soft to quick, saved.
+> - Medium quality, and a pixel limit on High. High has none now, and it averaged 38.7 fps on my laptop.
+> - Full screen button in Settings.
+> - If a controller or wheel isn't supported, say so on screen.
+> - On a phone, say the game needs a keyboard or controller.
+> - Keep the chase camera out of the parked trucks (Reviewer note N1).
+> - Move old check pictures out of the repo. verify and review are 53 MB of 71 MB. Do not rewrite history.
+> Leave the wing downforce alone.
+> Deadline for round 1: Sunday, December 27, 8:00 PM Central. If the driving needs longer, tell me and take it.
+
+The Lead found no earlier stage 1 notes from the owner in the rooms it can read, and asked for them.

@@ -5,8 +5,8 @@
 Spec: the owner's job message of 2026-12-26, quoted by part and item number below. It is the complete spec. Anything that
 is only in `specs/stage-1.md` waits for later. Goal, in the owner's words: "I click Drive, the 410 is sitting on the track
 ready to go, and I can slide it around Red Hollow Speedway. It has to be fun with nobody else out there."
-Deadline for READY TO PLAY: Sunday, December 27, 2026, 6:00 PM Central. If it needs longer to feel right, the Lead tells
-the owner and takes it. Aim: three check rounds or fewer.
+First READY TO PLAY: December 26, 6:21 PM. Deadline for the owner's round 1 fixes: Sunday, December 27, 2026, 8:00 PM Central.
+If the driving needs longer, the Lead tells the owner and takes it. Aim: three check rounds or fewer.
 
 ### Acceptance criteria
 
@@ -20,7 +20,7 @@ the owner and takes it. Aim: three check rounds or fewer.
 | AC-1.4 Throttle steers | In a steady slide, more gas makes the slide angle grow within half a second (L), and less gas makes it shrink. | Developer | Verifier | 2.3 |
 | AC-1.5 Steer right | Holding a slide through a left turn takes right steering: through the middle of the turns the test driver's front wheels point right of the car's centerline. | Developer | Verifier | 2.3 |
 | AC-1.6 Slow and fast | The car can corner clearly harder at 40 m/s than at 12 m/s: at least 1.3 times the sideways grip (L), because of the wings. If the car can't reach 40 m/s on this track, the test driver's top speed is used and reported. | Developer | Verifier | 2.3 |
-| AC-1.7 Low-speed spin | On default settings, full gas with full steering from 8 m/s or less (L) spins the car. With steering help at 0, full gas spins it from that speed with only the steering that was holding the turn. | Developer | Verifier | 2.3 |
+| AC-1.7 Low-speed gas | Rewritten on the owner's decision, 2026-12-27. With help on, the help never turns itself off: at 80%, gas plus left held for 1.5 s from 3, 6, 9, 11 and 14 m/s does not spin the car. With steering help at 0, full gas still spins it from 8 m/s or less (L) with only the steering that was holding the turn. | Developer | Verifier | Notes 4 |
 | AC-1.8 Forgiving | On default settings, a scripted beginner finishes a full lap within 60 seconds of choosing Drive, on 10 seeds out of 10. The beginner uses on/off keys only and reacts 0.25 s late (L). | Developer | Verifier | 2.4 |
 | AC-1.9 Steering help | A steering help value from 0 to 100% changes the driving at once and is kept after a reload. | Developer | Verifier | 2.4 |
 | AC-1.10 Surface and walls | The ground the car drives on is within 3 cm of the clay you see, and the wall it hits is within 10 cm of the wall you see, all the way around (L). The car can't drive through the solid things on the infield. | Developer | Verifier | 2.5 |
@@ -52,6 +52,23 @@ the owner and takes it. Aim: three check rounds or fewer.
 | AC-1.44 Look | The driving views follow the look guide. A blocking finding quotes the line it breaks. | Artist | Reviewer | 3 |
 | AC-1.45 Web link | After the push to `main`, the published link loads, shows the checked build, drives, and has no console errors. | Lead (push) | Verifier | Checks |
 
+Round 1 of the owner's notes of 2026-12-27 (docs/PLAYTESTS.md, "Notes" and an item number below). Round 2 stays closed until
+the owner has driven round 1 and says so.
+
+| AC | What must be true | Build | Check | Spec |
+|---|---|---|---|---|
+| AC-1.46 Left rear tire | The left rear hub is at x = +0.65 in the simulation and in both car models, the right rear stays at -0.855, and the overall width at the rear tires is 1.90 m. No file still uses the old place. The tire clears the frame, shock, torsion arm and side panel: at least 1 cm at rest (L), and no touch through the travel the drive uses (L). What the car touches a wall with follows the new tire (AC-1.10 still holds). | Developer, Artist | Verifier | Notes 1 |
+| AC-1.47 Mud cover | A thin round aluminum cover closes the back of the left rear wheel, on the side facing the frame. It is part of `wheel_rl`. | Artist | Verifier (part), Reviewer (look) | Notes 2 |
+| AC-1.48 Nose wing | The nose wing sits at 30 degrees, give or take 2 (L). It clears the front tires at full steering and through their travel, and doesn't block the helmet view. Part A's limits on its size and place still hold. Looks only: its downforce in the simulation doesn't change. | Artist | Verifier, Reviewer (look) | Notes 2 |
+| AC-1.49 Marker tires | The marker tires beside the track look round up close, on Low and High. The size and place in the contract stay. | Artist | Reviewer | Notes 2 |
+| AC-1.50 R clears the keys | One step after R with no keys held, steering, gas and brake are 0, whatever was held before it. | Developer | Verifier | Notes 3 |
+| AC-1.51 Straight on the gas | Keys only, help 80%, no steering key. From a stop on the front straight, with the gas held and with it tapped (0.3 s on, 0.3 s off), the car stays within 0.5 m to either side and its nose within 2 degrees for 3 s. The same after R, including when left, right or gas was held before it. The help does it with the front wheels only: no force of its own and no fixed trim. The tapped run is also reported at 5 s. | Developer | Verifier | Notes 5 |
+| AC-1.52 Key steering | Keys only, help 80%, at 27 m/s on a straight: a 0.1 s tap moves the car sideways, but no more than 0.15 m within 1 s, against the same drive without the tap (L). A 0.3 s press slides it no more than 5 degrees. Holding builds up to full steering. | Developer | Verifier | Notes 6 |
+| AC-1.53 Catching a slide | Keys only, help 80%: catching a 20 degree slide takes no longer than on 257ab01 in the same test. | Developer | Verifier | Notes 6 |
+| AC-1.54 Hold a slide | Keys only, help 80%: a driver on the keys goes through a whole turn in one slide, without a spin or a wall hit, with a slide that averages 12 degrees or more through the middle third (L) and never swaps sides between entry and exit (L). | Developer | Verifier | Notes 7, Checks |
+| AC-1.55 Rear grip | The rear tires' `peakAcross` is between 0.28 and 0.30, with every test passing and none loosened. If that can't be done, the Developer brings the numbers to the Lead. | Developer | Verifier, Reviewer | Notes 7 |
+| AC-1.56 Pictures | Pictures of the car on the track from straight behind and from the left rear corner, for the owner. | Verifier | Lead | Checks |
+
 Stage 0's ACs still hold, except where these replace them: Drive is now on (AC-0.6), the track sound is AC-1.30, and Rapier
 is now allowed (AC-0.1).
 
@@ -70,6 +87,11 @@ is now allowed (AC-0.1).
 
 9. The owner asks for real recordings if made-up sound seems fake. No seat can hear, so the crowd and engine start from
    CC0 recordings. If none fits, the Artist says what was searched and makes the sound by code.
+
+10. Round 1: "no steering key" counts for a centered stick too. After a key is let go, the help holds the direction the car has
+    then. It doesn't steer back to an old line, or taps would do nothing.
+11. Round 1: a key still held through R counts from zero again, as a new press.
+12. Round 1: nothing changes the wings' forces. The nose wing's new angle is for the eye only.
 
 ### Cut order if time runs short
 
