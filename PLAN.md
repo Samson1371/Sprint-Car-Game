@@ -96,6 +96,9 @@ is now allowed (AC-0.1).
 13. Round 1: the return to center of 4.5 is for normal driving. In a slide, today's rates count for the whole catch: 6 back to
     center, then 3.4 the other way.
 14. Round 1: a spin that starts with a hit on the wall doesn't count as a spin from too much gas (AC-1.7).
+15. Round 1: the nose wing clears the front tires with either wheel up by as much as 0.13 m, 4 cm past the start of the bump
+    stop. A touch in harder landings than that is a known limit. In the helmet view it may hide the clay closer than about
+    6.6 m, most of which the intake stacks already hid. The track beyond, the wall and the turn stay open.
 
 ### Cut order if time runs short
 
