@@ -4,13 +4,13 @@ Owner: Lead. Stage 1 (first drive) is in the owner's round 1 fixes: his notes of
 owner's GO, 2026-12-26 (tag `stage-0-pass`, ac825a5).
 Deadline for READY TO PLAY round 1: Sun Dec 27, 2026, 8:00 PM Central. If the driving needs longer, tell the owner and take it.
 Round 2 (upgrades) is closed until the owner has driven round 1 and says so.
-Check rounds: 3 of 5 used, the next is attempt 4. Base for round 1: 257ab01, the same game as f2f026f.
+Check rounds: attempt 4 of 5 is running. Base for round 1: 257ab01, the same game as f2f026f.
 
 ## Open orders, round 1
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1, now FIX attempt 3: AC-1.8 only | Developer | Dec 27, 12:53 PM | 2:10 PM: the try on short taps found nothing better in 14 settings, so 0b9075b goes to the CHECK. Bots 199 of 200, wall 22 after a 42 degree hit (assumption 19). wall 22 drives away after R. 2:25 PM: in Chrome the beginner makes 7 of 10 on 0b9075b, so the same ten seeds run on 257ab01 until about 2:45 PM, then READY |
+| #1 FIX round 1, then FIX attempt 3: AC-1.8 | Developer | Dec 27, 12:53 PM | READY, 0b9075b, 2:39 PM. 287 tests, 42-keys 0 FAIL, bots 199 of 200 (wall 22, assumption 19). Beginner 10 of 10, 112 of 120; in Chrome 17 of 21, 257ab01 10 of 10; with late keys copied in Node both builds 259 of 300 |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Extra time in 32-bots.mjs done, 10af897 (assumption 18). Wall hits kept past 10 m and every such run listed, c03fe71, 11:21 AM. Script frozen, ready for the CHECK. The Lead looks at each listed run |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
@@ -19,9 +19,11 @@ Check rounds: 3 of 5 used, the next is attempt 4. Base for round 1: 257ab01, the
 | #7 Early read of the driving code, 1d6873e | Reviewer | Dec 27, 10:53 AM | done, 11:00 AM, a17be6b: nothing blocks. N1 (too much slide on the first turn after a stop), N2 and N3 (two tests) go to the Developer on #1 |
 | #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | done, 12:51 PM: VERIFY FAIL, cd83e6c (verify/VERIFY-1-3.md). AC-1.8 only: 5 of 10, 28 of 40 (257ab01: 39 of 40). AC-1.48 accepted by the Lead: wing 6.9 m, side boards 8.9 m (6a7f482) |
 | #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | done, 11:53 AM: REVIEW OK, 7cc6998 (review/REVIEW-1-3.md) |
+| #10 CHECK attempt 4 | Verifier | Dec 27, 2:45 PM | open |
+| #11 CHECK attempt 4 | Reviewer | Dec 27, 2:45 PM | open |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
-Plan: Developer READY 4:00 PM, CHECK attempt 4 done by about 6:00 PM, handoff well before 8:00 PM. The Artist has nothing to fix.
+Plan: CHECK attempt 4 done by about 4:45 PM, handoff well before 8:00 PM. The Artist has nothing to fix.
 Still owed in attempt 4: three F8 runs on Low, the helmet run, High, script 14 (AC-1.40, AC-0.14), and why the game's own report
 said 37.4 for the slowest 1% on the early run when the Verifier measured 59.1.
 
@@ -51,7 +53,7 @@ said 37.4 for the slowest 1% on the early run when the Verifier measured 59.1.
 
 | Holder | For | Since |
 |---|---|---|
-| Developer | the beginner in Chrome, 257ab01 against 0b9075b, until about 2:45 PM. Nobody else runs anything | Dec 27, 12:53 PM |
+| Verifier | CHECK attempt 4 | Dec 27, 2:45 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -76,6 +78,7 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 | 1, Dec 26, 3:45 PM | 08f40bd | REVIEW FIX: R1, lamp glow shines through the wing and cage in the helmet view (AC-1.44, 1.41) | VERIFY PASS |
 | 2, Dec 26, 5:07 PM | f2f026f | REVIEW OK | VERIFY PASS. Tag `stage-1-ready`, pushed to `main` 6:16 PM |
 | 3, Dec 27, 11:35 AM, round 1 | 6cbd945 | REVIEW OK, 11:53 AM | VERIFY FAIL, 12:51 PM: AC-1.8, the beginner on the keys finishes 5 of 10 |
+| 4, Dec 27, 2:45 PM, round 1 | the commit named in #10 and #11 | open | open |
 
 ## To tell or ask the owner at READY TO PLAY
 
@@ -103,9 +106,10 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
   can still spin on the infield grass about a second after left is let go. The help is at full lock by then. All speeds he named hold.
 - Round 1, known limit: about 1 wild run in 400 ends nose in at the wall after a hit at 41 to 43 degrees and needs R. The old build did it too.
   A wild driver now ends nose in at the wall about 13% more often than before (451 against 400 times in 600 runs).
-- Round 1, if the 1:13 PM version ships: up to 20 m/s (45 mph) a key starts at full rate, not at 40%. With 40% the scripted beginner weaves
+- Round 1, 0b9075b: up to 20 m/s (45 mph) a key starts at full rate, not at 40%. With 40% the scripted beginner weaves
   through the turns. At speed his numbers stay.
-- Round 1, same version: let go just out of a corner under 18 m/s (40 mph) and the car turns on, up to 14 degrees at 10 m/s, before the help holds it straight. The old build turned 31 to 33.
+- Round 1, same version: let go just out of a corner under 18 m/s (40 mph) and the car turns on for up to a
+  second, at most 14 degrees at 10 m/s and 20 at 12 m/s, before the help holds it straight. The old build turned 33 and 25.
 - Round 1, same version, weak spots: 3 of the Developer's 94 extra stops go a little over his limits on the gas (worst 2.27 degrees, 0.56 m).
   The Developer's own beginner touches the wall 22 times in 20 runs, 12 on f2f026f. On the Verifier's beginner the Lead counts
   17 touches in 40 laps, 4 on the old build, and 37 laps finished, 39 on the old build.

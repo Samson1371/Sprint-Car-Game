@@ -118,10 +118,11 @@ is now allowed (AC-0.1).
     degrees. Two such runs, or one after a hit under 40 degrees, fail. The owner is told.
 20. Round 1, attempt 4, AC-1.52 and 1.8: up to 20 m/s a key starts at its full rate, 2.45 a second. The owner's own numbers, 40% at the
     start and slower at speed, hold from 25 m/s up, and in between they come in evenly. With a soft start in the corners the beginner
-    weaves and leaves the track. Fourteen other settings were measured, none kept both the small tap and the beginner. The owner is
-    told and asked which way to lean.
+    weaves and leaves the track. About 50 other settings were measured, none kept both the small tap and the beginner. The owner is
+    told and asked which way to lean. AC-1.8 is judged in Node on seeds 1 to 10, as before. In Chrome keys arrive later: runs there are
+    reported beside 257ab01's. With late keys copied in Node both builds finish 259 of 300.
 21. Round 1, attempt 4, AC-1.51 and 1.57: just after a corner, under 18 m/s, the hold waits until the hands have been off for up to a
-    second. Until then the car may turn on, up to 14 degrees at 10 m/s, where 257ab01 turns 31 to 33. On a straight it holds at once.
+    second. Until then the car may turn on, at most 14 degrees at 10 m/s and 20 at 12 m/s, where 257ab01 turns 33 and 25. On a straight it holds at once.
     A tap in that second starts the wait again, so a tap right can end up to 0.26 m left of the same drive without it, and a tap left
     can move the car 1.27 m in a second. Reported, not judged: AC-1.52 is at 27 m/s. The owner is told.
 
