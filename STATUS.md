@@ -12,7 +12,7 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 |---|---|---|---|
 | #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55 | Developer | Dec 27, 9:13 AM | early commit ba409dc, 9:35 AM. Straight on the gas and R work. Open: a held key is too quick at low speed (at least 0.4 s to full), spin after letting go from 11 and 14 m/s, holding a slide, help 0 from 7.8 m/s |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
-| #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Trying the picture script now |
+| #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
 | #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | done, 9:47 AM, 98cdded. No hidden forces, no trim. P1 and P2 became AC-1.57. R1: marker tires flat up close. N1: arch cuts the names on the nose wing |
 | #6 FIX from the early review: marker tires, nose wing names | Artist | Dec 27, 9:50 AM | sent. READY by 11:30 AM |
@@ -46,7 +46,7 @@ Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time fo
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | trying 44-pictures.mjs, 5 minutes. Then the Artist, #6 | Dec 27, 9:50 AM |
+| Artist | #6: tires in Blender, then one browser window | Dec 27, 9:52 AM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 

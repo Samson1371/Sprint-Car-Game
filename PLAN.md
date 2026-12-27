@@ -20,7 +20,7 @@ If the driving needs longer, the Lead tells the owner and takes it. Aim: three c
 | AC-1.4 Throttle steers | In a steady slide, more gas makes the slide angle grow within half a second (L), and less gas makes it shrink. | Developer | Verifier | 2.3 |
 | AC-1.5 Steer right | Holding a slide through a left turn takes right steering: through the middle of the turns the test driver's front wheels point right of the car's centerline. | Developer | Verifier | 2.3 |
 | AC-1.6 Slow and fast | The car can corner clearly harder at 40 m/s than at 12 m/s: at least 1.3 times the sideways grip (L), because of the wings. If the car can't reach 40 m/s on this track, the test driver's top speed is used and reported. | Developer | Verifier | 2.3 |
-| AC-1.7 Low-speed gas | Rewritten on the owner's decision, 2026-12-27. With help on, the help never turns itself off: at 80%, gas plus left held for 1.5 s from 3, 6, 9, 11 and 14 m/s does not spin the car, nor does it spin in the second after letting go of left with the gas still held (L). With steering help at 0, full gas still spins it from 3, 5 and 6 m/s (L) with only the steering that was holding the turn, before it touches anything, at all six places in the Verifier's baseline. | Developer | Verifier | Notes 4 |
+| AC-1.7 Low-speed gas | Rewritten on the owner's decision, 2026-12-27. With help on, the help never turns itself off: at 80%, gas plus left held for 1.5 s from 3, 6, 9, 11 and 14 m/s does not spin the car, nor does it spin in the second after letting go of left with the gas still held (L). With steering help at 0, full gas still spins it from 3, 5 and 6 m/s (L) with only the steering that was holding the turn, before it touches anything, at the six places in the Verifier's baseline (assumption 14). | Developer | Verifier | Notes 4 |
 | AC-1.8 Forgiving | On default settings, a scripted beginner finishes a full lap within 60 seconds of choosing Drive, on 10 seeds out of 10. The beginner uses on/off keys only and reacts 0.25 s late (L). | Developer | Verifier | 2.4 |
 | AC-1.9 Steering help | A steering help value from 0 to 100% changes the driving at once and is kept after a reload. | Developer | Verifier | 2.4 |
 | AC-1.10 Surface and walls | The ground the car drives on is within 3 cm of the clay you see, and the wall it hits is within 10 cm of the wall you see, all the way around (L). The car can't drive through the solid things on the infield. | Developer | Verifier | 2.5 |
@@ -99,7 +99,9 @@ is now allowed (AC-0.1).
 13. Round 1: the return to center of 4.5 is for normal driving. In a slide, today's rates count for the whole catch: 6 back to
     center, then 3.4 the other way.
 14. Round 1: a spin that starts with a hit on the wall doesn't count as a spin from too much gas (AC-1.7). The old test at
-    7.8 m/s passed only because of the wall. 257ab01 spins by itself everywhere up to 6 m/s, so that is the number now.
+    7.8 m/s passed only because of the wall. 257ab01 spins by itself up to 6 m/s in 17 of the Verifier's 18
+    runs, so 6 is the number now. A run is left out only if the car touches something before it spins with its slide already past
+    45 degrees. At least 15 of the 18 must be left, and all of those must spin.
 15. Round 1: the nose wing clears the front tires with either wheel up by as much as 0.13 m, 4 cm past the start of the bump
     stop. A touch in harder landings than that is a known limit. In the helmet view it may hide the clay closer than about
     6.6 m, most of which the intake stacks already hid. The track beyond, the wall and the turn stay open.
