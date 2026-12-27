@@ -111,6 +111,9 @@ is now allowed (AC-0.1).
     3 degrees to the slide it has without the press.
 18. Round 1, bots (AC-1.20): a car whose nose comes free from something on the infield within the 12 s gets up to 6 s more from then
     to drive off. It isn't stuck: only a nose-in stop may need R (AC-1.12). No extra time at the wall or for any other car.
+19. Round 1, bots (AC-1.12, 1.20), ruled before the CHECK: in the 200 runs at most one may end nose in at the wall after a hit of 40 to
+    45 degrees, if it drives away after R. It is a known limit, as old as 257ab01: 2 of 600 there, 1 of 600 on eef78e7, at 41 to 43
+    degrees. Two such runs, or one after a hit under 40 degrees, fail. The owner is told.
 
 ### Cut order if time runs short
 

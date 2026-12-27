@@ -10,7 +10,7 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | eef78e7, 11:12 AM: first turn after a stop fixed, 279 tests pass, no failed row in 42-keys.mjs, by the Developer's word. Bots 199 of 200: wild 39 got free late from a marker tire, ruled not stuck (assumption 18). Open: 600 bots old against new for stops at the wall, then 200 bots, browser drive. READY by 2:30 PM |
+| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | eef78e7, 11:12 AM: first turn after a stop fixed, 279 tests pass, no failed row in 42-keys.mjs, by the Developer's word. Bots 199 of 200: wild 39 got free late from a marker tire, ruled not stuck (assumption 18). 600 against 600 done, 11:24 AM: stuck at the wall 2 times on 257ab01, 1 time on eef78e7, so the wall stays (assumption 19). Open, on 538c47b: 200 bots, build, browser drive. READY by 2:30 PM |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Extra time in 32-bots.mjs done, 10af897 (assumption 18). Wall hits kept past 10 m and every such run listed, c03fe71, 11:21 AM. Script frozen, ready for the CHECK. The Lead looks at each listed run |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
@@ -47,7 +47,7 @@ Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time fo
 
 | Holder | For | Since |
 |---|---|---|
-| Developer | 600 bots each on 257ab01 and eef78e7, then 200 and a browser drive | Dec 27, 10:51 AM |
+| Developer | 200 bots on 538c47b, then a browser drive | Dec 27, 10:51 AM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -96,6 +96,8 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
   two gentler ones now get 9 to 12 (13 to 17 before). Ask: can you still throw it in and hold it with the gas?
 - Round 1, known limit: on the back straight, left and gas held 1.5 s from 14.5 or 15 m/s (about 33 mph) take the car off the track, and it
   can still spin on the infield grass about a second after left is let go. The help is at full lock by then. All speeds he named hold.
+- Round 1, known limit: about 1 wild run in 400 ends nose in at the wall after a hit at 41 to 43 degrees and needs R. The old build did it too.
+  A wild driver now ends nose in at the wall about 13% more often than before (451 against 400 times in 600 runs).
 - Round 1: stopped crooked in the first 10 m out of the turn, the car can wander up to about 0.9 m on the gas. Elsewhere it stays within 0.5 m.
 
 - Round 1: at help 0 the old test had full gas spinning the car from 7.8 m/s, but only the wall made it a spin. The test now asks for 6 m/s
