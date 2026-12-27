@@ -92,7 +92,7 @@ window.drawWorld = async (atlas, photos) => {
     ;[[0, 0, '63'], [1, 0, '29'], [2, 0, '07'], [0, 1, '41'], [1, 1, '88'], [2, 1, '15']].forEach(([cx, cy, s]) => [...s].forEach((d, i) => digit(+d, w * (0.40 + cx * 0.20 + i * 0.075), h * (0.36 + cy * 0.32), h * 0.095)))
   }
   at('score', scoreText('#ff9a2e', false)); at('scorebulbs', scoreText('#ff9a2e', true))
-  at('wood', (w, h) => lay('wood', w, h, { filter: 'brightness(1.5) saturate(0.8)' }))
+  at('tires', (w, h) => window.drawTires(g, w, h, rng(41)))
   at('corrugated', (w, h) => lay('tin', w, h, { filter: 'brightness(1.15) saturate(0.75)' }))
   at('plank', (w, h) => { lay('brushed', w, h, { filter: 'contrast(1.4)' }); for (let i = 0; i < 50; i++) { g.globalAlpha = 0.15; g.fillStyle = '#4d3a2a'; g.beginPath(); g.ellipse(rand() * w, rand() * h, 3 + rand() * 16, 2 + rand() * 5, 0, 0, 7); g.fill() } g.globalAlpha = 1 })
   at('siding', (w, h) => { lay('shutter', w, h, { filter: 'brightness(1.75) contrast(1.15)', tint: '#e6dfcd' }); age(w, h, 0.10, 12) })

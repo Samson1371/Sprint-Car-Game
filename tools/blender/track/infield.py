@@ -14,16 +14,21 @@ HALF_TIRE = [(.56, .150), (.432, .190), (.428, .215), (.448, .234), (.506, .250)
              (.766, .160), (.778, .098), (.758, .090), (.758, .062), (.780, .054)]
 BURIED = math.radians(125)                 # the bottom is under the ground, so it isn't drawn
 STEPS = 34
-PAINT = {'white': V((.95, .93, .88)), 'black': V((.070, .066, .062))}      # over the worn siding picture: chalky paint, gray old rubber
+PAINT = {'white': V((.80, .785, .755)), 'black': V((.075, .072, .069))}      # over the picture: old white, dark rubber
 CLAY = V((.25, .145, .085))
-SHOULDER = 8                               # point of the outline where the sidewall ends and the tread begins
+WRAP = 14                                  # steps for one length of the tire picture, which then runs back the other way, so no seam shows
+INSIDE, MIDDLE = -.07, .667                # the picture's ends, in metres along the outline from the rim edge. Matches livery/tires.js
 
 
 def marker_tire(centre, axis, paint, seed):
-    """Scuffs on the sidewall and ribs on the tread come from the sign sheet the track already loads. The clay is mixed into the baked light."""
+    """The skin is painted by livery/tires.js onto the sign sheet. The clay is mixed into the baked light."""
     look = (1, 0, 1)
     up, outline = V((0, 1, 0)), HALF_TIRE + [(r, -o) for r, o in reversed(HALF_TIRE)]
     side = axis.cross(up)
+    along = [INSIDE + .03, 0]              # where each point of half the outline sits on the picture
+    for (r0, o0), (r1, o1) in zip(HALF_TIRE[1:], HALF_TIRE[2:]):
+        along.append(along[-1] + math.hypot(r1 - r0, o1 - o0))
+
     def dirt(at):
         blot = noise.noise(at * 5 + V((seed * 7, 0, 0))) + .6 * noise.noise(at * 13)
         caked = 1 - smooth(.10, .56, at.y + blot * .20)                    # splashed up from the ground, thinning out
@@ -38,27 +43,21 @@ def marker_tire(centre, axis, paint, seed):
             markers.tints[i] = tuple(PAINT[paint].lerp(CLAY, dirt(markers.verts[i])))
         rings.append(ring)
 
-    along = [0]                            # distance round the outline to each point
-    for (r0, o0), (r1, o1) in zip(outline, outline[1:]):
-        along.append(along[-1] + math.hypot(r1 - r0, o1 - o0))
-    first, last, wide = along[SHOULDER], along[-1 - SHOULDER], along[-1]
-
-    def uv(k, j, tread):
-        # Each picture runs its length and then back again, so no seam shows. Kept off its edges, where the next sign bleeds in from afar.
-        wrap = 9 if tread else 17
-        turn = (k + seed * 5) % (2 * wrap)
-        run = min(turn, 2 * wrap - turn) / wrap
-        if tread:
-            return kit.rect_uv('siding', .05 + .90 * run, .40 + .52 * (along[j] - first) / (last - first))
-        inward = 0 if j < 0 else min(along[j], wide - along[j]) / first     # 0 at the bead, 1 at the shoulder
-        return kit.rect_uv('hauler2', .02 + .46 * run, .39 - .34 * inward)     # the worn white paint above its lettering
+    def uv(k, place):
+        turn = (k + seed * 5) % (2 * WRAP)
+        down = .488 * (place - INSIDE) / (MIDDLE - INSIDE)
+        return kit.rect_uv('tires', .02 + .96 * min(turn, 2 * WRAP - turn) / WRAP, down if paint == 'white' else 1 - down)
+    n = len(HALF_TIRE)
     for k, (a, b) in enumerate(zip(rings, rings[1:])):
         for j in range(-1, len(outline) - 1):
             corners = (a[j], a[j + 1], b[j + 1], b[j])
             if max(markers.verts[i].y for i in corners) > -.10:            # deeper than that nobody sees it
-                tread = SHOULDER <= j < len(outline) - 1 - SHOULDER
-                j1 = j + 1 if j >= 0 else SHOULDER - 1                      # the lining, bead to bead, takes most of the picture's height
-                markers._f(corners, [uv(k, j, tread), uv(k, j1, tread), uv(k + 1, j1, tread), uv(k + 1, j, tread)])
+                p0, p1 = along[min(j, 2 * n - 1 - j)], along[min(j + 1, 2 * n - 2 - j)]
+                if j == -1:
+                    p0, p1 = along[0], -.005                               # the lining, rim to rim
+                elif j == n - 1:
+                    p1 = MIDDLE                                            # the rib in the middle of the tread
+                markers._f(corners, [uv(k, p0), uv(k, p1), uv(k + 1, p1), uv(k + 1, p0)])
 
 
 # --- infield: marker tires half buried on the inside of the turns, push trucks, a water barrel or two

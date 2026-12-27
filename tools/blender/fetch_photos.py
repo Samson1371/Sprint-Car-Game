@@ -14,7 +14,7 @@ import sys
 import urllib.request
 import zipfile
 
-SURFACES = ('dirt', 'brown_mud_03', 'brown_mud_dry', 'sparse_grass', 'garage_floor', 'worn_corrugated_iron', 'painted_metal_shutter', 'weathered_planks')
+SURFACES = ('dirt', 'brown_mud_03', 'brown_mud_dry', 'sparse_grass', 'garage_floor', 'worn_corrugated_iron', 'painted_metal_shutter')
 SKIES = ('moonless_golf', 'qwantani_dusk_2')
 AMBIENT = ('Rubber004', 'Metal009', 'Metal038', 'Scratches002', 'Scratches005', 'SurfaceImperfections007', 'Fence003', 'Concrete042A', 'PaintedMetal006')
 OUT = sys.argv[1]

@@ -16,12 +16,12 @@ const html = `<style>${css}</style>${Object.keys(fonts).map((n) => `<p style="fo
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage()
 await page.setContent(html)
-for (const script of ['trucks.js', 'world.js']) await page.addScriptTag({ path: join(here, script) })
+for (const script of ['trucks.js', 'tires.js', 'world.js']) await page.addScriptTag({ path: join(here, script) })
 const atlas = JSON.parse(readFileSync(join(here, '..', 'world-atlas.json'), 'utf8'))
 // CC0 photos (see fetch_photos.py), made small enough to hand to the page.
 const photo = async (name, map, size) => `data:image/png;base64,${(await sharp(join(photoDir, name, `${map}.jpg`)).resize(size, size).png().toBuffer()).toString('base64')}`
 const photos = {
-  wood: await photo('weathered_planks', 'Diffuse', 256), tin: await photo('worn_corrugated_iron', 'Diffuse', 256), shutter: await photo('painted_metal_shutter', 'Diffuse', 256),
+  tin: await photo('worn_corrugated_iron', 'Diffuse', 256), shutter: await photo('painted_metal_shutter', 'Diffuse', 256),
   brushed: await photo('Metal009', 'Color', 256), concrete: await photo('Concrete042A', 'Color', 512), worn: await photo('PaintedMetal006', 'Color', 512),
 }
 const decode = (dataUrl) => Buffer.from(dataUrl.split(',')[1], 'base64')
