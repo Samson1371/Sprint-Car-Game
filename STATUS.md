@@ -1,6 +1,6 @@
 # Status
 
-Owner: Lead. Stage 1 (first drive) is open. Stage 0 passed on the owner's GO, 2026-12-26 (tag `stage-0-pass`, ac825a5).
+Owner: Lead. Stage 1 (first drive) is with the owner: READY TO PLAY posted Dec 26, 6:21 PM. Stage 0 passed on the owner's GO, 2026-12-26 (tag `stage-0-pass`, ac825a5).
 Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs longer, tell the owner and take it.
 
 ## Open orders
@@ -20,7 +20,8 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 | #11 CHECK attempt 1, 08f40bd | Reviewer | Dec 26, 3:45 PM | done, 4:44 PM: REVIEW FIX, e818853 (review/REVIEW-1-1.md). One blocker, for the Artist |
 | #12 FIX attempt 1: lamp glow shines through the car in the helmet view | Artist | Dec 26, 4:55 PM | READY at f2f026f, Dec 26, 5:06 PM. Before and after pictures look right |
 | #13 CHECK attempt 2, f2f026f | Verifier | Dec 26, 5:07 PM | done, 6:16 PM: VERIFY PASS, ba2f4e0 (verify/VERIFY-1-2.md) |
-| #15 AC-1.45, the web link, f2f026f | Verifier | Dec 26, 6:16 PM | sent |
+| #15 AC-1.45, the web link, f2f026f | Verifier | Dec 26, 6:16 PM | done, 6:20 PM: PASS, dc4dcb9 |
+| READY TO PLAY stage 1, f2f026f | Owner | Dec 26, 6:21 PM | sent. Waiting for notes or GO. Nobody works until the owner answers |
 | #14 CHECK attempt 2, f2f026f | Reviewer | Dec 26, 5:07 PM | done, 5:16 PM: REVIEW OK, 12c5e69 (review/REVIEW-1-2.md) |
 | Sound sample, one minute | Owner | Dec 26, 12:55 PM | second version sent (new pops, lower tires and wall), no answer needed to go on |
 
@@ -28,7 +29,7 @@ Deadline for READY TO PLAY: Sun Dec 27, 2026, 6:00 PM Central. If the feel needs
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | #15, the published web link | Dec 26, 6:16 PM |
+| nobody | free | Dec 26, 6:20 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
