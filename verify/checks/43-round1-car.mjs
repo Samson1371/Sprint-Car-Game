@@ -157,10 +157,18 @@ function gap(tire, points, { up = 0, tip = 0, steer = 0 } = {}) {
     const hard = [...new Map([...pairs.front.values()].filter(pair => pair[side] > 0.13).map(pair => [pair[side], pair])).values()]
     if (hard.length) result.info('AC-1.48', `tire_${corner} in harder landings than that`, least(hard))
   }
-  // The driver's eyes, about where the helmet camera sits. The Lead allows it to hide clay closer than about 6.6 m (assumption 15). 7 m is my
-  // limit for "about". 10 and 37 give the pictures.
-  const eye = [0, 1.23, -0.48], rise = Math.max(...wing.out.map(point => Math.atan2(point[1] - eye[1], point[2] - eye[2]) * 180 / Math.PI)), hides = eye[1] / Math.tan(-rise * Math.PI / 180)
-  result.check('AC-1.48', 'from the driver\'s eyes the nose wing hides only clay closer than about 6.6 m, 7 m at most', rise < 0 && hides <= 7, `hides up to ${round(hides, 1)} m ahead of the eyes, ${round(-rise, 1)} degrees below level`)
+  // The driver's eyes, where the helmet camera sits, and how far away the wing hides the clay in each direction. Edges count, not only corner
+  // points: a point on an edge hides the clay behind it. Assumption 15, with the numbers of 6cbd945: 6.9 m for the wing, 8.9 m in two strips
+  // that the edges of its side boards make. 10, 37 and 44 give the pictures.
+  const eye = [0, 1.225, -0.475], WING = 6.95, BOARDS = 8.95, inStrip = angle => Math.abs(angle) >= 14.5 && Math.abs(angle) <= 18.5, far = { wing: 0, boards: 0 }, strip = []
+  for (const face of wing.faces) for (let i = 0; i < 3; i++) for (let k = 0; k <= 200; k++) {
+    const [x, y, z] = face[i].map((value, axis) => value + (face[(i + 1) % 3][axis] - value) * k / 200), drop = eye[1] - y
+    const hides = drop > 0 ? eye[1] * Math.hypot(x - eye[0], z - eye[2]) / drop : Infinity, angle = Math.atan2(x - eye[0], z - eye[2]) * 180 / Math.PI, where = inStrip(angle) ? 'boards' : 'wing'
+    far[where] = Math.max(far[where], hides)
+    if (hides > WING) strip.push(Math.abs(angle))
+  }
+  const got = `wing ${round(far.wing, 2)} m, boards ${round(far.boards, 2)} m, past ${WING} m ${strip.length ? `only from ${round(Math.min(...strip), 1)} to ${round(Math.max(...strip), 1)} degrees to each side` : 'nowhere'}`
+  result.check('AC-1.48', 'from the driver\'s eyes the nose wing hides clay out to 6.9 m at most, and 8.9 m in the two strips behind its side boards', far.wing <= WING && far.boards <= BOARDS, got)
   const WINGS = '{"airDensity":1.2,"top":{"at":{"x":0,"y":1.75,"z":-0.5},"down":3.7,"drag":1.15,"side":2.2},"front":{"at":{"x":0,"y":0.75,"z":1.3},"down":0.75,"drag":0.2,"side":0.3},"bodyDrag":0.75}'
   result.check('AC-1.48', 'the simulation\'s wing numbers are the ones of 257ab01. 30 measures the load they give', JSON.stringify(carConfig.wings) === WINGS, JSON.stringify(carConfig.wings) === WINGS ? 'same' : carConfig.wings)
 }

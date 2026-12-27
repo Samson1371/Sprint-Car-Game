@@ -33,13 +33,18 @@ The beginner is the one that passed 10 of 10 in attempt 2. Evidence: `32-bots-be
 
 ## For the Lead to rule on: AC-1.48, the nose wing in the helmet view
 
-**Assumption 15:** the wing may hide the clay closer than about 6.6 m. **Got:** the wing itself hides it out to 6.2 to 6.4 m. The top edges of
-its side boards hide it out to 8.4 to 8.9 m, in two thin strips about 15 degrees left and right of straight ahead. On 257ab01 the boards
+**Assumption 15:** the wing may hide the clay closer than about 6.6 m. **Got:** the wing itself hides it out to 6.6 m straight ahead and 6.9 m
+toward its corners. The top edges of
+its side boards hide it out to 8.4 to 8.9 m, in two thin strips 15 to 17 degrees left and right of straight ahead. On 257ab01 the boards
 hid it out to 5.9 m.
 
 In my pictures the track, the wall and the turn stay open, and the boards are seen edge-on, so I don't count this as blocking the view. The
 number in the assumption is passed, though, and my script says FAIL for it (`43-round1-car.json`, `owner-helmet.jpg`).
 My advice: accept it and correct the number.
+
+**Corrected after the verdict:** I first wrote 6.2 to 6.4 m for the wing itself. That came from a scratch script that looked only at the model's corner
+points and missed the wing's top edge. Two other methods, along the edges and with rays, agree on the numbers above. The 8.9 m was right.
+`43-round1-car.mjs` now measures it along the edges; the JSON here is from before that.
 
 ## Round 1 ACs
 
