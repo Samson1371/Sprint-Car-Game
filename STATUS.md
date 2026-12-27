@@ -46,7 +46,7 @@ Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time fo
 
 | Holder | For | Since |
 |---|---|---|
-| free | The Reviewer may take it for pictures of #6. The Developer asks before the 200 bots | Dec 27, 10:10 AM |
+| Reviewer | own pictures of ca7d9c9 for #6, a few minutes. The Developer asks before the 200 bots | Dec 27, 10:12 AM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
