@@ -18,7 +18,7 @@ Check rounds: 3 of 5, the third is running. Base for round 1: 257ab01, the same 
 | #6 FIX from the early review: marker tires, nose wing names | Artist | Dec 27, 9:48 AM | done, 10:10 AM: names 1fd2265, tires ca7d9c9. Reviewer's early verdict OK, 6e53b8d. Judged again in the CHECK |
 | #7 Early read of the driving code, 1d6873e | Reviewer | Dec 27, 10:53 AM | done, 11:00 AM, a17be6b: nothing blocks. N1 (too much slide on the first turn after a stop), N2 and N3 (two tests) go to the Developer on #1 |
 | #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | step 1 done, 11:45 AM. AC-1.8 FAILS: the beginner finishes 5 of 10 (28 of 40; 257ab01: 39 of 40), he weaves in the turns. Rest of step 1 passes; bots 199 of 200, wild 50 allowed by assumption 19. Browser checks still to come |
-| #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | open, target 2:00 PM |
+| #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | done, 11:53 AM: REVIEW OK, 7cc6998 (review/REVIEW-1-3.md) |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
 Both builders were READY at 11:33 AM, three hours early. Aim: CHECK done by 2:00 PM, which leaves time for one more fix round.
@@ -49,7 +49,7 @@ Both builders were READY at 11:33 AM, three hours early. Aim: CHECK done by 2:00
 
 | Holder | For | Since |
 |---|---|---|
-| Reviewer | CHECK attempt 3: Chrome, then the Verifier's browser checks | Dec 27, 11:45 AM |
+| Verifier | CHECK attempt 3: browser checks, then one F8 run on Low | Dec 27, 11:53 AM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -73,6 +73,7 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 |---|---|---|---|
 | 1, Dec 26, 3:45 PM | 08f40bd | REVIEW FIX: R1, lamp glow shines through the wing and cage in the helmet view (AC-1.44, 1.41) | VERIFY PASS |
 | 2, Dec 26, 5:07 PM | f2f026f | REVIEW OK | VERIFY PASS. Tag `stage-1-ready`, pushed to `main` 6:16 PM |
+| 3, Dec 27, 11:35 AM, round 1 | 6cbd945 | REVIEW OK, 11:53 AM | open. AC-1.8 already fails: the beginner on the keys finishes 5 of 10 |
 
 ## To tell or ask the owner at READY TO PLAY
 
