@@ -14,7 +14,7 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | READY at 69f5a8c, 9:36 AM. Weakest: marker tires are plain, one flat color. Stands by for the early review |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | sent |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
-| #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | sent. Code first, then the look |
+| #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | code done, 9:40 AM: no hidden forces, no trim. P1 tap right in a turn goes left, P2 letting go stops the turn: both ruled, new AC-1.57. Look in work |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
 Open point: at help 0 the new rear may not spin from 7.8 m/s without touching the wall. The Lead's own number (8 m/s), not the
@@ -88,6 +88,9 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 
 - Round 1: the nose wing now hides the clay closer than about 6.6 m in the helmet view. Its side boards have an arched lower edge to
   clear the front tires. In the very hardest landings with the wheels turned, a tire can still touch a board by about 16 mm.
+
+- Round 1: with no key held the help holds the car straight on the straights only. In a turn, letting go eases the turn off as before.
+  The Lead's reading of "holds the car straight": say so and ask if it feels right.
 
 ## Known limits carried from stage 0
 
