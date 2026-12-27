@@ -10,15 +10,15 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| R1-D FIX round 1: AC-1.7, 1.46, 1.50 to 1.55 | Developer | Dec 27 | sent. Left rear hub first, then R, the help, straight on the gas, keys, rear grip |
-| R1-A FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27 | sent. Left rear tire first |
-| R1-V PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27 | sent |
-| R1-R PREP round 1, then early review of the help and key code | Reviewer | Dec 27 | sent |
-| Were there earlier stage 1 notes? None reached the rooms the Lead can read | Owner | Dec 27 | asked, nothing waits for it |
+| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55 | Developer | Dec 27, 9:13 AM | sent. Left rear hub first, then R, the help, straight on the gas, keys, rear grip |
+| #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | sent. Left rear tire first |
+| #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | sent |
+| #4 PREP round 1, then early review of the help and key code | Reviewer | Dec 27, 9:13 AM | sent |
+| Were there earlier stage 1 notes? None reached the rooms the Lead can read | Owner | Dec 27, 9:15 AM | asked, nothing waits for it |
 
 Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time for one more fix round.
 
-## Orders before round 1
+## Orders before round 1 (numbers from the last room's board)
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
