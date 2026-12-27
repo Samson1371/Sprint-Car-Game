@@ -1,6 +1,6 @@
 // Tests the knock rule and the nose-in rule on made-up cars. node selftest/pure-car.mjs   No browser, no game code.
 import assert from 'node:assert/strict'
-import { DEGREES, knockWatch, noseAgainst, nosedIn, read, wallHitWatch } from '../drivers.mjs'
+import { DEGREES, knockWatch, noseAgainst, nosedIn, read, tryClock, wallHitWatch } from '../drivers.mjs'
 import { SOLIDS, WALL, place } from '../track.mjs'
 
 const NOSE = 1.7, OUT = -Math.PI / 2
@@ -76,4 +76,20 @@ assert.equal(hitAfter([...touch(10, 20), frameAt(20, 9, 0, 0, 5), ...touch(30, 7
 assert.equal(hitAfter([...touch(10, 70), ...touch(22, 10)]), 10)
 // A scrape that only fades is not a hit.
 assert.equal(hitAfter([frameAt(10, 12, 0, 0, 5, 0.5), frameAt(10, 14, 0, 0, 5, 0.3)]), null)
-console.log('knocks, nose in and hits: as expected')
+
+// ---------- How long it may try to drive off ----------
+/** When the time is up, for a car whose nose stands against things from and to the given seconds: [what, from, to, speed]. */
+const timeUp = (extra, ...stands) => { const clock = tryClock(12, extra); for (let i = 1; i < 60 * 120; i++) { const now = stands.find(([, from, to]) => i / 120 > from && i / 120 <= to); if (clock.over(now ? { what: now[0] } : null, now ? now[3] ?? 0 : 6)) return Math.round(i / 12) / 10 } }
+assert.equal(timeUp(6), 12, 'never against anything')
+assert.equal(timeUp(6, ['tire', 0, 9]), 15, 'free from a tire after 9 s: 6 s from there')
+assert.equal(timeUp(0, ['tire', 0, 9]), 12, 'the same without the extra time')
+assert.equal(timeUp(6, ['tire', 0, 3]), 12, 'free early: no more than the 12 s')
+assert.equal(timeUp(6, ['tire', 0, 99]), 12, 'never free')
+assert.equal(timeUp(6, ['tire', 0, 12.5]), 12, 'free too late')
+assert.equal(timeUp(6, ['tire', 0, 4], ['truck', 5, 10]), 16, 'the last time it came free counts')
+assert.equal(timeUp(6, ['tire', 0, 9], ['tire', 13, 99]), 15, 'against it again later: nothing more')
+assert.equal(timeUp(6, ['wall', 0, 9]), 12, 'nothing extra at the wall')
+assert.equal(timeUp(6, ['tire', 0, 9], ['wall', 10, 11]), 12, 'nor for one that then goes to the wall')
+assert.ok(timeUp(6, ['tire', 0, 9], ['wall', 13, 99]) <= 13.1, 'also when it gets there in the extra time')
+assert.equal(timeUp(6, ['tire', 10, 11, 5]), 12, 'passing one closely is not standing against it')
+console.log('knocks, nose in, hits and the time to drive off: as expected')

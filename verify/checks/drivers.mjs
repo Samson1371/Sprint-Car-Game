@@ -83,6 +83,22 @@ export function noseAgainst(car, nose, room = 0.4) {
 }
 /** The only stop that may need R: the nose against something, less than 45 degrees off square. AC-1.12 lets no shallower one stick. */
 export const nosedIn = (car, nose) => { const found = noseAgainst(car, nose); return found && found.off < 45 ? found : null }
+/** How long a stopped car may try to drive off: some seconds. If its nose stood against something on the infield and came free within
+ * them, it has up to `extra` seconds from that moment (PLAN.md assumption 18). Never at the wall. `against` is what nosedIn() says.
+ * over() is asked after every step and is true when the time is up; `freed` is when the nose came free, in seconds. */
+export function tryClock(seconds, extra = 0) {
+  let step = 0, pinned = false, freed = null
+  const end = Math.round(seconds * 120)
+  return { get freed() { return freed && freed / 120 }, get late() { return step > end }, over(against, speed) {
+    step++
+    if (against?.what === 'wall') { pinned = false; freed = null } // the wall gives no extra time, also not later on
+    else if (step <= end) {
+      if (against && speed < 1) { pinned = true; freed = null } // passing a tire closely isn't standing against it
+      else if (!against && pinned && freed === null) freed = step
+    }
+    return step >= end && (freed === null || step >= freed + extra * 120)
+  } }
+}
 
 /** Largest front wheel angle for a full steering input, measured on the car itself while it stands still. */
 export function fullLock(core) {

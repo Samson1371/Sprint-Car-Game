@@ -1,11 +1,12 @@
 // AC-1.5, 1.8, 1.12, 1.16, 1.19 and 1.20 on src/core in plain Node: the beginner, the test driver, lap counting and the
 // crash bots. node 32-bots.mjs --clone=<dir> [--only=beginner|test|laps|bots] [--workers=4]
-// Bots: --share=0.1 for a small batch first, --run=wild:17 to replay one run. The full batch is a heavy job: ask the Lead.
+// Bots: --share=0.1 for a small batch first, --run=wild:17 to replay one run (wild:17-30 for a few), --extra=0 to take away the extra time of a
+// nose that came free from something on the infield. The full batch is a heavy job: ask the Lead.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import path from 'node:path'
 import { args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
-import { DEGREES, beginner, fullLock, lane, lapCounter, leave, nosedIn, read, reports as touches, run, sound, spinWatch, toward, wallHitWatch, wild } from './drivers.mjs'
+import { DEGREES, beginner, fullLock, lane, lapCounter, leave, nosedIn, read, reports as touches, run, sound, spinWatch, toward, tryClock, wallHitWatch, wild } from './drivers.mjs'
 import { seeded } from './random.mjs'
 import { LAP, WALL, carShape, place, readTrack, turnGap } from './track.mjs'
 
@@ -23,7 +24,7 @@ const nose = driving ? Math.max(...(await carShape(path.join(models, 'car.glb'))
 const STOP = Symbol('replayed as far as asked')
 /** Watches every step for a car that is broken, whoever drives. */
 function guard(stopAt = Infinity) {
-  const seen = { fault: null, high: 0, low: 0, tip: 1, fastest: 0, hits: 0, hardest: 0, stands: [] }
+  const seen = { fault: null, high: 0, low: 0, tip: 1, fastest: 0, hits: 0, hardest: 0, stands: [], freed: [] }
   let step = 0, up = 0, hitStep = 0, was = null
   const wall = wallHitWatch()
   const fail = why => { seen.fault ??= { why, at: round(step / 120, 2) } }
@@ -45,26 +46,30 @@ function guard(stopAt = Infinity) {
     return seen.fault !== null
   } })
 }
+const EXTRA = Number(options.extra ?? 6) // seconds, the Lead's ruling on task #1
 /** Tries to drive off for up to 12 s: 10 m from here and rolling. If it can't, `stand` is what its nose was against in the last second. */
-function drivesOff(drive, seen, seconds = 12) {
-  const from = read(drive.frame)
-  let away = false, stand = null, last = -999
-  run(drive, leave({ t: 8.5, speed: 11, lock }), seconds, (car, frame, i) => {
+function drivesOff(drive, seen, seconds = 12, extra = 0) {
+  const from = read(drive.frame), clock = tryClock(seconds, extra)
+  let away = false, stand = null, last = -999, took = 0
+  run(drive, leave({ t: 8.5, speed: 11, lock }), seconds + extra, (car, frame, i) => {
     const now = nosedIn(car, nose)
+    took = (i + 1) / 120
     if (now) { stand = now; last = i } else if (i - last > 120) stand = null
-    return seen.watch(car, frame) || (away = Math.hypot(car.x - from.x, car.z - from.z) > 10 && car.speed > 3)
+    const up = clock.over(now, car.speed)
+    return seen.watch(car, frame) || (away = Math.hypot(car.x - from.x, car.z - from.z) > 10 && car.speed > 3) || up
   })
-  return { away, stand }
+  if (clock.late) seen.freed.push({ freed: round(clock.freed), took: round(took), away })
+  return { away, stand, took: round(took) }
 }
 function rescue(drive, seen) {
   const at = read(drive.frame), place = `s ${round(at.s, 0)}, t ${round(at.t)}, heading ${round(turnGap(at.heading, at.trackHeading) * DEGREES, 0)} off, ${round(at.speed)} m/s`
-  const first = drivesOff(drive, seen)
+  const first = drivesOff(drive, seen, 12, EXTRA)
   if (first.away || seen.fault) return
   // At the wall, R is excused only after a hit of 45 degrees or more (Lead's ruling).
   const hit = first.stand?.what === 'wall' ? seen.lastHit() : null, shallow = first.stand?.what === 'wall' && !(hit?.angle >= 45)
   if (shallow) seen.fault = { why: `stuck nose in after ${hit ? `a hit at ${round(hit.angle, 0)} degrees` : 'no hit the race state showed'}: ${place}` }
   else if (first.stand) seen.stands.push({ what: first.stand.what, off: round(first.stand.off, 0), corner: first.stand.corner ?? false, hit: hit && { step: hit.step, speed: round(hit.speed), course: round(hit.course, 0), nose: round(hit.nose, 0) } })
-  else { const end = read(drive.frame); seen.fault = { why: `stuck without R: ${place}; after 12 s of trying at x ${round(end.x)}, z ${round(end.z)}, t ${round(end.t)}, heading ${round(turnGap(end.heading, end.trackHeading) * DEGREES, 0)} off` } }
+  else { const end = read(drive.frame); seen.fault = { why: `stuck without R: ${place}; after ${first.took} s of trying at x ${round(end.x)}, z ${round(end.z)}, t ${round(end.t)}, heading ${round(turnGap(end.heading, end.trackHeading) * DEGREES, 0)} off` } }
   drive.reset()
   if (!drivesOff(drive, seen, 8).away && !seen.fault) seen.fault = { why: `does not drive away after R: ${place}` }
 }
@@ -111,8 +116,9 @@ function play(kind, seed, drive, seen) {
 if (!isMainThread) {
   for (const [kind, seed] of workerData.jobs) parentPort.postMessage(botRun(kind, seed))
 } else if (options.run) {
-  const [kind, seed] = options.run.split(':')
-  console.log(JSON.stringify(botRun(kind, Number(seed)), null, 2))
+  const [kind, seeds] = options.run.split(':'), [first, last] = seeds.split('-').map(Number)
+  if (last === undefined) console.log(JSON.stringify(botRun(kind, first), null, 2))
+  else for (let seed = first; seed <= last; seed++) { const { fault, stands, freed } = botRun(kind, seed); console.log(`${kind}:${seed} ${fault?.why ?? 'fine'} | needed R: ${stands.map(stand => stand.what).join(', ') || 'no'} | extra time: ${JSON.stringify(freed)}`) }
 } else await main()
 
 async function main() {
@@ -247,6 +253,8 @@ async function bots(result) {
     const sideways = rows.filter(row => row.kind === kind).flatMap(row => row.stands.filter(stand => stand.leaves !== undefined).map(stand => ({ seed: row.seed, ...stand })))
     if (sideways.length) result.info('AC-1.12', `${kind}: went to the wall at under 45 degrees with the nose at 45 or more, then needed R: seed, m/s, travel, nose, and whether it leaves when driven away from that hit on`, `${sideways.length}: ${sideways.map(stand => `${stand.seed} ${stand.hit.speed} ${stand.hit.course} ${stand.hit.nose} ${stand.leaves ? 'leaves' : 'STAYS'}`).join('; ')}`)
   }
+  const freed = rows.filter(row => row.freed.length)
+  result.info('AC-1.20', `runs that used the extra ${EXTRA} s after the nose came free from something on the infield: when it came free, and when it was away`, freed.length ? `${freed.length}: ${freed.map(row => `${row.kind}:${row.seed} ${row.freed.map(item => `${item.freed} s, ${item.away ? `away at ${item.took} s` : 'NOT away'}`).join(' and ')}`).join('; ')}` : 'none')
   const wall = rows.filter(row => row.kind === 'wall')
   result.check('AC-1.20', 'every wall run did hit the wall', wall.every(row => row.hits > 0), `${wall.reduce((sum, row) => sum + row.hits, 0)} hits in ${wall.reduce((sum, row) => sum + row.tries, 0)} tries`)
 }
