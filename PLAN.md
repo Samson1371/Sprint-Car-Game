@@ -92,7 +92,7 @@ is now allowed (AC-0.1).
 10. Round 1: "no steering key" counts for a centered stick too. The help holds the direction the car is traveling, not where the
     nose points. From a stop that is the way the car stands. It takes a new line only when the car is going nearly straight.
     If a key is let go in a turn, the turn eases off by itself as before, and the hold comes in once the car has almost stopped
-    turning. It goes by the car's own motion, never by where the track goes. (Corrected Dec 27, 9:43 AM: holding from the
+    turning. It goes by the car's own motion, never by where the track goes. (Corrected Dec 27, 9:41 AM: holding from the
     moment of letting go stopped every turn dead.)
 11. Round 1: a key still held through R counts from zero again, as a new press.
 12. Round 1: nothing changes the wings' forces. The nose wing's new angle is for the eye only.
