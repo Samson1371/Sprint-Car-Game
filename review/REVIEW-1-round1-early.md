@@ -53,3 +53,21 @@ The close views come from a build in my temp folder with one addition, a camera 
 0.8 m of one of the 18 tire spots. Each tire is still 1.56 m wide, 0.52 m thick, top at 0.94 m.
 
 **Not checked:** frame rate, and the driving in this build. No console errors and no missing files in four runs.
+
+## Early verdict on ca7d9c9 (task #6): R1 and N1 are OK
+
+Not a CHECK. Names from 1fd2265, tires from ca7d9c9. Clean clone, own pictures on Low and High, in `review/shots/1-round1-early/ca7d9c9/`.
+
+- **R1 (AC-1.44): cleared.** At 2 m and at 1 m, from the track side, flat on, along the tread and from the infield, both colors read as used rubber on
+  Low and High: chipped paint, blotches, even grooves, clay low down. Nothing reads as flat, plastic or stretched.
+- **N1: cleared.** All six names are whole and above the arch, on Low and High.
+- **Rights: OK.** The `weathered_planks` row is gone, and so is the picture: no script uses it. The wood patch it made was used by no model on the track or in
+  the garage. The tire skin is drawn from random numbers by `tools/blender/livery/tires.js`, no picture goes in. Every file in `public/` has a row.
+- **Rest of the track:** 35 of 36 nodes match 257ab01. Everything added or removed lies within 0.8 m of a tire spot, and size and place are the same.
+  Both car models are the same files as in ba409dc.
+- **Other signs:** the 59 other patches of `world.webp` changed by at most 1.9 of 255 on average, 2.9 on Low. Not visible.
+
+Polish only, no need to act: flat on, the white sidewall does look a little like birch bark, but the grooves and the chipped shoulder say tire. On Low the
+chips are soft. The skin repeats every 1.25 m, so one chip shows twice on a tire if you search for it.
+
+A lamp glow shows through the tire in the flat-on pictures because my camera is lower than the tire. It is the glow already reviewed in round 1-2.
