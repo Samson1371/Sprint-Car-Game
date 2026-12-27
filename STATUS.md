@@ -15,7 +15,7 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
 | #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | done, 9:47 AM, 98cdded. No hidden forces, no trim. P1 and P2 became AC-1.57. R1: marker tires flat up close. N1: arch cuts the names on the nose wing |
-| #6 FIX from the early review: marker tires, nose wing names | Artist | Dec 27, 9:48 AM | done, 10:10 AM: names 1fd2265, tires ca7d9c9. Accepted by the Lead. Early verdict asked from the Reviewer, target 10:40 AM |
+| #6 FIX from the early review: marker tires, nose wing names | Artist | Dec 27, 9:48 AM | done, 10:10 AM: names 1fd2265, tires ca7d9c9. Reviewer's early verdict OK, 6e53b8d. Judged again in the CHECK |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
 Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time for one more fix round.
@@ -46,7 +46,7 @@ Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time fo
 
 | Holder | For | Since |
 |---|---|---|
-| Reviewer | own pictures of ca7d9c9 for #6, a few minutes. The Developer asks before the 200 bots | Dec 27, 10:12 AM |
+| free | The Developer asks before the 200 bots | Dec 27, 10:13 AM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
