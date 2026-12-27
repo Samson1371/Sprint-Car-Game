@@ -10,10 +10,11 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55 | Developer | Dec 27, 9:13 AM | sent. Left rear hub first, then R, the help, straight on the gas, keys, rear grip |
-| #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | nose wing at 30 degrees measured and accepted, 9:29 AM. Left rear, mud cover and marker tires in work |
+| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55 | Developer | Dec 27, 9:13 AM | early commit ba409dc, 9:35 AM. Straight on the gas and R work. Open: a held key is too quick at low speed (at least 0.4 s to full), spin after letting go from 11 and 14 m/s, holding a slide, help 0 from 7.8 m/s |
+| #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | READY at 69f5a8c, 9:36 AM. Weakest: marker tires are plain, one flat color. Stands by for the early review |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | sent |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
+| #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | sent. Code first, then the look |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
 Open point: at help 0 the new rear may not spin from 7.8 m/s without touching the wall. The Lead's own number (8 m/s), not the
@@ -47,7 +48,7 @@ Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time fo
 
 | Holder | For | Since |
 |---|---|---|
-| Artist | Blender: car model with the new left rear, then the marker tires | Dec 27, with the order |
+| Reviewer | one browser window, early review of the look | Dec 27, 9:37 AM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
