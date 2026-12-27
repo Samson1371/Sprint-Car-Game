@@ -1,7 +1,7 @@
 {
   "name": "42-keys-spin0",
-  "time": "2026-12-27T15:37:16.272Z",
-  "failures": 0,
+  "time": "2026-12-27T15:51:29.951Z",
+  "failures": 1,
   "rows": [
     {
       "ac": "AC-1.51",
@@ -17,9 +17,15 @@
     },
     {
       "ac": "AC-1.7",
-      "result": "LOOK",
+      "result": "FAIL",
+      "what": "help 0: full gas spins it from 3, 5 and 6 m/s at all six places before it touches anything",
+      "got": "[{\"place\":\"turn 1\",\"t\":4.5,\"speed\":5.85,\"stick\":0.31,\"largest\":68,\"in 1.5 s\":68,\"spin\":null,\"touched\":1.16,\"where\":\"infield, t 0\",\"ok\":true}]"
+    },
+    {
+      "ac": "AC-1.7",
+      "result": "INFO",
       "what": "highest speed up to 8 m/s from which it spins before it touches anything, by place",
-      "got": "[\"turn 1 t 4.5: 8.03, 7 of 9 spin\",\"turn 1 t 6: 7.74, 8 of 9 spin\",\"turn 1 t 11: 6.01, 3 of 9 spin\",\"turn 2 t 4.5: 8.03, 8 of 9 spin\",\"turn 2 t 6: 8, 9 of 9 spin\",\"turn 2 t 8.5: 7, 5 of 9 spin\"]"
+      "got": "[\"turn 1 t 4.5: 8.03, 7 of 9 spin (257ab01: 8.03)\",\"turn 1 t 6: 7.74, 8 of 9 spin (257ab01: 7.74)\",\"turn 1 t 11: 6.01, 3 of 9 spin (257ab01: 6.01)\",\"turn 2 t 4.5: 8.03, 8 of 9 spin (257ab01: 8.03)\",\"turn 2 t 6: 8, 9 of 9 spin (257ab01: 8)\",\"turn 2 t 8.5: 7, 5 of 9 spin (257ab01: 7)\"]"
     },
     {
       "ac": "AC-1.7",

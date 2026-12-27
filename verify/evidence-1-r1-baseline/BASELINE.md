@@ -10,7 +10,7 @@ A FAIL here is what we want: the check sees the owner's fault.
 |---|---|---|---|
 | 1.7, help 80% | no spin in the 1.5 s, or in the 1 s after with left let go and gas held | Spins from 3, 6 and 9 m/s at all 3 places, after 1.56 to 1.98 s. From 11 and 14 only on the back straight, after 2.3 to 2.35 s | FAIL |
 | 1.7, largest slide in the 1.5 s | reported | 3 m/s 71, 6 m/s 81, 9 m/s 72, 11 m/s 31, 14 m/s 29 degrees | - |
-| 1.7, help 0 | the Lead rules | See the next table | - |
+| 1.7, help 0 | from 3, 5 and 6 m/s at all six places (ruled after this run) | See the next table | - |
 | 1.46 Hub | +0.65, 1.90 m wide | 0.73 in the simulation and both models, 1.98 m, old numbers in the files. The wheel loads give 0.731 | FAIL |
 | 1.47 Cover | back of the wheel closed | Open from 7 cm out | FAIL |
 | 1.48 Nose wing | 30 +-2 degrees, clear of the tires | 13.0 degrees, touches both front tires at 0.75 rad standing still. From the helmet it hides clay up to 5.6 m away | FAIL |
@@ -22,7 +22,7 @@ A FAIL here is what we want: the check sees the owner's fault.
 | 1.52 Press, 0.3 s | 5 degrees | 7.4 to 17 degrees | FAIL |
 | 1.52 Build-up | 0.4 s or more to full steering | 0.29 to 0.30 s at 0, 5, 8, 12, 18 and 27 m/s | FAIL |
 | 1.53 Catch | no slower than this | **1.208 s on average, 32 of 32 caught. This is the limit** | - |
-| 1.54 Whole-turn slide | 8 of 10 turns, no spin | **All four of my drivers: 10 of 10**, both ends, no spin, no wall. Average slide in the middle third 13 to 20.6 degrees | PASS |
+| 1.54 Whole-turn slide | 10 of 10 turns, no spin (ruled after this run) | **All four of my drivers: 10 of 10**, both ends, no spin, no wall. Average slide in the middle third 13 to 20.6 degrees | PASS |
 | 1.55 Rear peakAcross | 0.28 to 0.30 | 0.36 (front 0.24) | FAIL |
 | 1.57 a) Letting go of left | 3/4 of this | **23.5 degrees at 8 m/s, 18.4 at 14, 18.8 at 16.** So the new build needs 17.6, 13.8 and 14.1 | - |
 | 1.57 b) Tap in a turn | toward the key | Always, 0.27 to 1.87 m, 48 of 48 | PASS |
@@ -43,6 +43,9 @@ Nine speeds at each place: 3, 5, 6, 6.5, 7, 7.25, 7.5, 7.75 and 8 m/s. The steer
 | Turn 2, 4.5 | 8.0 | 8 of 9 |
 | Turn 2, 6 | 8.0 | 9 of 9 |
 | Turn 2, 8.5 | 7.0 | 5 of 9 |
+
+From 3, 5 and 6 m/s it spins in 17 of the 18 runs. The one that doesn't is turn 1, 4.5 m out, at 5.85 m/s: it touches something at the inside edge
+at 1.16 s, at 68 degrees of slide.
 
 Highest anywhere: 8.0 m/s. At 11 m out and 7 to 8 m/s the car reaches the wall at about 1.6 s, with 58 to 80 degrees of slide.
 
@@ -65,7 +68,8 @@ after R is the key's own value. The front wheels lag behind it, so the car itsel
 | 1.50 | PASS |
 | 1.51 | Tapped PASS, 0.1 m after 5 s. Held FAIL: up to 0.64 m and 2.4 degrees from a stop, 0.58 m after R |
 | 1.52 | FAIL: tap up to 0.18 m, and two taps right, off the gas, end 0.03 to 0.04 m to the left. Press up to 11.3 degrees. Full steering in 0.26 to 0.28 s up to 12 m/s, 0.33 at 18, 0.43 at 27 |
-| 1.54 | 9 of 10 turns, no spin, both ends |
+| 1.54 | FAIL by the new ruling: the best driver holds 9 of 10 turns, no spin. The others 7, 4 and 1 |
+| 1.56, 1.47 | `44-pictures`: High draws, no errors. From behind, the left rear corner and the mud cover: the pictures are here |
 | 1.57 | FAIL: letting go changes the course 4.2, 4.4 and 5.5 degrees. In the 10 clean drives of 12, 12 of 40 taps go the wrong way, by up to 1.27 m |
 
 I did not run 1.46 to 1.48, 1.53 or 1.55 on it.
@@ -75,4 +79,3 @@ I did not run 1.46 to 1.48, 1.53 or 1.55 on it.
 - 1.51 "front wheels only, no force of its own": only the code shows it. I show that the wheels stand straight at rest.
 - 1.47 "aluminum", and how the nose wing's mounts look: the Reviewer.
 - 1.55 "none loosened": 42 prints every changed line of the tests, and it has to be read.
-- 1.56: `44-pictures.mjs` has never run. It needs a short turn in the browser.

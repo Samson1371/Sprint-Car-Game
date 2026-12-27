@@ -68,7 +68,8 @@ if (wanted('spin')) { // AC-1.7 with help
   result.info('AC-1.7', 'the same with right held', [3, 6, 9, 11, 14].map(speed => play('right', speed, ['back straight', 180, 4])).map(({ ok: _, ...row }) => row))
 }
 
-if (wanted('spin0')) { // AC-1.7 without help. The Lead rules on the speed (task #3), so the numbers are only reported.
+if (wanted('spin0')) { // AC-1.7 without help: from 3, 5 and 6 m/s at all six places (the Lead's ruling on task #3). The highest speeds are reported.
+  const BEFORE = [8.03, 7.74, 6.01, 8.03, 8, 7] // highest on 257ab01, place by place
   const rows = []
   for (const [place, s, t] of [['turn 1', 65, 4.5], ['turn 1', 85, 6], ['turn 1', 100, 11], ['turn 2', 260, 4.5], ['turn 2', 277, 6], ['turn 2', 292, 8.5]]) for (const speed of [3, 5, 6, 6.5, 7, 7.25, 7.5, 7.75, 8]) {
     const { drive, car, stick, ok } = slowly({ s, t, speed, help: 0 })
@@ -76,9 +77,11 @@ if (wanted('spin0')) { // AC-1.7 without help. The Lead rules on the speed (task
   }
   const spins = rows.filter(row => row.spin !== null)
   result.info('AC-1.7', 'help 0, full gas with the steering that held the turn, up to the first touch', rows)
-  result.look('AC-1.7', 'highest speed up to 8 m/s from which it spins before it touches anything, by place', Object.entries(Object.groupBy(rows, row => `${row.place} t ${row.t}`)).map(([place, list]) => {
+  const slow = rows.filter(row => row.speed < 6.4)
+  result.check('AC-1.7', 'help 0: full gas spins it from 3, 5 and 6 m/s at all six places before it touches anything', slow.length === 18 && slow.every(row => row.ok && row.spin !== null), slow.filter(row => !row.ok || row.spin === null))
+  result.info('AC-1.7', 'highest speed up to 8 m/s from which it spins before it touches anything, by place', Object.entries(Object.groupBy(rows, row => `${row.place} t ${row.t}`)).map(([place, list], i) => {
     const own = list.filter(row => row.spin !== null)
-    return `${place}: ${own.length ? Math.max(...own.map(row => row.speed)) : 'none'}, ${own.length} of ${list.length} spin`
+    return `${place}: ${own.length ? Math.max(...own.map(row => row.speed)) : 'none'}, ${own.length} of ${list.length} spin (257ab01: ${BEFORE[i]})`
   }))
   result.info('AC-1.7', 'highest anywhere', spins.length ? Math.max(...spins.map(row => row.speed)) : 'none')
 }
@@ -308,12 +311,10 @@ if (wanted('hold')) { // AC-1.54
     const good = turns.filter(turn => !turn.wall && turn.middle >= 12 && turn.least > -2)
     tables.push({ driver: name, spins, held: good.length, of: turns.length, ends: new Set(good.map(turn => turn.turn)).size, turns: turns.map(turn => `${turn.turn}: ${turn.middle}, least ${turn.least}${turn.wall ? ', wall' : ''}`) })
   }
-  // The Lead's ruling on task #1: one driver, no spin, 8 of 10 turns or more, both ends of the track, and no fewer than on 257ab01.
-  const BEFORE = 10, best = tables.filter(row => !row.spins && row.ends === 2).toSorted((a, b) => b.held - a.held)[0]
+  // The Lead's ruling on task #3: one driver in every turn, as on 257ab01, where all four of them do it. The others are reported.
+  const clean = tables.filter(row => !row.spins && row.of >= 10 && row.held === row.of)
   result.info('AC-1.54', 'my four keys-only drivers, 45 s on each of two seeds: average slide in the middle third of each turn, and the least anywhere in it', tables)
-  const got = best ? `${best.driver}: ${best.held} of ${best.of}` : 'none without a spin at both ends'
-  result.check('AC-1.54', 'one of them holds one slide of 12 degrees or more, with no swap, spin or wall, in 8 of 10 turns or more, at both ends', Boolean(best) && best.of >= 10 && best.held >= 0.8 * best.of, got)
-  result.check('AC-1.54', `and in no fewer turns than on 257ab01, ${BEFORE} of 10`, Boolean(best) && best.held >= BEFORE, got)
+  result.check('AC-1.54', 'at least one of them holds one slide of 12 degrees or more, with no swap, spin or wall, in all 10 turns', clean.length > 0, tables.map(row => `${row.driver}: ${row.held} of ${row.of}, ${row.spins} spins`))
 }
 
 if (wanted('grip')) { // AC-1.55

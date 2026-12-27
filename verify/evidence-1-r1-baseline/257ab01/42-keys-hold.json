@@ -1,6 +1,6 @@
 {
   "name": "42-keys-hold",
-  "time": "2026-12-27T15:44:26.559Z",
+  "time": "2026-12-27T15:51:17.872Z",
   "failures": 0,
   "rows": [
     {
@@ -18,14 +18,8 @@
     {
       "ac": "AC-1.54",
       "result": "PASS",
-      "what": "one of them holds one slide of 12 degrees or more, with no swap, spin or wall, in 8 of 10 turns or more, at both ends",
-      "got": "low: 10 of 10"
-    },
-    {
-      "ac": "AC-1.54",
-      "result": "PASS",
-      "what": "and in no fewer turns than on 257ab01, 10 of 10",
-      "got": "low: 10 of 10"
+      "what": "at least one of them holds one slide of 12 degrees or more, with no swap, spin or wall, in all 10 turns",
+      "got": "[\"low: 10 of 10, 0 spins\",\"small: 10 of 10, 0 spins\",\"middle: 10 of 10, 0 spins\",\"fast: 10 of 10, 0 spins\"]"
     }
   ],
   "extra": {
