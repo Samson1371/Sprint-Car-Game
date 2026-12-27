@@ -132,8 +132,16 @@ on the gaming PC.
 the mouse over the test window and clicked into the race, so I don't count those and measured both views again: four clean rounds of the menu, three of
 the garage. Two "test was fair" rows still say FAIL for that reason (`14-frame-rate.json`, `14-frame-rate-again.json`).
 
+## The web link, AC-1.45 and AC-0.20: PASS
+
+Checked after the push, Dec 27, 2026, 4:08 PM Central, with `20-web-link`: 25 rows, 0 FAIL.
+
+- The start screen shows 64f652d. All 49 served files are identical to my own clean build of this commit (`20-web-link-files.txt`).
+- On a fresh visit, Enter starts a drive and the car goes and steers on the keys. A whole lap counts: 25.96 s on Low, 26.16 s on High.
+- No console errors, and no request to any other host.
+
 ## Not checked here
 
-- AC-1.45 and AC-0.20, the web link, come after the push. AC-1.38, 1.43, 1.44 and 1.49 are the Reviewer's.
+- AC-1.38, 1.43, 1.44 and 1.49 are the Reviewer's.
 - Whether it is fun, whether it hangs out enough for the owner, and how the sounds are.
 - A person's hands. All keys were pressed by a script. A real controller, and High speed on the owner's gaming PC.

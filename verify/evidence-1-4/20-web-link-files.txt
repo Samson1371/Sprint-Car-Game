@@ -1,0 +1,5 @@
+Every file of my clean build of 64f652d against the same file from the web link
+49 of 49 files identical
+
+A fresh visit, Enter first, then gas and left on the keys
+{"build":"64f652d","quality":"low","help":0.8,"speed":18.53159413944242,"steer":0.1623501370768719,"screen":"race","problems":[],"outside":[]}
