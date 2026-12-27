@@ -3,7 +3,7 @@ import { carConfig } from '../config/car'
 import { trackConfig } from '../config/track'
 import { createDriverInput, loadPhysics, type Simulation, STEP } from '../src/core'
 import { LAP_LENGTH } from '../src/core/track/shape'
-import { ahead, DEGREES, drive, driveTo, everyNumberIsReal, follow, newDrive, read, spinWatch } from './support/driving'
+import { ahead, DEGREES, drive, driveTo, everyNumberIsReal, follow, holdKeys, newDrive, read, spinWatch } from './support/driving'
 
 beforeAll(loadPhysics)
 
@@ -176,12 +176,17 @@ describe('how it slides', () => {
   })
 
   describe('too much gas while slow (AC-1.7)', () => {
-    it.each([3, 5.5, 7.8])('spins on default settings from %s m/s with full gas and full steering', (speed) => {
-      for (const along of [TURN_ONE + 60, BACK_MIDDLE + 5]) {
+    it.each([3, 6, 9, 11, 14])('slides but does not spin on default settings, gas and left held for 1.5 s from %s m/s', (speed) => {
+      for (const along of [70, TURN_ONE + 60, BACK_MIDDLE]) {
         const simulation = start()
-        expect(driveTo(simulation, along, { speed }).speed).toBeLessThanOrEqual(8)
-        const spun = spinWatch()
-        expect(spun(drive(simulation, 4, () => ({ steer: 1, gas: 1 }), spun)), `at ${along} m`).toBe(true)
+        driveTo(simulation, along, { speed })
+        let most = 0
+        holdKeys(simulation, 1.5, { gas: true, left: true }, (car, { car: { scrape } }) => {
+          most = Math.max(most, Math.abs(car.slide) * DEGREES)
+          expect(scrape, 'nothing in the way').toBe(0)
+        })
+        expect(most, `at ${along} m`).toBeGreaterThan(12)
+        expect(most, `at ${along} m`).toBeLessThan(50)
       }
     })
 

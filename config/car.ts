@@ -21,7 +21,7 @@ export const carConfig = {
     { x: 0.66, z: 1.1, radius: 0.344, halfWidth: 0.1, rear: false },
     { x: -0.66, z: 1.1, radius: 0.344, halfWidth: 0.1, rear: false },
     // 94 and 105 inches around: the 11 inches of stagger.
-    { x: 0.73, z: -1.1, radius: 0.38, halfWidth: 0.19, rear: true },
+    { x: 0.65, z: -1.1, radius: 0.38, halfWidth: 0.19, rear: true },
     { x: -0.855, z: -1.1, radius: 0.4245, halfWidth: 0.205, rear: true },
   ],
 
@@ -90,8 +90,8 @@ export const carConfig = {
     /** Newtons a tire is rated at. Past that each newton of load adds a little less grip. */
     ratedLoad: 1900,
     loadLoss: 0.08,
-    front: { grip: 1.0, peakAlong: 0.18, peakAcross: 0.24 },
-    rear: { grip: 1.0, peakAlong: 0.24, peakAcross: 0.36 },
+    front: { grip: 1.0, peakAlong: 0.18, peakAcross: 0.22 },
+    rear: { grip: 1.0, peakAlong: 0.24, peakAcross: 0.3 },
     /** Share of peak grip left when a tire slides far past its peak. High on dirt, which is why slides can be held. */
     slidingShare: 0.8,
     /** Most slip that counts, in multiples of the slip at peak grip. */
@@ -135,8 +135,8 @@ export const carConfig = {
   /** Outline of what can touch a wall, seen from above: tires and bumpers. Pairs of x and z. */
   outline: {
     points: [
-      [1.0, -1.5],
-      [1.0, -0.72],
+      [0.82, -1.5],
+      [0.82, -0.72],
       [0.74, 1.42],
       [0.34, 1.62],
       [-0.34, 1.62],

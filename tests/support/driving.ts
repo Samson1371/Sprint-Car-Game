@@ -1,6 +1,7 @@
 import { defaultSettings } from '../../config/settings'
 import { trackConfig } from '../../config/track'
 import { createDriverInput, type DriverInput, Simulation, type SimulationOptions, STEP } from '../../src/core'
+import type { HeldKeys } from '../../src/core/controls'
 import { clamp, headingOf, readAxes } from '../../src/core/math'
 import { heightAt } from '../../src/core/track/ground'
 import { LAP_LENGTH, locate, placeAt, wrapAngle } from '../../src/core/track/shape'
@@ -61,6 +62,18 @@ export function drive(simulation: Simulation, seconds: number, controls: (car: R
     if (stop?.(car, simulation.frame)) break
   }
   return { ...car, seconds: steps * STEP }
+}
+
+/** Holds keys down as a player does. `look` sees the car after every step, and ends it early by returning true. */
+export function holdKeys(simulation: Simulation, seconds: number, keys: Partial<HeldKeys> | ((time: number) => Partial<HeldKeys>), look?: (car: Reading, frame: Readonly<RaceFrame>) => boolean | void): Reading {
+  const input = createDriverInput()
+  const none = input.keys
+  for (let i = 0; i < Math.round(seconds / STEP); i++) {
+    input.keys = { ...none, ...(typeof keys === 'function' ? keys(i * STEP) : keys) }
+    simulation.step(input)
+    if (look?.(read(simulation.frame), simulation.frame)) break
+  }
+  return read(simulation.frame)
 }
 
 /** Largest front wheel angle, near enough to turn an angle into steering. */

@@ -1,16 +1,17 @@
 import RAPIER, { type Collider, type RigidBody, type World } from '@dimforge/rapier3d-compat'
 import { carConfig } from '../../../config/car'
 import { trackConfig } from '../../../config/track'
+import { helpConfig } from '../../../config/help'
 import type { Tuning } from '../../../config/tuning'
 import type { Vec3 } from '../../shared/race'
 import type { MutableRaceFrame } from '../frame'
-import { type Axes, clamp, cross, dot, normalize, readAxes, smoothStep, standOn } from '../math'
+import { type Axes, clamp, cross, dot, headingOf, normalize, readAxes, smoothStep, standOn } from '../math'
 import { heightAt, heightOnTrack, normalAt } from '../track/ground'
 import { locate, placeAt, type TrackSpot } from '../track/shape'
 import { type Roughness, type Surface, surfaceAt } from '../track/surface'
 import { brakeAxle, Engine } from './driveline'
 import { helpWithGas } from './gasHelp'
-import { SlideCatch } from './slideCatch'
+import { StraightHands } from './straightHands'
 import { turnToward, wantedSteer } from './steering'
 import { Tire } from './tire'
 import { dragPerSpeed, frontWing, topWing, type WingForce, wingForce } from './wings'
@@ -78,7 +79,7 @@ export class Car {
   private rearSpin = 0
   private steer = 0
   private lastSlide = 0
-  private readonly slideCatch = new SlideCatch()
+  private readonly hands = new StraightHands()
   /** The pedal after help. */
   private gas = 0
   private pedals: Pedals = { steer: 0, gas: 0, brake: 0 }
@@ -130,7 +131,7 @@ export class Car {
     this.rearSpin = 0
     this.steer = 0
     this.lastSlide = 0
-    this.slideCatch.reset()
+    this.hands.reset()
     this.gas = 0
     this.pedals = { steer: 0, gas: 0, brake: 0 }
     for (const corner of this.corners) {
@@ -141,6 +142,11 @@ export class Car {
       corner.speedAlong = 0
       corner.speedAcross = 0
     }
+  }
+
+  /** After a hit the car goes another way, so the help must not steer back to the one from before. */
+  dropLine(): void {
+    this.hands.reset()
   }
 
   /** Works out every force for the coming step and hands the total to Rapier. */
@@ -162,12 +168,16 @@ export class Car {
     // The angle jumps from PI to -PI as the car goes around backward.
     const slideGrowth = Math.abs(slideTurn) > 1 ? 0 : slideTurn / dt
     this.lastSlide = slide
-    const catching = this.slideCatch.step(pedals, slide, forward, dt)
-    const motion = { forward, frontLeft: left + dot(turning, axes.up) * frontAxle, slide, slideGrowth }
-    this.steer = turnToward(this.steer, wantedSteer(pedals.steer, motion, catching, help, tuning), tuning, dt)
+    // At a crawl there is no direction to follow yet, and a little wheelspin is what gets the car going.
+    const rolling = smoothStep(0, helpConfig.followFrom, forward)
+    const upTurning = dot(turning, axes.up)
+    const heading = { x: position.x, z: position.z, nose: headingOf(this.body.rotation()), course: Math.atan2(velocity.x, velocity.z), turning: upTurning, slide, forward }
+    const hands = { steer: this.hands.step(pedals.steer, heading, dt), holding: this.hands.holding }
+    const motion = { forward, frontLeft: left + upTurning * frontAxle, slide, slideGrowth }
+    this.steer = turnToward(this.steer, wantedSteer(pedals.steer, motion, rolling, hands, help, tuning), tuning, dt)
     const speed = Math.hypot(forward, left)
     const treadSpeed = (this.rearSpin * (wheelConfig[2].radius + wheelConfig[3].radius)) / 2
-    this.gas = helpWithGas(pedals.gas, treadSpeed, speed, slide, catching, help)
+    this.gas = helpWithGas(pedals.gas, treadSpeed, speed, slide, rolling, help)
     this.engine.followPedal(this.gas, tuning.throttleBite, dt)
 
     for (const corner of this.corners) this.standCorner(corner, position, velocity, turning, middle)

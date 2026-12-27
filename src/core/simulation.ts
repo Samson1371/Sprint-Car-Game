@@ -66,7 +66,8 @@ export class Simulation {
 
   step(input: Readonly<DriverInput>): void {
     this.current.events.length = 0
-    this.keys.step(input.keys, this.tuning.steeringSpeed, STEP)
+    const { speed, slideAngle } = this.current.car
+    this.keys.step(input.keys, this.tuning.steeringSpeed, STEP, { speed, slide: slideAngle })
     const pedals: Pedals = {
       steer: clamp(input.steer + this.keys.steer, -1, 1),
       gas: clamp(Math.max(input.gas, this.keys.gas), 0, 1),
@@ -77,6 +78,7 @@ export class Simulation {
     this.wall.push(STEP)
     this.world.step()
     this.touch.after(STEP, this.current.events)
+    if (this.touch.scrape > 0) this.car.dropLine()
     if (!this.car.isSound()) {
       this.recoveries++
       this.putBack()
@@ -104,6 +106,8 @@ export class Simulation {
     this.laps.putBack()
     this.car.putAt(along, start.out)
     this.touch.reset()
+    // A key still down counts from zero again, as a new press.
+    this.keys.reset()
     this.current.events.push({ type: 'reset' })
   }
 
