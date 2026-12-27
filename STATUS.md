@@ -10,7 +10,7 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | second commit b15cf37, 10:36 AM, 242 tests pass. Spin, tap, build-up, catch, holding a slide and letting go in a turn now meet their numbers. Open: help steers 2.0% in one case after R, tests for 1.57, README, build, browser drive, 200 bots. READY by 2:30 PM |
+| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | second commit b15cf37, 10:36 AM, 242 tests pass. Spin, tap, build-up, catch, holding a slide and letting go in a turn now meet their numbers. 10:44 AM: steering after R fixed, not committed yet; tuning frozen. Open: tests for 1.57, README, build, browser drive, 200 bots. READY by 2:30 PM |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Ready for the CHECK |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
@@ -93,6 +93,8 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 - Round 1: correction to what the Lead wrote him earlier: at help 0 the old build spins up to 6 m/s in 18 of 18 runs, not 17.
 - Round 1: the tighter rear makes slides smaller. Two of the Verifier's four key drivers still hold 12 degrees or more in all ten turns, the
   two gentler ones now get 9 to 12 (13 to 17 before). Ask: can you still throw it in and hold it with the gas?
+- Round 1, known limit: on the back straight, left and gas held 1.5 s from 14.5 or 15 m/s (about 33 mph) take the car off the track, and it
+  can still spin on the infield grass about a second after left is let go. The help is at full lock by then. All speeds he named hold.
 - Round 1: stopped crooked in the first 10 m out of the turn, the car can wander up to about 0.9 m on the gas. Elsewhere it stays within 0.5 m.
 
 - Round 1: at help 0 the old test had full gas spinning the car from 7.8 m/s, but only the wall made it a spin. The test now asks for 6 m/s
