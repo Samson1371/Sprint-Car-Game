@@ -1,0 +1,157 @@
+{
+  "name": "20-web-link",
+  "time": "2026-12-27T00:19:58.770Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.20",
+      "result": "INFO",
+      "what": "first load, empty cache, until the menu is ready",
+      "got": "4.0 s, 10.8 MB"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "shows the checked build id",
+      "got": "f2f026f, commit f2f026f008e9ed2a0e1f030302a420b80b0d8e6d"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "menu loads and draws (low)",
+      "got": "{\"mean\":81.2,\"spread\":79.9,\"triangles\":280864}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "garage loads and draws (low)",
+      "got": "{\"mean\":92.8,\"spread\":59.9,\"triangles\":57022}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "grandstand loads and draws (low)",
+      "got": "{\"mean\":64.6,\"spread\":58.5,\"triangles\":280864}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "turn loads and draws (low)",
+      "got": "{\"mean\":52.1,\"spread\":51.6,\"triangles\":280864}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "helmet loads and draws (low)",
+      "got": "{\"mean\":72,\"spread\":59.5,\"triangles\":272776}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "settings loads and draws (low)",
+      "got": "{\"mean\":98.9,\"spread\":81.6,\"triangles\":280864}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "High arrives from the link",
+      "got": "2.1 s, 280864 to 1001172 triangles"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "menu loads and draws (high)",
+      "got": "{\"mean\":90.1,\"spread\":77.9,\"triangles\":872824}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "garage loads and draws (high)",
+      "got": "{\"mean\":103.4,\"spread\":56.1,\"triangles\":108570}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "grandstand loads and draws (high)",
+      "got": "{\"mean\":68,\"spread\":56.8,\"triangles\":1001172}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "turn loads and draws (high)",
+      "got": "{\"mean\":64.5,\"spread\":51.8,\"triangles\":872824}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "helmet loads and draws (high)",
+      "got": "{\"mean\":74.4,\"spread\":59.4,\"triangles\":855034}"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "settings loads and draws (high)",
+      "got": "{\"mean\":109.8,\"spread\":74.5,\"triangles\":1001172}"
+    },
+    {
+      "ac": "AC-1.45",
+      "result": "PASS",
+      "what": "Enter on the menu starts a drive (low)",
+      "got": "race"
+    },
+    {
+      "ac": "AC-1.45",
+      "result": "PASS",
+      "what": "the car goes on the keys (low)",
+      "got": "15.0 m/s after 2 s of gas"
+    },
+    {
+      "ac": "AC-1.45",
+      "result": "PASS",
+      "what": "the drive starts with no lap time (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.45",
+      "result": "PASS",
+      "what": "a whole lap from the menu, and it counts (low)",
+      "got": "25.97 s"
+    },
+    {
+      "ac": "AC-1.45",
+      "result": "PASS",
+      "what": "Enter on the menu starts a drive (high)",
+      "got": "race"
+    },
+    {
+      "ac": "AC-1.45",
+      "result": "PASS",
+      "what": "the car goes on the keys (high)",
+      "got": "15.0 m/s after 2 s of gas"
+    },
+    {
+      "ac": "AC-1.45",
+      "result": "PASS",
+      "what": "the drive starts with no lap time (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.45",
+      "result": "PASS",
+      "what": "a whole lap from the menu, and it counts (high)",
+      "got": "26.16 s"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "no console errors, page errors or failed requests",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.20",
+      "result": "PASS",
+      "what": "no request to any other host",
+      "got": "none"
+    }
+  ]
+}

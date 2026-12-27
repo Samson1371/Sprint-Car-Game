@@ -1,6 +1,6 @@
 # VERIFY stage 1, attempt 2: PASS
 
-Every AC of mine passes. AC-1.45 (web link) comes after the push. One thing for the Lead to rule on: a controller press can get
+Every AC of mine passes. AC-1.45 (web link) was checked after the push: PASS, see below. One thing for the Lead to rule on: a controller press can get
 lost while a new quality is being drawn, see "A lost controller press".
 
 Commit checked: `f2f026f008e9ed2a0e1f030302a420b80b0d8e6d`, from a new clone outside the repository. Dec 26, 2026.
@@ -52,7 +52,7 @@ Clean build: install, type check, 209 of 209 tests and build all pass; the clone
 | 1.41 High | `37`, `40-first-seconds`, `39 --high` | Loads during a drive and draws correctly. F8 on High: 38.7 fps, reported, not judged | PASS |
 | 1.42 Console | every browser script | No errors, page errors or failed requests in any normal run | PASS |
 
-AC-1.38, 1.43 and 1.44 are the Reviewer's. AC-1.45 comes after the push.
+AC-1.38, 1.43 and 1.44 are the Reviewer's. AC-1.45 is under "The published link".
 
 ## Frame rate, alone on the machine (AC-1.40, 1.41)
 
@@ -112,6 +112,22 @@ Rulings these passes rest on (Lead, task #10, comment 7e620bf8):
 - 21 of the 25 infield stops were on the corner of a solid thing. My script first failed one of them (wild:109) as stuck: the
   corner of a marker tire was 40 degrees off one face and 50 off the other. No gas or steering I tried frees the car; R does.
   I now count a corner hit as nose-in. The Lead confirmed the rule.
+
+## The published link (AC-1.45, and AC-0.20 again): PASS
+
+https://samson1371.github.io/Sprint-Car-Game/ , after the push to main. `20-web-link.mjs --sha=f2f026f...`: 25 rows, 0 FAIL.
+
+| Check | Got |
+|---|---|
+| Loads with an empty cache | 4.0 s until the menu is ready on this network, 10.8 MB |
+| Shows the checked build | `f2f026f` on the start screen |
+| Six views on Low and on High | all load and draw; High arrives 2.1 s after it is picked |
+| Drives on the keys, Enter on the menu | both qualities: 15.0 m/s after 2 s of gas. Separate run on Low: without a key the car stays still |
+| A whole lap from the menu | Low 25.97 s, High 26.16 s, both on the lap board. Driven with my simulated controller |
+| Console errors, page errors, failed requests | none |
+| Requests to another host | none |
+
+Pictures: `evidence-1-2/20-web-link-pictures.jpg`.
 
 ## Earlier ACs (stage 0)
 
