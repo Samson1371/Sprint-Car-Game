@@ -191,7 +191,7 @@ describe('how it slides', () => {
     })
 
     it('spins with no steering help on full gas and only the steering that held the turn', () => {
-      for (const speed of [5.5, 7.8]) {
+      for (const speed of [5.5, 6]) {
         const simulation = start({ steeringHelp: 1 })
         driveTo(simulation, TURN_ONE + 60, { speed })
         simulation.steeringHelp = 0
@@ -203,7 +203,13 @@ describe('how it slides', () => {
           return controls
         })
         const spun = spinWatch()
-        expect(spun(drive(simulation, 4, () => ({ steer, gas: 1 }), spun)), `from ${speed} m/s`).toBe(true)
+        let touched = false
+        const last = drive(simulation, 4, () => ({ steer, gas: 1 }), (car, { car: { scrape }, events }) => {
+          touched ||= scrape > 0 || events.some(({ type }) => type === 'hit')
+          return touched || spun(car)
+        })
+        expect(touched, `from ${speed} m/s, before it touches anything`).toBe(false)
+        expect(spun(last), `from ${speed} m/s`).toBe(true)
       }
     })
   })

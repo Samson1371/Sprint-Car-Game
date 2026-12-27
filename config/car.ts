@@ -119,8 +119,11 @@ export const carConfig = {
     fastReach: 0.3,
     /** Speed where the steering has come all the way down to fastReach. */
     fastAt: 25,
-    /** Steering past the direction of travel at full steering, with steering help on. */
-    helpedReach: 0.27,
+    /**
+     * Steering past the direction of travel at full steering, with steering help on: up to `slowAt` metres a second, and
+     * at `fastAt`. More at low speed, so the car can still be thrown in there.
+     */
+    helpedReach: { slow: 0.36, slowAt: 15, fast: 0.26 },
     /** As far as the front wheels can turn, either way. */
     lock: 0.75,
     /** Radians a second the front wheels turn. */

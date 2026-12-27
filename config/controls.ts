@@ -5,7 +5,7 @@ export const controlsConfig = {
      * Share of full steering added per second while a steering key is held, at two speeds in metres a second and in
      * between. Slower at speed, where the same steering moves the car further.
      */
-    steerIn: { slow: 5.5, slowAt: 5, fast: 2.6, fastAt: 25 },
+    steerIn: { slow: 3, slowAt: 5, fast: 2, fastAt: 25 },
     /** A press starts at this share of that and gets all of it after `pressFull` seconds, so a tap is a small correction. */
     pressStart: 0.4,
     pressFull: 0.25,

@@ -2,7 +2,7 @@ import { helpConfig } from '../../../config/help'
 import { clamp, smoothStep } from '../math'
 import { wrapAngle } from '../track/shape'
 
-const { centered, noseGain, turnGain, mostSteer, lookAhead, mostNose, mostCrab, courseFrom, courseFull, learnTime, settleTime, mostLearned, forgetTime, handOver, slideFrom, slideFull, rollFrom, rollFull } =
+const { centered, straightBelow, straightCurve, bendTime, takeTime, lineTurn, followTime, noseGain, turnGain, mostSteer, lookAhead, mostNose, mostCrab, courseFrom, courseFull, learnTime, settleTime, mostLearned, forgetTime, handOver, slideFrom, slideFull, rollFrom, rollFull } =
   helpConfig.straight
 
 /** Where the car is and how it moves over the ground. */
@@ -14,6 +14,8 @@ export interface HeadingMotion {
   course: number
   /** Radians a second. Positive turns left. */
   turning: number
+  /** The same for the way the car goes. */
+  bend: number
   /** Radians. Positive: nose to the left of where the car goes. */
   slide: number
   /** Metres a second. */
@@ -36,6 +38,9 @@ export class StraightHands {
   /** How much of the car it has in hand, 0 to 1. The rest belongs to the slide. */
   holding = 0
   private line: Line | null = null
+  /** How far it has come in since it took the line, 0 to 1. */
+  private taken = 1
+  private bend = 0
   /** Radians of steering against a steady pull, such as the slope of the banking. */
   private learned = 0
   /** Radians it lately steered on top of that. */
@@ -44,6 +49,8 @@ export class StraightHands {
   reset(): void {
     this.holding = 0
     this.line = null
+    this.taken = 1
+    this.bend = 0
     this.learned = 0
     this.recent = 0
   }
@@ -51,27 +58,48 @@ export class StraightHands {
   /** Radians to turn the front wheels, from where they would roll along freely. `steer` is the driver's, -1 to 1. */
   step(steer: number, motion: Readonly<HeadingMotion>, dt: number): number {
     const sideways = Math.abs(motion.slide)
-    if (sideways > Math.PI / 2) this.reset()
+    // A car that stands starts afresh, the way it stands. What it learned while braking would steer it off the line.
+    if (motion.forward < rollFrom) this.reset()
     const inHand = 1 - smoothStep(slideFrom, slideFull, sideways)
-    if (Math.abs(steer) > centered || inHand === 0) {
+    // A light press turns the line, so the car stays in hand. A longer one takes the car over.
+    const share = 1 - smoothStep(handOver.from, handOver.full, Math.abs(steer))
+    this.bend += (motion.bend - this.bend) * Math.min(1, dt / bendTime)
+    const straight = Math.max(straightBelow, straightCurve * motion.forward)
+    const steered = Math.abs(steer) > centered
+    if (inHand * share === 0 || (steered && steer * motion.turning > 0 && Math.abs(motion.turning) > straight)) this.line = null
+    // A turn eases off by itself. Holding on before it has would straighten the car in the middle of the corner. The nose
+    // can stand still for a moment while the car still goes around, so both count.
+    else if (share === 1 && Math.max(Math.abs(motion.turning), Math.abs(this.bend)) < straight) this.line ??= takeLine(motion)
+    if (this.line === null) {
       this.letGo(dt)
-      // Without this a tap would also lose what held the car against the slope, and could go the wrong way.
-      return this.learned * inHand * (1 - smoothStep(handOver.from, handOver.full, Math.abs(steer)))
+      return this.learned * inHand * share
     }
-    this.line ??= takeLine(motion)
-    this.holding = inHand * smoothStep(rollFrom, rollFull, motion.forward)
+    const turning = steer * lineTurn
+    if (steered) moveLine(this.line, motion, turning * dt, Math.min(1, ((1 - share) * dt) / followTime))
+    this.taken = Math.min(1, this.taken + dt / takeTime)
+    this.holding = this.taken * inHand * share * smoothStep(rollFrom, rollFull, motion.forward)
     const correction = this.holding * noseGain * offLine(this.line, motion)
     this.recent += (correction - this.recent) * Math.min(1, dt / settleTime)
     this.learned = clamp(this.learned + (correction * dt) / learnTime, -mostLearned, mostLearned)
-    return this.holding * clamp(this.learned + correction - turnGain * motion.turning, -mostSteer, mostSteer)
+    return this.holding * clamp(this.learned + correction - turnGain * (motion.turning - turning), -mostSteer, mostSteer)
   }
 
   private letGo(dt: number): void {
     this.holding = 0
-    this.line = null
+    this.taken = 0
     this.learned = clamp(this.learned + this.recent, -mostLearned, mostLearned) * Math.max(0, 1 - dt / forgetTime)
     this.recent = 0
   }
+}
+
+/** Turns the line about the car, and lets it go over to where the car really goes by `follow`, 0 to 1. */
+function moveLine(line: Line, motion: Readonly<HeadingMotion>, turned: number, follow: number): void {
+  const now = takeLine(motion)
+  const left = leftOf(line, motion) * (1 - follow)
+  line.heading += turned + follow * wrapAngle(now.heading - line.heading)
+  line.crab += follow * (now.crab - line.crab)
+  line.x = motion.x - left * Math.cos(line.heading)
+  line.z = motion.z + left * Math.sin(line.heading)
 }
 
 /** A car that hardly moves has no direction yet, so then the nose gives it. */
@@ -81,8 +109,13 @@ function takeLine({ x, z, nose, course, forward }: Readonly<HeadingMotion>): Lin
 }
 
 /** Radians the nose has to turn left to get the car back onto its line and along it. */
-function offLine(line: Readonly<Line>, { x, z, nose, forward }: Readonly<HeadingMotion>): number {
-  const left = (x - line.x) * Math.cos(line.heading) - (z - line.z) * Math.sin(line.heading)
-  const back = clamp(left / (lookAhead.metres + lookAhead.seconds * Math.max(0, forward)), -mostNose, mostNose)
+function offLine(line: Readonly<Line>, motion: Readonly<HeadingMotion>): number {
+  const { nose, forward } = motion
+  const back = clamp(leftOf(line, motion) / (lookAhead.metres + lookAhead.seconds * Math.max(0, forward)), -mostNose, mostNose)
   return wrapAngle(line.heading + line.crab - back - nose)
+}
+
+/** Metres the car is to the left of the line. */
+function leftOf(line: Readonly<Line>, { x, z }: Readonly<HeadingMotion>): number {
+  return (x - line.x) * Math.cos(line.heading) - (z - line.z) * Math.sin(line.heading)
 }

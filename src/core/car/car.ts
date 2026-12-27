@@ -79,6 +79,7 @@ export class Car {
   private rearSpin = 0
   private steer = 0
   private lastSlide = 0
+  private slidBefore = 0
   private readonly hands = new StraightHands()
   /** The pedal after help. */
   private gas = 0
@@ -131,6 +132,7 @@ export class Car {
     this.rearSpin = 0
     this.steer = 0
     this.lastSlide = 0
+    this.slidBefore = 0
     this.hands.reset()
     this.gas = 0
     this.pedals = { steer: 0, gas: 0, brake: 0 }
@@ -168,14 +170,18 @@ export class Car {
     // The angle jumps from PI to -PI as the car goes around backward.
     const slideGrowth = Math.abs(slideTurn) > 1 ? 0 : slideTurn / dt
     this.lastSlide = slide
+    this.slidBefore *= Math.max(0, 1 - dt / helpConfig.swingBack.memory)
+    if (Math.abs(slide) > Math.abs(this.slidBefore)) this.slidBefore = slide
     // At a crawl there is no direction to follow yet, and a little wheelspin is what gets the car going.
     const rolling = smoothStep(0, helpConfig.followFrom, forward)
     const upTurning = dot(turning, axes.up)
-    const heading = { x: position.x, z: position.z, nose: headingOf(this.body.rotation()), course: Math.atan2(velocity.x, velocity.z), turning: upTurning, slide, forward }
-    const hands = { steer: this.hands.step(pedals.steer, heading, dt), holding: this.hands.holding }
-    const motion = { forward, frontLeft: left + upTurning * frontAxle, slide, slideGrowth }
-    this.steer = turnToward(this.steer, wantedSteer(pedals.steer, motion, rolling, hands, help, tuning), tuning, dt)
+    // A car that hardly moves can go any way without sliding.
     const speed = Math.hypot(forward, left)
+    const moving = smoothStep(0, helpConfig.followFrom, speed)
+    const heading = { x: position.x, z: position.z, nose: headingOf(this.body.rotation()), course: Math.atan2(velocity.x, velocity.z), turning: upTurning, bend: (upTurning - slideGrowth) * moving, slide: slide * moving, forward }
+    const hands = { steer: this.hands.step(pedals.steer, heading, dt), holding: this.hands.holding }
+    const motion = { forward, frontLeft: left + upTurning * frontAxle, slide, slideGrowth: slideGrowth * smoothStep(helpConfig.still.from, helpConfig.still.to, speed), slidBefore: this.slidBefore }
+    this.steer = turnToward(this.steer, wantedSteer(pedals.steer, motion, rolling, hands, help, tuning), tuning, dt)
     const treadSpeed = (this.rearSpin * (wheelConfig[2].radius + wheelConfig[3].radius)) / 2
     this.gas = helpWithGas(pedals.gas, treadSpeed, speed, slide, rolling, help)
     this.engine.followPedal(this.gas, tuning.throttleBite, dt)

@@ -8,27 +8,50 @@ export const helpConfig = {
   /** The front wheels start to follow the slide by themselves between these speeds, metres a second. */
   followFrom: 2,
   followFull: 7,
+  /** A car slower than this, in metres a second, has no slide to steer against: it only settles on its springs. */
+  still: { from: 0.1, to: 0.5 },
   /**
    * Radians of steering against each radian a second that the slide grows. While a slide shrinks it holds back less, so a
    * catch isn't slowed: this share of it, coming in between these slides, in radians.
    */
-  catchGain: 0.2,
-  shrinking: { share: 0.8, from: 0.05, full: 0.17 },
+  catchGain: 0.24,
+  shrinking: { share: 0.88, from: 0.05, full: 0.17 },
+  /**
+   * A car that comes back from one slide wants to swing over into the other. Turning faster than `growth`, in radians a
+   * second, it gets `gain` more steering against that. It counts after a slide of `from` to `full` radians, remembered for
+   * about `memory` seconds. Throwing the car in from straight is left alone.
+   */
+  swingBack: { growth: 0.75, gain: 1.2, from: 0.03, full: 0.08, memory: 1 },
   /** Slide in radians where the help starts to steer out of it, and radians of steering for each radian past that. */
-  slideLimit: 0.3,
+  slideLimit: 0.285,
   slideGain: 1.5,
+  /** The same again for a slide on its way to a spin. Up to there the gas still makes a slide bigger. */
+  farLimit: 0.47,
+  farGain: 8,
 
   /** Hands off: with no steering from the driver, the front wheels keep the car going the way it goes. */
   straight: {
     /** Steering this close to the middle, 0 to 1, counts as none. */
     centered: 0.02,
+    /**
+     * It takes hold only when the car goes almost straight. A turn eases off by itself first. Almost straight is a turn
+     * slower than `straightBelow` radians a second, or than `straightCurve` radians for each metre when that is more: at
+     * speed the slope of a straight alone turns the car that much. The car's way is averaged over `bendTime` seconds.
+     */
+    straightBelow: 0.1,
+    straightCurve: 0.008,
+    bendTime: 0.3,
+    /** Seconds in which it comes in. */
+    takeTime: 0.25,
+    /** A light press turns the line it holds, by this many radians a second at full steering, so a tap is a small, even correction. */
+    lineTurn: 0.8,
     /** Radians of steering for each radian the nose is off, and against each radian a second it turns. */
-    noseGain: 1.5,
-    turnGain: 0.3,
+    noseGain: 2.2,
+    turnGain: 0.4,
     /** The most it steers, in radians. */
     mostSteer: 0.3,
     /** It aims for the line this far ahead: metres, plus seconds of travel. The nose points at most `mostNose` radians off to get there. */
-    lookAhead: { metres: 4, seconds: 0.5 },
+    lookAhead: { metres: 1.5, seconds: 0.35 },
     mostNose: 0.03,
     /** Radians the nose may point to one side of the way the car goes, as it does on a slope. More than that is a slide to steer out of. */
     mostCrab: 0.03,
@@ -39,13 +62,15 @@ export const helpConfig = {
     learnTime: 1.5,
     settleTime: 0.3,
     mostLearned: 0.08,
-    /** Seconds it remembers that while the driver steers, and the steering, 0 to 1, over which the driver takes over. */
+    /** Seconds it remembers that while the driver steers. */
     forgetTime: 1,
+    /** The steering, 0 to 1, over which the driver takes over, and seconds in which the line then follows the car. */
     handOver: { from: 0.1, full: 0.4 },
+    followTime: 0.1,
     /** Radians of slide between which it lets go. The slide belongs to the driver. */
     slideFrom: 0.1,
     slideFull: 0.2,
-    /** It comes in between these speeds, metres a second. A parked car's wheels stay still. */
+    /** It comes in between these speeds, metres a second. A car slower than `rollFrom` stands: it starts afresh from there. */
     rollFrom: 0.3,
     rollFull: 1.5,
   },
