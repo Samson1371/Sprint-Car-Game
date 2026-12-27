@@ -146,4 +146,6 @@ Not a GO. No test lap report in the message. The owner's words:
 > Leave the wing downforce alone.
 > Deadline for round 1: Sunday, December 27, 8:00 PM Central. If the driving needs longer, tell me and take it.
 
-The Lead found no earlier stage 1 notes from the owner in the rooms it can read, and asked for them.
+The Lead found no earlier stage 1 notes from the owner in the rooms it can read, and asked if there were any. Owner's answer:
+
+> Go by today's message
