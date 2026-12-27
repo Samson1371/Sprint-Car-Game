@@ -158,9 +158,9 @@ function gap(tire, points, { up = 0, tip = 0, steer = 0 } = {}) {
     if (hard.length) result.info('AC-1.48', `tire_${corner} in harder landings than that`, least(hard))
   }
   // The driver's eyes, where the helmet camera sits, and how far away the wing hides the clay in each direction. Edges count, not only corner
-  // points: a point on an edge hides the clay behind it. Assumption 15, with the numbers of 6cbd945: 6.9 m for the wing, 8.9 m in two strips
-  // that the edges of its side boards make. 10, 37 and 44 give the pictures.
-  const eye = [0, 1.225, -0.475], WING = 6.95, BOARDS = 8.95, inStrip = angle => Math.abs(angle) >= 14.5 && Math.abs(angle) <= 18.5, far = { wing: 0, boards: 0 }, strip = []
+  // points: a point on an edge hides the clay behind it. Assumption 15, with the numbers of 6cbd945: 6.9 m for the wing, 8.9 m in two strips,
+  // 15 to 17 degrees to each side in whole degrees, behind the edges of its side boards. 10, 37 and 44 give the pictures.
+  const eye = [0, 1.225, -0.475], WING = 6.95, BOARDS = 8.95, inStrip = angle => Math.abs(angle) >= 14.5 && Math.abs(angle) < 17.5, far = { wing: 0, boards: 0 }, strip = []
   for (const face of wing.faces) for (let i = 0; i < 3; i++) for (let k = 0; k <= 200; k++) {
     const [x, y, z] = face[i].map((value, axis) => value + (face[(i + 1) % 3][axis] - value) * k / 200), drop = eye[1] - y
     const hides = drop > 0 ? eye[1] * Math.hypot(x - eye[0], z - eye[2]) / drop : Infinity, angle = Math.atan2(x - eye[0], z - eye[2]) * 180 / Math.PI, where = inStrip(angle) ? 'boards' : 'wing'
