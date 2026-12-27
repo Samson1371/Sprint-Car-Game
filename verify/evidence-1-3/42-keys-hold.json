@@ -1,0 +1,28 @@
+{
+  "name": "42-keys-hold",
+  "time": "2026-12-27T17:39:27.015Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.54",
+      "result": "INFO",
+      "what": "my four keys-only drivers, 45 s on each of two seeds: average slide in the middle third of each turn, and the least anywhere in it",
+      "got": "[{\"driver\":\"low\",\"spins\":0,\"held\":10,\"of\":10,\"ends\":2,\"turns\":[\"1: 12.6, least 3.8\",\"2: 13.1, least 2.7\",\"1: 12.5, least 2.6\",\"2: 13.5, least 2.1\",\"1: 14.3, least 1.5\",\"1: 15.4, least 3.3\",\"2: 13.9, least 2.5\",\"1: 13.7, least 2.9\",\"2: 13.3, least 4.2\",\"1: 17.9, least 2.5\"]},{\"driver\":\"small\",\"spins\":0,\"held\":1,\"of\":10,\"ends\":1,\"turns\":[\"1: 11.4, least 3.5\",\"2: 11.2, least 3.5\",\"1: 11.4, least 3.3\",\"2: 12.3, least 4.3\",\"1: 11.1, least 3.1\",\"1: 11.6, least 4.1\",\"2: 11.3, least 2.7\",\"1: 11.2, least 3.9\",\"2: 10.5, least 3.2\",\"1: 11.1, least 3.8\"]},{\"driver\":\"middle\",\"spins\":0,\"held\":1,\"of\":10,\"ends\":1,\"turns\":[\"1: 10.2, least 4.9\",\"2: 11.8, least 4\",\"1: 11.6, least 4.2\",\"2: 11.4, least 4.1\",\"1: 11.7, least 3.8\",\"1: 10.4, least 3.8\",\"2: 12.2, least 4.1\",\"1: 11, least 4.4\",\"2: 11.4, least 3.9\",\"1: 11, least 4.3\"]},{\"driver\":\"fast\",\"spins\":0,\"held\":9,\"of\":10,\"ends\":2,\"turns\":[\"1: 16.1, least 7.6\",\"2: 13.4, least 5.1\",\"1: 20.5, least 12.2\",\"2: 16, least 7.1\",\"1: 13.3, least 7.1\",\"1: 15.4, least 5\",\"2: 13.8, least 4.1\",\"1: 21.4, least 18\",\"2: 21, least 5.2\",\"1: 11.6, least 4.7\"]}]"
+    },
+    {
+      "ac": "AC-1.54",
+      "result": "PASS",
+      "what": "at least one of them holds one slide of 12 degrees or more, with no swap, spin or wall, in all 10 turns",
+      "got": "[\"low: 10 of 10, 0 spins\",\"small: 1 of 10, 0 spins\",\"middle: 1 of 10, 0 spins\",\"fast: 9 of 10, 0 spins\"]"
+    }
+  ],
+  "extra": {
+    "lock": 0.41936094591486395
+  }
+}

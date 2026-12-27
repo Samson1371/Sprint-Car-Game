@@ -1,0 +1,31 @@
+{
+  "name": "40-first-seconds-times",
+  "time": "2026-12-27T18:43:58.450Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.42",
+      "result": "INFO",
+      "what": "load: ms until ready, and the longest frames in the 6 s after, ms",
+      "got": "{\"ready\":1049,\"longest\":[1715,117,33,18]}"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "high comes during a helmet drive",
+      "got": "{\"ms until drawn\":2050,\"longest frames from the change to 6 s after, ms\":[1832,67,34,34]}"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "low comes during a helmet drive",
+      "got": "{\"ms until drawn\":1202,\"longest frames from the change to 6 s after, ms\":[1049,33,33,33]}"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors while timing",
+      "got": "none"
+    }
+  ]
+}

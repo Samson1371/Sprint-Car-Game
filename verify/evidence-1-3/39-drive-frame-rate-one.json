@@ -1,0 +1,59 @@
+{
+  "name": "39-drive-frame-rate-one",
+  "time": "2026-12-27T18:43:05.426Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "laptop is plugged in",
+      "got": "Online"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "LOOK",
+      "what": "CPU seconds used in 3 s before the test, top 5",
+      "got": "[\"msedgewebview2 1.05\",\"msedgewebview2 0.78\",\"powershell 0.27\",\"logioptionsplus_agent 0.23\",\"jamd 0.14\"]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the frame rate runs",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "PASS",
+      "what": "real graphics card, not software",
+      "got": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "ac": "AC-1.40",
+      "result": "INFO",
+      "what": "one F8 run on Low, an early look and not judged",
+      "got": "[\"average 60, slowest 1% 59.1, longest frame 17.1 ms, under 30 for 0 s, 57 draw calls, 327146 triangles\"]"
+    }
+  ],
+  "extra": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "runs": [
+      {
+        "average": 60,
+        "slowest1": 59.1,
+        "longestMs": 17.1,
+        "slowSeconds": 0,
+        "frames": 3541,
+        "shown": true,
+        "stray": 0,
+        "hidden": false,
+        "drawCalls": 57,
+        "triangles": 327146,
+        "reported": {
+          "average": 59.7,
+          "slowest1": 37.4
+        }
+      }
+    ],
+    "helmet": null
+  }
+}

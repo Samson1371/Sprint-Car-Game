@@ -1,0 +1,25 @@
+{
+  "name": "32-bots-beginner",
+  "time": "2026-12-27T17:51:49.009Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.8",
+      "result": "INFO",
+      "what": "steering help used, as on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.8",
+      "result": "PASS",
+      "what": "the beginner finishes a full lap within 60 s of Drive on 10 seeds of 10",
+      "got": "[{\"seed\":1,\"seconds\":32.8,\"mine\":32.8,\"resets\":0,\"spins\":0,\"swaps\":5,\"drove\":32.8},{\"seed\":2,\"seconds\":33.1,\"mine\":33.1,\"resets\":0,\"spins\":0,\"swaps\":5,\"drove\":33.1},{\"seed\":3,\"seconds\":34.6,\"mine\":34.6,\"resets\":0,\"spins\":0,\"swaps\":8,\"drove\":34.6},{\"seed\":4,\"seconds\":31.5,\"mine\":31.5,\"resets\":0,\"spins\":0,\"swaps\":6,\"drove\":31.5},{\"seed\":5,\"seconds\":32.7,\"mine\":32.7,\"resets\":0,\"spins\":0,\"swaps\":8,\"drove\":32.7},{\"seed\":6,\"seconds\":31.8,\"mine\":31.8,\"resets\":0,\"spins\":0,\"swaps\":6,\"drove\":31.8},{\"seed\":7,\"seconds\":32.8,\"mine\":32.8,\"resets\":0,\"spins\":0,\"swaps\":4,\"drove\":32.8},{\"seed\":8,\"seconds\":33.6,\"mine\":33.6,\"resets\":0,\"spins\":0,\"swaps\":6,\"drove\":33.6},{\"seed\":9,\"seconds\":31.7,\"mine\":31.7,\"resets\":0,\"spins\":0,\"swaps\":2,\"drove\":31.7},{\"seed\":10,\"seconds\":32.6,\"mine\":32.6,\"resets\":0,\"spins\":0,\"swaps\":6,\"drove\":32.6}]"
+    },
+    {
+      "ac": "AC-1.8",
+      "result": "INFO",
+      "what": "over 40 seeds, reported only: laps finished, side-to-side swaps a minute, spins, R",
+      "got": "{\"finished\":39,\"failed\":[21],\"swaps a minute\":9.6,\"spins\":0,\"R\":0}"
+    }
+  ]
+}

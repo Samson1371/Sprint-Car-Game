@@ -1,0 +1,913 @@
+{
+  "name": "02-car-parts-car",
+  "time": "2026-12-27T17:37:31.474Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "model file exists",
+      "got": "clones\\6cbd945c-1798392949199\\public\\models\\car.glb"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named car",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named frame",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named hood",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named panel_left",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named panel_right",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named wing_top",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named wing_front",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named bumper_front",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named bumper_rear",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named nerf_left",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named nerf_right",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named axle_front",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named axle_rear",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named steering_wheel",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named driver",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named wheel_fl",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named tire_fl",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named wheel_fr",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named tire_fr",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named wheel_rl",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named tire_rl",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named wheel_rr",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "exactly one object named tire_rr",
+      "got": "1 found"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "frame is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "hood is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "panel_left is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "panel_right is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "bumper_front is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "bumper_rear is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "nerf_left is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "nerf_right is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "axle_front is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "axle_rear is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "steering_wheel is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "driver is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fl is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fr is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rl is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rr is a child of car",
+      "got": "car"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fl is a child of wheel_fl",
+      "got": "wheel_fl"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fr is a child of wheel_fr",
+      "got": "wheel_fr"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rl is a child of wheel_rl",
+      "got": "wheel_rl"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rr is a child of wheel_rr",
+      "got": "wheel_rr"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "INFO",
+      "what": "objects not in the contract",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "frame has geometry",
+      "got": "27414 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "hood has geometry",
+      "got": "3212 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "panel_left has geometry",
+      "got": "1898 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "panel_right has geometry",
+      "got": "1898 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top has geometry",
+      "got": "8028 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front has geometry",
+      "got": "3040 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "bumper_front has geometry",
+      "got": "608 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "bumper_rear has geometry",
+      "got": "1088 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "nerf_left has geometry",
+      "got": "524 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "nerf_right has geometry",
+      "got": "524 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "axle_front has geometry",
+      "got": "1216 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "axle_rear has geometry",
+      "got": "1966 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "steering_wheel has geometry",
+      "got": "2004 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "driver has geometry",
+      "got": "12648 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fl has geometry",
+      "got": "2928 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fl has geometry",
+      "got": "2880 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fr has geometry",
+      "got": "2928 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fr has geometry",
+      "got": "2880 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rl has geometry",
+      "got": "5508 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rl has geometry",
+      "got": "4320 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rr has geometry",
+      "got": "3048 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rr has geometry",
+      "got": "4320 triangles"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "car origin at 0,0,0 with no turn or scale",
+      "got": "[0.000, 0.000, 0.000]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fl pivot at the hub center",
+      "got": "want [0.660, 0.344, 1.100], got [0.660, 0.344, 1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fl local X points left and local Y up",
+      "got": "x·left 1.0000, y·up 1.0000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fl pivot at the hub center",
+      "got": "want [0.660, 0.344, 1.100], got [0.660, 0.344, 1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fl radius",
+      "got": "want 0.344 ±0.01, got 0.344"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fl width",
+      "got": "want 0.2 ±0.01, got 0.200"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fl centered on its hub",
+      "got": "want 0.66 ±0.01, got 0.660"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fl touches the ground",
+      "got": "want 0 ±0.01, got 0.000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fr pivot at the hub center",
+      "got": "want [-0.660, 0.344, 1.100], got [-0.660, 0.344, 1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fr local X points left and local Y up",
+      "got": "x·left 1.0000, y·up 1.0000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fr pivot at the hub center",
+      "got": "want [-0.660, 0.344, 1.100], got [-0.660, 0.344, 1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fr radius",
+      "got": "want 0.344 ±0.01, got 0.344"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fr width",
+      "got": "want 0.2 ±0.01, got 0.200"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fr centered on its hub",
+      "got": "want -0.66 ±0.01, got -0.660"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_fr touches the ground",
+      "got": "want 0 ±0.01, got 0.000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rl pivot at the hub center",
+      "got": "want [0.650, 0.380, -1.100], got [0.650, 0.380, -1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rl local X points left and local Y up",
+      "got": "x·left 1.0000, y·up 1.0000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rl pivot at the hub center",
+      "got": "want [0.650, 0.380, -1.100], got [0.650, 0.380, -1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rl radius",
+      "got": "want 0.38 ±0.01, got 0.380"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rl width",
+      "got": "want 0.38 ±0.01, got 0.380"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rl centered on its hub",
+      "got": "want 0.65 ±0.01, got 0.650"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rl touches the ground",
+      "got": "want 0 ±0.01, got 0.000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rr pivot at the hub center",
+      "got": "want [-0.855, 0.420, -1.100], got [-0.855, 0.420, -1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rr local X points left and local Y up",
+      "got": "x·left 1.0000, y·up 1.0000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rr pivot at the hub center",
+      "got": "want [-0.855, 0.420, -1.100], got [-0.855, 0.420, -1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rr radius",
+      "got": "want 0.42 ±0.01, got 0.420"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rr width",
+      "got": "want 0.41 ±0.01, got 0.410"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rr centered on its hub",
+      "got": "want -0.855 ±0.01, got -0.855"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "tire_rr touches the ground",
+      "got": "want 0 ±0.01, got 0.000"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "PASS",
+      "what": "overall width at rear tires",
+      "got": "want 1.9 ±0.01, got 1.900"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fl has a 0.381 m barrel",
+      "got": "0.163 m wide; largest ring 0.437 m"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_fr has a 0.381 m barrel",
+      "got": "0.163 m wide; largest ring 0.437 m"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rl has a 0.381 m barrel",
+      "got": "0.360 m wide; largest ring 0.437 m"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wheel_rr has a 0.381 m barrel",
+      "got": "0.365 m wide; largest ring 0.437 m"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "highest point of wing_top",
+      "got": "want 2.4 ±0.01, got 2.400"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top width: foil 1.52 m plus thin side boards",
+      "got": "1.537"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top has a foil between its side boards",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top foil length",
+      "got": "want 1.52 ±0.01, got 1.524"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top foil thickness with its wicker bill is 0.23 + 0.038 m at most",
+      "got": "0.179, tilt -25.75 degrees"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top has a left side board",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top left side board length",
+      "got": "want 1.83 ±0.01, got 1.838"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top left side board height",
+      "got": "want 0.76 ±0.01, got 0.770"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "wing_top left side board angle in degrees, front edge low",
+      "got": "want 22 ±0.5, got 22.000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top has a right side board",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top right side board length",
+      "got": "want 1.83 ±0.01, got 1.838"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top right side board height",
+      "got": "want 0.76 ±0.01, got 0.770"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "wing_top right side board angle in degrees, front edge low",
+      "got": "want 22 ±0.5, got 22.000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top does not stick out past the rear tires",
+      "got": "x -0.768 to 0.768 (allowed -1.06 to 0.84), back z -1.498 (allowed -1.52)"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front width: foil 0.91 m plus thin side boards",
+      "got": "0.927"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front has a foil between its side boards",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front foil length",
+      "got": "want 0.61 ±0.01, got 0.611"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front foil thickness with its wicker bill is 0.09 + 0.05 m at most",
+      "got": "0.065, tilt -34 degrees"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front has a left side board",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front left side board length",
+      "got": "want 0.66 ±0.01, got 0.668"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front left side board height",
+      "got": "want 0.3 ±0.01, got 0.309"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "PASS",
+      "what": "wing_front left side board angle in degrees, front edge low",
+      "got": "want 30 ±2, got 30.000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front left side board is 0.025 m past the front edge at most",
+      "got": "0.027 along the wing's -34 degree tilt; 0.043 level with the ground"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front has a right side board",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front right side board length",
+      "got": "want 0.66 ±0.01, got 0.668"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front right side board height",
+      "got": "want 0.3 ±0.01, got 0.309"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "PASS",
+      "what": "wing_front right side board angle in degrees, front edge low",
+      "got": "want 30 ±2, got 30.000"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front right side board is 0.025 m past the front edge at most",
+      "got": "0.027 along the wing's -34 degree tilt; 0.043 level with the ground"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front front edge is 0.51 m ahead of the front axle at most",
+      "got": "0.274 (edge z 1.552, axle front z 1.278)"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front front edge is 0.025 m or more behind the front of the bumper",
+      "got": "0.067"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "LOOK",
+      "what": "Part A items to find in the garage pictures",
+      "got": "wing slider and cylinder, both wicker bills, flat top surface, square corners, rivets and dents, torsion bars, quick-change rear end, eight intake stacks in two rows of four, magneto, fuel lines, headers both sides, oil tank and lines, no turbo or hood scoop"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "left parts are on +X, right parts on -X",
+      "got": "0.32 0.44 -0.32 -0.48"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "front parts are ahead of rear parts",
+      "got": "bumper_front 1.46, wing_front 1.25, hood 0.72, wing_top -0.51, driver -0.35, bumper_rear -1.59"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "frame pivot",
+      "got": "want [0.000, 0.000, 0.000], got [0.000, 0.000, 0.000]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "hood pivot",
+      "got": "want [0.000, 0.520, 1.360], got [0.000, 0.520, 1.360]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "panel_left pivot",
+      "got": "want [0.325, 0.660, 0.140], got [0.325, 0.660, 0.140]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "panel_right pivot",
+      "got": "want [-0.325, 0.660, 0.140], got [-0.325, 0.660, 0.140]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_top pivot",
+      "got": "want [0.000, 1.630, -0.450], got [0.000, 1.630, -0.450]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "wing_front pivot",
+      "got": "want [0.000, 0.660, 1.255], got [0.000, 0.660, 1.255]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "bumper_front pivot",
+      "got": "want [0.000, 0.360, 1.360], got [0.000, 0.360, 1.360]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "bumper_rear pivot",
+      "got": "want [0.000, 0.520, -1.320], got [0.000, 0.520, -1.320]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "nerf_left pivot",
+      "got": "want [0.310, 0.270, 0.500], got [0.310, 0.270, 0.500]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "nerf_right pivot",
+      "got": "want [-0.310, 0.270, 0.500], got [-0.310, 0.270, 0.500]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "axle_front pivot",
+      "got": "want [0.000, 0.344, 1.100], got [0.000, 0.344, 1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "axle_rear pivot",
+      "got": "want [0.000, 0.398, -1.100], got [0.000, 0.397, -1.100]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "steering_wheel pivot",
+      "got": "want [0.000, 0.905, -0.140], got [0.000, 0.905, -0.140]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "driver pivot",
+      "got": "want [0.000, 0.360, -0.620], got [0.000, 0.360, -0.620]"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "INFO",
+      "what": "model size",
+      "got": "94880 triangles, 1.66 MB, 0 textures"
+    }
+  ]
+}

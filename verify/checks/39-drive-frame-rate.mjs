@@ -1,13 +1,13 @@
 // AC-1.40 and the numbers for 1.41. HEAVY: every other seat must be idle. About 7 minutes: the spec sets the four runs.
-// node 39-drive-frame-rate.mjs --clone=<dir> [--high] [--half] [--helmet] [--out=<dir>]   --high: one run on High, reported only.
-// --helmet: only the helmet drive, to try the script; no verdict on speed
+// node 39-drive-frame-rate.mjs --clone=<dir> [--high] [--one] [--half] [--helmet] [--out=<dir>]   --high: one run on High, reported only.
+// --one: a single F8 run on Low, an early look and no verdict. --helmet: only the helmet drive, to try the script; no verdict on speed
 import fs from 'node:fs'
 import { LIMIT, summary } from './frames.mjs'
 import { PAD, SOFTWARE_GPU, args, openPage, powershell, report, sleep, withGame } from './lib.mjs'
 import { press, startDrive } from './drive.mjs'
 
 const options = args()
-const result = report(`39-drive-frame-rate${options.high ? '-high' : options.half ? '-half' : options.helmet ? '-helmet' : ''}`, options)
+const result = report(`39-drive-frame-rate${options.high ? '-high' : options.half ? '-half' : options.one ? '-one' : options.helmet ? '-helmet' : ''}`, options)
 const load = () => powershell(`$a=@{};Get-Process|%{if($_.CPU){$a[$_.Id]=$_.CPU}};Start-Sleep 3;Get-Process|?{$_.CPU -and $a.ContainsKey($_.Id)}|%{[pscustomobject]@{Name=$_.ProcessName;Id=$_.Id;CpuSeconds=[math]::Round($_.CPU-$a[$_.Id],2)}}|Sort-Object CpuSeconds -Descending|Select-Object -First 12|ConvertTo-Json -Compress`)
 const plugged = powershell('Add-Type -AssemblyName System.Windows.Forms;[System.Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus')
 result.check('AC-1.40', 'laptop is plugged in', plugged === 'Online', plugged)
@@ -43,7 +43,7 @@ const METER = `(() => {
   }
 })()`
 const number = (text, pattern) => Number(pattern.exec(text)?.[1])
-const quality = options.high ? 'high' : 'low', ROUNDS = options.high || options.half ? 1 : options.helmet ? 0 : 4, runs = []
+const quality = options.high ? 'high' : 'low', ROUNDS = options.high || options.half || options.one ? 1 : options.helmet ? 0 : 4, runs = []
 let gpu = 'unknown', helmet = null
 await withGame(options, async ({ url, browser }) => {
   const { page, log, close } = await openPage(browser, url, { probe: false, init: [PAD, 'window.__pad.plug(true)', METER], ...(options.half ? { viewport: { width: 640, height: 360 } } : {}) })
@@ -65,7 +65,7 @@ await withGame(options, async ({ url, browser }) => {
       console.log(`run ${round}: ${JSON.stringify(runs.at(-1))}`)
       await press(page, 'Escape'); await sleep(500)
     }
-    if (!options.high && !options.half) { // 30 seconds in the helmet camera
+    if (!options.high && !options.half && !options.one) { // 30 seconds in the helmet camera
       await page.evaluate(() => window.__game.goto('menu')); await startDrive(page); await press(page, 'KeyC'); await sleep(500)
       await page.evaluate(() => window.__meter.drive(true)); await sleep(5000)
       const lap = await page.evaluate(() => window.__game.race.car.position)
@@ -82,7 +82,7 @@ await withGame(options, async ({ url, browser }) => {
 result.check('AC-1.40', 'real graphics card, not software', !SOFTWARE_GPU.test(gpu), gpu)
 fs.writeFileSync(result.file('load-after.json'), load())
 const text = run => `average ${run.average}, slowest 1% ${run.slowest1}, longest frame ${run.longestMs} ms, under 30 for ${run.slowSeconds} s, ${run.drawCalls ?? '-'} draw calls, ${run.triangles ?? '-'} triangles`
-if (options.high || options.half) result.info(options.high ? 'AC-1.41' : 'AC-1.40', options.high ? 'F8 on High, reported and not judged' : 'F8 at half resolution, to tell a slow graphics chip from slow code', runs.map(text))
+if (options.high || options.half || options.one) result.info(options.high ? 'AC-1.41' : 'AC-1.40', options.high ? 'F8 on High, reported and not judged' : options.one ? 'one F8 run on Low, an early look and not judged' : 'F8 at half resolution, to tell a slow graphics chip from slow code', runs.map(text))
 else if (options.helmet) result.check('AC-1.40', 'the helmet run really drove in the helmet camera', helmet?.view === 'helmet' && helmet.speed > 4, helmet && { camera: helmet.view, speed: +helmet.speed.toFixed(1) })
 else if (runs.length === ROUNDS) {
   const [warm, ...three] = runs, middle = three.toSorted((a, b) => a.average - b.average)[1], averages = three.map(run => run.average)

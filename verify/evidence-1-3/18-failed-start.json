@@ -1,0 +1,85 @@
+{
+  "name": "18-failed-start",
+  "time": "2026-12-27T18:26:14.211Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "plain page: words on a black page, not an empty one",
+      "got": "The game could not start. Try an up-to-date Chrome, Edge or Firefox with graphics acceleration on."
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "plain page: the words are white and nothing else is drawn",
+      "got": "[\"rgb(255, 255, 255)\",0]"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "plain page: the original error is in the console",
+      "got": "[\"page error: verifier: no elements today\"]"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "plain page: Enter reloads it once",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "plain page: once the fault is gone, Enter starts the game",
+      "got": "2 reloads in all"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "plain page: Space reloads it once",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "plain page: once the fault is gone, Space starts the game",
+      "got": "2 reloads in all"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "plain page: controller A reloads it once",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "plain page: once the fault is gone, controller A starts the game",
+      "got": "2 reloads in all"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "failed download: the original error is in the console",
+      "got": "page error: Failed to fetch"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "failed download: everything in the console",
+      "got": "request failed: http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb net::ERR_CONNECTION_FAILED ; console: Failed to load resource: net::ERR_CONNECTION_FAILED @ http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb ; request failed: http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb net::ERR_CONNECTION_FAILED ; console: Failed to load resource: net::ERR_CONNECTION_FAILED @ http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb ; page error: Failed to fetch"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no graphics: the original error is in the console",
+      "got": "page error: THREE.WebGLRenderer: Error creating WebGL context."
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "no graphics: everything in the console",
+      "got": "console: THREE.WebGLRenderer: A WebGL context could not be created. Reason:  disabled by enterprise policy or commandline switch @ http://127.0.0.1:4175/Sprint-Car-Game/assets/index-TIsf6Khw.js ; console: THREE.WebGLRenderer: A WebGL context could not be created. Reason:  disabled by enterprise policy or commandline switch @ http://127.0.0.1:4175/Sprint-Car-Game/assets/index-TIsf6Khw.js ; console: THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context. @ http://127.0.0.1:4175/Sprint-Car-Game/assets/index-TIsf6Khw.js ; page error: THREE.WebGLRenderer: Error creating WebGL context."
+    }
+  ]
+}

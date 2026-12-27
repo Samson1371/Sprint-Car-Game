@@ -1,0 +1,18 @@
+wild 50 on 6cbd945, replayed in a scratch copy of 32-bots.mjs
+AFTER R {"away":true,"stand":null,"took":2.4} exact hit {"s":34.580322265625,"speed":4.272794356947416,"course":43.991789684633076,"nose":43.150688214243004,"angle":43.991789684633076,"along":2.4687118530273438,"step":4208}
+DRIVEN AWAY FROM THE HIT ON {"away":false,"stand":{"what":"wall","off":0.46312194034806203},"took":12}
+{
+  "kind": "wild",
+  "seed": 50,
+  "fault": {
+    "why": "stuck nose in after a hit at 44 degrees: s 37, t 15.7, heading -74 off, 0 m/s"
+  },
+  "high": 0.25516703504702054,
+  "low": -0.12149993979581053,
+  "tip": 0.9749008883111554,
+  "fastest": 10.86941445181311,
+  "hits": 4,
+  "hardest": 3.9988377370445654,
+  "stands": [],
+  "freed": []
+}

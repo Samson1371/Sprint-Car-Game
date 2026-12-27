@@ -1,0 +1,28 @@
+{
+  "name": "42-keys-catch",
+  "time": "2026-12-27T17:39:25.627Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.53",
+      "result": "PASS",
+      "what": "my throw reached 20 degrees every time",
+      "got": "[{\"place\":\"front\",\"t\":7,\"side\":\"nose left\",\"speed\":12.2,\"ok\":true,\"seconds\":0.88,\"worst\":30},{\"place\":\"front\",\"t\":7,\"side\":\"nose right\",\"speed\":12.2,\"ok\":true,\"seconds\":0.88,\"worst\":30},{\"place\":\"front\",\"t\":7,\"side\":\"nose left\",\"speed\":14.5,\"ok\":true,\"seconds\":0.93,\"worst\":30},{\"place\":\"front\",\"t\":7,\"side\":\"nose right\",\"speed\":14.2,\"ok\":true,\"seconds\":1.23,\"worst\":30},{\"place\":\"front\",\"t\":7,\"side\":\"nose left\",\"speed\":16.8,\"ok\":true,\"seconds\":1.18,\"worst\":28},{\"place\":\"front\",\"t\":7,\"side\":\"nose right\",\"speed\":16.3,\"ok\":true,\"seconds\":1.38,\"worst\":29},{\"place\":\"front\",\"t\":7,\"side\":\"nose left\",\"speed\":19.1,\"ok\":true,\"seconds\":1.23,\"worst\":26},{\"place\":\"front\",\"t\":7,\"side\":\"nose right\",\"speed\":18.3,\"ok\":true,\"seconds\":1.45,\"worst\":27},{\"place\":\"front\",\"t\":10,\"side\":\"nose left\",\"speed\":12.2,\"ok\":true,\"seconds\":0.94,\"worst\":30},{\"place\":\"front\",\"t\":10,\"side\":\"nose right\",\"speed\":12.3,\"ok\":true,\"seconds\":0.88,\"worst\":30},{\"place\":\"front\",\"t\":10,\"side\":\"nose left\",\"speed\":14.5,\"ok\":true,\"seconds\":1.21,\"worst\":29},{\"place\":\"front\",\"t\":10,\"side\":\"nose right\",\"speed\":14.4,\"ok\":true,\"seconds\":1.23,\"worst\":30},{\"place\":\"front\",\"t\":10,\"side\":\"nose left\",\"speed\":16.7,\"ok\":true,\"seconds\":1.3,\"worst\":28},{\"place\":\"front\",\"t\":10,\"side\":\"nose right\",\"speed\":16.5,\"ok\":true,\"seconds\":1.4,\"worst\":28},{\"place\":\"front\",\"t\":10,\"side\":\"nose left\",\"speed\":19.1,\"ok\":true,\"seconds\":1.38,\"worst\":26},{\"place\":\"front\",\"t\":10,\"side\":\"nose right\",\"speed\":18.5,\"ok\":true,\"seconds\":1.49,\"worst\":27},{\"place\":\"back\",\"t\":7,\"side\":\"nose left\",\"speed\":12.2,\"ok\":true,\"seconds\":0.88,\"worst\":31},{\"place\":\"back\",\"t\":7,\"side\":\"nose right\",\"speed\":12.1,\"ok\":true,\"seconds\":1.1,\"worst\":29},{\"place\":\"back\",\"t\":7,\"side\":\"nose left\",\"speed\":14.6,\"ok\":true,\"seconds\":0.93,\"worst\":30},{\"place\":\"back\",\"t\":7,\"side\":\"nose right\",\"speed\":14.2,\"ok\":true,\"seconds\":1.19,\"worst\":29},{\"place\":\"back\",\"t\":7,\"side\":\"nose left\",\"speed\":16.8,\"ok\":true,\"seconds\":1.17,\"worst\":28},{\"place\":\"back\",\"t\":7,\"side\":\"nose right\",\"speed\":16.1,\"ok\":true,\"seconds\":1.37,\"worst\":29},{\"place\":\"back\",\"t\":7,\"side\":\"nose left\",\"speed\":18.9,\"ok\":true,\"seconds\":1.22,\"worst\":26},{\"place\":\"back\",\"t\":7,\"side\":\"nose right\",\"speed\":17.9,\"ok\":true,\"seconds\":1.45,\"worst\":27},{\"place\":\"back\",\"t\":10,\"side\":\"nose left\",\"speed\":12.2,\"ok\":true,\"seconds\":0.94,\"worst\":30},{\"place\":\"back\",\"t\":10,\"side\":\"nose right\",\"speed\":12.3,\"ok\":true,\"seconds\":0.88,\"worst\":29},{\"place\":\"back\",\"t\":10,\"side\":\"nose left\",\"speed\":14.5,\"ok\":true,\"seconds\":1.19,\"worst\":29},{\"place\":\"back\",\"t\":10,\"side\":\"nose right\",\"speed\":14.5,\"ok\":true,\"seconds\":1.23,\"worst\":29},{\"place\":\"back\",\"t\":10,\"side\":\"nose left\",\"speed\":16.7,\"ok\":true,\"seconds\":1.29,\"worst\":28},{\"place\":\"back\",\"t\":10,\"side\":\"nose right\",\"speed\":16.4,\"ok\":true,\"seconds\":1.38,\"worst\":28},{\"place\":\"back\",\"t\":10,\"side\":\"nose left\",\"speed\":18.8,\"ok\":true,\"seconds\":1.38,\"worst\":26},{\"place\":\"back\",\"t\":10,\"side\":\"nose right\",\"speed\":18.1,\"ok\":true,\"seconds\":1.48,\"worst\":27}]"
+    },
+    {
+      "ac": "AC-1.53",
+      "result": "PASS",
+      "what": "catching takes no longer than on 257ab01: 1.208 s on average over 32 throws, one not caught counts as 5 s",
+      "got": "{\"average\":1.19,\"not caught\":0}"
+    }
+  ],
+  "extra": {
+    "lock": 0.41936094591486395
+  }
+}

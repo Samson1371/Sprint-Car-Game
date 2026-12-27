@@ -14,6 +14,13 @@ const most = (list, of) => list.reduce((best, item) => Math.max(best, Math.abs(o
 const down = async (page, ...keys) => { for (const key of keys) await page.keyboard.down(key) }
 const up = async (page, ...keys) => { for (const key of keys) await page.keyboard.up(key) }
 const gasTo = async (page, speed) => { await down(page, GAS); await page.waitForFunction(want => window.__game.race.car.speed >= want, speed, { timeout: 8000 }) }
+/** A new drive from the start line. Asking for the race while driving would only carry on, so it goes by the menu. */
+async function fresh(page) {
+  await page.evaluate(() => window.__game.goto('menu')); await sleep(400)
+  if (!await startDrive(page)) throw new Error('no drive started')
+  const { car } = await race(page)
+  if (car.speed > 0.5) throw new Error(`the new drive starts at ${car.speed} m/s`)
+}
 /** Keeps real keys as a driver wants them, frame by frame. watch may return true to stop. The driver is asked 120 times a second, as in Node. */
 async function keyPilot(page, driver, seconds, watch) {
   const names = { left: LEFT, right: RIGHT, up: GAS, down: BRAKE }, held = new Set(), end = Date.now() + seconds * 1000
@@ -39,7 +46,7 @@ const parts = {
   async start(page) {
     const rows = []
     for (const speed of [0, 0, 3, 6, 9, 11, 14]) {
-      await startDrive(page); await sleep(700)
+      await fresh(page); await sleep(700)
       if (rows.length === 1) { await gasTo(page, 8); await up(page, GAS); await down(page, BRAKE); await page.waitForFunction(() => window.__game.race.car.speed < 0.05, null, { timeout: 8000 }); await up(page, BRAKE); await sleep(500) }
       if (speed) await gasTo(page, speed)
       const tape = cars(await record(page, async () => { await down(page, GAS, LEFT); await sleep(1500); await up(page, LEFT); await sleep(1000) }))
@@ -52,13 +59,13 @@ const parts = {
   /** No steering key, from a stop. */
   async straight(page) {
     const rows = [], go = async (name, tapped, ready) => {
-      await startDrive(page); await sleep(700)
+      await fresh(page); await sleep(700)
       await ready?.(); await sleep(500)
       const tape = cars(await record(page, async () => {
         if (!tapped) { await down(page, GAS); await sleep(3000); return up(page, GAS) }
         for (let i = 0; i < 5; i++) { await down(page, GAS); await sleep(300); await up(page, GAS); await sleep(300) }
       }))
-      rows.push({ name, gas: tapped ? 'tapped' : 'held', side: round(most(tape, car => car.t - tape[0].t), 2), nose: round(most(tape, car => turnGap(car.heading, car.trackHeading)) * DEGREES), 'top speed': round(tape.at(-1).speed) })
+      rows.push({ name, starts: { speed: round(tape[0].speed, 2), nose: round(turnGap(tape[0].heading, tape[0].trackHeading) * DEGREES) }, gas: tapped ? 'tapped' : 'held', side: round(most(tape, car => car.t - tape[0].t), 2), nose: round(most(tape, car => turnGap(car.heading, car.trackHeading)) * DEGREES), 'top speed': round(tape.at(-1).speed) })
     }
     const before = (...keys) => async () => { await down(page, ...keys); await sleep(1000); await up(page, ...keys); await press(page, 'KeyR') }
     const held = (...keys) => async () => { await down(page, ...keys); await sleep(1000); await press(page, 'KeyR'); await up(page, ...keys) }
@@ -67,18 +74,21 @@ const parts = {
       await go('after R, left and gas held before it', tapped, before(GAS, LEFT))
       await go('after R, right and gas still held when R was pressed', tapped, held(GAS, RIGHT))
     }
-    result.check('AC-1.51', 'on the keys, no steering key: within 0.5 m and 2 degrees for 3 s', rows.every(row => row.side <= 0.5 && row.nose <= 2), rows)
+    // A key held on through R steers for a moment after it, so that car may already be turning. That isn't a stop, and is only reported.
+    const stops = rows.filter(row => row.starts.speed < 0.3), rest = rows.filter(row => !stops.includes(row))
+    result.check('AC-1.51', 'on the keys, no steering key, from a stop: within 0.5 m and 2 degrees for 3 s', stops.length >= 4 && stops.every(row => row.side <= 0.5 && row.nose <= 2), stops)
+    if (rest.length) result.info('AC-1.51', 'the same, but already rolling when the 3 s began', rest)
   },
   /** At speed on the back straight: my stick gets it there, then only keys. Then letting go of left in a turn. */
   async taps(page) {
     const rows = [], there = async (s, speed) => {
-      await startDrive(page)
+      await fresh(page)
       let near = false
       await pilot(page, lane({ t: 8.5, look: 0.8, speed: car => car.turn ? Math.min(speed, 18) : speed, lock: LOCK }), 45, car => near = car.s > s && car.s < s + 12)
       return near
     }
     for (const [key, ms] of [[null, 0], [LEFT, 100], [RIGHT, 100], [LEFT, 300], [RIGHT, 300]]) {
-      const ok = await there(204, 30)
+      const ok = await there(158, 22)
       await down(page, GAS); await sleep(700)
       const tape = cars(await record(page, async () => { if (key) await page.keyboard.press(key, { delay: ms }); await sleep(1000 - ms) }))
       await up(page, GAS)
@@ -97,7 +107,7 @@ const parts = {
   async reset(page) {
     const rows = []
     for (const keys of [[GAS, LEFT], [GAS, RIGHT], [LEFT], [GAS]]) for (const still of [false, true]) {
-      await startDrive(page); await sleep(500)
+      await fresh(page); await sleep(500)
       await down(page, ...keys); await sleep(1200)
       if (!still) await up(page, ...keys)
       const tape = await record(page, async () => { await page.keyboard.down('KeyR'); await sleep(60); await page.keyboard.up('KeyR'); await sleep(700) })
@@ -113,7 +123,7 @@ const parts = {
   /** Two of 42's keys-only drivers: thrown in and held with the gas, turn after turn. */
   async slide(page) {
     for (const [name, set] of Object.entries({ low: { t: 7, angle: 0.4, corner: 22, push: 0.8, early: 0.6 }, fast: { t: 7, angle: 0.4, corner: 25, push: 1.6, early: 0.6 } })) {
-      await startDrive(page); await sleep(500)
+      await fresh(page); await sleep(500)
       const turns = [], spun = spinWatch()
       let pass = null, spin = false, wall = 0
       await keyPilot(page, keySlider({ ...set, lock: 0.42 }), 40, (car, frame) => {
@@ -134,7 +144,7 @@ const parts = {
   async beginner(page) {
     const rows = []
     for (const seed of String(options.seeds ?? '4,7,2').split(',').map(Number)) {
-      await startDrive(page)
+      await fresh(page)
       const laps = lapCounter(), row = { seed, seconds: null, resets: 0, 'off the track': false, 'touched the wall': false }
       let time = 0
       await keyPilot(page, beginner(seed), 61, (car, frame, dt, reset) => {

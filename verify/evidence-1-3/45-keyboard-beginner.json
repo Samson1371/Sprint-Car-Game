@@ -1,0 +1,25 @@
+{
+  "name": "45-keyboard-beginner",
+  "time": "2026-12-27T18:01:31.660Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.8",
+      "result": "INFO",
+      "what": "my beginner on real keys: seconds from Drive to a counted lap, or null after 60 s. 32 judges it",
+      "got": "[{\"seed\":4,\"seconds\":null,\"resets\":2,\"off the track\":true,\"touched the wall\":true},{\"seed\":7,\"seconds\":38.2,\"resets\":0,\"off the track\":false,\"touched the wall\":true},{\"seed\":2,\"seconds\":null,\"resets\":1,\"off the track\":true,\"touched the wall\":true}]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "beginner: no console errors, page errors or failed requests",
+      "got": "[]"
+    }
+  ]
+}

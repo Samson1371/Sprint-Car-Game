@@ -1,0 +1,115 @@
+{
+  "name": "36-panel-testlap-panel",
+  "time": "2026-12-27T18:40:33.903Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "no panel until F2",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "F2 opens a panel with 8 to 10 sliders",
+      "got": "[\"Rear grip 100%\",\"Front grip 100%\",\"Slide forgiveness 100%\",\"Throttle bite 100%\",\"Lift rotation 100%\",\"Steering speed 100%\",\"Steering reach 100%\",\"Wing grip 100%\",\"Brake power 100%\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "with these four among them, and a name on each",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "the drive goes on with the panel open",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "arrows still drive after clicking a slider, and leave the sliders alone",
+      "got": "{\"gas\":1,\"steer\":0.56,\"before\":[1,1,1,1,1,1,1,1,1],\"after\":[1,1,1,1,1,1,1,1,1]}"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "WASD still drive after clicking a slider, and leave the sliders alone",
+      "got": "{\"gas\":1,\"steer\":0.56,\"before\":[1,1,1,1,1,1,1,1,1],\"after\":[1,1,1,1,1,1,1,1,1]}"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "there is a button that resets the sliders",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "reset puts every slider back",
+      "got": "[1,1,1,1,1,1,1,1,1]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Rear grip changes the driving at once, on the keys",
+      "got": "[\"slide 0.259 at 0.7, 0.211 at 1.3, two runs alike differ 0.004\",\"gone 5.984 at 0.7, 14.13 at 1.3, two runs alike differ 0.017\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Slide forgiveness changes the driving at once, on the keys",
+      "got": "[\"slide 0.483 at 0, 0.437 at 2, two runs alike differ 0.004\",\"gone 9.08 at 0, 9.921 at 2, two runs alike differ 0.017\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Throttle bite changes the driving at once, on the keys",
+      "got": "[\"launch 0.596 at 0.5, 1.369 at 1.5, two runs alike differ 0.001\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Steering speed changes the driving at once, on the keys",
+      "got": "[\"turnIn 0.299 at 0.5, 0.3 at 2, two runs alike differ 0.016\",\"early 0.185 at 0.5, 0.47 at 2, two runs alike differ 0.004\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "Steering speed changes the driving at once, with the stick",
+      "got": "[\"turnIn 0.295 at 0.5, 0.218 at 2, two runs alike differ 0.016\",\"early 0.442 at 0.5, 0.439 at 2, two runs alike differ 0.004\"]"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "moving a slider while driving does not make the car jump",
+      "got": "0.01 m"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "there is a button that copies the settings",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "what is copied names the settings and follows the sliders",
+      "got": "Car tuning, build 6cbd945\r\nRear grip: 125%\r\nFront grip: 100%\r\nSlide forgiveness: 37%\r\nThrottle bite: 100%\r\nLift rotation: 100%\r\nSteering speed: 100%\r\nSteering reach: 100%\r\nWing grip: 100%\r\nBrake power: 100%\r\nSteering help: 80%"
+    },
+    {
+      "ac": "AC-1.17",
+      "result": "PASS",
+      "what": "F2 closes the panel",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors with the panel",
+      "got": "none"
+    }
+  ]
+}

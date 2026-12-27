@@ -117,11 +117,11 @@ function gap(tire, points, { up = 0, tip = 0, steer = 0 } = {}) {
   if (!low) {
     // The old place in the files. Lines that also say 0.65 tell the story of the move.
     const files = execFileSync('git', ['-C', path.resolve(options.clone), 'ls-files', 'config', 'src', 'tools', 'tests', 'verify/checks', 'docs/CAR-CONTRACT.md', 'docs/REAL-CAR-SPECS.md'], { encoding: 'utf8' }).split('\n').filter(name => /\.(ts|mjs|js|py|md|css)$/.test(name) && !name.endsWith('43-round1-car.mjs'))
-    const lines = files.flatMap(name => fs.readFileSync(path.join(options.clone, name), 'utf8').split('\n').map((text, i) => ({ at: `${name}:${i + 1}`, text: text.trim().slice(0, 110) })))
+    const lines = files.flatMap(name => fs.readFileSync(path.join(options.clone, name), 'utf8').split('\n').map((text, i) => ({ at: `${name}:${i + 1}`, text: text.trim() })))
     const old = lines.filter(({ text }) => /(?<![\d.])0\.73(?!\d)|1\.585(?!\d)|(?<![\d.])1\.98(?!\d)/.test(text) && !text.includes('0.65'))
     const owner = /CAR-CONTRACT|REAL-CAR-SPECS|config\/car\.ts|car\/base\.py|race\/dirt\.ts|track\/roost\.ts|checks\/(lib|30-physics|02-car-parts|selftest\/core\/index)\.mjs/
     result.check('AC-1.46', 'none of the files the owner named still has 0.73, 1.585 or 1.98', !old.some(line => owner.test(line.at)), old.filter(line => owner.test(line.at)))
-    result.look('AC-1.46', 'the same numbers anywhere else, and every 0.92: is one of them the old place?', [...old.filter(line => !owner.test(line.at)), ...lines.filter(({ text }) => /(?<![\d.])0\.92(?!\d)|(?<![\d.])\.73(?!\d)/.test(text))].map(line => `${line.at} ${line.text}`))
+    result.look('AC-1.46', 'the same numbers anywhere else, and every 0.92: is one of them the old place?', [...old.filter(line => !owner.test(line.at)), ...lines.filter(({ text }) => /(?<![\d.])0\.92(?!\d)|(?<![\d.])\.73(?!\d)/.test(text))].map(line => `${line.at} ${line.text.slice(0, 110)}`))
   }
 }
 

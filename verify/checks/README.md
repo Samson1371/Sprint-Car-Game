@@ -40,7 +40,7 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 | `36-panel-testlap.mjs --clone=<dir> --sha=<commit> [--only=<part>]` | 1.17, 1.18, 1.2 with slow frames; parts: `panel testlap` | yes |
 | `37-car-camera.mjs --clone=<dir> [--only=<part>]` | 1.31 to 1.35, 1.41; parts: `paint parts chase helmet dirt` | yes |
 | `38-screens.mjs --clone=<dir> [--only=<device>]` | 1.39, 1.9 after a reload; `mouse keyboard controller` | yes |
-| `39-drive-frame-rate.mjs --clone=<dir>` | 1.40; `--high` for 1.41, reported only | yes, alone |
+| `39-drive-frame-rate.mjs --clone=<dir>` | 1.40; `--high` for 1.41, reported only; `--one` for a single early run on Low, not judged | yes, alone |
 | `40-first-seconds.mjs --clone=<dir> [--only=<part>]` | 1.41, 1.42 right after the load and a change of quality: long frames, flashes, and the same helmet picture however the game got there; parts: `times flash same` | yes |
 | `41-pad-freeze.mjs --clone=<dir>` | 0.3, information: a controller that goes by the clock presses B while a new quality is drawn | yes |
 | `42-keys.mjs --clone=<dir> --only=<part>` | 1.7, 1.50 to 1.55, 1.57; parts: `spin spin0 reset straight taps build letgo turntaps catch hold grip`. Run about four side by side | no, 2 min in all |

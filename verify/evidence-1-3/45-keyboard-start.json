@@ -1,0 +1,25 @@
+{
+  "name": "45-keyboard-start",
+  "time": "2026-12-27T18:34:43.045Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.7",
+      "result": "PASS",
+      "what": "on the keys, gas and left for 1.5 s, then only gas for 1 s: no spin before it touches something",
+      "got": "[{\"from\":0,\"after\":\"Drive\",\"slide\":35,\"spun\":false,\"touched\":null,\"slide at the touch\":null},{\"from\":0.3,\"after\":\"braked to a stop\",\"slide\":35,\"spun\":false,\"touched\":null,\"slide at the touch\":null},{\"from\":3.1,\"after\":\"Drive\",\"slide\":34,\"spun\":false,\"touched\":null,\"slide at the touch\":null},{\"from\":6.1,\"after\":\"Drive\",\"slide\":32,\"spun\":false,\"touched\":1.9,\"slide at the touch\":16},{\"from\":9,\"after\":\"Drive\",\"slide\":30,\"spun\":false,\"touched\":1.9,\"slide at the touch\":20},{\"from\":11.1,\"after\":\"Drive\",\"slide\":65,\"spun\":false,\"touched\":null,\"slide at the touch\":null},{\"from\":14.1,\"after\":\"Drive\",\"slide\":70,\"spun\":false,\"touched\":null,\"slide at the touch\":null}]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "start: no console errors, page errors or failed requests",
+      "got": "[]"
+    }
+  ]
+}

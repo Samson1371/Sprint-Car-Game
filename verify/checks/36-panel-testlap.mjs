@@ -56,18 +56,20 @@ await withGame(options, async ({ url, browser }) => {
     const trial = async stick => {
       await page.evaluate(() => window.__game.goto('menu')); await sleep(150); await startDrive(page); await sleep(350)
       const rows = await record(page, async () => {
-        if (stick) { await hands(page, { gas: 1 }); await sleep(900); await hands(page, { gas: 1, steer: 1 }); await sleep(1300); await hands(page) }
-        else { await page.keyboard.down('ArrowUp'); await sleep(900); await page.keyboard.down('ArrowLeft'); await sleep(1300); await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowUp') }
+        if (stick) { await hands(page, { gas: 1 }); await sleep(900); await page.evaluate(() => { window.__left = performance.now() }); await hands(page, { gas: 1, steer: 1 }); await sleep(1300); await hands(page) }
+        else { await page.evaluate(() => addEventListener('keydown', event => { if (event.code === 'ArrowLeft') window.__left = performance.now() }, { once: false, capture: true })); await page.keyboard.down('ArrowUp'); await sleep(900); await page.keyboard.down('ArrowLeft'); await sleep(1300); await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowUp') }
       })
       // Steering help moves the front wheels a little from the start, so the turn begins at a tenth of the most, after 0.7 s of gas.
       const go = rows.findIndex(row => row.gas > 0.01), most = Math.max(...rows.map(row => row.steer)), turn = rows.findIndex(row => row.now > rows[go].now + 700 && row.steer >= most * 0.1)
       const near = (from, seconds) => rows.slice(from).find(row => row.now - rows[from].now >= seconds * 1000) ?? rows.at(-1)
       const end = near(turn, 1.1), there = rows.findIndex((row, i) => i > turn && row.steer >= most * 0.6), before = rows[there - 1]
+      // turnIn goes by the run's own most, so a slow key that never gets far can look quick. `early` is the wheel angle 0.25 s after the press.
+      const pressed = await page.evaluate(() => window.__left), early = rows.find(row => row.now >= pressed + 250).steer
       const reached = before.now + (rows[there].now - before.now) * (most * 0.6 - before.steer) / (rows[there].steer - before.steer)
-      return { launch: near(go, 0.25).speed, slide: Math.max(...rows.slice(turn, rows.indexOf(end) + 1).map(row => row.slide)), gone: Math.hypot(end.p[0] - rows[turn].p[0], end.p[2] - rows[turn].p[2]), turnIn: (reached - rows[turn].now) / 1000 }
+      return { launch: near(go, 0.25).speed, slide: Math.max(...rows.slice(turn, rows.indexOf(end) + 1).map(row => row.slide)), gone: Math.hypot(end.p[0] - rows[turn].p[0], end.p[2] - rows[turn].p[2]), turnIn: (reached - rows[turn].now) / 1000, early }
     }
     // What each slider's name promises to change.
-    const plans = [['Rear grip', false, ['slide', 'gone']], ['Slide forgiveness', false, ['slide', 'gone']], ['Throttle bite', false, ['launch']], ['Steering speed', false, ['turnIn']], ['Steering speed', true, ['turnIn']]], tried = []
+    const plans = [['Rear grip', false, ['slide', 'gone']], ['Slide forgiveness', false, ['slide', 'gone']], ['Throttle bite', false, ['launch']], ['Steering speed', false, ['turnIn', 'early']], ['Steering speed', true, ['turnIn', 'early']]], tried = []
     for (const [name, stick, keys] of plans) {
       const low = await setSlider(page, name, 0), one = [await trial(stick), await trial(stick)], high = await setSlider(page, name, 1), two = [await trial(stick), await trial(stick)]
       tried.push({ name, stick, keys, low, high, one, two })

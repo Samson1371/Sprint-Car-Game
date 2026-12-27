@@ -1,0 +1,13 @@
+{
+  "name": "31-ground-wall-brush",
+  "time": "2026-12-27T17:38:22.230Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.12",
+      "result": "LOOK",
+      "what": "what a light brush costs in m/s, reported for the Lead and not judged",
+      "got": "[{\"speed\":17.7,\"course\":1.7,\"nose\":1.5,\"s\":189,\"touching s\":0.28,\"lost in the first 3 steps\":0.04,\"lost while touching\":0.84,\"of it without the wall\":0.5},{\"speed\":17.6,\"course\":3.9,\"nose\":3.2,\"s\":183,\"touching s\":0.37,\"lost in the first 3 steps\":0.7,\"lost while touching\":1.76,\"of it without the wall\":0.62},{\"speed\":17.3,\"course\":6.3,\"nose\":5.5,\"s\":184,\"touching s\":0.32,\"lost in the first 3 steps\":1.09,\"lost while touching\":2.14,\"of it without the wall\":0.55},{\"speed\":17.7,\"course\":8.1,\"nose\":7.6,\"s\":179,\"touching s\":0.33,\"lost in the first 3 steps\":2.04,\"lost while touching\":2.43,\"of it without the wall\":0.55},{\"speed\":23.6,\"course\":2,\"nose\":1,\"s\":201,\"touching s\":0.26,\"lost in the first 3 steps\":0.51,\"lost while touching\":1.07,\"of it without the wall\":0.62},{\"speed\":22.5,\"course\":4.3,\"nose\":3.7,\"s\":208,\"touching s\":0.34,\"lost in the first 3 steps\":0.62,\"lost while touching\":2.12,\"of it without the wall\":0.81},{\"speed\":22.3,\"course\":6,\"nose\":5.7,\"s\":209,\"touching s\":0.32,\"lost in the first 3 steps\":1.32,\"lost while touching\":2.6,\"of it without the wall\":0.75},{\"speed\":22.6,\"course\":8,\"nose\":7.7,\"s\":204,\"touching s\":0.42,\"lost in the first 3 steps\":1.52,\"lost while touching\":2.64,\"of it without the wall\":0.9},{\"speed\":34.2,\"course\":2.3,\"nose\":2.2,\"s\":205,\"touching s\":0.46,\"lost in the first 3 steps\":0.55,\"lost while touching\":-1.42,\"of it without the wall\":null},{\"speed\":38.3,\"course\":4.1,\"nose\":4.9,\"s\":230,\"touching s\":1.22,\"lost in the first 3 steps\":1.32,\"lost while touching\":11.18,\"of it without the wall\":null},{\"speed\":36.3,\"course\":5.5,\"nose\":6.5,\"s\":224,\"touching s\":0.03,\"lost in the first 3 steps\":2.56,\"lost while touching\":2.56,\"of it without the wall\":null},{\"speed\":34.8,\"course\":7,\"nose\":8.4,\"s\":217,\"touching s\":1.53,\"lost in the first 3 steps\":3.02,\"lost while touching\":7.48,\"of it without the wall\":null}]"
+    }
+  ]
+}
