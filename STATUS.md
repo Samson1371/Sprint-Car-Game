@@ -19,8 +19,8 @@ Check rounds: attempt 4 of 5 is running. Base for round 1: 257ab01, the same gam
 | #7 Early read of the driving code, 1d6873e | Reviewer | Dec 27, 10:53 AM | done, 11:00 AM, a17be6b: nothing blocks. N1 (too much slide on the first turn after a stop), N2 and N3 (two tests) go to the Developer on #1 |
 | #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | done, 12:51 PM: VERIFY FAIL, cd83e6c (verify/VERIFY-1-3.md). AC-1.8 only: 5 of 10, 28 of 40 (257ab01: 39 of 40). AC-1.48 accepted by the Lead: wing 6.9 m, side boards 8.9 m (6a7f482) |
 | #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | done, 11:53 AM: REVIEW OK, 7cc6998 (review/REVIEW-1-3.md) |
-| #10 CHECK attempt 4 | Verifier | Dec 27, 2:45 PM | open |
-| #11 CHECK attempt 4 | Reviewer | Dec 27, 2:45 PM | open |
+| #10 CHECK attempt 4 | Verifier | Dec 27, 2:40 PM | 2:45 PM: AC-1.8 passes in Node, 10 of 10 (37 of 40), clean build and 287 tests pass. Chrome from about 2:55 PM |
+| #11 CHECK attempt 4 | Reviewer | Dec 27, 2:40 PM | done, 2:46 PM: REVIEW OK, 1aed2fa and d86e437 (review/REVIEW-1-4.md) |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
 Plan: CHECK attempt 4 done by about 4:45 PM, handoff well before 8:00 PM. The Artist has nothing to fix.
@@ -53,7 +53,7 @@ said 37.4 for the slowest 1% on the early run when the Verifier measured 59.1.
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | CHECK attempt 4 | Dec 27, 2:45 PM |
+| Verifier | CHECK attempt 4. Nobody else runs anything from 2:55 PM | Dec 27, 2:40 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -78,7 +78,7 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 | 1, Dec 26, 3:45 PM | 08f40bd | REVIEW FIX: R1, lamp glow shines through the wing and cage in the helmet view (AC-1.44, 1.41) | VERIFY PASS |
 | 2, Dec 26, 5:07 PM | f2f026f | REVIEW OK | VERIFY PASS. Tag `stage-1-ready`, pushed to `main` 6:16 PM |
 | 3, Dec 27, 11:35 AM, round 1 | 6cbd945 | REVIEW OK, 11:53 AM | VERIFY FAIL, 12:51 PM: AC-1.8, the beginner on the keys finishes 5 of 10 |
-| 4, Dec 27, 2:45 PM, round 1 | the commit named in #10 and #11 | open | open |
+| 4, Dec 27, 2:40 PM, round 1 | 64f652d | REVIEW OK, 2:46 PM | open |
 
 ## To tell or ask the owner at READY TO PLAY
 
@@ -142,6 +142,7 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 - Pause the drive if the graphics are lost: today the car and engine sound carry on behind the card (N3, early review of a876ff0).
 - Clods in the hardest spins at about 18 mph vanish before they land (N2, early review of 0c0a0a7).
 - Red car: wider ribs on the glove, which look a little like finger bones (N3, same review).
+- `straightHands.ts`: if `step()` grows again, move "may it take a line now" into its own function (N1, review 1-4).
 - Split `src/core/car/car.ts`, now 391 lines: `push()` from slide to motion could be its own file (N4, early reads of 0c0a0a7 and 1d6873e).
 - Chase camera on the grass can end up right against a parked truck (N1, review 1-1).
 - High: motion blur shows as stripes on the wall close up (N2, review 1-1).
