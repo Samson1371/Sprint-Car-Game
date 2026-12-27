@@ -10,15 +10,15 @@ Check rounds: 3 of 5, the third is running. Base for round 1: 257ab01, the same 
 
 | Order | Seat | Sent | State |
 |---|---|---|---|
-| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | READY at 538c47b, 11:33 AM: 279 tests, 42-keys.mjs 0 FAIL, 200 of 200 bots, clean build. Weakest: the held slide is smaller, AC-1.8 passes by 0.07 of a degree |
+| #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55, 1.57 | Developer | Dec 27, 9:13 AM | READY at 538c47b, 11:33 AM. 11:50 AM: looking for the cause of AC-1.8 (the straight hold and the slower keys together). The FIX goes out when both verdicts are in |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | done at 69f5a8c, 9:36 AM. Two items from the early review go on in #6 |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | done, 9:47 AM, 7be36a8 (verify/evidence-1-r1-baseline/BASELINE.md). Every fault the owner named shows on 257ab01. Picture script works, 63a9cff. Three setup changes to 42-keys.mjs done, 8f5868e, 10:44 AM. Extra time in 32-bots.mjs done, 10af897 (assumption 18). Wall hits kept past 10 m and every such run listed, c03fe71, 11:21 AM. Script frozen, ready for the CHECK. The Lead looks at each listed run |
 | #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
 | #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | done, 9:47 AM, 98cdded. No hidden forces, no trim. P1 and P2 became AC-1.57. R1: marker tires flat up close. N1: arch cuts the names on the nose wing |
 | #6 FIX from the early review: marker tires, nose wing names | Artist | Dec 27, 9:48 AM | done, 10:10 AM: names 1fd2265, tires ca7d9c9. Reviewer's early verdict OK, 6e53b8d. Judged again in the CHECK |
 | #7 Early read of the driving code, 1d6873e | Reviewer | Dec 27, 10:53 AM | done, 11:00 AM, a17be6b: nothing blocks. N1 (too much slide on the first turn after a stop), N2 and N3 (two tests) go to the Developer on #1 |
-| #8 CHECK attempt 3 | Verifier | Dec 27, 11:40 AM | open, target 2:00 PM |
-| #9 CHECK attempt 3 | Reviewer | Dec 27, 11:40 AM | open, target 2:00 PM |
+| #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | step 1 done, 11:45 AM. AC-1.8 FAILS: the beginner finishes 5 of 10 (28 of 40; 257ab01: 39 of 40), he weaves in the turns. Rest of step 1 passes; bots 199 of 200, wild 50 allowed by assumption 19. Browser checks still to come |
+| #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | open, target 2:00 PM |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
 Both builders were READY at 11:33 AM, three hours early. Aim: CHECK done by 2:00 PM, which leaves time for one more fix round.
@@ -49,7 +49,7 @@ Both builders were READY at 11:33 AM, three hours early. Aim: CHECK done by 2:00
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | CHECK attempt 3: build, tests, Node checks, 200 bots | Dec 27, 11:40 AM |
+| Reviewer | CHECK attempt 3: Chrome, then the Verifier's browser checks | Dec 27, 11:45 AM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
