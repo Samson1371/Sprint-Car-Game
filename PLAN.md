@@ -59,7 +59,7 @@ the owner has driven round 1 and says so.
 |---|---|---|---|---|
 | AC-1.46 Left rear tire | The left rear hub is at x = +0.65 in the simulation and in both car models, the right rear stays at -0.855, and the overall width at the rear tires is 1.90 m. No file still uses the old place. The tire clears the frame, shock, torsion arm and side panel: at least 1 cm at rest (L), and no touch through the travel the drive uses (L). What the car touches a wall with follows the new tire (AC-1.10 still holds). | Developer, Artist | Verifier | Notes 1 |
 | AC-1.47 Mud cover | A thin round aluminum cover closes the back of the left rear wheel, on the side facing the frame. It is part of `wheel_rl`. | Artist | Verifier (part), Reviewer (look) | Notes 2 |
-| AC-1.48 Nose wing | The nose wing sits at 30 degrees, give or take 2 (L). It clears the front tires at full steering and through their travel, and doesn't block the helmet view. Part A's limits on its size and place still hold. Looks only: its downforce in the simulation doesn't change. | Artist | Verifier, Reviewer (look) | Notes 2 |
+| AC-1.48 Nose wing | The nose wing sits at 30 degrees, give or take 2 (L). It clears the front tires at full steering (0.75 rad, L) and through their travel, and doesn't block the helmet view. Part A's limits on its size and place still hold. Looks only: its downforce in the simulation doesn't change. | Artist | Verifier, Reviewer (look) | Notes 2 |
 | AC-1.49 Marker tires | The marker tires beside the track look round up close, on Low and High. The size and place in the contract stay. | Artist | Reviewer | Notes 2 |
 | AC-1.50 R clears the keys | One step after R with no keys held, steering, gas and brake are 0, whatever was held before it. | Developer | Verifier | Notes 3 |
 | AC-1.51 Straight on the gas | Keys only, help 80%, no steering key. From a stop on the front straight, with the gas held and with it tapped (0.3 s on, 0.3 s off), the car stays within 0.5 m to either side and its nose within 2 degrees for 3 s. The same after R, including when left, right or gas was held before it. The help does it with the front wheels only: no force of its own and no fixed trim. The tapped run is also reported at 5 s. | Developer | Verifier | Notes 5 |
@@ -88,10 +88,14 @@ is now allowed (AC-0.1).
 9. The owner asks for real recordings if made-up sound seems fake. No seat can hear, so the crowd and engine start from
    CC0 recordings. If none fits, the Artist says what was searched and makes the sound by code.
 
-10. Round 1: "no steering key" counts for a centered stick too. After a key is let go, the help holds the direction the car has
-    then. It doesn't steer back to an old line, or taps would do nothing.
+10. Round 1: "no steering key" counts for a centered stick too. After a key is let go, the help holds the direction the car is
+    traveling then, not where the nose points. From a stop that is the way the car stands. It doesn't steer back to an old
+    line, or taps would do nothing.
 11. Round 1: a key still held through R counts from zero again, as a new press.
 12. Round 1: nothing changes the wings' forces. The nose wing's new angle is for the eye only.
+13. Round 1: the return to center of 4.5 is for normal driving. In a slide, today's rates count for the whole catch: 6 back to
+    center, then 3.4 the other way.
+14. Round 1: a spin that starts with a hit on the wall doesn't count as a spin from too much gas (AC-1.7).
 
 ### Cut order if time runs short
 

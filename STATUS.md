@@ -13,8 +13,11 @@ Check rounds used: 2 of 5. Base for round 1: 257ab01, the same game as f2f026f.
 | #1 FIX round 1: AC-1.7, 1.46, 1.50 to 1.55 | Developer | Dec 27, 9:13 AM | sent. Left rear hub first, then R, the help, straight on the gas, keys, rear grip |
 | #2 FIX round 1: AC-1.46 to 1.49 | Artist | Dec 27, 9:13 AM | sent. Left rear tire first |
 | #3 PREP round 1: baseline on 257ab01, new checks | Verifier | Dec 27, 9:13 AM | sent |
-| #4 PREP round 1, then early review of the help and key code | Reviewer | Dec 27, 9:13 AM | sent |
+| #4 PREP round 1 | Reviewer | Dec 27, 9:13 AM | done, 9:19 AM, b9cc2fd (review/CHECKLIST-1-round1.md). Early review of the help and key code comes when the Developer has a commit |
 | Were there earlier stage 1 notes? None reached the rooms the Lead can read | Owner | Dec 27, 9:15 AM | asked, nothing waits for it |
+
+Open point: at help 0 the new rear may not spin from 7.8 m/s without touching the wall. The Lead's own number (8 m/s), not the
+owner's. Ruling waits for the Developer's tuned numbers; the owner hears about it either way.
 
 Aim: both builders READY by 2:30 PM, CHECK done by 5:30 PM, which leaves time for one more fix round.
 
