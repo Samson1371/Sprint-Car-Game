@@ -17,7 +17,7 @@ Check rounds: 3 of 5 used, the next is attempt 4. Base for round 1: 257ab01, the
 | #5 Early review, ba409dc with the Artist's 69f5a8c | Reviewer | Dec 27, 9:37 AM | done, 9:47 AM, 98cdded. No hidden forces, no trim. P1 and P2 became AC-1.57. R1: marker tires flat up close. N1: arch cuts the names on the nose wing |
 | #6 FIX from the early review: marker tires, nose wing names | Artist | Dec 27, 9:48 AM | done, 10:10 AM: names 1fd2265, tires ca7d9c9. Reviewer's early verdict OK, 6e53b8d. Judged again in the CHECK |
 | #7 Early read of the driving code, 1d6873e | Reviewer | Dec 27, 10:53 AM | done, 11:00 AM, a17be6b: nothing blocks. N1 (too much slide on the first turn after a stop), N2 and N3 (two tests) go to the Developer on #1 |
-| #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | done, 12:51 PM: VERIFY FAIL, cd83e6c (verify/VERIFY-1-3.md). AC-1.8 only: 5 of 10, 28 of 40 (257ab01: 39 of 40). AC-1.48 accepted by the Lead with a corrected number |
+| #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | done, 12:51 PM: VERIFY FAIL, cd83e6c (verify/VERIFY-1-3.md). AC-1.8 only: 5 of 10, 28 of 40 (257ab01: 39 of 40). AC-1.48 accepted by the Lead: wing 6.9 m, side boards 8.9 m (6a7f482) |
 | #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | done, 11:53 AM: REVIEW OK, 7cc6998 (review/REVIEW-1-3.md) |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
@@ -90,7 +90,7 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 - With the default steering help an ordinary slide throws only a few clods. The big clouds come with the help at 0. Enough dirt?
 - In a slide the right hand drops out of the helmet picture. It is still on the wheel.
 
-- Round 1: the nose wing now hides the clay closer than about 6.4 m in the helmet view, its side boards two thin strips out to 8.9 m. Its side boards have an arched lower edge to
+- Round 1: the nose wing now hides the clay closer than about 6.9 m in the helmet view, its side boards two thin strips out to 8.9 m. Its side boards have an arched lower edge to
   clear the front tires. In the very hardest landings with the wheels turned, a tire can still touch a board by about 16 mm.
 
 - Round 1: with no key held the help holds the car straight on the straights only. In a turn, letting go eases the turn off as before.
