@@ -1,20 +1,22 @@
 # Review checklist: stage 1, round 1 of the owner's fixes
 
-Seat: Reviewer. Written 2026-12-27 against 175082b, before any round 1 commit. The game code there is the same as 257ab01.
+Seat: Reviewer. Written 2026-12-27 against 175082b, before any round 1 commit. Rulings added the same day. The game code there is the same as 257ab01.
 Sources: the owner's message of 2026-12-27 (`docs/PLAYTESTS.md`), the ACs in `PLAN.md`, `docs/CAR-CONTRACT.md`.
 Round 2 is closed: anything about it is a note. `CHECKLIST-1.md` still holds for the rest of stage 1.
 
 **[B]** = blocking if it fails. **[N]** = non-blocking.
 
-## 1. For the Lead to rule
+## 1. Rulings
 
-| # | What disagrees | Evidence |
+I raised five questions on task #4. The Lead ruled there and in `PLAN.md` at 7cc1821 (assumptions 10, 13, 14):
+
+| # | Question | Ruling |
 |---|---|---|
-| Q1 | AC-1.7 at help 0 and AC-1.55 pull apart. With the hub at 0.65 and rear `peakAcross` 0.28 to 0.30, full gas from 7.8 m/s no longer spins the car. The test at `tests/car.test.ts:188` covers 5.5 and 7.8, and may not be loosened | Section 4, table A |
-| Q2 | AC-1.8 (slide over 12 degrees), AC-1.52 and AC-1.55 pull apart. 0.28 already fails with today's keys. 0.30 fails with the owner's starting key numbers | Table B |
-| Q3 | Assumption 10 says the help holds "the direction the car has". If that means the nose, AC-1.51 fails: nose within 1 degree, but the car 1.1 to 1.4 m to the side. It has to mean the direction of travel | Table C |
-| Q4 | AC-1.48 "full steering": 0.42 rad (a held key at a crawl) or 0.75 rad (the lock, which the help can reach in a slide)? I will use 0.75 unless told otherwise | Section 3, AC-1.48 |
-| Q5 | `tests/raceInput.test.ts:72` calls `KeyRamp.step(keys, 1, 0.1)`. Speed and slide have to get in somehow. I will accept a changed call, not a changed number or condition | |
+| Q1 | AC-1.7 at help 0 against AC-1.55: with the new hub and rear grip, 7.8 m/s no longer spins (table A) | **Open point, not a finding.** `car.test.ts:188` is not edited for now. A spin that starts with a hit on the wall doesn't count. The Lead rules when he has the highest speed that spins before any touch, on 257ab01 and on the tuned car |
+| Q2 | AC-1.8 against AC-1.52 and 1.55 (table B) | The AC-1.8 test stays. The Developer begins at 0.30 and tunes how the keys build up |
+| Q3 | Hold the nose or the direction of travel? (table C) | Direction of travel. From a stop, the way the car stands. The nose still has to stay within 2 degrees |
+| Q4 | "Full steering" in AC-1.48 | 0.75 rad, both ways |
+| Q5 | `raceInput.test.ts:72` and the `KeyRamp` call | The call may change. Its numbers and conditions may not |
 
 ## 2. Rules that cut across the round
 
@@ -22,7 +24,8 @@ Round 2 is closed: anything about it is a note. `CHECKLIST-1.md` still holds for
 - [ ] [B] Every new number from the help ends in the front wheel angle (`car.ts:167`, used at `car.ts:218`) or in less gas
       (`car.ts:170`). Nothing new reaches `force`, `torque`, `addForce`, `setAngvel`, `setLinvel`, grip, load, spin or engine torque.
 - [ ] [B] `helpWithGas` never returns more than the pedal.
-- [ ] [B] `steering.trim` (`config/car.ts:129`) stays 0 or is gone. It is added at `steering.ts:38` even at help 0.
+- [ ] [B] `steering.trim` (`config/car.ts:129`) stays 0. It is added at `steering.ts:38` even at help 0.
+- [ ] [B] `body.center.x` and `steering.trim` are the same as on 257ab01 (Lead's ruling).
 - [ ] [B] No trim under another name: `body.center.x` (`config/car.ts:14`), tire radius, a left/right grip difference, a start
       value or a constant in the new help. The center of mass is where the last balance fix was made (comment, lines 10 to 13).
 - [ ] [B] The hold reads the car's own motion. It doesn't read the track's direction, the line or the wall. That would drive for him.
@@ -31,7 +34,7 @@ Round 2 is closed: anything about it is a note. `CHECKLIST-1.md` still holds for
 
 ### Tests
 - [ ] [B] `git diff 257ab01 -- tests vitest.bots.config.ts vite.config.ts`, line by line. Only `car.test.ts:179` (spins on default
-      settings) may be replaced. No other number, seed, speed, start place, timeout or condition is easier. No `skip` or `only`.
+      settings) may be replaced. The `KeyRamp` call in `raceInput.test.ts` may change, but not its numbers or conditions (Q5). No other number, seed, speed, start place, timeout or condition is easier. No `skip` or `only`.
 - [ ] [B] The helpers the tests lean on are not easier either: `tests/support`, `tests/bots`, `config/drivers.ts`, `src/core/drivers`.
 - [ ] [B] The new AC-1.7 test uses keys, help 80%, all five speeds, and starts where 1.5 s of left and gas touches nothing.
       A spin that only just hasn't reached 90 degrees at 1.5 s is a finding.
@@ -49,6 +52,8 @@ Round 2 is closed: anything about it is a note. `CHECKLIST-1.md` still holds for
 
 ### Does it fight the player?
 - [ ] [B] A tap left and a tap right both move the car the way they point, from a crawl to 27 m/s, on the banking.
+- [ ] [B] Catching a slide keeps today's rates all the way: 6 back to center, then 3.4 the other way. 4.5 is for normal
+      driving only (assumption 13).
 - [ ] [B] Letting go in a slide settles as before (table D). The hold does not hold the slide angle or stop the turn dead.
 - [ ] [B] The hold gives up after a hit, a spin or rolling backward, and does not steer back to the direction from before.
 - [ ] [B] Help 0: steering and pedal reach the car untouched. Any key ramp change that also acts at help 0 is named in the report.
@@ -60,7 +65,7 @@ Round 2 is closed: anything about it is a note. `CHECKLIST-1.md` still holds for
 - [ ] [B] The shut-off is gone, with its settings (`spinBelow`, `jab`, `letGo`, `heldSteer`, `heldGas`, `otherWay`) and comments.
 - [ ] [B] Nothing else switches it off while driving forward. Today `slideCatch.ts:24` also fades it out below 2 m/s, for the
       steering and the gas. If a fade stays, the report says why.
-- [ ] [B] At help 0 the spin comes from the gas, not from the wall (Q1).
+- [ ] At help 0 the spin comes from the gas, not from the wall. Open until the Lead rules (Q1, assumption 14).
 
 ### AC-1.47 Mud cover
 - [ ] [B] Closes the back of `wheel_rl`, on the side facing the frame, in both `car.glb` and `car-low.glb`. The other wheels have none.
@@ -84,6 +89,7 @@ Round 2 is closed: anything about it is a note. `CHECKLIST-1.md` still holds for
 
 ### AC-1.51 Straight on the gas (code)
 - [ ] [B] Holds the direction of travel (Q3) and works from a standstill, where there is no direction yet.
+- [ ] [B] The nose stays within 2 degrees while it does.
 - [ ] [B] Works both ways. With the new hub and rear grip the first kick goes left, not right (table C).
 - [ ] [B] A sum that builds up over time is limited, stops while the wheels are at their limit or the car is against the wall,
       and is cleared as listed under "Left over state".
@@ -91,8 +97,9 @@ Round 2 is closed: anything about it is a note. `CHECKLIST-1.md` still holds for
 - [ ] [B] The front wheels and the driver's hands don't shiver in the chase and helmet views.
 
 ### AC-1.55 Rear grip
-- [ ] [B] `config/car.ts:94` between 0.28 and 0.30, or the Lead has ruled. Not made up for by `grip`, `peakAlong`, `slidingShare`,
-      the front tire or the surfaces.
+- [ ] [B] `config/car.ts:94` between 0.28 and 0.30.
+- [ ] [B] Any other tire number that moved is reported with before and after, is not a left/right difference, and breaks no AC.
+      A move by itself doesn't block (Lead's ruling).
 
 ### AC-1.43 Rights
 - [ ] [B] Rows for `car.glb`, `car-low.glb`, `track.glb`, `track-light*.webp` and any other changed file say what changed, with the
