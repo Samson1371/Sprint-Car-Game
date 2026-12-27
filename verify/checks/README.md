@@ -46,6 +46,7 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 | `42-keys.mjs --clone=<dir> --only=<part>` | 1.7, 1.50 to 1.55, 1.57; parts: `spin spin0 reset straight taps build letgo turntaps catch hold grip`. Run about four side by side | no, 2 min in all |
 | `43-round1-car.mjs --clone=<dir>` | 1.46 to 1.48 on both models and the simulation | no, 1 min |
 | `44-pictures.mjs --clone=<dir>` | 1.56, the helmet view for 1.48, and the mud cover for 1.47 from my own spot | yes, under a minute |
+| `45-keyboard.mjs --clone=<dir> [--only=<part>]` | the built game in Chrome on real key events, held and tapped: 1.7, 1.8, 1.50 to 1.52, 1.54, 1.57; parts: `start straight taps reset slide beginner`. 32 and 42 judge the exact numbers | yes, 7 min |
 | `20-web-link.mjs --sha=<commit>` | 0.20 and 1.45, after the push | yes |
 
 AC-1.42 (no errors) is a row in every browser script. AC-1.38, 1.43 and 1.44 are the Reviewer's.
@@ -54,6 +55,10 @@ How they work, and what they can't tell:
 - `core.mjs` is the only file that knows the names in `src/core/README.md`. My drivers, lap counter, track shape and ways of
   reading the car are my own (`drivers.mjs`, `track.mjs`) and come from the contract and `track.glb`, not from the game's code.
 - Wing load is read only within 6 m of x = 0 on the front straight, at three speeds. The changing banking adds load elsewhere.
+- AC-1.4 freezes the driver's own stick, not the front wheels, because the help moves those. It uses only slides that stay within 2.5 degrees
+  when nothing changes.
+- `32 --only=beginner` judges seeds 1 to 10. Laps finished, swings across the track (4 m or more, then back), spins and R over 40 seeds are
+  only reported.
 - AC-1.6 is measured at 40 m/s, or at the test driver's top speed if the car can't reach 40. That speed is reported.
 - Lap clock against real time: a drawn frame over 0.1 s counts as 0.1 s, because the game drops the rest on purpose. Those frames
   are listed. A loss with no long frame is a FAIL.

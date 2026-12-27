@@ -6,7 +6,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import path from 'node:path'
 import { args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
-import { DEGREES, beginner, fullLock, lane, lapCounter, leave, nosedIn, read, reports as touches, run, sound, spinWatch, toward, tryClock, wallHitWatch, wild } from './drivers.mjs'
+import { DEGREES, beginner, fullLock, lane, lapCounter, leave, nosedIn, read, reports as touches, run, sound, spinWatch, swapCounter, toward, tryClock, wallHitWatch, wild } from './drivers.mjs'
 import { seeded } from './random.mjs'
 import { LAP, WALL, carShape, place, readTrack, turnGap } from './track.mjs'
 
@@ -127,12 +127,13 @@ async function main() {
   result.info('AC-1.8', 'steering help used, as on a first visit', core.defaults.steeringHelp ?? 'the simulation\'s own')
 
   if (wanted('beginner')) {
-    const rows = Array.from({ length: 10 }, (_, n) => {
-      const drive = core.start({ seed: n + 1 }), laps = lapCounter(), row = { seed: n + 1, seconds: null, mine: null, resets: 0, spins: 0 }
+    const all = Array.from({ length: 40 }, (_, n) => { // only the first ten are judged
+      const drive = core.start({ seed: n + 1 }), laps = lapCounter(), swaps = swapCounter(), row = { seed: n + 1, seconds: null, mine: null, resets: 0, spins: 0, swaps: 0, drove: 0 }
       const driver = beginner(n + 1)
       let spinning = 0
       run(drive, frame => { const controls = driver(frame); if (controls.reset) row.resets++; return controls }, 60, (car, frame, i) => {
         laps.add(car, 1 / 120)
+        row.swaps = swaps.add(car); row.drove = round((i + 1) / 120)
         const now = Math.abs(car.slide) > 1.6 && car.speed > 2
         if (now && !spinning) row.spins++
         spinning = now ? 120 : Math.max(0, spinning - 1)
@@ -142,7 +143,10 @@ async function main() {
       })
       return row
     })
-    result.check('AC-1.8', 'the beginner finishes a full lap within 60 s of Drive on 10 seeds of 10', rows.every(row => row.seconds !== null && row.mine !== null), rows)
+    const rows = all.slice(0, 10), finished = row => row.seconds !== null && row.mine !== null
+    result.check('AC-1.8', 'the beginner finishes a full lap within 60 s of Drive on 10 seeds of 10', rows.every(finished), rows)
+    const sum = of => all.reduce((total, row) => total + of(row), 0)
+    result.info('AC-1.8', 'over 40 seeds, reported only: laps finished, side-to-side swaps a minute, spins, R', { finished: all.filter(finished).length, failed: all.filter(row => !finished(row)).map(row => row.seed), 'swaps a minute': round(sum(row => row.swaps) / sum(row => row.drove) * 60), spins: sum(row => row.spins), R: sum(row => row.resets) })
   }
 
   if (wanted('test')) {

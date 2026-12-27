@@ -39,7 +39,8 @@ export async function loadCore(options) {
     const make = need('createTestDriver', 'TestDriver')
     const driver = /^class/.test(String(make)) ? new make() : make()
     const input = createInput()
-    return { step(drive) { const own = driver.drive(drive.simulation.frame, input); drive.simulation.step(own && typeof own === 'object' ? own : input); return drive.simulation.frame } }
+    const controls = frame => { const own = driver.drive(frame, input), { steer, gas, brake } = own && typeof own === 'object' ? own : input; return { steer, gas, brake } } // for run()
+    return { controls, step(drive) { const own = driver.drive(drive.simulation.frame, input); drive.simulation.step(own && typeof own === 'object' ? own : input); return drive.simulation.frame } }
   }
   return { STEP: need('STEP'), start, testDriver, defaults, names: Object.keys(core) }
 }

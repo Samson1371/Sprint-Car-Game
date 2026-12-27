@@ -248,6 +248,18 @@ export function lapCounter() {
   }
 }
 
+/** Counts how often the car swings back across the track: it turns around sideways after at least `least` metres one way. */
+export function swapCounter(least = 4) {
+  let side = 0, far = null, swaps = 0
+  return { add(car) {
+    far ??= car.t
+    if (side === 0) { if (Math.abs(car.t - far) >= least) { side = Math.sign(car.t - far); far = car.t } }
+    else if ((car.t - far) * side > 0) far = car.t
+    else if (Math.abs(car.t - far) >= least) { side = -side; far = car.t; swaps++ }
+    return swaps
+  } }
+}
+
 /** Drives for some seconds. watch(car, frame, step) is called after each step; return true to stop. Returns the last reading. */
 export function run(drive, driver, seconds, watch) {
   let car = read(drive.frame)

@@ -128,39 +128,38 @@ function handOver({ speed, at, t = 8.5, help, corner = 14 }) {
   result.check('AC-1.3', 'the back steps out further on a lift in at least 5 of 6 tries, by 2 degrees or more in the middle one', rows.every(row => row.ok) && more.filter(value => value > 0).length >= 5 && middle(more) >= 2, rows)
 }
 
-{ // AC-1.4 the gas steers. The steering is held still so only the gas can make the difference.
+{ // AC-1.4 the gas steers. The driver's own stick is frozen so only the gas can make the difference. A slide counts as steady only if it
+  // stays within 2.5 degrees for half a second with nothing changed. The front wheels' angle can't be frozen: the help moves it.
   const rows = []
-  const source = () => slider({ lock, t: 7.5, angle: 0.45, corner: 19.5, straight: 22, hold: 2.5, calm: 0.17 })
-  for (const own of [true, false]) { // my own slide first, the game's test driver if mine can't hold this car
-    if (rows.length >= 4) break
-    for (let moment = 1; moment <= 8; moment++) {
+  let found = 0
+  const makers = [['test driver', () => core.testDriver().controls], ...[0.25, 0.45].map(angle => [`mine, ${degrees(angle)} degrees`, () => slider({ lock, t: 7.5, angle, corner: 20, straight: 22, hold: 2.5, calm: 0.17 })])]
+  for (const [name, make] of makers) {
+    for (let moment = 1; moment <= 4; moment++) {
       const play = change => {
-        const drive = core.start(), driver = own ? source() : null, tester = own ? null : core.testDriver()
-        let steer = 0, gas = [], slides = [], seen = 0, inside = false
-        const watch = (car, frame) => {
-          slides.push(car.slide); gas.push(frame.car.throttle)
-          if (car.through > 0.35 && car.through < 0.7) {
+        const drive = core.start(), driver = make(), sticks = [], gas = [], slides = []
+        let seen = 0, inside = false
+        run(drive, frame => { const controls = driver(frame); sticks.push(controls.steer); gas.push(controls.gas); return controls }, 70, car => {
+          slides.push(car.slide)
+          if (car.through > 0.3 && car.through < 0.7) {
             const recent = slides.slice(-36)
             if (!inside && Math.min(...recent) > 0.14 && Math.max(...recent) - Math.min(...recent) < 0.06) { inside = true; seen++ }
           } else inside = false
           return seen === moment
-        }
-        if (own) run(drive, frame => { const controls = driver(frame); steer = controls.steer; return controls }, 70, watch)
-        else {
-          for (let i = 0; i < 70 * 120; i++) { const frame = tester.step(drive); if (watch(read(frame), frame)) break }
-          steer = drive.frame.car.steer / lock
-        }
+        })
         if (seen < moment) return null
-        const base = mean(gas.slice(-36)), from = slides.at(-1), after = []
-        run(drive, () => ({ steer, gas: Math.min(1, Math.max(0, base + change)) }), 0.5, car => { after.push(car.slide) })
-        return { from, base, end: after.at(-1), most: Math.max(...after) }
+        const steer = mean(sticks.slice(-36)), base = mean(gas.slice(-36)), from = slides.at(-1)
+        const end = run(drive, () => ({ steer, gas: Math.min(1, Math.max(0, base + change(base))) }), 0.5).slide
+        return { from, base, end }
       }
-      const same = play(0)
+      const same = play(() => 0)
       if (!same) break
-      const up = play(0.3), down = play(-same.base / 2) // half the gas: a full lift is AC-1.3's business
-      rows.push({ driver: own ? 'mine' : 'game', slide: degrees(same.from), gas: +same.base.toFixed(2), same: degrees(same.end), more: degrees(up.end), less: degrees(down.end) })
+      found++
+      if (Math.abs(same.end - same.from) * DEGREES > 2.5) continue
+      const up = play(() => 0.3), down = play(base => -base / 2) // half the gas: a full lift is AC-1.3's business
+      rows.push({ driver: name, slide: degrees(same.from), gas: +same.base.toFixed(2), same: degrees(same.end), more: degrees(up.end), less: degrees(down.end) })
     }
   }
+  result.info('AC-1.4', 'even slides found, and those that stay steady when nothing changes', `${found} and ${rows.length}`)
   const share = test => rows.filter(test).length / Math.max(1, rows.length)
   result.check('AC-1.4', 'found at least four steady slides to test', rows.length >= 4, rows.length)
   result.check('AC-1.4', 'more gas gives a bigger slide half a second later than the same gas', share(row => row.more > row.same + 0.5) >= 0.8, rows)
