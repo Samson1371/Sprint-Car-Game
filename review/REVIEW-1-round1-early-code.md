@@ -14,7 +14,7 @@ At a standstill the slide angle is noise. `slide` and `slideGrowth` are faded ou
 them, `slidBefore` is not. After a stop it can read 180 degrees, and it fades over about a second. The swing-back steering
 then works on the first turn after a stop.
 
-- Expected, `config/help.ts:22`: "Throwing the car in from straight is left alone." `config/help.ts:12`: a car slower
+- Expected, `config/help.ts:22`: "Throwing the car in from straight is left alone." `config/help.ts:11`: a car slower
   than `still` "has no slide to steer against".
 - Actual: from a stop, gas held and left held for 3 s, largest slide before any wall contact, in degrees. "Faded" is
   a throwaway copy where `slidBefore` gets the same fading as `slide`.
@@ -29,7 +29,7 @@ No run spun before contact, and nothing differed with right held for up to 1.5 s
 steers nothing, so no AC covers this. It is the move in the owner's note: "every time I leave a stop and turn".
 With the faded copy tests/keys and tests/car still pass, 75 of 75. The bots and the rest of the suite were not run on it.
 
-**N2 `tests/wall.test.ts:195`: the AC-1.46 test does not notice the old hub.** With the left rear hub back at 0.73 it
+**N2 `tests/wall.test.ts:197`: the AC-1.46 test does not notice the old hub.** With the left rear hub back at 0.73 it
 passes, because it allows 0.1 m and the move was 0.08 m. `verify/checks/43-round1-car.mjs:100` does check 0.65.
 
 **N3 `tests/keys.test.ts`: no test guards the line that turns with a light press.** With a copy where any key drops the
