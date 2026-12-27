@@ -84,4 +84,4 @@ def tank_collar(path, bend, grow=0):
 both(lambda s: tank_collar(rear_brace(s), .12))
 both(lambda s: tank_collar(upper_rail(s)[::-1], .12, .007))
 # One, flat on the tank's left side, for the two bars of the Jacob's ladder that go in there.
-tank_collar([(.45, .612, -1.126), (.20, .612, -1.126)], 0, .010)
+tank_collar([(.40, .612, -1.126), (.20, .612, -1.126)], 0, .010)

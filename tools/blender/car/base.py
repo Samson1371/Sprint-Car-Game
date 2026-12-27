@@ -31,13 +31,15 @@ def both(fn):
 
 # --- contract
 FR_Y, RL_Y, RR_Y = 0.344, 0.38, 0.42
-HUB = {'fl': (0.66, FR_Y, 1.10), 'fr': (-0.66, FR_Y, 1.10), 'rl': (0.73, RL_Y, -1.10), 'rr': (-0.855, RR_Y, -1.10)}
+HUB = {'fl': (0.66, FR_Y, 1.10), 'fr': (-0.66, FR_Y, 1.10), 'rl': (0.65, RL_Y, -1.10), 'rr': (-0.855, RR_Y, -1.10)}
 TIRE = {'fl': (0.344, 0.20), 'fr': (0.344, 0.20), 'rl': (0.38, 0.38), 'rr': (0.42, 0.41)}
 
 
 def axle_y(x):
-    return lerp(RR_Y, RL_Y, (x + 0.855) / 1.585)
+    return lerp(RR_Y, RL_Y, (x - HUB['rr'][0]) / (HUB['rl'][0] - HUB['rr'][0]))
 
+
+CARRIER = {1: .405, -1: .455}    # the rear hub carriers, out from the middle. The left tire sits closer to the frame
 
 # --- frame
 f = kit.part('frame', (0, 0, 0))

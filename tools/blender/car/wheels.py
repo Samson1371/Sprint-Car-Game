@@ -42,7 +42,23 @@ def wheel(key):
         a = 2 * math.pi * k / nb
         c = V(hub) + V((s * (o + .013), (rr + .012) * math.cos(a), (rr + .012) * math.sin(a)))
         w.lathe([(.0092, 0), (.0092, .007), (.004, .009), (0, .009)], c, ax, 'bolt', segs=5 if LOW else 6)
+    if key == 'rl':
+        mud_cover(w, hub, rw, rr)
     tire(key, s, rear, R, W, hub, ax, rw, rr)
+
+
+def mud_cover(w, hub, rw, rr):
+    """A thin spun aluminium disc on the rim's inner edge, so no clay packs into the wheel. It turns with the wheel."""
+    inward = (-1, 0, 0)
+    o = rw + .0015                               # just outside the rim's inner lip
+    # rolled edge, flat land for the bolts, two pressed rings to stiffen it, and a lip round the axle tube
+    w.lathe([(rr + .013, o - .004), (rr + .0155, o + .001), (rr + .012, o + .005), (rr + .006, o + .003), (rr - .020, o + .003),
+             (rr - .028, o + .010), (rr - .036, o + .010), (rr - .044, o + .005), (.118, o + .008), (.110, o + .015), (.100, o + .015),
+             (.092, o + .010), (.056, o + .013), (.046, o + .019), (.040, o + .019), (.038, o + .010)], hub, inward, 'alu', segs=36 if LOW else 72)
+    for k in range(6):                           # quarter-turn fasteners
+        a = 2 * math.pi * (k + .5) / 6
+        c = V(hub) + V((-(o + .003), (rr - .008) * math.cos(a), (rr - .008) * math.sin(a)))
+        w.lathe([(.0095, 0), (.0095, .003), (.006, .005), (0, .005)], c, inward, 'bolt', segs=6 if LOW else 10)
 
 
 def tire(key, s, rear, R, W, hub, ax, rw, rr):

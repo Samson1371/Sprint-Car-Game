@@ -9,7 +9,7 @@ import { CLOD_COLOUR, CLOD_SHAPE, GRAVITY, lampUniform, PUFF_COLOUR, PUFF_SHAPE 
 const TIRES = [
   { x: 0.66, z: 1.1, radius: 0.344, width: 0.18, digs: 0.22 },
   { x: -0.66, z: 1.1, radius: 0.344, width: 0.18, digs: 0.3 },
-  { x: 0.73, z: -1.1, radius: 0.38, width: 0.32, digs: 0.55 },
+  { x: 0.65, z: -1.1, radius: 0.38, width: 0.32, digs: 0.55 },
   { x: -0.855, z: -1.1, radius: 0.4245, width: 0.36, digs: 1 },
 ] as const
 

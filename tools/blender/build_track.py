@@ -1,6 +1,6 @@
 """The dirt oval at night: ground, wall, fence, stands, poles and pits, with the pole lights baked in by Cycles.
 
-blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_track.py -- [--quick] [--samples n] [--count]
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_track.py -- [--quick] [--samples n] [--count] [--tires]
 
 Coordinates are game coordinates (see mesh_kit.py). +X runs down the front straight, +Z is toward the grandstand.
 Cars run counterclockwise seen from above. t is the distance out from the inside edge of the track.
@@ -20,15 +20,15 @@ from mathutils import Vector as V  # noqa: E402
 import mesh_kit as mk  # noqa: E402
 # Importing a module builds its share of the track. The order matters: the crowd and the pits draw from one run of random numbers.
 from track import ground, parts, fence, stands, lights, infield, pits, mark  # noqa: E402, F401
-from track.base import LAP, OUT, QUICK, SAMPLES, argv, kit  # noqa: E402
+from track.base import LAP, OUT, QUICK, SAMPLES, TIRES, argv, kit  # noqa: E402
 from track.ground import M_CLAY, M_PROP, apron, clay, principled, scene, soil  # noqa: E402
 from track.lights import POLES  # noqa: E402
 from track.mark import p  # noqa: E402
-from track.parts import crowd, crowd_more, glow, mesh_part, props  # noqa: E402
+from track.parts import crowd, crowd_more, glow, markers, mesh_part, props  # noqa: E402
 from track.stands import near_camera, spots  # noqa: E402
 
 objs = {}
-for part in (props, crowd, crowd_more, glow, mesh_part):
+for part in (props, crowd, crowd_more, glow, mesh_part) + ((markers,) if TIRES else ()):
     o = mk.make_object(part, [(0, 0, 0, 1)] * len(part.verts), None, M_PROP)
     me = o.data
     me.uv_layers.remove(me.uv_layers['Detail'])
@@ -74,7 +74,7 @@ def select(*os_):
 
 SCALE = 6.0                                # irradiance that maps to 1.0
 bk.target = 'VERTEX_COLORS'
-for name in ('props', 'crowd', 'crowd_more', 'fence'):
+for name in ('marker_tires',) if TIRES else ('props', 'crowd', 'crowd_more', 'fence'):
     select(objs[name])
     if name == 'fence':
         objs[name].data.materials[0] = principled('fence', (.4, .4, .4))
@@ -96,6 +96,12 @@ for name in ('props', 'crowd', 'crowd_more', 'fence'):
         me.loops.foreach_get('vertex_index', corner)
         a[:, 3] = np.array(kit.parts[name].beats, np.float32)[corner]
     me.color_attributes['Light'].data.foreach_set('color', a.ravel())
+if TIRES:
+    select(objs['marker_tires'])
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(os.path.join(OUT, 'tires-raw.glb')), export_format='GLB', export_yup=True, use_selection=True,
+                              export_vertex_color='ACTIVE', export_active_vertex_color_when_no_material=True, export_animations=False)
+    print('done', round(time.time() - t0), 's')
+    sys.exit(0)
 me = objs['glow'].data
 me.color_attributes['Light'].data.foreach_set('color', [1.0] * (len(me.loops) * 4))
 

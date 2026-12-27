@@ -1,7 +1,7 @@
 """Bumpers, nerf bars and both axles."""
 import math
 
-from car.base import FR_Y, LOW, axle_y, both, kit, low_y, rail_x, rx
+from car.base import CARRIER, FR_Y, HUB, LOW, axle_y, both, kit, low_y, rail_x, rx
 
 # --- bumpers and nerf bars
 BAR, STAY = .0130, .0098      # thin bent stainless tube
@@ -53,7 +53,8 @@ af.lathe([(.055, -.006), (.135, -.006), (.135, .006), (.055, .006), (.055, -.006
 af.box((.505, .444, 1.06), (.05, .07, .09), 'gold', rx(.5), bevel=.01)
 
 ar = kit.part('axle_rear', (0, axle_y(0), -1.10))
-ar.tube([(-.80, axle_y(-.80), -1.10), (.70, axle_y(.70), -1.10)], .030, 'steel', segs=0)
+left, right = HUB['rl'][0] - .05, HUB['rr'][0] + .055                     # it ends inside each hub
+ar.tube([(right, axle_y(right), -1.10), (left, axle_y(left), -1.10)], .030, 'steel', segs=0)
 # quick-change centre section
 ar.lathe([(0, -.13), (.05, -.13), (.06, -.10), (.125, -.055), (.135, 0), (.125, .055), (.06, .10), (.05, .13), (0, .13)],
          (0, axle_y(0), -1.10), (1, 0, 0), 'mag', segs=14 if LOW else 28)
@@ -65,7 +66,7 @@ for k in range(0 if LOW else 6):
              'bolt', segs=6)
 ar.tube([(0, axle_y(0), -.97), (0, .388, -.90)], .055, 'mag', segs=0, r_end=.04)
 for s in (1, -1):
-    ar.lathe([(.034, -.035), (.062, -.03), (.066, 0), (.062, .03), (.034, .035)], (s * .455, axle_y(s * .455), -1.10), (1, 0, 0), 'alu')
-    ar.box((s * .455, axle_y(s * .455), -1.10), (.02, .24, .05), 'alu', bevel=.006)
+    ar.lathe([(.034, -.035), (.062, -.03), (.066, 0), (.062, .03), (.034, .035)], (s * CARRIER[s], axle_y(s * CARRIER[s]), -1.10), (1, 0, 0), 'alu')
+    ar.box((s * CARRIER[s], axle_y(s * CARRIER[s]), -1.10), (.02, .24, .05), 'alu', bevel=.006)
 ar.lathe([(.05, -.006), (.14, -.006), (.14, .006), (.05, .006), (.05, -.006)], (-.30, axle_y(-.3), -1.10), (1, 0, 0), 'steel')
 ar.box((-.30, axle_y(-.3) + .10, -1.02), (.06, .08, .09), 'anod_red', rx(-.6), bevel=.01)

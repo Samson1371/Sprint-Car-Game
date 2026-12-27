@@ -12,6 +12,7 @@ from mesh_kit import lerp, smooth
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 QUICK = '--quick' in argv
+TIRES = '--tires' in argv          # bakes and saves the marker tires alone, for swap_tires.mjs to put into the finished track
 SAMPLES = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else (6 if QUICK else 48)
 OUT = os.path.join(HERE, '..', '..', 'scratch', 'art')
 rnd = random.Random(4)

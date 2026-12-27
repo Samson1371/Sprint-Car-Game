@@ -2,7 +2,7 @@
 from mathutils import Vector as V
 from mesh_kit import lerp
 
-from car.base import LOW, T, TOP_A, axle_y, both, f, low_y, rail_x, rail_y, rear_brace, rx, slider_y, t2, upper_rail
+from car.base import CARRIER, LOW, T, TOP_A, axle_y, both, f, low_y, rail_x, rail_y, rear_brace, rx, slider_y, t2, upper_rail
 
 
 def frame_side(s):
@@ -56,15 +56,15 @@ for z, y, w in ((1.26, .47, .33), (1.33, .47, .33), (-.76, .47, .36), (-.70, .47
     f.tube([(-w, y, z), (w, y, z)], .024, 'frame', segs=0)
     both(lambda s: f.tube([(s * w, y, z), (s * (w + .03), y, z)], .029, 'alu', segs=0))
 both(lambda s: f.tube([(s * .355, .47, 1.33 if s > 0 else 1.26), (s * .40, .43, 1.18), (s * .42, .379, 1.12)], .013, 'alu'))
-both(lambda s: f.tube([(s * .385, .47, -.76 if s > 0 else -.70), (s * .42, .40, -.96), (s * .43, axle_y(s * .43) - .05, -1.06)],
-                      .015, 'alu'))
+for s, bend, end in ((1, .383, .388), (-1, .42, .43)):                   # the left arm runs straight back, inside the tire
+    f.tube([(s * (.375 if s > 0 else .385), .47, -.76 if s > 0 else -.70), (s * bend, .40, -.96), (s * end, axle_y(s * end) - .05, -1.06)], .015, 'alu')
 
 
 def rods(s):
     for y0, y1 in ((.41, .394), (.23, .294)):
         f.tube([(s * rail_x(.49), y0, .49), (s * .455, y1, 1.08)], .0125, 'alu', segs=0)
     for y0, y1 in ((.50, .10), (.26, -.10)):
-        f.tube([(s * rail_x(-.35), y0, -.35), (s * .455, axle_y(s * .455) + y1, -1.09)], .0125, 'alu', segs=0)
+        f.tube([(s * rail_x(-.35), y0, -.35), (s * CARRIER[s], axle_y(s * CARRIER[s]) + y1, -1.09)], .0125, 'alu', segs=0)
     # front shock
     top, low = V((s * .265, .690, 1.215)), V((s * .455, .372, 1.150))
     f.tube([top.lerp(low, .07), top.lerp(low, .60)], .0215, 'gold', segs=0)
@@ -84,12 +84,13 @@ def rods(s):
     f.tube([(s * rail_x(1.28), rail_y(1.28), 1.28), top + V((0, .012, 0))], .0125, 'frame', segs=0)       # shock mount
     f.tube([top + V((0, .012, 0)), (s * .243, .60, 1.02)], .0125, 'frame', segs=0)
     # rear shock
-    f.tube([(s * .33, .83, -1.00), (s * .42, .60, -1.03)], .0215, 'gold', segs=0)
-    f.tube([(s * .331, .827, -1.00), (s * .339, .807, -1.003)], .0245, 'alu', segs=0)
-    f.tube([(s * .413, .618, -1.028), (s * .421, .597, -1.030)], .0245, 'alu', segs=0)
-    f.tube([(s * .340, .800, -1.050), (s * .385, .685, -1.065)], .0155, 'alu', segs=0)
-    f.tube([(s * .42, .60, -1.03), (s * .46, axle_y(s * .46), -1.05)], .009, 'chrome', segs=0)
-    body, foot, away = V((s * .33, .83, -1.00)), V((s * .42, .60, -1.03)), V((0, 0, -.0225))
+    end = CARRIER[s] + .005
+    body, foot, away = V((s * .33, .83, -1.00)), V((s * (end - .04), .60, -1.03)), V((0, 0, -.0225))
+    f.tube([body, foot], .0215, 'gold', segs=0)
+    for a, b in ((.01, .10), (.92, 1.01)):
+        f.tube([body.lerp(foot, a), body.lerp(foot, b)], .0245, 'alu', segs=0)
+    f.tube([body.lerp(foot, .13) + away * 2.1, body.lerp(foot, .63) + away * 2.1], .0155, 'alu', segs=0)
+    f.tube([foot, (s * end, axle_y(s * end), -1.05)], .009, 'chrome', segs=0)
     for a in (.14, .46):                                                # clamps that hold the gas canister to the body
         f.tube([body.lerp(foot, a) + away, body.lerp(foot, a + .07) + away], .030, 'black', segs=0)
     f.tube([(s * .33, .835, -1.00), (s * .278, .835, -.881)], t2, segs=0)       # its mount, off the cage's back post
@@ -97,6 +98,6 @@ def rods(s):
 
 both(rods)
 # Jacob's ladder, left rear
-f.box((.40, .52, -1.13), (.012, .012, .16), 'alu', rx(.5))
-f.tube([(rail_x(-1.13), rail_y(-1.13), -1.13), (.45, .56, -1.10), (.45, .44, -1.10),
+f.box((.355, .52, -1.13), (.012, .012, .16), 'alu', rx(.5))
+f.tube([(rail_x(-1.13), rail_y(-1.13), -1.13), (CARRIER[1], .56, -1.10), (CARRIER[1], .44, -1.10),
         (rail_x(-1.13), rail_y(-1.13), -1.13)], .009, 'alu', segs=0)

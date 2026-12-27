@@ -2,7 +2,7 @@
 from mathutils import Vector as V
 from mesh_kit import lerp
 
-from track.base import kit
+from track.base import TIRES, kit
 
 # --- everything standing up
 props = kit.part('props', (0, 0, 0))
@@ -11,6 +11,7 @@ crowd_more = kit.part('crowd_more', (0, 0, 0))   # left out on Low
 crowd.beats, crowd_more.beats = [], []
 glow = kit.part('glow', (0, 0, 0))
 mesh_part = kit.part('fence', (0, 0, 0))
+markers = kit.part('marker_tires', (0, 0, 0)) if TIRES else props
 
 
 def quad(part, pts, uvs):

@@ -2,7 +2,7 @@
 import math
 
 from mathutils import Matrix, Vector as V, noise
-from mesh_kit import lerp, smooth
+from mesh_kit import curve, lerp, smooth
 
 from car.base import LOW, RAIL, RAM, TOP_A, TOP_C, kit, rx
 
@@ -27,7 +27,7 @@ def dent(x, z, amp, seed):
     return -(big + ding) * amp
 
 
-def foil(part, half_span, chord, thick, nose, dish, kick, rect, under, spans, wicker, dents):
+def foil(part, attack, half_span, chord, thick, nose, dish, kick, rect, under, spans, wicker, dents):
     """Sheet-metal wing: rounded nose, top flat from `nose` metres back, square corners, belly underneath."""
     tn = nose / chord
     n = 9 if LOW else 18
@@ -62,19 +62,20 @@ def foil(part, half_span, chord, thick, nose, dish, kick, rect, under, spans, wi
             part._f((rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]), uv)
     # wicker bill: a strip of angle, standing straight up whatever the wing's angle
     y1 = top(1)
-    part.box((0, y1 + wicker / 2 * math.cos(TOP_A), -chord / 2 + .002 - wicker / 2 * math.sin(TOP_A)), (half_span * 2, wicker, .003), 'alu', rx(-TOP_A))
+    part.box((0, y1 + wicker / 2 * math.cos(attack), -chord / 2 + .002 - wicker / 2 * math.sin(attack)), (half_span * 2, wicker, .003), 'alu', rx(-attack))
     part.box((0, y1 + .0015, -chord / 2 + .012), (half_span * 2, .003, .022), 'alu')
     return top, bottom
 
 
-wt_skin, wt_belly = foil(wt, .76, 1.52, .165, .14, .022, .05, 'foil_top', 'foil_under', 6 if LOW else 20, .038, DENTS)
+wt_skin, wt_belly = foil(wt, TOP_A, .76, 1.52, .165, .14, .022, .05, 'foil_top', 'foil_under', 6 if LOW else 20, .038, DENTS)
 
 
 def board(part, s, x, front, rear, top, bot, clip, rects, nz, ny, dents):
-    """Side board: one flat sheet of aluminium, clipped lower front corner, edge trim. No ribs or vents."""
+    """Side board: one flat sheet of aluminium, edge trim, no ribs or vents. clip: how far the lower front corner is cut up,
+    or the whole lower edge as a list of (z, y)."""
     def pt(u, v):
         z = lerp(front, rear, u)
-        lo = bot + clip * (1 - smooth(0, .34, u)) ** 1.6
+        lo = curve(clip, z) if isinstance(clip, list) else bot + clip * (1 - smooth(0, .34, u)) ** 1.6
         hi = top - .05 * (1 - smooth(0, .10, u)) ** 2
         inside = min(1, min(u, 1 - u) * 9, min(v, 1 - v) * 6)
         return (s * (x + dents * inside * dent(z + s * 4, lerp(lo, hi, v), .007, 21)), lerp(lo, hi, v), z)
@@ -118,13 +119,16 @@ for s in (1, -1):
         wt.box((s * .25, RAIL + .045, z), (.006, .055, .05), 'alu')
 wt.box((0, RAM + .034, .235), (.05, .096, .02), 'alu', bevel=.003)      # where the cylinder's rod pins on
 
-FW_C = (0, .725, 1.255)
+FW_C = (0, .755, 1.30)            # just high enough for the front tires to pass under it at full steering, and no higher: the driver looks over it
+FW_A = math.radians(30)
+# The boards' lower edge arches over the tires as they steer and rise. (z, y) on the wing's own axes, back to front.
+FW_ARCH = [(-.346, -.170), (-.29, -.150), (-.20, -.095), (-.10, -.050), (0, -.044), (.10, -.068), (.19, -.120), (.255, -.180), (.314, -.215)]
 wf = kit.part('wing_front', (0, .66, 1.255))
-wf.xform = wing_frame(FW_C, math.radians(13))
-_, fw_belly = foil(wf, .455, .61, .085, .08, .012, .02, 'fw_top', 'foil_under', 4 if LOW else 10, .030, DENTS * .5)
+wf.xform = wing_frame(FW_C, FW_A)
+_, fw_belly = foil(wf, FW_A, .455, .61, .060, .08, .012, .02, 'fw_top', 'foil_under', 4 if LOW else 10, .020, DENTS * .5)
 for s in (1, -1):
     # 0.66 m boards. With the edge trim they stop 0.021 m past the wing's front edge
-    board(wf, s, .459, .314, -.346, .11, -.19, .09, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 7 if LOW else 14, 2 if LOW else 5,
+    board(wf, s, .459, .314, -.346, .085, -.215, FW_ARCH, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 12 if LOW else 22, 2 if LOW else 5,
           DENTS * .5)
     # mounts: the front pair clamps to the torsion tube, the rear pair to the shock mount
     for back, foot in ((.10, V((s * .262, .470, 1.33))), (-.13, V((s * .253, .650, 1.115)))):

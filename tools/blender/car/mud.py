@@ -32,6 +32,8 @@ def mud_bias(p, n, mult, part):
         v = .10 + .10 * (1 - smooth(.55, .72, p.y))
     if part.startswith('wheel'):
         v = .09 + (.04 if part.startswith('wheel_r') else 0)
+        if part == 'wheel_rl' and p.x < .490:    # the cover on its back
+            v = .20
     if part.startswith('axle_front'):
         v = .16 + .10 * max(0, -n.y)
     if part == 'steering_wheel':
