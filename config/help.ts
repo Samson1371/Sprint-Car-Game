@@ -41,6 +41,14 @@ export const helpConfig = {
     straightBelow: 0.1,
     straightCurve: 0.008,
     bendTime: 0.3,
+    /**
+     * Between two short presses in a corner a car can go straight for a moment. Taking hold there stops the turn, and the
+     * driver has to start it over again. So after cornering, which is more than `cornering` radians a second averaged over
+     * `cornerTime` seconds, it waits until the hands have been off for `seconds`. Then it takes the line of that moment.
+     * The wait comes in between `from` and `full` metres a second, as a slower car rolls to a stop, and fades out from
+     * `fades` to `gone`, where a car that turns by itself soon gets far.
+     */
+    wait: { seconds: 1, cornering: 0.12, cornerTime: 1.5, from: 6, full: 8, fades: 14, gone: 18 },
     /** Seconds in which it comes in. */
     takeTime: 0.25,
     /** A light press turns the line it holds, by this many radians a second at full steering, so a tap is a small, even correction. */
@@ -51,7 +59,7 @@ export const helpConfig = {
     /** The most it steers, in radians. */
     mostSteer: 0.3,
     /** It aims for the line this far ahead: metres, plus seconds of travel. The nose points at most `mostNose` radians off to get there. */
-    lookAhead: { metres: 1.5, seconds: 0.35 },
+    lookAhead: { metres: 1.7, seconds: 0.35 },
     mostNose: 0.03,
     /** Radians the nose may point to one side of the way the car goes, as it does on a slope. More than that is a slide to steer out of. */
     mostCrab: 0.03,

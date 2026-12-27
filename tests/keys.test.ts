@@ -85,6 +85,22 @@ describe('straight on the gas from other stops on the front straight (AC-1.51)',
   })
 })
 
+describe('hands off on a straight (AC-1.51)', () => {
+  const rolls = [10, 12, 14].flatMap((speed) => [true, false].map((gas) => ({ speed, gas })))
+
+  it.each(rolls)('rolling straight at $speed m/s, gas $gas: it does not veer', ({ speed, gas }) => {
+    for (const middle of [BACK_MIDDLE, trackConfig.halfStraight]) {
+      for (const out of [6, 8.5, 11]) {
+        const simulation = start()
+        const from = driveTo(simulation, middle, { out, speed })
+        holdKeys(simulation, 2.5, () => ({ gas: gas && read(simulation.frame).speed < speed }), (car) => {
+          expect(Math.abs(car.going - from.going) * DEGREES, 'degrees it turns').toBeLessThan(3)
+        })
+      }
+    }
+  })
+})
+
 describe('steering on the keys (AC-1.52)', () => {
   /** Metres to the left of the same drive without the press, step by step for a second, and the biggest slide in degrees. */
   function press(side: 'left' | 'right', seconds: number, settle: number, { middle = BACK_MIDDLE, out = 9, gas = true } = {}): { moved: number[]; slide: number } {
@@ -134,6 +150,15 @@ describe('steering on the keys (AC-1.52)', () => {
 })
 
 describe('holding a key builds up (AC-1.52)', () => {
+  it('and a short press steers more in the corners than at speed', () => {
+    const [corner, fast] = [15, 27].map((speed) => {
+      const ramp = new KeyRamp()
+      for (let i = 0; i < 0.1 / STEP; i++) ramp.step({ left: true, right: false, gas: false, brake: false }, 1, STEP, { speed, slide: 0 })
+      return ramp.steer
+    })
+    expect(corner).toBeGreaterThan(2 * fast!)
+  })
+
   it.each([0, 5, 12, 20, 25, 35])('to full steering in at least 0.4 s at %s m/s, and gets there', (speed) => {
     for (const keys of [{ left: true }, { right: true }]) {
       const ramp = new KeyRamp()

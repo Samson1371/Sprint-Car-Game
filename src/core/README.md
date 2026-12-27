@@ -31,7 +31,7 @@ for (let i = 0; i < 60 / STEP; i++) {
 
 | Folder or file | What is in it |
 |---|---|
-| `car/` | The forces on the car: tires, engine and axle, wings, steering, and what steering help does. `straightHands.ts` keeps the car straight while nobody steers. In a turn it waits until the turn has eased off |
+| `car/` | The forces on the car: tires, engine and axle, wings, steering, and what steering help does. `straightHands.ts` keeps the car straight while nobody steers. In a turn it waits until the turn has eased off, and between short presses it leaves the turn alone |
 | `track/` | The shape and height of the ground, the kinds of dirt, the wall and other solid things |
 | `drivers/` | The automatic drivers |
 | `laps.ts` | The lap clock, and which laps count |

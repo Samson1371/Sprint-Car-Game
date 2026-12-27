@@ -4,6 +4,7 @@ import { trackConfig } from '../config/track'
 import { Beginner, createDriverInput, loadPhysics, STEP, TestDriver } from '../src/core'
 import { LAP_LENGTH } from '../src/core/track/shape'
 import { DEGREES, newDrive, read, spinWatch } from './support/driving'
+import { tapping } from './support/tapping'
 
 beforeAll(loadPhysics)
 
@@ -115,5 +116,39 @@ describe('a first-timer on the keys (AC-1.8)', () => {
     }
     expect(simulation.frame.lap.last).not.toBeNull()
     simulation.dispose()
+  })
+})
+
+describe('a beginner who taps the keys, a quarter of a second late (AC-1.8)', () => {
+  const SLIDING = 0.12
+
+  /** Seconds to the first full lap, 60 at most, and how often the slide went over to the other side. */
+  function lap(seed: number): { seconds: number; swaps: number; finished: boolean } {
+    const simulation = newDrive({ seed })
+    const driver = tapping(seed)
+    const input = createDriverInput()
+    const none = input.keys
+    let [steps, swaps, side] = [0, 0, 0]
+    while (simulation.frame.lap.last === null && steps < 60 / STEP) {
+      const car = read(simulation.frame)
+      const { reset, ...keys } = driver(car)
+      if (reset) simulation.reset()
+      input.keys = { ...none, ...keys }
+      simulation.step(input)
+      steps++
+      if (Math.abs(car.slide) < SLIDING || car.speed < 3) continue
+      if (side === -Math.sign(car.slide)) swaps++
+      side = Math.sign(car.slide)
+    }
+    const finished = simulation.frame.lap.last !== null
+    simulation.dispose()
+    return { seconds: steps * STEP, swaps, finished }
+  }
+
+  it('gets around within 60 seconds on 20 seeds, without swinging from side to side', () => {
+    const laps = Array.from({ length: 20 }, (_, i) => lap(i + 1))
+    expect(laps.flatMap(({ finished }, i) => (finished ? [] : [i + 1])), 'seeds that did not finish').toEqual([])
+    const minutes = laps.reduce((sum, { seconds }) => sum + seconds, 0) / 60
+    expect(laps.reduce((sum, { swaps }) => sum + swaps, 0) / minutes, 'swings a minute').toBeLessThan(8)
   })
 })

@@ -48,11 +48,13 @@ export class KeyRamp {
   /** Share of full steering a second. */
   private steeringRate(wanted: number, { speed, slide }: Readonly<KeyMotion>): number {
     const comingBack = wanted === 0 || wanted * this.steer < 0
-    const building = mix(steerIn.slow, steerIn.fast, clamp((speed - steerIn.slowAt) / (steerIn.fastAt - steerIn.slowAt), 0, 1))
-    const press = mix(pressStart, 1, clamp(this.heldFor / pressFull, 0, 1))
+    const fast = clamp((speed - steerIn.slowAt) / (steerIn.fastAt - steerIn.slowAt), 0, 1)
+    const building = mix(steerIn.slow, steerIn.fast, fast)
+    const press = mix(mix(pressStart.slow, pressStart.fast, fast), 1, clamp(this.heldFor / pressFull, 0, 1))
     const usual = comingBack ? steerOut : building * press
     // Measured by the way the steering moves, so back to center and on past it is one quick catch.
-    const intoSlide = smoothStep(catching.slideFrom, catching.slideFull, -Math.sign(wanted - this.steer) * slide)
+    const against = smoothStep(catching.slideFrom, catching.slideFull, -Math.sign(wanted - this.steer) * slide)
+    const intoSlide = against * smoothStep(catching.speedFrom, catching.speedFull, speed)
     return mix(usual, comingBack ? catching.steerOut : catching.steerIn, intoSlide)
   }
 }

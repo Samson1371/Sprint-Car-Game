@@ -2,7 +2,7 @@ import { helpConfig } from '../../../config/help'
 import { clamp, smoothStep } from '../math'
 import { wrapAngle } from '../track/shape'
 
-const { centered, straightBelow, straightCurve, bendTime, takeTime, lineTurn, followTime, noseGain, turnGain, mostSteer, lookAhead, mostNose, mostCrab, courseFrom, courseFull, learnTime, settleTime, mostLearned, forgetTime, handOver, slideFrom, slideFull, rollFrom, rollFull } =
+const { centered, straightBelow, straightCurve, bendTime, wait, takeTime, lineTurn, followTime, noseGain, turnGain, mostSteer, lookAhead, mostNose, mostCrab, courseFrom, courseFull, learnTime, settleTime, mostLearned, forgetTime, handOver, slideFrom, slideFull, rollFrom, rollFull } =
   helpConfig.straight
 
 /** Where the car is and how it moves over the ground. */
@@ -42,6 +42,12 @@ export class StraightHands {
   /** How far it has come in since it took the line, 0 to 1. */
   private taken = 1
   private bend = 0
+  /** The same over a longer time. */
+  private cornering = 0
+  /** Seconds since the driver last steered. */
+  private handsOff = Infinity
+  /** Whether the car has gone nearly straight since then. */
+  private straightened = false
   /** Radians of steering against a steady pull, such as the slope of the banking. */
   private learned = 0
   /** Radians it lately steered on top of that. */
@@ -52,6 +58,9 @@ export class StraightHands {
     this.line = null
     this.taken = 1
     this.bend = 0
+    this.cornering = 0
+    this.handsOff = Infinity
+    this.straightened = false
     this.learned = 0
     this.recent = 0
   }
@@ -65,14 +74,22 @@ export class StraightHands {
     // A light press turns the line, so the car stays in hand. A longer one takes the car over.
     const share = 1 - smoothStep(handOver.from, handOver.full, Math.abs(steer))
     this.bend += (motion.bend - this.bend) * Math.min(1, dt / bendTime)
+    this.cornering += (motion.bend - this.cornering) * Math.min(1, dt / wait.cornerTime)
     const straight = Math.max(straightBelow, straightCurve * motion.forward)
     const steered = Math.abs(steer) > centered
-    if (inHand * share === 0 || (steered && steer * motion.turning > 0 && Math.abs(motion.turning) > straight)) this.line = null
+    this.handsOff = steered ? 0 : this.handsOff + dt
     // A turn eases off by itself. Holding on before it has would straighten the car in the middle of the corner. The nose
     // can stand still for a moment while the car still goes around, so both count.
-    else if (share === 1 && Math.max(Math.abs(motion.turning), Math.abs(this.bend)) < straight) this.line ??= takeLine(motion)
+    if (steered) this.straightened = false
+    if (share === 1 && Math.max(Math.abs(motion.turning), Math.abs(this.bend)) < straight) this.straightened = true
+    // Slower than a corner the car rolls to a stop.
+    const cornerSpeed = smoothStep(wait.from, wait.full, motion.forward)
+    if (inHand * share === 0 || (steered && steer * motion.turning > 0 && Math.abs(motion.turning) > straight)) {
+      this.line = null
+      this.straightened = false
+    } else if (this.straightened && this.waited(cornerSpeed, motion.forward)) this.line ??= takeLine(motion)
     if (this.line === null) {
-      this.letGo(dt)
+      this.letGo(1 - cornerSpeed, dt)
       return this.learned * inHand * share
     }
     const turning = steer * lineTurn
@@ -85,10 +102,17 @@ export class StraightHands {
     return this.holding * clamp(this.learned + correction - turnGain * (motion.turning - turning), -mostSteer, mostSteer)
   }
 
-  private letGo(dt: number): void {
+  /** A car that hasn't been cornering is held at once. */
+  private waited(cornerSpeed: number, forward: number): boolean {
+    const seconds = wait.seconds * cornerSpeed * (1 - smoothStep(wait.fades, wait.gone, forward))
+    return this.handsOff >= seconds || Math.abs(this.cornering) < wait.cornering
+  }
+
+  /** Remembers `keep` of its last corrections, 0 to 1. In a corner they would steer against the turn. */
+  private letGo(keep: number, dt: number): void {
     this.holding = 0
     this.taken = 0
-    this.learned = clamp(this.learned + this.recent, -mostLearned, mostLearned) * Math.max(0, 1 - dt / forgetTime)
+    this.learned = clamp(this.learned + this.recent * keep, -mostLearned, mostLearned) * Math.max(0, 1 - dt / forgetTime)
     this.recent = 0
   }
 }
