@@ -31,7 +31,7 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 
 | Script | ACs | Heavy |
 |---|---|---|
-| `30-physics.mjs --clone=<dir>` | 1.1 to 1.7, 1.9, 1.11 on `src/core` in Node | no, 20 s |
+| `30-physics.mjs --clone=<dir>` | 1.1 to 1.6, 1.9, 1.11 on `src/core` in Node | no, 20 s |
 | `31-ground-wall.mjs --clone=<dir> [--only=<part>]` | 1.10, 1.12, 1.13, touches reported for 1.37; parts: `ground wall rub brush hard solids reset`. `--speed=26` for one rub | no, 10 s each |
 | `32-bots.mjs --clone=<dir> [--only=<part>]` | 1.5, 1.8, 1.16, 1.19, 1.20; parts: `beginner test laps bots`. `--share=0.1` for a small batch, `--run=wild:17` to replay one | only `bots` in full |
 | `33-sound-files.mjs --clone=<dir>` | 1.30 on the files | no, 10 s |
@@ -43,6 +43,9 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 | `39-drive-frame-rate.mjs --clone=<dir>` | 1.40; `--high` for 1.41, reported only | yes, alone |
 | `40-first-seconds.mjs --clone=<dir> [--only=<part>]` | 1.41, 1.42 right after the load and a change of quality: long frames, flashes, and the same helmet picture however the game got there; parts: `times flash same` | yes |
 | `41-pad-freeze.mjs --clone=<dir>` | 0.3, information: a controller that goes by the clock presses B while a new quality is drawn | yes |
+| `42-keys.mjs --clone=<dir> --only=<part>` | 1.7, 1.50 to 1.55, 1.57; parts: `spin spin0 reset straight taps build letgo turntaps catch hold grip`. Run about four side by side | no, 2 min in all |
+| `43-round1-car.mjs --clone=<dir>` | 1.46 to 1.48 on both models and the simulation | no, 1 min |
+| `44-pictures.mjs --clone=<dir>` | 1.56, and the helmet view for 1.48 | yes |
 | `20-web-link.mjs --sha=<commit>` | 0.20 and 1.45, after the push | yes |
 
 AC-1.42 (no errors) is a row in every browser script. AC-1.38, 1.43 and 1.44 are the Reviewer's.
@@ -56,8 +59,22 @@ How they work, and what they can't tell:
   are listed. A loss with no long frame is a FAIL.
 - A bot run fails if the simulation had to put a bad car back by itself (`recoveries`).
 - The engine's power can't be proved by driving: the tires slip first. 30 only shows it is never more than 900 hp allows.
-- The beginner uses keys only, sees the car 0.25 s late, and presses R when lost for 2 s. It doesn't hold gas and steering together
-  under 9.5 m/s, because AC-1.7 asks for a spin there.
+- The beginner uses keys only, sees the car 0.25 s late, and presses R when lost for 2 s.
+- Round 1 (42): keys only, help 80%, against PLAN.md at 24eb262 and the Lead's rulings on tasks #1 to #3. The stick is used only to bring the car to where a test starts.
+  - AC-1.7: the hold is 1.5 s, then left is let go with the gas still held for 1 s. It stops at the first touch. Without help the numbers
+    are only reported until the Lead rules on the speed.
+  - AC-1.51 is judged in the lanes a car starts in or is put back in by R. Other lanes are reported.
+  - AC-1.52: hands off for 1 s before the tap, so the straight only just has room. The script tries several ways through the turn and takes
+    the first that is at 27 m/s and slides under 4 degrees when the tap is due. The build-up is timed at help 0 on the front wheels.
+  - AC-1.57: left is let go at the same speed and the same turning on every build (25, 27 and 31 degrees a second). 8 releases per speed,
+    judged on the average. On 257ab01 the course changed 23.5, 18.4 and 18.8 degrees. The method and these numbers are fixed.
+  - AC-1.50 also looks at the next half second: the front wheels take time to turn, so an old key can hide behind them for one step.
+  - AC-1.53: the stick throws the car to 20 degrees off the gas, then keys steer into the slide until it stays under 5 degrees for half
+    a second. 32 throws on the two straights. The average on 257ab01 was 1.208 s. The method and the number are fixed.
+  - AC-1.54 passes if one of four keys-only drivers does it in 8 of 10 turns, both ends, no spin. A second row compares it with 257ab01,
+    10 of 10. 2 degrees the other way counts as a swap.
+  - "Front wheels only, no force of its own" can't be shown by driving. The Reviewer reads it. 42 shows the wheels stand straight at rest.
+- Round 1 (43): the tire is taken as the shape it makes while it spins, so any angle of the wheel counts. Good to about 2 mm.
 - Pops count only on lifts where the engine is still over 3000 rpm 0.6 s later. After wheelspin it falls to idle too soon.
 - The wall gap is read only while the scrape signal rises or holds: it fades for a moment after the car has left the wall.
 - A hit counts as under 45 degrees only if both the car's course and its nose are.
@@ -85,6 +102,8 @@ Self-tests: `selftest/core/index.mjs` is a stand-in car with the same way in as 
 surface nan` (30), `wall wallpart nowall sticky fly sink ghosts ground noreset resetback seam silent` (31), `laps steersign nan sticky fly sink
 nowall noreset` (32). `selftest/sound.mjs` proves the stage 0 loop fails, `selftest/pure-race.mjs` tests the engine, repeat and path rules,
 `selftest/pure-view.mjs` the camera and wheel readings, `selftest/pure-car.mjs` the knock and nose-in rules.
+42 and 43 are proven on 257ab01, where they must fail. AC-1.57 passes there and must fail on ba409dc. For the two others that pass there, `--tuning=steeringSpeed:0.5 --only=catch` and
+`--tuning=rearGrip:1.3 --only=hold` must fail.
 
 ## All scripts
 

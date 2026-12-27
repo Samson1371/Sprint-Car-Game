@@ -1,0 +1,28 @@
+{
+  "name": "42-keys-turntaps",
+  "time": "2026-12-27T15:43:26.258Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.57",
+      "result": "PASS",
+      "what": "my driver was in the turn at the asked speed, and touched nothing",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.57",
+      "result": "PASS",
+      "what": "a tap in a turn puts the car to the side of the key, against hands off, 1 s later (metres that way)",
+      "got": "[{\"speed\":8,\"turn\":1,\"after letting go\":0.25,\"ok\":true,\"right 0.1\":0.506,\"right 0.2\":1.185,\"left 0.1\":0.399,\"left 0.2\":0.912},{\"speed\":8,\"turn\":1,\"after letting go\":0.6,\"ok\":true,\"right 0.1\":0.479,\"right 0.2\":1.747,\"left 0.1\":0.441,\"left 0.2\":1.485},{\"speed\":8,\"turn\":2,\"after letting go\":0.25,\"ok\":true,\"right 0.1\":0.468,\"right 0.2\":1.117,\"left 0.1\":0.394,\"left 0.2\":0.967},{\"speed\":8,\"turn\":2,\"after letting go\":0.6,\"ok\":true,\"right 0.1\":0.473,\"right 0.2\":1.874,\"left 0.1\":0.441,\"left 0.2\":1.494},{\"speed\":14,\"turn\":1,\"after letting go\":0.25,\"ok\":true,\"right 0.1\":0.643,\"right 0.2\":1.852,\"left 0.1\":0.447,\"left 0.2\":1.193},{\"speed\":14,\"turn\":1,\"after letting go\":0.6,\"ok\":true,\"right 0.1\":0.316,\"right 0.2\":1.389,\"left 0.1\":0.265,\"left 0.2\":1.127},{\"speed\":14,\"turn\":2,\"after letting go\":0.25,\"ok\":true,\"right 0.1\":0.647,\"right 0.2\":1.641,\"left 0.1\":0.478,\"left 0.2\":1.26},{\"speed\":14,\"turn\":2,\"after letting go\":0.6,\"ok\":true,\"right 0.1\":0.371,\"right 0.2\":1.432,\"left 0.1\":0.323,\"left 0.2\":1.246},{\"speed\":16,\"turn\":1,\"after letting go\":0.25,\"ok\":true,\"right 0.1\":0.622,\"right 0.2\":1.786,\"left 0.1\":0.409,\"left 0.2\":1.082},{\"speed\":16,\"turn\":1,\"after letting go\":0.6,\"ok\":true,\"right 0.1\":0.335,\"right 0.2\":1.487,\"left 0.1\":0.279,\"left 0.2\":1.169},{\"speed\":16,\"turn\":2,\"after letting go\":0.25,\"ok\":true,\"right 0.1\":0.473,\"right 0.2\":1.054,\"left 0.1\":0.388,\"left 0.2\":0.892},{\"speed\":16,\"turn\":2,\"after letting go\":0.6,\"ok\":true,\"right 0.1\":0.518,\"right 0.2\":1.613,\"left 0.1\":0.476,\"left 0.2\":1.498}]"
+    }
+  ],
+  "extra": {
+    "lock": 0.4187262314190729
+  }
+}

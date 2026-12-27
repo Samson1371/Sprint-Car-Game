@@ -15,8 +15,10 @@ export async function loadCore(options) {
   // A first visit's settings, as the player gets them.
   const settings = path.join(folder, '../../config/settings.ts')
   const defaults = fs.existsSync(settings) ? (await import(pathToFileURL(settings).href)).defaultSettings : {}
+  // --tuning=steeringSpeed:0.5 moves a slider of the F2 panel, to prove that a check notices a worse car.
+  const moved = options.tuning ? { ...(await import(pathToFileURL(path.join(folder, '../../config/tuning.ts')).href)).defaultTuning(), ...Object.fromEntries(options.tuning.split(',').map(item => { const [name, value] = item.split(':'); return [name, Number(value)] })) } : undefined
   /** A drive as the Drive button starts it. Controls: { steer, gas, brake } and { left, right, up, down } for held keys. */
-  const start = ({ seed = 1, steeringHelp = defaults.steeringHelp, tuning } = {}) => {
+  const start = ({ seed = 1, steeringHelp = defaults.steeringHelp, tuning = moved } = {}) => {
     const simulation = new Simulation({ seed, ...(steeringHelp === undefined ? {} : { steeringHelp }), ...(tuning ? { tuning } : {}) })
     const input = createInput()
     return {

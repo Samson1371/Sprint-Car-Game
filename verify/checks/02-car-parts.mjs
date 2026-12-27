@@ -1,5 +1,5 @@
 // AC-0.7 (parts). node 02-car-parts.mjs --clone=<dir> [--file=<glb>] [--out=<dir>]   Light, no browser.
-// Sizes: docs/CAR-CONTRACT.md and Part A of docs/REAL-CAR-SPECS.md, commit d3a57aa. Tolerance 0.01 m.
+// Sizes: docs/CAR-CONTRACT.md and Part A of docs/REAL-CAR-SPECS.md, commit 175082b. Tolerance 0.01 m.
 // The top wing's braces, slider and clearances are in 04-top-wing.mjs.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -71,7 +71,7 @@ for (const corner of CORNERS) {
   near('AC-0.7', `tire_${corner} centered on its hub`, tire.middle[0], x)
   near('AC-0.7', `tire_${corner} touches the ground`, tire.min[1], 0)
 }
-near('AC-0.7', 'overall width at rear tires', shape.tire_rl.max[0] - shape.tire_rr.min[0], 1.98)
+near('AC-1.46', 'overall width at rear tires', shape.tire_rl.max[0] - shape.tire_rr.min[0], 1.9)
 for (const corner of CORNERS) {
   // 15 inches is the barrel the tire sits on. Rim lips and the beadlock ring are bigger.
   const [, y, z] = HUBS[corner]
@@ -115,7 +115,7 @@ function wing(name, want) {
     if (!result.check('AC-0.7', `${name} has a ${label} side board`, Boolean(boards))) continue
     near('AC-0.7', `${name} ${label} side board length`, boards.length, want.board[0])
     near('AC-0.7', `${name} ${label} side board height`, boards.height, want.board[1])
-    if (want.angle) near('AC-0.25', `${name} ${label} side board angle in degrees, front edge low`, -boards.degrees, want.angle, 0.5)
+    if (want.angle) near(want.ac ?? 'AC-0.25', `${name} ${label} side board angle in degrees, front edge low`, -boards.degrees, want.angle, want.give ?? 0.5)
     if (want.past) result.check('AC-0.7', `${name} ${label} side board is ${want.past} m past the front edge at most`, reach(boards.line) - reach(foil.line) <= want.past + 0.01,
       `${(reach(boards.line) - reach(foil.line)).toFixed(3)} along the wing's ${foil.degrees} degree tilt; ${(ahead(boards.line) - ahead(foil.line)).toFixed(3)} level with the ground`)
   }
@@ -123,9 +123,9 @@ function wing(name, want) {
 }
 near('AC-0.25', 'highest point of wing_top', shape.wing_top.max[1], 2.4)
 wing('wing_top', { width: 1.52, chord: 1.52, thick: 0.23, wicker: 0.038, board: [1.83, 0.76], angle: 22 })
-result.check('AC-0.7', 'wing_top does not stick out past the rear tires', shape.wing_top.min[0] >= -1.07 && shape.wing_top.max[0] <= 0.93 && shape.wing_top.min[2] >= -1.53,
-  `x ${shape.wing_top.min[0].toFixed(3)} to ${shape.wing_top.max[0].toFixed(3)} (allowed -1.06 to 0.92), back z ${shape.wing_top.min[2].toFixed(3)} (allowed -1.52)`)
-const nose = wing('wing_front', { width: 0.91, chord: 0.61, thick: 0.09, wicker: 0.05, board: [0.66, 0.3], past: 0.025 })
+result.check('AC-0.7', 'wing_top does not stick out past the rear tires', shape.wing_top.min[0] >= -1.07 && shape.wing_top.max[0] <= 0.85 && shape.wing_top.min[2] >= -1.53,
+  `x ${shape.wing_top.min[0].toFixed(3)} to ${shape.wing_top.max[0].toFixed(3)} (allowed -1.06 to 0.84), back z ${shape.wing_top.min[2].toFixed(3)} (allowed -1.52)`)
+const nose = wing('wing_front', { width: 0.91, chord: 0.61, thick: 0.09, wicker: 0.05, board: [0.66, 0.3], past: 0.025, angle: 30, give: 2, ac: 'AC-1.48' })
 if (nose) {
   const tip = ahead(nose.line), axle = ahead(cut('axle_front', 0.2)), bumper = shape.bumper_front.max[2]
   result.check('AC-0.7', 'wing_front front edge is 0.51 m ahead of the front axle at most', tip - axle <= 0.52, `${(tip - axle).toFixed(3)} (edge z ${tip.toFixed(3)}, axle front z ${axle.toFixed(3)})`)

@@ -1,0 +1,70 @@
+{
+  "name": "42-keys-straight",
+  "time": "2026-12-27T15:45:29.551Z",
+  "failures": 2,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "lanes R puts the car back in, metres from the inside edge",
+      "got": "[{\"left\":2,\"back\":8.5},{\"left\":4.5,\"back\":8.5},{\"left\":8.5,\"back\":8.5},{\"left\":12,\"back\":8.5},{\"left\":15,\"back\":8.5}]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "FAIL",
+      "what": "from a stop, gas held: within 0.5 m and 2 degrees for 3 s",
+      "got": "[{\"from\":\"Drive\",\"seed\":1,\"nose\":-1.39,\"side\":0.4},{\"from\":\"Drive\",\"seed\":2,\"nose\":-1.44,\"side\":0.41},{\"from\":\"Drive\",\"seed\":3,\"nose\":-1.39,\"side\":0.4},{\"from\":\"stopped at x -39, t 8.1\",\"nose off the track\":-2.6,\"nose\":-2.36,\"side\":0.64},{\"from\":\"stopped at x -21, t 8.3\",\"nose off the track\":0.5,\"nose\":-1.37,\"side\":0.55},{\"from\":\"stopped at x -2, t 8.3\",\"nose off the track\":0.9,\"nose\":-1.4,\"side\":0.45}]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "from other lanes, gas held, not judged",
+      "got": "[{\"from\":\"stopped at x -33, t 4.3\",\"nose off the track\":0.4,\"nose\":-0.83,\"side\":0.44},{\"from\":\"stopped at x -30, t 11.9\",\"nose off the track\":0.4,\"nose\":-1.97,\"side\":0.56}]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "FAIL",
+      "what": "the same right after R, whatever was held before it, gas held",
+      "got": "[{\"held\":\"nothing\",\"x\":-8,\"nose\":-1.38,\"side\":0.41},{\"held\":\"nothing\",\"x\":-32,\"nose\":-1.7,\"side\":0.57},{\"held\":\"nothing\",\"x\":0,\"nose\":-1.4,\"side\":0.43},{\"held\":\"left\",\"x\":-8,\"nose\":-1.38,\"side\":0.41},{\"held\":\"left\",\"x\":-33,\"nose\":-1.7,\"side\":0.58},{\"held\":\"left\",\"x\":-15,\"nose\":-1.47,\"side\":0.4},{\"held\":\"right\",\"x\":-8,\"nose\":-1.38,\"side\":0.41},{\"held\":\"right\",\"x\":-33,\"nose\":-1.7,\"side\":0.58},{\"held\":\"right\",\"x\":-1,\"nose\":-1.4,\"side\":0.42},{\"held\":\"up\",\"x\":-7,\"nose\":-1.38,\"side\":0.41},{\"held\":\"up\",\"x\":-30,\"nose\":-1.77,\"side\":0.53},{\"held\":\"up\",\"x\":-13,\"nose\":-1.44,\"side\":0.41},{\"held\":\"left+up\",\"x\":-7,\"nose\":-1.38,\"side\":0.41},{\"held\":\"left+up\",\"x\":-31,\"nose\":-1.79,\"side\":0.54},{\"held\":\"left+up\",\"x\":1,\"nose\":-1.41,\"side\":0.44},{\"held\":\"right+up\",\"x\":-7,\"nose\":-1.38,\"side\":0.41},{\"held\":\"right+up\",\"x\":-31,\"nose\":-1.79,\"side\":0.54},{\"held\":\"right+up\",\"x\":-13,\"nose\":-1.44,\"side\":0.4}]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "PASS",
+      "what": "from a stop, gas tapped 0.3 s on, 0.3 s off: within 0.5 m and 2 degrees for 3 s",
+      "got": "[{\"from\":\"Drive\",\"seed\":1,\"nose\":-0.59,\"side\":0.08},{\"from\":\"Drive\",\"seed\":2,\"nose\":-0.66,\"side\":0.09},{\"from\":\"Drive\",\"seed\":3,\"nose\":-0.54,\"side\":0.09},{\"from\":\"stopped at x -39, t 8.1\",\"nose off the track\":-2.6,\"nose\":-0.99,\"side\":0.1},{\"from\":\"stopped at x -21, t 8.3\",\"nose off the track\":0.5,\"nose\":0.79,\"side\":0.13},{\"from\":\"stopped at x -2, t 8.3\",\"nose off the track\":0.9,\"nose\":-0.76,\"side\":0.09}]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "from other lanes, gas tapped 0.3 s on, 0.3 s off, not judged",
+      "got": "[{\"from\":\"stopped at x -33, t 4.3\",\"nose off the track\":0.4,\"nose\":1.06,\"side\":0.13},{\"from\":\"stopped at x -30, t 11.9\",\"nose off the track\":0.4,\"nose\":-0.98,\"side\":0.12}]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "the tapped run from Drive after 5 s",
+      "got": "[\"0.1 m to the left, nose -0.3\",\"0.1 m to the left, nose -0.3\",\"0.1 m to the left, nose -0.3\"]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "PASS",
+      "what": "the same right after R, whatever was held before it, gas tapped 0.3 s on, 0.3 s off",
+      "got": "[{\"held\":\"nothing\",\"x\":-8,\"nose\":-0.6,\"side\":0.08},{\"held\":\"nothing\",\"x\":-32,\"nose\":-0.74,\"side\":0.12},{\"held\":\"nothing\",\"x\":0,\"nose\":-0.62,\"side\":0.08},{\"held\":\"left\",\"x\":-8,\"nose\":-0.6,\"side\":0.08},{\"held\":\"left\",\"x\":-33,\"nose\":-0.77,\"side\":0.12},{\"held\":\"left\",\"x\":-15,\"nose\":-0.6,\"side\":0.08},{\"held\":\"right\",\"x\":-8,\"nose\":-0.6,\"side\":0.08},{\"held\":\"right\",\"x\":-33,\"nose\":-0.77,\"side\":0.12},{\"held\":\"right\",\"x\":-1,\"nose\":-0.59,\"side\":0.08},{\"held\":\"up\",\"x\":-7,\"nose\":-0.59,\"side\":0.08},{\"held\":\"up\",\"x\":-30,\"nose\":-0.86,\"side\":0.11},{\"held\":\"up\",\"x\":-13,\"nose\":0.55,\"side\":0.09},{\"held\":\"left+up\",\"x\":-7,\"nose\":-0.59,\"side\":0.08},{\"held\":\"left+up\",\"x\":-31,\"nose\":-0.8,\"side\":0.12},{\"held\":\"left+up\",\"x\":1,\"nose\":-0.62,\"side\":0.09},{\"held\":\"right+up\",\"x\":-7,\"nose\":-0.59,\"side\":0.08},{\"held\":\"right+up\",\"x\":-31,\"nose\":-0.82,\"side\":0.12},{\"held\":\"right+up\",\"x\":-13,\"nose\":-0.56,\"side\":0.09}]"
+    },
+    {
+      "ac": "AC-1.51",
+      "result": "PASS",
+      "what": "no fixed trim: standing with no keys, the front wheels point straight ahead",
+      "got": "0 degrees"
+    }
+  ],
+  "extra": {
+    "lock": 0.41927393992977835
+  }
+}

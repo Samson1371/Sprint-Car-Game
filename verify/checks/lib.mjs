@@ -221,8 +221,8 @@ export const PAD = `(() => {
 export const powershell = command =>
   execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { encoding: 'utf8' }).trim()
 
-// docs/CAR-CONTRACT.md, commit d3a57aa. Hub height is also the tire's radius.
-export const HUBS = { fl: [0.66, 0.344, 1.1], fr: [-0.66, 0.344, 1.1], rl: [0.73, 0.38, -1.1], rr: [-0.855, 0.42, -1.1] }
+// docs/CAR-CONTRACT.md, commit 175082b. Hub height is also the tire's radius.
+export const HUBS = { fl: [0.66, 0.344, 1.1], fr: [-0.66, 0.344, 1.1], rl: [0.65, 0.38, -1.1], rr: [-0.855, 0.42, -1.1] }
 export const TIRE_WIDTHS = { fl: 0.2, fr: 0.2, rl: 0.38, rr: 0.41 }
 export const PIVOTS = {
   frame: [0, 0, 0], hood: [0, 0.52, 1.36], panel_left: [0.325, 0.66, 0.14], panel_right: [-0.325, 0.66, 0.14],

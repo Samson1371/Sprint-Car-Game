@@ -1,9 +1,9 @@
-// AC-1.1 to 1.7, 1.9 and 1.11 on src/core in plain Node. Under a minute, no browser.
+// AC-1.1 to 1.6, 1.9 and 1.11 on src/core in plain Node. Under a minute, no browser. AC-1.7 is in 42-keys.mjs.
 // node 30-physics.mjs --clone=<dir> [--core=<folder>] [--out=<dir>]
 import { createHash } from 'node:crypto'
-import { args, report } from './lib.mjs'
+import { HUBS, args, report } from './lib.mjs'
 import { loadCore } from './core.mjs'
-import { DEGREES, fullLock, lane, read, run, slider, sound, spinWatch, wild } from './drivers.mjs'
+import { DEGREES, fullLock, lane, read, run, slider, sound, wild } from './drivers.mjs'
 import { ahead, turnGap } from './track.mjs'
 
 const options = args()
@@ -69,7 +69,7 @@ result.info('AC-1.2', 'names found in src/core', core.names)
     const ground = row.car.speed * Math.cos(row.car.slide) - row.spin * x, across = -row.car.speed * Math.sin(row.car.slide) + row.spin * 1.1
     return (ground + Math.sqrt(Math.max(0, tire(row).slip ** 2 - across ** 2))) / row.rr.spinSpeed
   }))
-  const left = radius(row => row.rl, 0.73), right = radius(row => row.rr, -0.855), inches = 2 * Math.PI * (right - left) / 0.0254
+  const left = radius(row => row.rl, HUBS.rl[0]), right = radius(row => row.rr, HUBS.rr[0]), inches = 2 * Math.PI * (right - left) / 0.0254
   result.check('AC-1.2', '11 inches of stagger, from how fast each rear tire slips', Math.abs(inches - 11) < 1.5, `${inches?.toFixed(1)} in; radius ${left?.toFixed(3)} and ${right?.toFixed(3)} m`)
   const gains = rows.slice(30).map((row, i) => 0.5 * MASS * (row.car.speed ** 2 - rows[i].car.speed ** 2) / 0.25)
   result.check('AC-1.2', 'never gains speed faster than 900 hp could give', Math.max(...gains) < POWER * 1.05, `most ${(Math.max(...gains) / 1000).toFixed(0)} kW of ${POWER / 1000} kW`)
@@ -209,24 +209,6 @@ function handOver({ speed, at, t = 8.5, help, corner = 14 }) {
   // If my driver can't reach the speed asked for, passing at a lower speed is harder, so it still counts.
   if (speed === wanted || times >= 1.3) result.check('AC-1.6', `corners at least 1.3 times harder at ${speed.toFixed(1)} m/s than at 12 m/s`, slow.grip > 0 && times >= 1.3, got)
   else result.look('AC-1.6', `my driver only reached ${reached.fastest.toFixed(1)} m/s, and grip there is not yet 1.3 times. Measure again at ${wanted.toFixed(1)} another way`, got)
-}
-
-{ // AC-1.7 too much gas while slow
-  const tryIt = ({ speed, at, controls, help }) => {
-    const { drive, car, there } = handOver({ speed, at, help })
-    const watch = spinWatch()
-    let most = 0
-    const before = car.speed
-    let when = null
-    run(drive, controls(drive), 4, (now, frame, i) => { most = Math.max(most, Math.abs(now.slide)); if (watch(now)) { when = +(i / 120).toFixed(1); return true } })
-    return { from: +before.toFixed(1), where: at < 42 ? 'straight' : 'turn', spun: when !== null, after: when, most: degrees(most), there }
-  }
-  const full = side => () => () => ({ steer: side, gas: 1 }), keys = () => () => ({ left: true, up: true })
-  const rows = [3, 5.5, 7.8].flatMap(speed => [5, 100].flatMap(at => [{ speed, at, controls: full(1) }, { speed, at, controls: keys }])).map(tryIt)
-  result.check('AC-1.7', 'default settings: full gas and full left steering from 8 m/s or less always spins it, analog and keys', rows.every(row => row.there && row.spun), rows)
-  result.info('AC-1.7', 'the same with full right steering', [3, 7.8].map(speed => tryIt({ speed, at: 5, controls: full(-1) })))
-  const held = [5.5, 7.8].map(speed => tryIt({ speed, at: 100, help: 0, controls: drive => { const steer = drive.frame.car.steer / lock; return () => ({ steer, gas: 1 }) } }))
-  result.check('AC-1.7', 'steering help 0: full gas spins it with only the steering that was holding the turn', held.every(row => row.there && row.spun), held)
 }
 
 { // AC-1.9 steering help changes the driving, at once

@@ -9,7 +9,7 @@ const track = await readTrack(path.join(import.meta.dirname, '../../../../public
 export const STEP = 1 / 120
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 const MASS = broken.has('mass') ? 750 : 646, POWER = broken.has('power') ? 900e3 : 670e3, YAW = 620, LOCK = 0.45, YAW_DRAG = 0.5, G = 9.81
-const WHEELS = [[0.66, 1.1, 0.344], [-0.66, 1.1, 0.344], [0.73, -1.1, 0.38], [-0.855, -1.1, 0.4245]]
+const WHEELS = [[0.66, 1.1, 0.344], [-0.66, 1.1, 0.344], [0.65, -1.1, 0.38], [-0.855, -1.1, 0.4245]]
 const surfaceAt = t => t < -1.6 ? 'infield' : t < 5.5 ? 'tacky' : t < 13 ? 'slick' : 'loose'
 const GRIP = broken.has('onegrip') ? { tacky: 1.2, slick: 1.2, loose: 1.2, infield: 1.2 } : { tacky: 1.45, slick: 1.2, loose: 1.05, infield: 0.85 }
 
@@ -60,7 +60,7 @@ export class Simulation {
     const target = clamp(want * LOCK / (1 + speed * 0.012) - help * 0.75 * clamp(slide, -0.6, 0.6), -LOCK, LOCK)
     this.steer += clamp(target - this.steer, -4 * h, 4 * h)
     const down = broken.has('nowing') ? 0 : 3.1 * vf * vf
-    const weight = MASS * G + down, shift = clamp(this.pull / G, -0.5, 1) * 0.08
+    const weight = MASS * G + down, shift = clamp(this.pull / G, -0.5, 1) * 0.09
     let fx = 0, fz = 0, torque = 0, drag = 0
     // Help also holds back wheelspin, but not when the driver asks for full steering at a crawl.
     const spinning = clamp((this.axle * 0.4 - Math.max(vf, 2)) / Math.max(vf, 4) / 0.35 - (vf < 14 ? 0.5 : 1.4), 0, 1)
@@ -112,7 +112,7 @@ export class Simulation {
     }
     const wall = 17.3 + (broken.has('wall') ? 0.3 : 0) - (broken.has('wallpart') && this.x > 60 ? 0.4 : 0)
     let worst = null
-    for (const [cx, cz] of [[-1.06, -1.4], [-1.06, -0.7], [-0.76, 1.3], [0.92, -1.4], [0.76, 1.3], [0.4, 1.6], [-0.4, 1.6]]) {
+    for (const [cx, cz] of [[-1.06, -1.4], [-1.06, -0.7], [-0.76, 1.3], [0.84, -1.4], [0.76, 1.3], [0.4, 1.6], [-0.4, 1.6]]) {
       const x = this.x + cx * cos + cz * sin, z = this.z - cx * sin + cz * cos, spot = locate(x, z)
       if (spot.t > wall && (!worst || spot.t > worst.t)) worst = { t: spot.t, heading: spot.heading, cz, turn: Math.sign(cz) }
     }
@@ -155,11 +155,11 @@ export class Simulation {
     const { car } = this.frame, high = broken.has('ground') ? 0.06 : 0
     // Lies the car on the ground under its four wheels, as a stiff car would.
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw), under = WHEELS.map(([px, pz]) => track.height(this.x + px * cos + pz * sin, this.z - px * sin + pz * cos) ?? 0)
-    const pitch = -Math.atan(((under[0] + under[1]) - (under[2] + under[3])) / 2 / 2.2), roll = Math.atan(((under[0] - under[1]) / 1.32 + (under[2] - under[3]) / 1.585) / 2)
+    const pitch = -Math.atan(((under[0] + under[1]) - (under[2] + under[3])) / 2 / 2.2), roll = Math.atan(((under[0] - under[1]) / 1.32 + (under[2] - under[3]) / 1.505) / 2)
     const [cy, sy, cp, sp, cr, sr] = [Math.cos(this.yaw / 2), Math.sin(this.yaw / 2), Math.cos(pitch / 2), Math.sin(pitch / 2), Math.cos(roll / 2), Math.sin(roll / 2)]
     Object.assign(car.rotation, { w: cy * cp * cr + sy * sp * sr, x: cy * sp * cr + sy * cp * sr, y: sy * cp * cr - cy * sp * sr, z: cy * cp * sr - sy * sp * cr })
     // Pivot heights along the car's own axes: the middle of the ground plane under it.
-    const middle = (under[0] + under[1] + under[2] + under[3]) / 4 + (this.x === undefined ? 0 : 0) - 0.03125 * Math.tan(roll) * -1
+    const middle = (under[0] + under[1] + under[2] + under[3]) / 4 + (this.x === undefined ? 0 : 0) - 0.05125 * Math.tan(roll) * -1
     Object.assign(car.position, { x: this.x, y: middle + high - this.sank + (this.lift ?? 0), z: this.z })
     for (const [i, [px, pz]] of WHEELS.entries()) car.wheels[i].travel = (under[i] - (middle + px * Math.tan(roll) - pz * Math.tan(pitch))) * Math.cos(roll)
     const n = track.normal(this.x, this.z), vy = -(n[0] * this.vx + n[2] * this.vz) / n[1]

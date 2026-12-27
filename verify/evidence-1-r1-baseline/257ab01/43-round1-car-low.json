@@ -1,0 +1,103 @@
+{
+  "name": "43-round1-car-low",
+  "time": "2026-12-27T15:37:58.542Z",
+  "failures": 4,
+  "rows": [
+    {
+      "ac": "AC-1.46",
+      "result": "INFO",
+      "what": "wheel travel in 4 minutes of laps, slides and wall hits, metres, left and right",
+      "got": "{\"front\":[[-0.04,0.16],[-0.05,0.2]],\"rear\":[[-0.07,0.18],[-0.07,0.24]]}"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "FAIL",
+      "what": "simulation: left rear hub at +0.65, right rear at -0.855",
+      "got": "{\"left\":0.73,\"right\":-0.855}"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "INFO",
+      "what": "left rear hub worked out from the four loads, standing on the infield",
+      "got": "{\"x\":0.731,\"speed\":0,\"up\":1}"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "PASS",
+      "what": "at rest the left rear tire clears every other part by 1 cm or more",
+      "got": "[\"frame 0.09 m at 0.53,0.34,-0.66\",\"axle_rear 0.173 m at 0.58,0.41,-1.1\",\"panel_left 0.212 m at 0.34,0.64,-0.81\"]"
+    },
+    {
+      "ac": "AC-1.46",
+      "result": "PASS",
+      "what": "it touches nothing through the travel the drive uses",
+      "got": "[\"frame 0.07 m at 0.47,0.28,-1.09, travel 0.09,0.23\",\"panel_left 0.177 m at 0.34,0.72,-0.81, travel 0.18,-0.05\"]"
+    },
+    {
+      "ac": "AC-1.47",
+      "result": "FAIL",
+      "what": "the back of the left rear wheel is closed: something solid within 6 cm of its back edge, all over from 5 to 16.5 cm out",
+      "got": "[\"0.05 m: 100%, 0.051 to 0.051 m deep\",\"0.07 m: 0%, 0.119 to 0.119 m deep\",\"0.09 m: 0%, 0.12 to 0.12 m deep\",\"0.11 m: 0%, 0.12 to 0.12 m deep\",\"0.13 m: 0%, 0.121 to 0.122 m deep\",\"0.15 m: 0%, 0.123 to 0.123 m deep\",\"0.165 m: 0%, 0.123 to 0.123 m deep\"]"
+    },
+    {
+      "ac": "AC-1.47",
+      "result": "PASS",
+      "what": "and it is round: each ring lies at one depth, within 1 cm",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.47",
+      "result": "LOOK",
+      "what": "thin: wide flat pieces of wheel_rl, by how deep they are and where",
+      "got": "[\"0.048 m deep, 0.35 m across, at x 0.7\",\"0.006 m deep, 0.35 m across, at x 0.68\",\"0.024 m deep, 0.44 m across, at x 0.89\"]"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "INFO",
+      "what": "tire_fl standing still, at any steering",
+      "got": "{\"gap\":0,\"at\":[0.46,0.56,1.26],\"steer\":-0.75,\"travel\":[0,0]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "FAIL",
+      "what": "the nose wing clears tire_fl at any steering up to 0.75 rad either way, with either wheel up by as much as 0.13 m",
+      "got": "{\"gap\":0,\"at\":[0.46,0.56,1.26],\"steer\":-0.75,\"travel\":[0,0]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "INFO",
+      "what": "tire_fl in harder landings than that",
+      "got": "{\"gap\":0,\"at\":[0.45,0.72,1.24],\"steer\":-0.75,\"travel\":[0.14,-0.05]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "INFO",
+      "what": "tire_fr standing still, at any steering",
+      "got": "{\"gap\":0,\"at\":[-0.46,0.61,1.01],\"steer\":-0.75,\"travel\":[0,0]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "FAIL",
+      "what": "the nose wing clears tire_fr at any steering up to 0.75 rad either way, with either wheel up by as much as 0.13 m",
+      "got": "{\"gap\":0,\"at\":[-0.46,0.61,1.01],\"steer\":-0.75,\"travel\":[0,0]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "INFO",
+      "what": "tire_fr in harder landings than that",
+      "got": "{\"gap\":0,\"at\":[-0.46,0.74,1.02],\"steer\":-0.75,\"travel\":[0.01,0.14]}"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "PASS",
+      "what": "from the driver's eyes the nose wing hides only clay closer than about 6.6 m, 7 m at most",
+      "got": "hides up to 5.6 m ahead of the eyes, 12.5 degrees below level"
+    },
+    {
+      "ac": "AC-1.48",
+      "result": "PASS",
+      "what": "the simulation's wing numbers are the ones of 257ab01. 30 measures the load they give",
+      "got": "same"
+    }
+  ]
+}

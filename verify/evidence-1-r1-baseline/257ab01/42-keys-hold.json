@@ -1,0 +1,34 @@
+{
+  "name": "42-keys-hold",
+  "time": "2026-12-27T15:44:26.559Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.54",
+      "result": "INFO",
+      "what": "my four keys-only drivers, 45 s on each of two seeds: average slide in the middle third of each turn, and the least anywhere in it",
+      "got": "[{\"driver\":\"low\",\"spins\":0,\"held\":10,\"of\":10,\"ends\":2,\"turns\":[\"1: 17.1, least 4.8\",\"2: 19.7, least 3.7\",\"1: 20.1, least 3.2\",\"2: 17.7, least 4.6\",\"1: 18.3, least 5.2\",\"1: 16.1, least 4.9\",\"2: 20.5, least 3\",\"1: 20.6, least 2.8\",\"2: 20.2, least 2.6\",\"1: 20.1, least 3.3\"]},{\"driver\":\"small\",\"spins\":0,\"held\":10,\"of\":10,\"ends\":2,\"turns\":[\"1: 13.1, least 5.4\",\"2: 16.6, least 3.1\",\"1: 16.5, least 3.9\",\"2: 17.3, least 4.8\",\"1: 17.5, least 4.4\",\"1: 13, least 5.4\",\"2: 16.2, least 1.4\",\"1: 16.9, least 3.2\",\"2: 16.4, least 4.1\",\"1: 17.1, least 4.3\"]},{\"driver\":\"middle\",\"spins\":0,\"held\":10,\"of\":10,\"ends\":2,\"turns\":[\"1: 15.2, least 4.1\",\"2: 15.4, least 4.1\",\"1: 14, least 4.6\",\"2: 14.2, least 4.9\",\"1: 14.2, least 4.7\",\"1: 15.3, least 3.9\",\"2: 14.4, least 4.4\",\"1: 14.8, least 4.6\",\"2: 14.8, least 4.7\",\"1: 14, least 5.3\"]},{\"driver\":\"fast\",\"spins\":0,\"held\":10,\"of\":10,\"ends\":2,\"turns\":[\"1: 16.5, least 9.9\",\"2: 16.5, least 4.6\",\"1: 17.3, least 5.8\",\"2: 17.2, least 5.1\",\"1: 17.3, least 4.2\",\"1: 16.7, least 8.4\",\"2: 19.4, least 4.5\",\"1: 16.7, least 5.6\",\"2: 18.2, least 4.7\",\"1: 16.5, least 3.9\"]}]"
+    },
+    {
+      "ac": "AC-1.54",
+      "result": "PASS",
+      "what": "one of them holds one slide of 12 degrees or more, with no swap, spin or wall, in 8 of 10 turns or more, at both ends",
+      "got": "low: 10 of 10"
+    },
+    {
+      "ac": "AC-1.54",
+      "result": "PASS",
+      "what": "and in no fewer turns than on 257ab01, 10 of 10",
+      "got": "low: 10 of 10"
+    }
+  ],
+  "extra": {
+    "lock": 0.4187262314190729
+  }
+}

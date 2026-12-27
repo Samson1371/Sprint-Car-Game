@@ -30,7 +30,7 @@ export function measurePart(document, name) {
       const used = primitive.getIndices()?.getArray() ?? Array.from({ length: position.getCount() }, (_, i) => i)
       triangles += used.length / 3
       const placed = new Map([...new Set(used)].map(index => [index, apply(matrix, position.getElement(index, []))]))
-      out.push(...placed.values())
+      for (const point of placed.values()) out.push(point) // one at a time: a big part has more points than a call can take
       for (let i = 0; i < used.length; i += 3) faces.push([0, 1, 2].map(k => placed.get(used[i + k])))
     }
     for (const child of node.listChildren()) if (!PARTS.includes(child.getName())) walk(child)
@@ -53,10 +53,10 @@ export function linesAt(faces, x) {
 export const cutAt = (faces, x) => linesAt(faces, x).flat()
 export const span = list => [list.reduce((least, value) => Math.min(least, value), Infinity), list.reduce((most, value) => Math.max(most, value), -Infinity)]
 
-/** Length and height of an outline in its own tilt: the tightest box at any tilt up to 30 degrees. Minus is front edge low. */
+/** Length and height of an outline in its own tilt: the tightest box at any tilt up to 45 degrees. Minus is front edge low. */
 export function box(line) {
   let best = null
-  for (let degrees = -30; degrees <= 30; degrees += 0.25) {
+  for (let degrees = -45; degrees <= 45; degrees += 0.25) {
     const c = Math.cos(degrees * Math.PI / 180), s = Math.sin(degrees * Math.PI / 180)
     const along = span(line.map(([z, y]) => z * c + y * s)), up = span(line.map(([z, y]) => y * c - z * s))
     const length = along[1] - along[0], height = up[1] - up[0]

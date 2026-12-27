@@ -141,6 +141,23 @@ export function slider({ t = 8.5, angle = 20 / DEGREES, lock, corner = 18, strai
   }
 }
 
+/** Holds one slide through a turn on the keys alone. It knows the front wheel angle it wants and holds left or right until the
+ * wheels are there, whatever the keys' own speed is. The gas key keeps the slide. No key changes faster than a finger can. */
+export function keySlider({ t, angle, corner, straight = 24, push, early, lock }) {
+  let side = 0, held = 0, on = false, since = 0, before = 0
+  return frame => {
+    const car = read(frame), rate = (car.slide - before) * 120
+    before = car.slide
+    const bends = Math.abs(Math.sin(place(car.s + Math.max(4, car.speed * early), t).heading - Math.PI / 2)) > 0.05
+    const short = angle - car.slide - 0.15 * rate, spot = place(car.s + Math.max(6, (bends ? 0.45 : 0.8) * car.speed), t)
+    const want = clamp(1.6 * turnGap(bearing(car, spot), car.course), -0.3, 0.3) - car.slide + (bends ? clamp(short * push, 0, 0.5) : 0)
+    const miss = clamp(want, -lock, lock) - frame.car.steer
+    if (++held >= 8) { const next = Math.abs(miss) < 0.05 ? 0 : Math.sign(miss); if (next !== side) { side = next; held = 0 } }
+    if (++since >= 10) { const next = car.speed < (bends ? corner : straight) && (!bends || short > (on ? -0.08 : 0)); if (next !== on) { on = next; since = 0 } }
+    return { left: side > 0, right: side < 0, up: on }
+  }
+}
+
 /** Someone's first drive: keys only, seeing the car as it was 0.25 s ago, with clumsy aim that differs by seed. Small
  * corrections are short taps, big ones a held key, the way people use keys. */
 export function beginner(seed) {
@@ -167,8 +184,7 @@ export function beginner(seed) {
     const reset = lost > 240
     if (reset) { lost = 0; past.length = 0 }
     const held = press-- > 0
-    // AC-1.7 asks for a spin on full gas and full steering at a crawl, so this driver doesn't hold both keys there.
-    return { left: held && side > 0, right: held && side < 0, up: up && !(held && side && car.speed < 9.5), down, reset }
+    return { left: held && side > 0, right: held && side < 0, up, down, reset }
   }
 }
 /** Random held controls, changed every 0.2 to 1.5 s. Keys in half the runs, analog in the rest. */

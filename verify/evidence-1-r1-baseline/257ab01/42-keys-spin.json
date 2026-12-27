@@ -1,0 +1,46 @@
+{
+  "name": "42-keys-spin",
+  "time": "2026-12-27T15:39:30.095Z",
+  "failures": 1,
+  "rows": [
+    {
+      "ac": "AC-1.51",
+      "result": "INFO",
+      "what": "steering help on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.7",
+      "result": "PASS",
+      "what": "my driver came in at the asked speed, and touched nothing in the 1.5 s",
+      "got": "[{\"place\":\"turn 1\",\"speed\":11,\"largest\":29,\"in 1.5 s\":29,\"spin\":null,\"touched\":1.93,\"where\":\"infield, t 0\",\"ok\":true},{\"place\":\"turn 2\",\"speed\":11,\"largest\":29,\"in 1.5 s\":29,\"spin\":null,\"touched\":1.93,\"where\":\"infield, t 0\",\"ok\":true}]"
+    },
+    {
+      "ac": "AC-1.7",
+      "result": "FAIL",
+      "what": "help 80%: gas plus left held 1.5 s from 3, 6, 9, 11 and 14 m/s does not spin it, nor the second after with only the gas held",
+      "got": "[{\"place\":\"back straight\",\"speed\":2.9,\"largest\":91,\"in 1.5 s\":71,\"spin\":1.63,\"touched\":null},{\"place\":\"back straight\",\"speed\":6,\"largest\":90,\"in 1.5 s\":81,\"spin\":1.56,\"touched\":null},{\"place\":\"back straight\",\"speed\":9,\"largest\":90,\"in 1.5 s\":69,\"spin\":1.69,\"touched\":null},{\"place\":\"back straight\",\"speed\":11,\"largest\":90,\"in 1.5 s\":31,\"spin\":2.35,\"touched\":null},{\"place\":\"back straight\",\"speed\":14,\"largest\":90,\"in 1.5 s\":29,\"spin\":2.3,\"touched\":null},{\"place\":\"turn 1\",\"speed\":3,\"largest\":91,\"in 1.5 s\":49,\"spin\":1.89,\"touched\":null},{\"place\":\"turn 1\",\"speed\":6,\"largest\":90,\"in 1.5 s\":81,\"spin\":1.57,\"touched\":null},{\"place\":\"turn 1\",\"speed\":9,\"largest\":90,\"in 1.5 s\":72,\"spin\":1.65,\"touched\":null},{\"place\":\"turn 1\",\"speed\":11,\"largest\":29,\"in 1.5 s\":29,\"spin\":null,\"touched\":1.93,\"where\":\"infield, t 0\"},{\"place\":\"turn 1\",\"speed\":14,\"largest\":28,\"in 1.5 s\":28,\"spin\":null,\"touched\":null},{\"place\":\"turn 2\",\"speed\":3,\"largest\":90,\"in 1.5 s\":45,\"spin\":1.98,\"touched\":null},{\"place\":\"turn 2\",\"speed\":6,\"largest\":91,\"in 1.5 s\":81,\"spin\":1.57,\"touched\":null},{\"place\":\"turn 2\",\"speed\":9,\"largest\":90,\"in 1.5 s\":72,\"spin\":1.65,\"touched\":null},{\"place\":\"turn 2\",\"speed\":11,\"largest\":29,\"in 1.5 s\":29,\"spin\":null,\"touched\":1.93,\"where\":\"infield, t 0\"},{\"place\":\"turn 2\",\"speed\":14,\"largest\":28,\"in 1.5 s\":28,\"spin\":null,\"touched\":null}]"
+    },
+    {
+      "ac": "AC-1.7",
+      "result": "INFO",
+      "what": "largest slide by speed",
+      "got": "[\"3: 91\",\"6: 91\",\"9: 90\",\"11: 90\",\"14: 90\"]"
+    },
+    {
+      "ac": "AC-1.7",
+      "result": "INFO",
+      "what": "the same with both keys let go after 1.5 s",
+      "got": "[\"back straight 2.9: 91, spun at 1.63\",\"back straight 6: 90, spun at 1.56\",\"back straight 9: 90, spun at 1.69\",\"back straight 11: 90, spun at 2.4\",\"back straight 14: 90, spun at 2.31\",\"turn 1 3: 90, spun at 1.89\",\"turn 1 6: 90, spun at 1.57\",\"turn 1 9: 90, spun at 1.65\",\"turn 1 11: 29\",\"turn 1 14: 28\",\"turn 2 3: 90, spun at 1.98\",\"turn 2 6: 91, spun at 1.57\",\"turn 2 9: 90, spun at 1.65\",\"turn 2 11: 29\",\"turn 2 14: 28\"]"
+    },
+    {
+      "ac": "AC-1.7",
+      "result": "INFO",
+      "what": "the same with right held",
+      "got": "[{\"place\":\"back straight\",\"speed\":3,\"largest\":91,\"in 1.5 s\":57,\"spin\":1.75,\"touched\":null},{\"place\":\"back straight\",\"speed\":6.1,\"largest\":91,\"in 1.5 s\":67,\"spin\":1.68,\"touched\":null},{\"place\":\"back straight\",\"speed\":9,\"largest\":90,\"in 1.5 s\":67,\"spin\":1.68,\"touched\":null},{\"place\":\"back straight\",\"speed\":11,\"largest\":28,\"in 1.5 s\":28,\"spin\":null,\"touched\":1.88,\"where\":\"wall\"},{\"place\":\"back straight\",\"speed\":14,\"largest\":27,\"in 1.5 s\":27,\"spin\":null,\"touched\":1.82,\"where\":\"wall\"}]"
+    }
+  ],
+  "extra": {
+    "lock": 0.4187262314190729
+  }
+}
