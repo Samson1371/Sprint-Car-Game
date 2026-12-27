@@ -31,8 +31,9 @@ interface Line {
 }
 
 /**
- * Keeps the car going the way it goes while nobody steers, as a driver's hands do. Letting go of the steering takes a
- * new line from where the car is and where it is going then. It knows only the car's own motion, not the track.
+ * Keeps the car going the way it goes while nobody steers, as a driver's hands do. It takes a line once the car goes
+ * nearly straight, so after letting go in a turn, the turn eases off by itself first. A short press moves that line, a
+ * longer one or a slide ends it. It knows only the car's own motion, not the track.
  */
 export class StraightHands {
   /** How much of the car it has in hand, 0 to 1. The rest belongs to the slide. */

@@ -180,7 +180,8 @@ export class Car {
     const moving = smoothStep(0, helpConfig.followFrom, speed)
     const heading = { x: position.x, z: position.z, nose: headingOf(this.body.rotation()), course: Math.atan2(velocity.x, velocity.z), turning: upTurning, bend: (upTurning - slideGrowth) * moving, slide: slide * moving, forward }
     const hands = { steer: this.hands.step(pedals.steer, heading, dt), holding: this.hands.holding }
-    const motion = { forward, frontLeft: left + upTurning * frontAxle, slide, slideGrowth: slideGrowth * smoothStep(helpConfig.still.from, helpConfig.still.to, speed), slidBefore: this.slidBefore }
+    const sliding = smoothStep(helpConfig.still.from, helpConfig.still.to, speed)
+    const motion = { forward, frontLeft: left + upTurning * frontAxle, slide: slide * sliding, slideGrowth: slideGrowth * sliding, slidBefore: this.slidBefore }
     this.steer = turnToward(this.steer, wantedSteer(pedals.steer, motion, rolling, hands, help, tuning), tuning, dt)
     const treadSpeed = (this.rearSpin * (wheelConfig[2].radius + wheelConfig[3].radius)) / 2
     this.gas = helpWithGas(pedals.gas, treadSpeed, speed, slide, rolling, help)

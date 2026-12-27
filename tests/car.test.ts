@@ -187,6 +187,12 @@ describe('how it slides', () => {
         })
         expect(most, `at ${along} m`).toBeGreaterThan(12)
         expect(most, `at ${along} m`).toBeLessThan(50)
+        // Letting go of the steering must not lose the car either, with the gas still down. A marker tire may turn it around.
+        const spun = spinWatch()
+        holdKeys(simulation, 1, { gas: true }, (car, { car: { scrape }, events }) => {
+          if (scrape > 0 || events.some(({ type }) => type === 'hit')) return true
+          expect(spun(car), `at ${along} m, after letting go`).toBe(false)
+        })
       }
     })
 

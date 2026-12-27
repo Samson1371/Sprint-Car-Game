@@ -9,7 +9,7 @@ export const helpConfig = {
   followFrom: 2,
   followFull: 7,
   /** A car slower than this, in metres a second, has no slide to steer against: it only settles on its springs. */
-  still: { from: 0.1, to: 0.5 },
+  still: { from: 0.2, to: 0.8 },
   /**
    * Radians of steering against each radian a second that the slide grows. While a slide shrinks it holds back less, so a
    * catch isn't slowed: this share of it, coming in between these slides, in radians.
