@@ -11,7 +11,7 @@ None.
 
 ## Non-blocking
 
-- **N1 (Developer, later), `src/core/car/straightHands.ts:66`.** `step()` is now about 38 lines and decides four things: has the car
+- **N1 (Developer, later), `src/core/car/straightHands.ts:69`.** `step()` is now about 38 lines and decides four things: has the car
   gone straight, has it waited long enough, does it hold a line, how much does it steer. The comments are right and I could
   follow it. If it grows again, move "may it take a line now" into its own function.
 
@@ -34,8 +34,8 @@ None new. How short taps feel just out of a corner is already on the Lead's list
   Its only import from the track code is still the angle helper.
 - **"The help must not turn itself off": holds.** Only the hands-off hold waits, for 1 s at most (assumption 21). The slide help never does.
 - **The new state is cleared** by R, by a stop and by a hit, like the rest.
-- **Letting go in a turn.** 240 releases in both turns, 8 to 16 m/s, with and without a tap: above 6 m/s the hold never came in
-  within 2.5 s in the middle of the turn, here or on 6cbd945.
+- **Letting go in a turn.** 240 releases, 35 to 90 m into both turns, 8 to 16 m/s, with and without a tap. From 0.4 to 2.5 s after
+  letting go, the hold never took a new line above 6 m/s, here or on 6cbd945. I did not look at the first 0.4 s.
 - **Settings and comments:** all new settings are used, and their comments and `src/core/README.md` match the code.
 - README.md and `docs/AI-USE.md` are still true for this build.
 
