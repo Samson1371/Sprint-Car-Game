@@ -4,7 +4,7 @@ Owner: Lead. Stage 1 (first drive) is in the owner's round 1 fixes: his notes of
 owner's GO, 2026-12-26 (tag `stage-0-pass`, ac825a5).
 Deadline for READY TO PLAY round 1: Sun Dec 27, 2026, 8:00 PM Central. If the driving needs longer, tell the owner and take it.
 Round 2 (upgrades) is closed until the owner has driven round 1 and says so.
-Check rounds: attempt 4 of 5 is running. Base for round 1: 257ab01, the same game as f2f026f.
+Check rounds: attempt 4 of 5 passed both checks. Base for round 1: 257ab01, the same game as f2f026f.
 
 ## Open orders, round 1
 
@@ -19,7 +19,7 @@ Check rounds: attempt 4 of 5 is running. Base for round 1: 257ab01, the same gam
 | #7 Early read of the driving code, 1d6873e | Reviewer | Dec 27, 10:53 AM | done, 11:00 AM, a17be6b: nothing blocks. N1 (too much slide on the first turn after a stop), N2 and N3 (two tests) go to the Developer on #1 |
 | #8 CHECK attempt 3 | Verifier | Dec 27, 11:35 AM | done, 12:51 PM: VERIFY FAIL, cd83e6c (verify/VERIFY-1-3.md). AC-1.8 only: 5 of 10, 28 of 40 (257ab01: 39 of 40). AC-1.48 accepted by the Lead: wing 6.9 m, side boards 8.9 m (6a7f482) |
 | #9 CHECK attempt 3 | Reviewer | Dec 27, 11:35 AM | done, 11:53 AM: REVIEW OK, 7cc6998 (review/REVIEW-1-3.md) |
-| #10 CHECK attempt 4 | Verifier | Dec 27, 2:40 PM | 2:45 PM: AC-1.8 passes in Node, 10 of 10 (37 of 40), clean build and 287 tests pass. 3:05 PM: all Node checks pass, wall 22 allowed by assumption 19. Beginner in Chrome 8 of 10, 257ab01 9 of 10. Rest of the browser checks to 3:40 PM, then frame rates, machine alone, to about 4:00 PM |
+| #10 CHECK attempt 4 | Verifier | Dec 27, 2:40 PM | done, 4:00 PM: VERIFY PASS, 611e283 (verify/VERIFY-1-4.md) |
 | #11 CHECK attempt 4 | Reviewer | Dec 27, 2:40 PM | done, 2:46 PM: REVIEW OK, 1aed2fa and d86e437 (review/REVIEW-1-4.md) |
 | Were there earlier stage 1 notes? | Owner | Dec 27, 9:15 AM | answered: "Go by today's message" |
 
@@ -53,7 +53,7 @@ said 37.4 for the slowest 1% on the early run when the Verifier measured 59.1.
 
 | Holder | For | Since |
 |---|---|---|
-| Verifier | CHECK attempt 4. Nobody else runs anything from 2:55 PM | Dec 27, 2:40 PM |
+| free | | Dec 27, 4:00 PM |
 
 Artist's own frame rate runs on Low, dev server, not a verdict (AC-1.40 needs 30 on average, never below 30 for 3 s):
 
@@ -71,6 +71,8 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 | Low, helmet, 30 s | 60 | 58.8 | never |
 | High, F8, one run, reported only | 38.7 | see verify/VERIFY-1-2.md | see verify/VERIFY-1-2.md |
 
+The same on 64f652d, attempt 4: Low chase 60, 60, 60, slowest 1% 59.3 to 59.4. Low helmet 58.9, slowest 1% 29.9. High 34.1. Never under 30 on Low.
+
 ## Check rounds
 
 | Attempt | Commit | Review | Verify |
@@ -78,7 +80,7 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 | 1, Dec 26, 3:45 PM | 08f40bd | REVIEW FIX: R1, lamp glow shines through the wing and cage in the helmet view (AC-1.44, 1.41) | VERIFY PASS |
 | 2, Dec 26, 5:07 PM | f2f026f | REVIEW OK | VERIFY PASS. Tag `stage-1-ready`, pushed to `main` 6:16 PM |
 | 3, Dec 27, 11:35 AM, round 1 | 6cbd945 | REVIEW OK, 11:53 AM | VERIFY FAIL, 12:51 PM: AC-1.8, the beginner on the keys finishes 5 of 10 |
-| 4, Dec 27, 2:40 PM, round 1 | 64f652d | REVIEW OK, 2:46 PM | open |
+| 4, Dec 27, 2:40 PM, round 1 | 64f652d | REVIEW OK, 2:46 PM | VERIFY PASS, 4:00 PM. Tag `stage-1-ready-2`, pushed to `main` 4:01 PM |
 
 ## To tell or ask the owner at READY TO PLAY
 
@@ -113,9 +115,10 @@ Verifier's frame rates on f2f026f, machine alone, Intel UHD 620, 1280x720:
 - Round 1, same version, weak spots: 3 of the Developer's 94 extra stops go a little over his limits on the gas (worst 2.27 degrees, 0.56 m).
   The Developer's own beginner touches the wall 22 times in 20 runs, 12 on f2f026f. On the Verifier's beginner the Lead counts
   17 touches in 40 laps, 4 on the old build, and 37 laps finished, 39 on the old build.
+- Test lap: run F8 twice and send the second report. The first after loading has two slow frames that drag its slowest 1% down.
 - Round 1, 0b9075b: below 20 m/s (45 mph) a small tap and an easy car for a beginner pull against each other. Just out of a corner a short tap
   left moves the car 0.62 m in the middle, 1.27 m at most in a second (0.43 and 0.69 on the old build). A short tap right can leave it up to
-  0.26 m further left than no tap. But after a tap right the car now mostly goes straight or right (+0.7 degrees in the middle), where the old
+  0.42 m further left than no tap (8 of the Verifier's 120). But after a tap right the car now mostly goes straight or right (+0.7 degrees in the middle), where the old
   build went on left (-5.0). Ask: which way to lean, smaller taps or an easier car?
 
 - Round 1: at help 0 the old test had full gas spinning the car from 7.8 m/s, but only the wall made it a spin. The test now asks for 6 m/s

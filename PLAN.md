@@ -123,8 +123,8 @@ is now allowed (AC-0.1).
     reported beside 257ab01's. With late keys copied in Node both builds finish 259 of 300.
 21. Round 1, attempt 4, AC-1.51 and 1.57: just after a corner, under 18 m/s, the hold waits until the hands have been off for up to a
     second. Until then the car may turn on, at most 14 degrees at 10 m/s and 20 at 12 m/s, where 257ab01 turns 33 and 25. On a straight it holds at once.
-    A tap in that second starts the wait again, so a tap right can end up to 0.26 m left of the same drive without it, and a tap left
-    can move the car 1.27 m in a second. Reported, not judged: AC-1.52 is at 27 m/s. The owner is told.
+    A tap in that second starts the wait again, so a tap right can end up to 0.42 m left of the same drive without it (8 of the
+    Verifier's 120, attempt 4), and a tap left can move the car 1.27 m in a second. Reported, not judged: AC-1.52 is at 27 m/s. The owner is told.
 
 ### Cut order if time runs short
 
