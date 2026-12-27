@@ -62,7 +62,8 @@ How they work, and what they can't tell:
 - The beginner uses keys only, sees the car 0.25 s late, and presses R when lost for 2 s.
 - Round 1 (42): keys only, help 80%, against PLAN.md at 24eb262 and the Lead's rulings on tasks #1 to #3. The stick is used only to bring the car to where a test starts.
   - AC-1.7: the hold is 1.5 s, then left is let go with the gas still held for 1 s. It stops at the first touch. Without help it must
-    spin from 3, 5 and 6 m/s at all six places; the highest speed at each is reported beside 257ab01's.
+    spin from 3, 5 and 6 m/s at all six places. A run is left
+    out only if it touches something first while already over 45 degrees sideways, and 15 of 18 must be left. The highest speed at each is reported beside 257ab01's.
   - AC-1.51 is judged in the lanes a car starts in or is put back in by R. Other lanes are reported.
   - AC-1.52: hands off for 1 s before the tap, so the straight only just has room. The script tries several ways through the turn and takes
     the first that is at 27 m/s and slides under 4 degrees when the tap is due. The build-up is timed at help 0 on the front wheels.
@@ -102,7 +103,7 @@ surface nan` (30), `wall wallpart nowall sticky fly sink ghosts ground noreset r
 nowall noreset` (32). `selftest/sound.mjs` proves the stage 0 loop fails, `selftest/pure-race.mjs` tests the engine, repeat and path rules,
 `selftest/pure-view.mjs` the camera and wheel readings, `selftest/pure-car.mjs` the knock and nose-in rules.
 42 and 43 are proven on 257ab01, where they must fail. AC-1.57 passes there and must fail on ba409dc. For the two others that pass there, `--tuning=steeringSpeed:0.5 --only=catch` and
-`--tuning=rearGrip:1.3 --only=hold` must fail.
+`--tuning=rearGrip:1.3 --only=hold` must fail. `--tuning=rearGrip:1.3 --only=spin0` must fail too.
 
 ## All scripts
 

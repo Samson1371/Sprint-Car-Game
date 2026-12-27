@@ -10,7 +10,7 @@ A FAIL here is what we want: the check sees the owner's fault.
 |---|---|---|---|
 | 1.7, help 80% | no spin in the 1.5 s, or in the 1 s after with left let go and gas held | Spins from 3, 6 and 9 m/s at all 3 places, after 1.56 to 1.98 s. From 11 and 14 only on the back straight, after 2.3 to 2.35 s | FAIL |
 | 1.7, largest slide in the 1.5 s | reported | 3 m/s 71, 6 m/s 81, 9 m/s 72, 11 m/s 31, 14 m/s 29 degrees | - |
-| 1.7, help 0 | from 3, 5 and 6 m/s at all six places (ruled after this run) | See the next table | - |
+| 1.7, help 0 | from 3, 5 and 6 m/s, 15 of 18 runs or more left (ruled after this run) | 17 left, all 17 spin. See the next table | PASS |
 | 1.46 Hub | +0.65, 1.90 m wide | 0.73 in the simulation and both models, 1.98 m, old numbers in the files. The wheel loads give 0.731 | FAIL |
 | 1.47 Cover | back of the wheel closed | Open from 7 cm out | FAIL |
 | 1.48 Nose wing | 30 +-2 degrees, clear of the tires | 13.0 degrees, touches both front tires at 0.75 rad standing still. From the helmet it hides clay up to 5.6 m away | FAIL |
@@ -58,6 +58,7 @@ after R is the key's own value. The front wheels lag behind it, so the car itsel
 
 - Every row marked FAIL above failed on 257ab01.
 - 1.53 fails with `--tuning=steeringSpeed:0.5`: 3.04 s, 10 not caught. 1.54 fails with `rearGrip:1.3` and with `rearGrip:0.7`.
+- 1.7 at help 0 fails with `rearGrip:1.3` (8 runs left, none spins) and `rearGrip:1.6` (18 left, none spins). Those cars only drift wide.
 - 1.57 fails on the Developer's early commit ba409dc, below.
 
 ## ba409dc, only to prove the checks. Not a CHECK, and not the Developer's READY build

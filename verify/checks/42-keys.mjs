@@ -40,9 +40,11 @@ function slowly({ s, t, speed, help, seed = 1 }) {
 /** Largest slide and the moment of a spin, both only up to the first touch of anything. */
 function untilTouch(drive, controls, seconds) {
   const spun = spinWatch(), row = { largest: 0, 'in 1.5 s': 0, spin: null, touched: null }
+  let before = 0
   run(drive, controls, seconds, (car, frame, i) => {
-    if (reports(frame)) { row.touched = round((i + 1) / 120, 2); row.where = car.t > 13 ? 'wall' : `infield, t ${round(car.t, 0)}`; return true }
-    row.largest = Math.max(row.largest, Math.abs(car.slide) * DEGREES)
+    if (reports(frame)) { row.touched = round((i + 1) / 120, 2); row['slide at the touch'] = round(before, 0); row.where = car.t > 13 ? 'wall' : `infield, t ${round(car.t, 0)}`; return true }
+    before = Math.abs(car.slide) * DEGREES // the hit itself turns the car's way, so the slide of the step before it counts
+    row.largest = Math.max(row.largest, before)
     if (i < 180) row['in 1.5 s'] = round(row.largest, 0)
     if (spun(car)) { row.spin = round((i + 1) / 120, 2); return true }
   })
@@ -68,17 +70,19 @@ if (wanted('spin')) { // AC-1.7 with help
   result.info('AC-1.7', 'the same with right held', [3, 6, 9, 11, 14].map(speed => play('right', speed, ['back straight', 180, 4])).map(({ ok: _, ...row }) => row))
 }
 
-if (wanted('spin0')) { // AC-1.7 without help: from 3, 5 and 6 m/s at all six places (the Lead's ruling on task #3). The highest speeds are reported.
+if (wanted('spin0')) { // AC-1.7 without help: from 3, 5 and 6 m/s at all six places (the Lead's rulings on task #3). The highest speeds are reported.
+  // A run is left out only if the car touches something before it spins and is already more than 45 degrees sideways at that touch.
   const BEFORE = [8.03, 7.74, 6.01, 8.03, 8, 7] // highest on 257ab01, place by place
   const rows = []
   for (const [place, s, t] of [['turn 1', 65, 4.5], ['turn 1', 85, 6], ['turn 1', 100, 11], ['turn 2', 260, 4.5], ['turn 2', 277, 6], ['turn 2', 292, 8.5]]) for (const speed of [3, 5, 6, 6.5, 7, 7.25, 7.5, 7.75, 8]) {
     const { drive, car, stick, ok } = slowly({ s, t, speed, help: 0 })
-    rows.push({ place, t, speed: round(car.speed), stick: round(stick), ...untilTouch(drive, () => ({ steer: stick, gas: 1 }), 5), ok })
+    rows.push({ place, t, asked: speed, speed: round(car.speed), stick: round(stick), ...untilTouch(drive, () => ({ steer: stick, gas: 1 }), 5), ok })
   }
   const spins = rows.filter(row => row.spin !== null)
   result.info('AC-1.7', 'help 0, full gas with the steering that held the turn, up to the first touch', rows)
-  const slow = rows.filter(row => row.speed < 6.4)
-  result.check('AC-1.7', 'help 0: full gas spins it from 3, 5 and 6 m/s at all six places before it touches anything', slow.length === 18 && slow.every(row => row.ok && row.spin !== null), slow.filter(row => !row.ok || row.spin === null))
+  const slow = rows.filter(row => [3, 5, 6].includes(row.asked)), out = slow.filter(row => row.spin === null && row.touched !== null && row['slide at the touch'] > 45), left = slow.filter(row => !out.includes(row))
+  result.info('AC-1.7', 'left out: touched something first, already more than 45 degrees sideways', out)
+  result.check('AC-1.7', 'help 0: full gas spins it from 3, 5 and 6 m/s at six places before it touches anything, with 15 of 18 runs or more left', slow.every(row => row.ok) && left.length >= 15 && left.every(row => row.spin !== null), { left: left.length, spun: left.filter(row => row.spin !== null).length, missed: slow.filter(row => !row.ok || (left.includes(row) && row.spin === null)) })
   result.info('AC-1.7', 'highest speed up to 8 m/s from which it spins before it touches anything, by place', Object.entries(Object.groupBy(rows, row => `${row.place} t ${row.t}`)).map(([place, list], i) => {
     const own = list.filter(row => row.spin !== null)
     return `${place}: ${own.length ? Math.max(...own.map(row => row.speed)) : 'none'}, ${own.length} of ${list.length} spin (257ab01: ${BEFORE[i]})`
