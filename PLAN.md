@@ -109,6 +109,8 @@ is now allowed (AC-0.1).
     a stop there is reported, not judged against 0.5 m and 2 degrees. It must stay within 1 m and 3 degrees. The owner is told.
 17. Round 1: a car that still slides out of the turn on the gas isn't going straight yet. There, a 0.3 s press may add at most
     3 degrees to the slide it has without the press.
+18. Round 1, bots (AC-1.20): a car whose nose comes free from something on the infield within the 12 s gets up to 6 s more from then
+    to drive off. It isn't stuck: only a nose-in stop may need R (AC-1.12). No extra time at the wall or for any other car.
 
 ### Cut order if time runs short
 
