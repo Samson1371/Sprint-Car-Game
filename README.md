@@ -16,6 +16,7 @@ Stage 1 is the first drive: you, a winged 410 sprint car and an empty dirt track
 - **Track:** a dirt oval at night, seen from the grandstand, low in the turn, and from inside the helmet.
 - **Settings:** Low or High quality, volume, and steering help from 0 to 100%. All are kept for next time. Start on Low if
   your computer has basic graphics. Turn the steering help down when you want to catch every slide yourself.
+  With help on, the car also holds straight when you let go of the steering.
 
 ## Controls
 

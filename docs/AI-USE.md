@@ -12,6 +12,7 @@ Owner: Lead. Updated every stage. The hackathon asks for the tools and models us
 | Rapier 0.21.0 physics library | Moves the car's body. The tire and wing forces are our own code | 1 |
 | Freesound recordings, all CC0, cut with FFmpeg by the Artist's scripts | The engine, crowd, far-off cars and wall sounds. Each recording and its maker is in `docs/ASSETS.md` | 1 |
 | Blender 5.3 | Rebuilt the turn banking, infield trucks and drums, and the helmet view's gauges and gloves; baked the track lights again | 1 |
+| Claude Opus 5.6, the same five seats, after the owner's first drive | Developer: keyboard steering, steering help that holds the car straight and never quits, tighter rear tires, tests. Artist: left rear wheel moved in with its mud cover, steeper nose wing, round marker tires with a skin painted by our own code. Reviewer and Verifier: checks of each fault the owner named, on the old build and the new | 1, round 1 |
 
 People: the owner supplied the real car specs (`docs/REAL-CAR-SPECS.md`) and the notes on the look (`docs/PLAYTESTS.md`).
 
