@@ -99,8 +99,8 @@ is now allowed (AC-0.1).
 13. Round 1: the return to center of 4.5 is for normal driving. In a slide, today's rates count for the whole catch: 6 back to
     center, then 3.4 the other way.
 14. Round 1: a spin that starts with a hit on the wall doesn't count as a spin from too much gas (AC-1.7). The old test at
-    7.8 m/s passed only because of the wall. 257ab01 spins by itself up to 6 m/s in 17 of the Verifier's 18
-    runs, so 6 is the number now. A run is left out only if the car touches something before it spins with its slide already past
+    7.8 m/s passed only because of the wall. 257ab01 spins by itself up to 6 m/s in all 18 of the Verifier's
+    runs (first reported as 17: one run was set up badly, fixed in 8f5868e), so 6 is the number now. A run is left out only if the car touches something before it spins with its slide already past
     45 degrees. At least 15 of the 18 must be left, and all of those must spin.
 15. Round 1: the nose wing clears the front tires with either wheel up by as much as 0.13 m, 4 cm past the start of the bump
     stop. A touch in harder landings than that is a known limit. In the helmet view it may hide the clay closer than about
