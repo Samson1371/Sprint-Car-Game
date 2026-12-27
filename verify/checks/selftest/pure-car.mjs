@@ -76,6 +76,24 @@ assert.equal(hitAfter([...touch(10, 20), frameAt(20, 9, 0, 0, 5), ...touch(30, 7
 assert.equal(hitAfter([...touch(10, 70), ...touch(22, 10)]), 10)
 // A scrape that only fades is not a hit.
 assert.equal(hitAfter([frameAt(10, 12, 0, 0, 5, 0.5), frameAt(10, 14, 0, 0, 5, 0.3)]), null)
+// The hit 10 m back, with the nose in the wall. `in(s, angle)` stands with its nose 5 cm from the wall, silent.
+{
+  const inWall = (s, angle) => frameAt(s, WALL - 0.05 - NOSE * Math.sin(angle / DEGREES), steep(angle), steep(angle), 1), along = (from, to, angle) => Array.from({ length: Math.round((to - from) * 4) + 1 }, (_, i) => inWall(from + i / 4, angle))
+  const hitIn = (s, angle, speed = 5) => [inWall(s, angle), { ...frameAt(s, WALL - 0.05 - NOSE * Math.sin(angle / DEGREES), steep(angle), steep(angle), speed, 0.3) }]
+  const last = frames => { const watch = wallHitWatch(NOSE); for (const frame of frames) watch.add(read(frame), frame); return watch.hit && { angle: Math.round(watch.hit.angle), kept: watch.hit.kept ?? false } }
+  assert.deepEqual(last([...hitIn(10, 88), ...along(10, 23, 85)]), { angle: 88, kept: true }, 'steep, 13 m along, nose still in, no new touch: excused')
+  assert.deepEqual(last([...hitIn(10, 88), ...along(10, 18, 85)]), { angle: 88, kept: false }, 'under 10 m it is an ordinary hit')
+  assert.deepEqual(last([...hitIn(10, 30), ...along(10, 23, 70)]), null, 'a nose turned in only later was not in the wall since the hit')
+  // Comes back softly: with a touch the new angle counts, without one there is no hit to show. Neither excuses.
+  const away = [frameAt(14, 14.2, 0, 0, 5), frameAt(19, 14.2, 0, 0, 5)], far = [frameAt(14, 9, 0, 0, 5), frameAt(19, 9, 0, 0, 5)]
+  for (const gone of [away, far]) {
+    assert.deepEqual(last([...hitIn(10, 88), ...gone, ...hitIn(22, 30, 1), ...along(22, 24, 80)]), { angle: 30, kept: false }, 'back at 30 degrees')
+    assert.deepEqual(last([...hitIn(10, 88), ...gone, ...along(22, 24, 80)]), null, 'back without a touch')
+  }
+  // Leaves within the 10 m, is back softly before they are over, then goes on along the wall.
+  assert.deepEqual(last([...hitIn(10, 88), frameAt(12, 14.2, 0, 0, 5), ...along(14, 23, 80)]), null, 'back early and silent')
+  assert.deepEqual(last([...hitIn(10, 88), ...along(10, 21, 85), ...hitIn(21.5, 40, 1)]), { angle: 40, kept: false }, 'a new touch always replaces the kept hit')
+}
 
 // ---------- How long it may try to drive off ----------
 /** When the time is up, for a car whose nose stands against things from and to the given seconds: [what, from, to, speed]. */

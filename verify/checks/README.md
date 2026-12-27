@@ -85,6 +85,8 @@ How they work, and what they can't tell:
   AC-1.12's own number. At the wall the hit that brought it there must also have been 45 degrees or more; small bounces belong to the
   same hit. On the
   corner of a solid thing, pointing anywhere between its two faces counts as square. Beside the nose or against a wheel doesn't count. The script lists what those cars stood against, and how squarely.
+- Bots, an old hit: more than 10 m along the wall after a hit, with no new touch, that hit still counts if the nose was in the wall at every
+  step since. A car that left the wall and came back softly has no hit to show, and fails. The script lists every run this excused.
 - Bots, extra time (PLAN.md assumption 18): a stopped car whose nose comes free from something on the infield within the 12 s has up to
   6 s from then to get away. Never at the wall, and R still gets 8 s. The script lists every run that used it. `--extra=0` turns it off.
   Proven on eef78e7 with the Developer's wild 39: fails without it, away at 12.1 s with it, and fails with it if the car then stands still.

@@ -26,7 +26,7 @@ const STOP = Symbol('replayed as far as asked')
 function guard(stopAt = Infinity) {
   const seen = { fault: null, high: 0, low: 0, tip: 1, fastest: 0, hits: 0, hardest: 0, stands: [], freed: [] }
   let step = 0, up = 0, hitStep = 0, was = null
-  const wall = wallHitWatch()
+  const wall = wallHitWatch(nose)
   const fail = why => { seen.fault ??= { why, at: round(step / 120, 2) } }
   return Object.assign(seen, { lastHit: () => wall.hit && { ...wall.hit, step: hitStep }, watch(car, frame) {
     step++
@@ -68,7 +68,7 @@ function rescue(drive, seen) {
   // At the wall, R is excused only after a hit of 45 degrees or more (Lead's ruling).
   const hit = first.stand?.what === 'wall' ? seen.lastHit() : null, shallow = first.stand?.what === 'wall' && !(hit?.angle >= 45)
   if (shallow) seen.fault = { why: `stuck nose in after ${hit ? `a hit at ${round(hit.angle, 0)} degrees` : 'no hit the race state showed'}: ${place}` }
-  else if (first.stand) seen.stands.push({ what: first.stand.what, off: round(first.stand.off, 0), corner: first.stand.corner ?? false, hit: hit && { step: hit.step, speed: round(hit.speed), course: round(hit.course, 0), nose: round(hit.nose, 0) } })
+  else if (first.stand) seen.stands.push({ what: first.stand.what, off: round(first.stand.off, 0), corner: first.stand.corner ?? false, hit: hit && { step: hit.step, speed: round(hit.speed), course: round(hit.course, 0), nose: round(hit.nose, 0), ...(hit.kept ? { kept: true, along: round(hit.along) } : {}) } })
   else { const end = read(drive.frame); seen.fault = { why: `stuck without R: ${place}; after ${first.took} s of trying at x ${round(end.x)}, z ${round(end.z)}, t ${round(end.t)}, heading ${round(turnGap(end.heading, end.trackHeading) * DEGREES, 0)} off` } }
   drive.reset()
   if (!drivesOff(drive, seen, 8).away && !seen.fault) seen.fault = { why: `does not drive away after R: ${place}` }
@@ -253,6 +253,8 @@ async function bots(result) {
     const sideways = rows.filter(row => row.kind === kind).flatMap(row => row.stands.filter(stand => stand.leaves !== undefined).map(stand => ({ seed: row.seed, ...stand })))
     if (sideways.length) result.info('AC-1.12', `${kind}: went to the wall at under 45 degrees with the nose at 45 or more, then needed R: seed, m/s, travel, nose, and whether it leaves when driven away from that hit on`, `${sideways.length}: ${sideways.map(stand => `${stand.seed} ${stand.hit.speed} ${stand.hit.course} ${stand.hit.nose} ${stand.leaves ? 'leaves' : 'STAYS'}`).join('; ')}`)
   }
+  const kept = rows.flatMap(row => row.stands.filter(stand => stand.hit?.kept).map(({ hit }) => `${row.kind}:${row.seed} ${Math.max(hit.course, hit.nose)} degrees (travel ${hit.course}, nose ${hit.nose}), ${hit.along} m`))
+  result.info('AC-1.12', 'excused by a hit more than 10 m back along the wall, with the nose in the wall ever since and no new touch: seed, hit angle, metres since the hit', kept.length ? `${kept.length}: ${kept.join('; ')}` : 'none')
   const freed = rows.filter(row => row.freed.length)
   result.info('AC-1.20', `runs that used the extra ${EXTRA} s after the nose came free from something on the infield: when it came free, and when it was away`, freed.length ? `${freed.length}: ${freed.map(row => `${row.kind}:${row.seed} ${row.freed.map(item => `${item.freed} s, ${item.away ? `away at ${item.took} s` : 'NOT away'}`).join(' and ')}`).join('; ')}` : 'none')
   const wall = rows.filter(row => row.kind === 'wall')

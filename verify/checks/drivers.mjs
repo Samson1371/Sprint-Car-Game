@@ -39,16 +39,24 @@ export function knockWatch() {
 }
 /** Remembers the hit that brought the car to the wall, in degrees to the wall: where it was going, where its nose pointed, and the
  * larger of the two. Small bounces belong to the same hit. A new one starts only after the car's middle was 3.8 m clear of the
- * wall, or once it has gone 10 m along it. */
-export function wallHitWatch() {
-  let hit = null, before = null, scraped = 0
+ * wall, or once it has gone 10 m along it. If no new touch comes after those 10 m, the old hit still counts, marked `kept`, but only
+ * for a car whose nose was in the wall at every step since that hit: whoever left the wall and came back softly has no hit to show.
+ * `reach` is how far the drawn car reaches ahead of its middle. */
+export function wallHitWatch(reach = null) {
+  let hit = null, stayed = false, before = null, scraped = 0
   const toWall = (way, car) => -turnGap(way, car.trackHeading) * DEGREES
   return { get hit() { return hit }, add(car, frame) {
     // The scrape signal fades for a moment after a touch, so only one that rises or holds is a touch.
     const touch = frame.events.some(event => event.type === 'hit') || (frame.car.scrape > 0 && frame.car.scrape >= scraped)
     scraped = frame.car.scrape
-    if (car.t < 13.5 || (hit && Math.abs(ahead(hit.s, car.s)) > 10)) hit = null
-    if (!hit && touch && car.t >= 13.5) { const from = before ?? car, course = toWall(from.course, from), nose = toWall(from.heading, from); hit = { s: car.s, speed: from.speed, course, nose, angle: Math.max(course, nose) } }
+    if (car.t < 13.5) hit = null
+    if (hit) {
+      stayed &&= reach !== null && nosedIn(car, reach)?.what === 'wall'
+      hit.along = Math.abs(ahead(hit.s, car.s))
+      if (hit.along > 10) hit.kept = true
+      if (hit.kept && (touch || !stayed)) hit = null
+    }
+    if (!hit && touch && car.t >= 13.5) { stayed = reach !== null && nosedIn(car, reach)?.what === 'wall'; const from = before ?? car, course = toWall(from.course, from), nose = toWall(from.heading, from); hit = { s: car.s, speed: from.speed, course, nose, angle: Math.max(course, nose) } }
     before = car
   } }
 }
