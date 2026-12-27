@@ -13,6 +13,12 @@ const ORBIT_KEYS = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyQ', 'KeyE', 'KeyJ', 'Key
   'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'PageUp', 'PageDown', 'BracketLeft', 'BracketRight', 'Comma', 'Period',
   'Shift+ArrowLeft', 'Shift+ArrowRight', 'Shift+ArrowUp', 'Shift+ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']
 
+/** Keeps every frame's time, screen and pressed controller button, to explain a press the game didn't answer. */
+const TRACE = `(() => { const rows = window.__trace = []; (function frame() { let down = -1; try { down = navigator.getGamepads()[0]?.buttons.findIndex(button => button.pressed) ?? -1 } catch {}
+  rows.push([Math.round(performance.now()), window.__game?.state.screen, window.__game?.state.settings.quality, down]); if (rows.length > 4000) rows.shift(); requestAnimationFrame(frame) })()
+  for (const name of ['blur', 'focus']) addEventListener(name, () => rows.push([Math.round(performance.now()), name])) })()`
+const lately = page => page.evaluate(() => { const rows = window.__trace ?? [], end = performance.now(), out = []; let last = ''
+  rows.forEach((row, i) => { if (row[0] < end - 2500) return; const text = JSON.stringify(row.slice(1)), gap = i ? row[0] - rows[i - 1][0] : 0; if (text !== last || gap > 90) out.push(`${Math.round(row[0] - end)} ms ${text}${gap > 90 ? ` after ${gap} ms without a frame` : ''}`); last = text }); return out })
 /** What moving a control did to the camera, compared with the garage left alone for the same time. */
 async function effect(page, move) {
   const rest = await aroundCar(page)
@@ -50,7 +56,10 @@ async function useEverything(page, device, garage) {
     if (screen === 'garage') await garage(say)
     await device.walk(screen, note, done[screen])
     await page.screenshot({ path: result.file(`${device.name}-${screen}.png`) })
-    if ((await state(page)).screen === screen || await device.enter(screen)) say(`goes back from ${screen}`, await device.back(), (await state(page)).screen)
+    if ((await state(page)).screen === screen || await device.enter(screen)) {
+      const went = await device.back(), at = (await state(page)).screen, trace = went ? null : await lately(page)
+      say(`goes back from ${screen}`, went, went ? at : { at, 'half a second later': await sleep(500).then(async () => (await state(page)).screen), trace })
+    }
     else say(`goes back from ${screen}`, false, 'could not return to the screen to try')
   }
   say('reaches all three cameras', seen.camera.size === 3, [...seen.camera])
@@ -129,7 +138,7 @@ await withGame(options, async ({ url, browser }) => {
   }
 
   if (wanted('controller')) { // Controller, plugged in after the page has loaded
-    const { page, log, close } = await openPage(browser, url, { init: [PAD] })
+    const { page, log, close } = await openPage(browser, url, { init: [PAD, TRACE] })
     await page.evaluate(() => window.__pad.plug(true))
     await useEverything(page, gamepad(page), async say => {
       const push = (kind, index, value) => effect(page, async () => {

@@ -1,0 +1,223 @@
+{
+  "name": "38-screens",
+  "time": "2026-12-26T23:46:09.351Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse: the menu no longer says \"Coming in stage 1\"",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: Drive on the menu starts a drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: pauses",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: opens Settings from the pause screen",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: steering help goes to 0 and to 100%",
+      "got": "[0,1,0.3]"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: the drive waits meanwhile",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: Back from there returns to the pause screen",
+      "got": "pause"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: Resume goes on with the same drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: Quit ends the drive and shows the menu",
+      "got": "{\"screen\":\"menu\",\"drive\":false}"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "mouse alone: and Drive works again",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.9",
+      "result": "PASS",
+      "what": "steering help set with the mouse is kept after a reload",
+      "got": "{\"set\":0.3,\"after\":0.3}"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors with the mouse",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard: the menu no longer says \"Coming in stage 1\"",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: Drive on the menu starts a drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: pauses",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: opens Settings from the pause screen",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: steering help goes to 0 and to 100%",
+      "got": "[0,1,0.6]"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: the drive waits meanwhile",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: Back from there returns to the pause screen",
+      "got": "pause"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: Resume goes on with the same drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: Quit ends the drive and shows the menu",
+      "got": "{\"screen\":\"menu\",\"drive\":false}"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "keyboard alone: and Drive works again",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.9",
+      "result": "PASS",
+      "what": "steering help set with the keyboard is kept after a reload",
+      "got": "{\"set\":0.6,\"after\":0.6}"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors with the keyboard",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller: the menu no longer says \"Coming in stage 1\"",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: Drive on the menu starts a drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: pauses",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: opens Settings from the pause screen",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: steering help goes to 0 and to 100%",
+      "got": "[0,1,0.6]"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: the drive waits meanwhile",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: Back from there returns to the pause screen",
+      "got": "pause"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: Resume goes on with the same drive",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: Quit ends the drive and shows the menu",
+      "got": "{\"screen\":\"menu\",\"drive\":false}"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "controller alone: and Drive works again",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.9",
+      "result": "PASS",
+      "what": "steering help set with the controller is kept after a reload",
+      "got": "{\"set\":0.6,\"after\":0.6}"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors with the controller",
+      "got": "none"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "name": "32-bots-bots",
+  "time": "2026-12-26T23:11:24.410Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.8",
+      "result": "INFO",
+      "what": "steering help used, as on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "PASS",
+      "what": "200 runs of 60 s, none broken or stuck",
+      "got": "53 s on 6 threads"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "INFO",
+      "what": "wild: worst cases",
+      "got": "highest 0.51 (seed 41) m, lowest -0.2 (seed 87) m, most tipped 0.93 (seed 27), fastest 38.75 (seed 49) m/s, hardest hit 32.04 (seed 49) m/s"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "INFO",
+      "what": "wall: worst cases",
+      "got": "highest 0.46 (seed 38) m, lowest -0.19 (seed 32) m, most tipped 0.92 (seed 31), fastest 43.73 (seed 74) m/s, hardest hit 30.75 (seed 55) m/s"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wild: stops that needed R, all nose in, and the most degrees off square",
+      "got": "tire 10, up to 0; wall 67, up to 11; truck 7, up to 0; barrel 4, up to 0"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wild: of those, stopped by the corner of a solid thing",
+      "got": "17"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wild: went to the wall at under 45 degrees with the nose at 45 or more, then needed R: seed, m/s, travel, nose, and whether it leaves when driven away from that hit on",
+      "got": "2: 29 4.3 38 89 STAYS; 89 7.5 18 61 STAYS"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wall: stops that needed R, all nose in, and the most degrees off square",
+      "got": "wall 43, up to 23; tire 4, up to 0"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wall: of those, stopped by the corner of a solid thing",
+      "got": "4"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "wall: went to the wall at under 45 degrees with the nose at 45 or more, then needed R: seed, m/s, travel, nose, and whether it leaves when driven away from that hit on",
+      "got": "15: 2 2.3 44 79 STAYS; 42 13.7 43 49 STAYS; 43 4.2 0 82 STAYS; 21 3.3 1 86 STAYS; 76 4.5 -2 66 STAYS; 35 6.2 21 63 STAYS; 62 7.6 21 69 STAYS; 73 23.7 41 63 STAYS; 39 15 42 64 STAYS; 47 20 40 68 STAYS; 57 6.5 5 99 STAYS; 59 6.1 -1 76 STAYS; 59 21.3 38 63 STAYS; 75 17.1 43 62 STAYS; 77 22.8 40 51 STAYS"
+    },
+    {
+      "ac": "AC-1.20",
+      "result": "PASS",
+      "what": "every wall run did hit the wall",
+      "got": "792 hits in 454 tries"
+    }
+  ]
+}

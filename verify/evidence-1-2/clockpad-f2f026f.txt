@@ -1,0 +1,24 @@
+Chrome PID 32060
+high 130 {"screen":"menu","reads":6,"B":[-410,-280],"freeze":[65,1802]} 
+low  130 {"screen":"menu","reads":6,"B":[19,149],"freeze":[87,799]} 
+high 130 {"screen":"settings","reads":0,"B":[149,279],"freeze":[81,933]} LOST
+low  130 {"screen":"settings","reads":0,"B":[348,478],"freeze":[98,780]} LOST
+high 130 {"screen":"settings","reads":0,"B":[598,728],"freeze":[76,906]} LOST
+low  130 {"screen":"menu","reads":16,"B":[1499,1629],"freeze":[77,761]} 
+high 300 {"screen":"menu","reads":36,"B":[-403,-103],"freeze":[90,922]} 
+low  300 {"screen":"menu","reads":14,"B":[19,319],"freeze":[190,951]} 
+high 300 {"screen":"settings","reads":0,"B":[149,449],"freeze":[96,1283]} LOST
+low  300 {"screen":"settings","reads":0,"B":[347,647],"freeze":[113,947]} LOST
+high 300 {"screen":"menu","reads":2,"B":[599,899],"freeze":[72,896]} 
+low  300 {"screen":"menu","reads":36,"B":[1498,1798],"freeze":[127,870]} 
+high 1000 {"screen":"menu","reads":60,"B":[-401,599],"freeze":[91,926]} 
+low  1000 {"screen":"menu","reads":20,"B":[19,1019],"freeze":[103,897]} 
+high 1000 {"screen":"menu","reads":28,"B":[149,1149],"freeze":[78,892]} 
+low  1000 {"screen":"menu","reads":40,"B":[348,1348],"freeze":[104,987]} 
+high 1000 {"screen":"menu","reads":58,"B":[594,1594],"freeze":[80,957]} 
+low  1000 {"screen":"menu","reads":120,"B":[1500,2500],"freeze":[111,1044]} 
+130 ms, reaching outside it: 3 of 3 presses worked
+130 ms, all inside the freeze: 0 of 3 presses worked
+300 ms, reaching outside it: 4 of 4 presses worked
+300 ms, all inside the freeze: 0 of 2 presses worked
+1000 ms, reaching outside it: 6 of 6 presses worked

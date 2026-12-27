@@ -1,0 +1,643 @@
+{
+  "name": "10-views",
+  "time": "2026-12-26T23:23:08.922Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.5",
+      "result": "INFO",
+      "what": "window.__game",
+      "got": "{\"ready\":\"boolean\",\"state\":\"object\",\"buildId\":\"string\",\"race\":\"object\",\"goto\":\"function\",\"setCamera\":\"function\",\"setRaceCamera\":\"function\",\"setScheme\":\"function\",\"setSettings\":\"function\",\"stats\":\"function\",\"measure\":\"function\"}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "state has screen, camera, scheme, settings, build id",
+      "got": "{\"screen\":\"menu\",\"camera\":\"grandstand\",\"raceCamera\":\"chase\",\"scheme\":0,\"settings\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"settingsBack\":\"menu\",\"buildId\":\"f2f026f\"}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "game opens on the main menu",
+      "got": "menu"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "build id matches the commit",
+      "got": "hook f2f026f, state f2f026f, commit f2f026f008e9ed2a0e1f030302a420b80b0d8e6d"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "PASS",
+      "what": "build id is shown on the menu and is short",
+      "got": "f2f026f"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "LOOK",
+      "what": "position of Drive, Garage, Track, Settings in the page text; order must rise",
+      "got": "[55,61,68,74]"
+    },
+    {
+      "ac": "AC-1.39",
+      "result": "PASS",
+      "what": "menu no longer says \"Coming in stage 1\"",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "graphics card name is real and matches my own reading",
+      "got": "hook ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11), mine ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to menu (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "menu draws a picture (low)",
+      "got": "{\"mean\":81.2,\"spread\":80,\"drawCalls\":37,\"triangles\":280864,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (menu, low)",
+      "got": "hook 37/280864, mine 37/280864"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in menu (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to garage (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "garage draws a picture (low)",
+      "got": "{\"mean\":92.8,\"spread\":59.9,\"drawCalls\":25,\"triangles\":57022,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (garage, low)",
+      "got": "hook 25/57022, mine 25/57022"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in garage (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to grandstand (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "grandstand draws a picture (low)",
+      "got": "{\"mean\":64.5,\"spread\":58.5,\"drawCalls\":37,\"triangles\":280864,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (grandstand, low)",
+      "got": "hook 37/280864, mine 37/280864"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in grandstand (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to turn (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "turn draws a picture (low)",
+      "got": "{\"mean\":52.3,\"spread\":51.6,\"drawCalls\":37,\"triangles\":280864,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (turn, low)",
+      "got": "hook 37/280864, mine 37/280864"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in turn (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to helmet (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "helmet draws a picture (low)",
+      "got": "{\"mean\":71.8,\"spread\":59.6,\"drawCalls\":31,\"triangles\":272776,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (helmet, low)",
+      "got": "hook 31/272776, mine 31/272776"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in helmet (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to settings (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "settings draws a picture (low)",
+      "got": "{\"mean\":98.5,\"spread\":81.6,\"drawCalls\":37,\"triangles\":280864,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (settings, low)",
+      "got": "hook 37/280864, mine 37/280864"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in settings (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to menu (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "menu draws a picture (high)",
+      "got": "{\"mean\":90,\"spread\":77.7,\"drawCalls\":51,\"triangles\":872824,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (menu, high)",
+      "got": "hook 51/872824, mine 51/872824"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in menu (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to garage (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "garage draws a picture (high)",
+      "got": "{\"mean\":103.4,\"spread\":56.1,\"drawCalls\":39,\"triangles\":108570,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (garage, high)",
+      "got": "hook 39/108570, mine 39/108570"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in garage (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to grandstand (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "grandstand draws a picture (high)",
+      "got": "{\"mean\":67.9,\"spread\":56.8,\"drawCalls\":52,\"triangles\":1001172,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (grandstand, high)",
+      "got": "hook 52/1001172, mine 52/1001172"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in grandstand (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to turn (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "turn draws a picture (high)",
+      "got": "{\"mean\":64.4,\"spread\":51.9,\"drawCalls\":51,\"triangles\":872824,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (turn, high)",
+      "got": "hook 51/872824, mine 51/872824"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in turn (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to helmet (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "helmet draws a picture (high)",
+      "got": "{\"mean\":74.1,\"spread\":59.5,\"drawCalls\":45,\"triangles\":855034,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (helmet, high)",
+      "got": "hook 45/855034, mine 45/855034"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in helmet (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook jumps to settings (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "settings draws a picture (high)",
+      "got": "{\"mean\":109.1,\"spread\":74.9,\"drawCalls\":52,\"triangles\":1001172,\"points\":0,\"buffers\":[[1280,720]]}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "draw calls and triangles match my count (settings, high)",
+      "got": "hook 52/1001172, mine 52/1001172"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors in settings (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "quality changes without a page reload",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "quality changes the picture in menu",
+      "got": "37.0% of pixels"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "LOOK",
+      "what": "open low-menu.png and high-menu.png",
+      "got": "drawn correctly?"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "quality changes the picture in garage",
+      "got": "30.8% of pixels"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "LOOK",
+      "what": "open low-garage.png and high-garage.png",
+      "got": "drawn correctly?"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "quality changes the picture in grandstand",
+      "got": "25.6% of pixels"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "LOOK",
+      "what": "open low-grandstand.png and high-grandstand.png",
+      "got": "drawn correctly?"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "quality changes the picture in turn",
+      "got": "47.0% of pixels"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "LOOK",
+      "what": "open low-turn.png and high-turn.png",
+      "got": "drawn correctly?"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "quality changes the picture in helmet",
+      "got": "28.5% of pixels"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "LOOK",
+      "what": "open low-helmet.png and high-helmet.png",
+      "got": "drawn correctly?"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "quality changes the picture in settings",
+      "got": "42.5% of pixels"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "LOOK",
+      "what": "open low-settings.png and high-settings.png",
+      "got": "drawn correctly?"
+    },
+    {
+      "ac": "AC-0.11",
+      "result": "PASS",
+      "what": "grandstand and turn are different views",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.11",
+      "result": "PASS",
+      "what": "grandstand and helmet are different views",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.11",
+      "result": "PASS",
+      "what": "turn and helmet are different views",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.11",
+      "result": "INFO",
+      "what": "grandstand camera, metres from the car's own origin (left, up, ahead)",
+      "got": "65.82,13.48,-62.28"
+    },
+    {
+      "ac": "AC-0.11",
+      "result": "INFO",
+      "what": "turn camera, metres from the car's own origin (left, up, ahead)",
+      "got": "2.90,0.61,5.20"
+    },
+    {
+      "ac": "AC-0.11",
+      "result": "INFO",
+      "what": "helmet camera, metres from the car's own origin (left, up, ahead)",
+      "got": "-0.00,1.23,-0.48"
+    },
+    {
+      "ac": "AC-0.11",
+      "result": "PASS",
+      "what": "helmet camera is at the driver's head",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "helmet camera found (low)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "the top wing stays out of the view ahead (low): nothing within 25 degrees of straight ahead and under 5 degrees above level",
+      "got": "covers 31.0% of the picture; lowest part ahead 17.9 degrees above level, lowest anywhere -1.8"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "INFO",
+      "what": "clear view above level, straight ahead (low)",
+      "got": "17.9 degrees"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "helmet camera found (high)",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "PASS",
+      "what": "the top wing stays out of the view ahead (high): nothing within 25 degrees of straight ahead and under 5 degrees above level",
+      "got": "covers 32.2% of the picture; lowest part ahead 17.5 degrees above level, lowest anywhere -1.8"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "INFO",
+      "what": "clear view above level, straight ahead (high)",
+      "got": "17.5 degrees"
+    },
+    {
+      "ac": "AC-0.25",
+      "result": "LOOK",
+      "what": "the top wing does not block the helmet view",
+      "got": "open low-helmet.png and high-helmet.png"
+    },
+    {
+      "ac": "AC-0.11",
+      "result": "PASS",
+      "what": "turn camera is lower than the grandstand camera",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook sets scheme 0",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook sets scheme 1",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "hook sets scheme 2",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.9",
+      "result": "PASS",
+      "what": "schemes 0 and 1 look different",
+      "got": "11.3%"
+    },
+    {
+      "ac": "AC-0.9",
+      "result": "PASS",
+      "what": "schemes 0 and 2 look different",
+      "got": "8.9%"
+    },
+    {
+      "ac": "AC-0.9",
+      "result": "PASS",
+      "what": "schemes 1 and 2 look different",
+      "got": "10.2%"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "measure() matches my own frame count within 5%",
+      "got": "{\"hook\":{\"averageFps\":60.045844129958276,\"slowest1PercentFps\":58.59375000000333,\"longestFrameMs\":17.39999999999418,\"frames\":241},\"listed\":241,\"listedMs\":4014,\"mine\":60.04723380734641}"
+    },
+    {
+      "ac": "AC-0.5",
+      "result": "PASS",
+      "what": "measure() lists every frame time",
+      "got": "241 frames, 4014 ms"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "picture fills a 1920x1080 window",
+      "got": "1920"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "picture fills a 900x600 window",
+      "got": "900"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "picture fills a 1280x720 window",
+      "got": "1280"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "INFO",
+      "what": "text under 13 px or off the window in menu",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "INFO",
+      "what": "text under 13 px or off the window in garage",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "INFO",
+      "what": "text under 13 px or off the window in grandstand",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "INFO",
+      "what": "text under 13 px or off the window in turn",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "INFO",
+      "what": "text under 13 px or off the window in helmet",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.6",
+      "result": "INFO",
+      "what": "text under 13 px or off the window in settings",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.2",
+      "result": "PASS",
+      "what": "no request to any outside host",
+      "got": "37 requests, all local"
+    },
+    {
+      "ac": "AC-0.2",
+      "result": "PASS",
+      "what": "every file loads from /Sprint-Car-Game/ (letter case counts)",
+      "got": "none missing"
+    },
+    {
+      "ac": "AC-0.7",
+      "result": "PASS",
+      "what": "the game loads both car models",
+      "got": "http://127.0.0.1:4175/Sprint-Car-Game/models/car-low.glb http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb http://127.0.0.1:4175/Sprint-Car-Game/models/garage.glb http://127.0.0.1:4175/Sprint-Car-Game/models/car.glb http://127.0.0.1:4175/Sprint-Car-Game/models/track.glb http://127.0.0.1:4175/Sprint-Car-Game/models/garage.glb"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no console errors, page errors or failed requests in the whole run",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "INFO",
+      "what": "console warnings",
+      "got": "none"
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "name": "12-settings",
+  "time": "2026-12-26T23:26:19.582Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "first visit starts with valid defaults",
+      "got": "{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "defaults are Low and volume 0.7",
+      "got": "{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "kept after a reload: high, volume 0.25, steering help 0",
+      "got": "{\"quality\":\"high\",\"volume\":0.25,\"steeringHelp\":0}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "kept after a reload: low, volume 0.75, steering help 1",
+      "got": "{\"quality\":\"low\",\"volume\":0.75,\"steeringHelp\":1}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "kept after a reload: low, volume 0, steering help 0.35",
+      "got": "{\"quality\":\"low\",\"volume\":0,\"steeringHelp\":0.35}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "kept after a reload: high, volume 1, steering help 0.7",
+      "got": "{\"quality\":\"high\",\"volume\":1,\"steeringHelp\":0.7}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "saved data found in localStorage",
+      "got": "[[\"sprint-car-game.settings\",\"{\\\"quality\\\":\\\"high\\\",\\\"volume\\\":1,\\\"steeringHelp\\\":0.7}\"]]"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: (empty)",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "falls back to the defaults: (empty)",
+      "got": "{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: garbage{",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "falls back to the defaults: garbage{",
+      "got": "{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: null",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "falls back to the defaults: null",
+      "got": "{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: []",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: 0",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: \"high\"",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"ultra\",\"volume\":0.5}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.5,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":9}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":-1}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":\"loud\"}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":null}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":0.7}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":7}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":\"much\"}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":7}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"__proto__\":{\"quality\":\"ultra\"}}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":null,\"volume\":null,\"steeringHelp\":null}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":\"junk\",\"volume\":\"junk\",\"steeringHelp\":\"junk\"}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":-5,\"volume\":-5,\"steeringHelp\":-5}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":1000000000,\"volume\":1000000000,\"steeringHelp\":100",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":{},\"volume\":{},\"steeringHelp\":{}}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "bad saved data: {\"quality\":[],\"volume\":[],\"steeringHelp\":[]}",
+      "got": "{\"got\":{\"quality\":\"low\",\"volume\":0.7,\"steeringHelp\":0.8},\"errors\":[]}"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "PASS",
+      "what": "missing saved data gives the defaults",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the settings run",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.4",
+      "result": "INFO",
+      "what": "with storage blocked by the browser",
+      "got": "starts; errors: none"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "INFO",
+      "what": "sound before the first press",
+      "got": "{\"graph\":[],\"media\":[]}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "sound plays after the first key press",
+      "got": "{\"full\":0.042503353633360344,\"half\":0.01280197871177433,\"off\":0.000004784082956693067,\"again\":0.05025561492936107,\"graph\":[{\"state\":\"running\",\"rms\":0.0532069538459313}],\"media\":[]}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "half volume is quieter than full",
+      "got": "{\"full\":0.042503353633360344,\"half\":0.01280197871177433,\"off\":0.000004784082956693067,\"again\":0.05025561492936107}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "PASS",
+      "what": "volume 0 is silent, and sound comes back",
+      "got": "{\"full\":0.042503353633360344,\"half\":0.01280197871177433,\"off\":0.000004784082956693067,\"again\":0.05025561492936107}"
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "LOOK",
+      "what": "loud enough to hear on real speakers",
+      "got": "full volume -27 dB; the owner has to hear it"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors during the sound run",
+      "got": "none"
+    }
+  ]
+}

@@ -42,6 +42,7 @@ Checked against PLAN.md at 220a714. The old scripts still run; 01, 10, 11, 12 an
 | `38-screens.mjs --clone=<dir> [--only=<device>]` | 1.39, 1.9 after a reload; `mouse keyboard controller` | yes |
 | `39-drive-frame-rate.mjs --clone=<dir>` | 1.40; `--high` for 1.41, reported only | yes, alone |
 | `40-first-seconds.mjs --clone=<dir> [--only=<part>]` | 1.41, 1.42 right after the load and a change of quality: long frames, flashes, and the same helmet picture however the game got there; parts: `times flash same` | yes |
+| `41-pad-freeze.mjs --clone=<dir>` | 0.3, information: a controller that goes by the clock presses B while a new quality is drawn | yes |
 | `20-web-link.mjs --sha=<commit>` | 0.20 and 1.45, after the push | yes |
 
 AC-1.42 (no errors) is a row in every browser script. AC-1.38, 1.43 and 1.44 are the Reviewer's.

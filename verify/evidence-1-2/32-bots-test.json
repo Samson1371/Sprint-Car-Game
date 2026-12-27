@@ -1,0 +1,49 @@
+{
+  "name": "32-bots-test",
+  "time": "2026-12-26T23:10:29.704Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.8",
+      "result": "INFO",
+      "what": "steering help used, as on a first visit",
+      "got": "0.8"
+    },
+    {
+      "ac": "AC-1.19",
+      "result": "PASS",
+      "what": "the test driver finishes 20 laps in a row",
+      "got": "20 by my count, 20 by the game's, in 278.2 s"
+    },
+    {
+      "ac": "AC-1.19",
+      "result": "PASS",
+      "what": "without a spin",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.19",
+      "result": "PASS",
+      "what": "without touching the wall",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.19",
+      "result": "PASS",
+      "what": "slide angle averages 12 to 35 degrees through the middle third of every turn",
+      "got": "40 passes: 17.6 to 21.2, middle 21.2 degrees"
+    },
+    {
+      "ac": "AC-1.5",
+      "result": "PASS",
+      "what": "front wheels point right of the centerline through the middle third of every turn",
+      "got": "-10.7 to -7.1, middle -10.7 degrees, minus is right"
+    },
+    {
+      "ac": "AC-1.19",
+      "result": "INFO",
+      "what": "lap times, best and middle, and top speed",
+      "got": "13.8 s, 13.8 s, 34.7 m/s"
+    }
+  ]
+}

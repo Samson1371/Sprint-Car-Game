@@ -1,0 +1,79 @@
+{
+  "name": "31-ground-wall-wall",
+  "time": "2026-12-26T23:09:07.952Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.10",
+      "result": "PASS",
+      "what": "the wall stops the car in all 24 places",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "PASS",
+      "what": "while the car presses on the wall, the drawn car is within 10 cm of the drawn wall",
+      "got": "place:cm 15:-3 37:-4 53:-5 66:-5 82:-5 98:-5 114:-5 130:-5 146:-3 159:-2 177:-2 191:-2 207:-3 224:-4 244:-5 258:-5 274:-5 290:-5 307:-5 322:-5 338:-3 351:-2 369:-2 384:-2"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "readings while pressing on the wall, and the gap while the scrape signal only fades",
+      "got": "15:178/-3 37:134/-4 53:131/-5 66:138/-5 82:137/-5 98:139/-5 114:143/-5 130:154/-5 146:137/-3 159:178/-2 177:175/-2 191:189/-2 207:177/-2 224:153/-3 244:132/-5 258:133/-5 274:143/-5 290:138/-5 307:142/-5 322:149/-5 338:143/-3 351:177/-2 369:188/-2 384:183/-2"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "PASS",
+      "what": "no part of the drawn car goes more than 10 cm into the drawn wall",
+      "got": "place:cm 15:-3 37:-5 53:-5 66:-6 82:-5 98:-5 114:-5 130:-5 146:-5 159:-3 177:-2 191:-2 207:-3 224:-5 244:-5 258:-5 274:-5 290:-5 307:-5 322:-5 338:-5 351:-3 369:-7 384:-6"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "gap between them at the first touch, nose first; a simple car shape makes this larger",
+      "got": "15:-1 37:-1 53:-4 66:-5 82:-4 98:-4 114:-4 130:-4 146:-4 159:-2 177:-1 191:0 207:0 224:-1 244:-4 258:-4 274:-4 290:-4 307:-4 322:-4 338:-4 351:-2 369:-1 384:-6"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "leaning on the wall never lifts or sinks the car",
+      "got": "up 0.06 m, down -0.1 m"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "hit the wall at least 25 times, 15 of them under 45 degrees",
+      "got": "34 and 22; angles 8 9 10 10 11 11 13 16 17 20 22 26 26 28 29 32 36 37 38 42 42 42 47 50 55 55 59 65 68 72 80 82 88 96"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "after a hit under 45 degrees it drives off without R",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "after a steeper hit it drives off, either way round, or stands nose in",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "a hit slows it, and it never flies, sinks or tips over",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "INFO",
+      "what": "every hit",
+      "got": "8 m/s 11 deg -> 8 m/s, away in 1 s; 8 m/s 20 deg -> 7 m/s, away in 1.4 s; 8 m/s 29 deg -> 6 m/s, away in 1.4 s; 8 m/s 42 deg -> 4 m/s, away in 1.9 s; 8 m/s 59 deg -> 2 m/s, nose in; 8 m/s 80 deg -> 1 m/s, nose in; 14 m/s 8 deg -> 13 m/s, away in 1.1 s; 14 m/s 11 deg -> 13 m/s, away in 0.9 s; 14 m/s 22 deg -> 10 m/s, away in 1.3 s; 14 m/s 32 deg -> 11 m/s, away in 1.4 s; 14 m/s 42 deg -> 6 m/s, away in 1.5 s; 14 m/s 65 deg -> 4 m/s, away in 1.5 s; 13 m/s 96 deg -> 2 m/s, nose in; 20 m/s 13 deg -> 17 m/s, away in 1.3 s; 20 m/s 9 deg -> 18 m/s, away in 1.2 s; 20 m/s 28 deg -> 14 m/s, away in 1.2 s; 20 m/s 38 deg -> 10 m/s, away in 1.4 s; 20 m/s 42 deg -> 10 m/s, away in 1 s; 20 m/s 68 deg -> 8 m/s, away in 6.3 s; 20 m/s 88 deg -> 4 m/s, nose in; 26 m/s 16 deg -> 21 m/s, away in 1.6 s; 26 m/s 10 deg -> 24 m/s, away in 1.9 s; 23 m/s 26 deg -> 16 m/s, away in 1.2 s; 23 m/s 37 deg -> 12 m/s, away in 1.2 s; 26 m/s 47 deg -> 15 m/s, away in 2.4 s; 25 m/s 55 deg -> 16 m/s, away in 2.5 s; 23 m/s 82 deg -> 6 m/s, nose in; 32 m/s 17 deg -> 27 m/s, away in 1.9 s; 32 m/s 10 deg -> 29 m/s, away in 2.1 s; 24 m/s 26 deg -> 17 m/s, away in 1.3 s; 29 m/s 36 deg -> 16 m/s, away in 1.1 s; 32 m/s 50 deg -> 24 m/s, away in 1.8 s; 32 m/s 55 deg -> 18 m/s, away in 1.9 s; 27 m/s 72 deg -> 11 m/s, away in 0.8 s"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "every knock against the wall shows as a hit or a scrape in the race state",
+      "got": "{\"knocks\":89,\"silent\":0,\"such\":[]}"
+    }
+  ]
+}

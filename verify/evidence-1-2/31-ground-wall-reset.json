@@ -1,0 +1,25 @@
+{
+  "name": "31-ground-wall-reset",
+  "time": "2026-12-26T23:09:34.095Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.13",
+      "result": "PASS",
+      "what": "R puts it on the track, upright, stopped and facing the racing direction within a second",
+      "got": "{\"tries\":62,\"bad\":[]}"
+    },
+    {
+      "ac": "AC-1.13",
+      "result": "PASS",
+      "what": "and it drives away after it",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.13",
+      "result": "INFO",
+      "what": "R never gains distance (assumption 5): most metres gained from places on the track",
+      "got": "0"
+    }
+  ]
+}

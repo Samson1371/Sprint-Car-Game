@@ -1,0 +1,187 @@
+{
+  "name": "17-card-buttons",
+  "time": "2026-12-26T23:32:15.947Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: Reload works with mouse",
+      "got": "click: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: Reload works with Enter",
+      "got": "Enter: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: Reload works with Space",
+      "got": "Space: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: Reload works with Tab then Enter",
+      "got": "Tab, Enter: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: Reload works with Tab then Space",
+      "got": "Tab, Space: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: Reload works with controller A",
+      "got": "pad 0: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: Enter held down reloads once only",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: after holding Enter, the next fresh press reloads",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: controller A held down reloads once only",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "failed download: after holding controller A, the next fresh press reloads",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with mouse",
+      "got": "click: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with Enter",
+      "got": "Enter: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with Space",
+      "got": "Space: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with Tab then Enter",
+      "got": "Tab, Enter: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with Tab then Space",
+      "got": "Tab, Space: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: Reload works with controller A",
+      "got": "pad 0: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: keyboard does not reach the menu behind the card",
+      "got": "menu, garage, turn, settings: ArrowDown, ArrowRight, Escape, Tab, Enter"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: when the picture is back, the keyboard works and the pick has not moved",
+      "got": "down, accept opens garage on a fresh menu, garage after the card"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: controller does not reach the menu behind the card",
+      "got": "menu, garage, turn, settings: pad 13, pad 15, pad 1, pad 0"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "lost graphics: when the picture is back, the controller works and the pick has not moved",
+      "got": "down, accept opens garage on a fresh menu, garage after the card"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: Reload works with mouse",
+      "got": "click: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: Reload works with Enter",
+      "got": "Enter: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: Reload works with Space",
+      "got": "Space: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: Reload works with Tab then Enter",
+      "got": "Tab, Enter: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: Reload works with Tab then Space",
+      "got": "Tab, Space: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: Reload works with controller A",
+      "got": "pad 0: reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: Enter held down reloads once only",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: after holding Enter, the next fresh press reloads",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: controller A held down reloads once only",
+      "got": "1 reloads"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "no graphics: after holding controller A, the next fresh press reloads",
+      "got": "1 reloads"
+    }
+  ]
+}

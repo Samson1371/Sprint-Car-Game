@@ -1,0 +1,97 @@
+{
+  "name": "15-rough-play",
+  "time": "2026-12-26T23:28:25.827Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "vite dev serves the game",
+      "got": "HTTP 200, PID 32412"
+    },
+    {
+      "ac": "AC-0.1",
+      "result": "PASS",
+      "what": "vite preview serves the game",
+      "got": "HTTP 200, PID 21276"
+    },
+    {
+      "ac": "AC-0.8",
+      "result": "INFO",
+      "what": "garage left alone, movement in 0.7 s",
+      "got": "0.0000"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "a key held when the window loses focus does not keep spinning the car",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "a drag let go outside the window has ended",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "a drag that starts on a button does not spin the car",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors after 220 mixed presses and clicks",
+      "got": "seed 1"
+    },
+    {
+      "ac": "AC-0.3",
+      "result": "PASS",
+      "what": "the game still answers afterwards",
+      "got": ""
+    },
+    {
+      "ac": "AC-0.13",
+      "result": "INFO",
+      "what": "script memory after each High to Low flip, MB",
+      "got": "[75,102,170,72]"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "graphics survive eight quality flips",
+      "got": "none"
+    },
+    {
+      "ac": "AC-0.15",
+      "result": "PASS",
+      "what": "a reload with High saved starts in High",
+      "got": "ready in 1.8 s from this machine's own disk"
+    },
+    {
+      "ac": "AC-0.16",
+      "result": "PASS",
+      "what": "no errors starting in High",
+      "got": "none"
+    },
+    {
+      "ac": "extra",
+      "result": "INFO",
+      "what": "Low at 1920x1080, garage, 3 s with my probe running",
+      "got": "60 fps"
+    },
+    {
+      "ac": "extra",
+      "result": "INFO",
+      "what": "Low at 1920x1080, turn, 3 s with my probe running",
+      "got": "60 fps"
+    },
+    {
+      "ac": "extra",
+      "result": "INFO",
+      "what": "Low at 1920x1080, helmet, 3 s with my probe running",
+      "got": "60 fps"
+    }
+  ]
+}

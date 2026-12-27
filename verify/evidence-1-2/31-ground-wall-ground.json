@@ -1,0 +1,97 @@
+{
+  "name": "31-ground-wall-ground",
+  "time": "2026-12-26T23:08:53.479Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 1.8",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 3.5",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 5.5",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 7.5",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 9.5",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 11.5",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 13.2",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 14.7",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "INFO",
+      "what": "drove a lap at t 15.7",
+      "got": "410 m"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "PASS",
+      "what": "every tire touching the ground is within 3 cm of the drawn clay, 99% of the time",
+      "got": "middle 0.2 cm, 99% 1.1 cm, 30604 readings"
+    },
+    {
+      "ac": "AC-1.10",
+      "result": "LOOK",
+      "what": "the worst places",
+      "got": "[{\"cm\":-2.6,\"wheel\":3,\"s\":58,\"t\":14.7},{\"cm\":-2.6,\"wheel\":3,\"s\":250,\"t\":14.7},{\"cm\":-2.5,\"wheel\":3,\"s\":57,\"t\":14.7},{\"cm\":-2.5,\"wheel\":3,\"s\":58,\"t\":14.7},{\"cm\":-2.5,\"wheel\":3,\"s\":150,\"t\":14.7},{\"cm\":-2.5,\"wheel\":3,\"s\":150,\"t\":14.7}]"
+    },
+    {
+      "ac": "AC-1.11",
+      "result": "PASS",
+      "what": "each wheel reads tacky where the track is tacky",
+      "got": "{\"right\":7385,\"wrong\":0}"
+    },
+    {
+      "ac": "AC-1.11",
+      "result": "PASS",
+      "what": "each wheel reads slick where the track is slick",
+      "got": "{\"right\":12378,\"wrong\":0}"
+    },
+    {
+      "ac": "AC-1.11",
+      "result": "PASS",
+      "what": "each wheel reads loose where the track is loose",
+      "got": "{\"right\":6829,\"wrong\":0}"
+    },
+    {
+      "ac": "AC-1.11",
+      "result": "PASS",
+      "what": "and infield on the grass",
+      "got": "[\"infield\"]"
+    }
+  ]
+}

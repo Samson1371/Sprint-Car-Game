@@ -1,0 +1,199 @@
+{
+  "name": "37-car-camera",
+  "time": "2026-12-26T23:45:21.876Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.31",
+      "result": "PASS",
+      "what": "the car on the track changes paint with the garage",
+      "got": "34864 spots differ"
+    },
+    {
+      "ac": "AC-1.31",
+      "result": "PASS",
+      "what": "each paint in the drive is nearest to the same paint in the garage",
+      "got": "{\"garage\":[[0.49,-0.17,-0.32],[0.03,0,-0.03],[0.13,0.06,-0.2]],\"drive\":[[0.79,-0.32,-0.47],[0.05,-0.09,0.04],[0.2,0.03,-0.23]],\"nearest\":[0,1,2]}"
+    },
+    {
+      "ac": "AC-1.31",
+      "result": "LOOK",
+      "what": "it is the garage car: compare garage-*.png with drive-*.png",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the paint part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.32",
+      "result": "PASS",
+      "what": "the car is drawn in separate parts while driving",
+      "got": "151 moments, 12 parts at least"
+    },
+    {
+      "ac": "AC-1.32",
+      "result": "PASS",
+      "what": "all four wheels are drawn at their hubs",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.32",
+      "result": "PASS",
+      "what": "front wheels point where the simulation steers them",
+      "got": "middle 0 degrees off, worst 0.01"
+    },
+    {
+      "ac": "AC-1.32",
+      "result": "PASS",
+      "what": "wheels are turned by the simulation's angle, each its own",
+      "got": "[\"0.03 degrees off\",\"0.03 degrees off\",\"0 degrees off\",\"0 degrees off\"]"
+    },
+    {
+      "ac": "AC-1.32",
+      "result": "PASS",
+      "what": "wheels move up and down by the simulation's travel, 8 mm or more",
+      "got": "[\"fl 0 mm off, moves 69 mm\",\"fr 0 mm off, moves 101 mm\",\"rl 0 mm off, moves 111 mm\",\"rr 0 mm off, moves 113 mm\"]"
+    },
+    {
+      "ac": "AC-1.32",
+      "result": "PASS",
+      "what": "the body leans as the simulation says",
+      "got": "middle 0 degrees off; tips up to 14.5 degrees"
+    },
+    {
+      "ac": "AC-1.32",
+      "result": "LOOK",
+      "what": "roll and pitch can be seen: chase pictures",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the parts part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.33",
+      "result": "PASS",
+      "what": "the car is in the chase picture",
+      "got": "{\"calm\":45,\"sliding\":166,\"wall\":91,\"spun\":62}"
+    },
+    {
+      "ac": "AC-1.33",
+      "result": "PASS",
+      "what": "low and close: under 3 m up and under 8 m away (my limits)",
+      "got": "1.77 m up, 5.39 m away"
+    },
+    {
+      "ac": "AC-1.33",
+      "result": "PASS",
+      "what": "in a slide it follows where the car goes, not where it points",
+      "got": "28 moments: 0.7 degrees from the way it goes, 24.3 from the way it points; slide -12.1"
+    },
+    {
+      "ac": "AC-1.33",
+      "result": "PASS",
+      "what": "never through the wall, also rubbing along it and spinning beside it",
+      "got": "furthest out 16.4 m, wall at 17.3; 0 of 364 moments outside"
+    },
+    {
+      "ac": "AC-1.33",
+      "result": "PASS",
+      "what": "never through the ground",
+      "got": "lowest 1.76 m over the car's own ground"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the chase part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.34",
+      "result": "PASS",
+      "what": "C gives the helmet camera",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.34",
+      "result": "PASS",
+      "what": "it stays at the driver's head the whole time",
+      "got": "{\"moments\":151,\"at\":[0,1.22,-0.48]}"
+    },
+    {
+      "ac": "AC-1.34",
+      "result": "PASS",
+      "what": "and looks forward, within 35 degrees of the nose",
+      "got": "2.3 degrees, 5.3 at most"
+    },
+    {
+      "ac": "AC-1.34",
+      "result": "LOOK",
+      "what": "the driver can see the track: helmet.png",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the helmet part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "PASS",
+      "what": "a picture of a slide past 8 degrees was taken (my driving, not the game)",
+      "got": "{\"slide\":[32,18],\"speed\":7.1,\"rear slip\":[47.9,45.6]}"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "PASS",
+      "what": "a picture of a slide past 20 degrees was taken (my driving, not the game)",
+      "got": "{\"slide\":[20,55],\"speed\":19.5,\"rear slip\":[33.2,42.6]}"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "PASS",
+      "what": "a picture of a slide past 35 degrees was taken (my driving, not the game)",
+      "got": "{\"slide\":[37,74],\"speed\":19.9,\"rear slip\":[37,49.4]}"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "INFO",
+      "what": "what is drawn at the most slip in each",
+      "got": "{\"standing\":{\"drawCalls\":80,\"triangles\":335802,\"points\":0},\"1-straight\":{\"drawCalls\":80,\"triangles\":335802,\"points\":0,\"slip\":5.9},\"2-full-gas\":{\"drawCalls\":102,\"triangles\":376304,\"points\":0,\"slip\":30.7}}"
+    },
+    {
+      "ac": "AC-1.35",
+      "result": "LOOK",
+      "what": "none standing, a little on the straight, more the bigger the slide: dirt-*.png",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors in the dirt part",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "High loads during a drive, and the drive goes on",
+      "got": "295298 to 692720 triangles, 75 moments"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "LOOK",
+      "what": "High draws correctly while driving: high-drive.png",
+      "got": ""
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors on High",
+      "got": "none"
+    }
+  ]
+}

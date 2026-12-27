@@ -1,0 +1,31 @@
+{
+  "name": "31-ground-wall-rub",
+  "time": "2026-12-26T23:09:09.202Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "leaned on the wall on the gas for a whole lap at every speed",
+      "got": "[{\"speed\":12,\"fastest\":12.4,\"laps\":2,\"lap time\":36.4,\"at the wall\":0.98,\"worst\":0.05,\"most lost in 0.1 s\":0.9},{\"speed\":18,\"fastest\":19.4,\"laps\":2,\"lap time\":24.3,\"at the wall\":0.98,\"worst\":0,\"most lost in 0.1 s\":2.5},{\"speed\":26,\"fastest\":27.6,\"laps\":2,\"lap time\":18.8,\"at the wall\":0.97,\"worst\":0.01,\"most lost in 0.1 s\":2.7},{\"speed\":32,\"fastest\":31,\"laps\":2,\"lap time\":18.2,\"at the wall\":0.97,\"worst\":0,\"most lost in 0.1 s\":2.7},{\"speed\":45,\"fastest\":31,\"laps\":2,\"lap time\":18.2,\"at the wall\":0.97,\"worst\":0,\"most lost in 0.1 s\":2.7}]"
+    },
+    {
+      "ac": "AC-1.12",
+      "result": "PASS",
+      "what": "only rubbing never takes off more than 0.5 m/s in one step, on top of the speed into the wall",
+      "got": "[\"12: 0 times, worst 0.05 m/s\",\"18: 0 times, worst 0 m/s\",\"26: 0 times, worst 0.01 m/s\",\"32: 0 times, worst 0 m/s\",\"45: 0 times, worst 0 m/s\"]"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "the car never touches the wall for more than 0.1 s in all without a word from the race state",
+      "got": "[\"12: 0 s\",\"18: 0 s\",\"26: 0 s\",\"32: 0 s\",\"45: 0 s\"]"
+    },
+    {
+      "ac": "AC-1.37",
+      "result": "PASS",
+      "what": "every knock against the wall shows as a hit or a scrape in the race state",
+      "got": "{\"knocks\":15,\"silent\":0,\"such\":[]}"
+    }
+  ]
+}

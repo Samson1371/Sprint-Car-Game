@@ -1,0 +1,85 @@
+{
+  "name": "40-first-seconds",
+  "time": "2026-12-26T23:18:59.212Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.42",
+      "result": "INFO",
+      "what": "load: ms until ready, and the longest frames in the 6 s after, ms",
+      "got": "{\"ready\":884,\"longest\":[1665,117,50,17]}"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "high comes during a helmet drive",
+      "got": "{\"ms until drawn\":2288,\"longest frames from the change to 6 s after, ms\":[2048,67,50,50]}"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "low comes during a helmet drive",
+      "got": "{\"ms until drawn\":1110,\"longest frames from the change to 6 s after, ms\":[916,33,33,33]}"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors while timing",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "INFO",
+      "what": "pictures caught",
+      "got": "{\"pictures\":640,\"marks\":[\"ready 0.9 s\",\"to high 6.5 s\",\"high drawn 7.8 s\",\"to low 11.8 s\",\"low drawn 13.0 s\"]}"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "enough pictures to see a flash",
+      "got": "640"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "no single picture flashes up that fits neither side",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors while watching",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "Low, after High and back: the same helmet picture",
+      "got": "0.17% of spots differ; two pictures alike differ 0.20%"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "Low, after the graphics were lost and came back: the same helmet picture",
+      "got": "0.21% of spots differ; two pictures alike differ 0.20%"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "High, switched to in the game against started with: the same helmet picture",
+      "got": "0.24% of spots differ; two pictures alike differ 0.20%"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "High and Low are different pictures, so this can tell",
+      "got": "8.0%"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors, but for the graphics I took away myself",
+      "got": "none"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "40-first-seconds-flash",
+  "time": "2026-12-26T23:21:41.147Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.41",
+      "result": "INFO",
+      "what": "frames read, from the first one after the game was ready",
+      "got": "{\"frames\":724,\"empty\":0,\"at screen changes I asked for\":0}"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "my own planted flash is found, so this can tell",
+      "got": "[{\"after\":\"my flash\",\"ms\":332,\"size\":203}]"
+    },
+    {
+      "ac": "AC-1.41",
+      "result": "PASS",
+      "what": "no one or two frames flash up after the load or a change of quality",
+      "got": "[]"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "no errors while watching",
+      "got": "none"
+    }
+  ]
+}

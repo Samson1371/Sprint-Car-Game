@@ -1,0 +1,193 @@
+{
+  "name": "33-sound-files",
+  "time": "2026-12-26T23:08:39.724Z",
+  "failures": 0,
+  "rows": [
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "the stage 0 loop is gone",
+      "got": "[\"crowd.m4a\",\"crowd.webm\",\"engine.m4a\",\"engine.webm\",\"far-cars.m4a\",\"far-cars.webm\",\"wall.m4a\",\"wall.webm\"]"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "crowd is there",
+      "got": "[\"crowd.m4a\",\"crowd.webm\"]"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "crowd.m4a: no steady tone above 1 kHz",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "crowd.m4a: no beep or whistle above 1 kHz that comes and goes",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "crowd.m4a: nothing chirps or beats at a regular pace",
+      "got": "200-700 Hz 0.07 every 1.36 s, 700-2000 Hz 0.06 every 1.74 s, 6000-12000 Hz 0.06 every 2.66 s"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "crowd.m4a: 57 s, moments over its usual level, loudest first",
+      "got": "none over 4 dB"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "crowd.m4a: low steady lines, next to its own loudness",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "crowd.webm: no steady tone above 1 kHz",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "crowd.webm: no beep or whistle above 1 kHz that comes and goes",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "crowd.webm: nothing chirps or beats at a regular pace",
+      "got": "200-700 Hz 0.07 every 1.36 s, 80-200 Hz 0.06 every 1.36 s, 700-2000 Hz 0.06 every 1.74 s"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "crowd.webm: 57 s, moments over its usual level, loudest first",
+      "got": "none over 4 dB"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "crowd.webm: low steady lines, next to its own loudness",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "far-cars is there",
+      "got": "[\"far-cars.m4a\",\"far-cars.webm\"]"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "far-cars.m4a: no steady tone above 1 kHz",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "far-cars.m4a: tones that come and go in the file; 34 decides if they are heard in the mix",
+      "got": "1037 Hz +18.5 dB in 4 s, 1359 Hz +22.6 dB in 1 s"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "far-cars.m4a: nothing chirps or beats at a regular pace",
+      "got": "80-200 Hz 0.07 every 2.42 s, 200-700 Hz 0.07 every 2.66 s, 700-2000 Hz 0.07 every 2.68 s"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "far-cars.m4a: 100 s, moments over its usual level, loudest first",
+      "got": "59.6 s +10 dB, 44.2 s +9.7 dB, 75.1 s +8.6 dB, 91.9 s +8.5 dB, 28.2 s +8.4 dB, 42.8 s +8.4 dB, 12.6 s +7.7 dB, 64.2 s +7.6 dB"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "far-cars.m4a: low steady lines, next to its own loudness",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "far-cars.webm: no steady tone above 1 kHz",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "far-cars.webm: no beep or whistle above 1 kHz that comes and goes",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "PASS",
+      "what": "far-cars.webm: nothing chirps or beats at a regular pace",
+      "got": "80-200 Hz 0.07 every 2.42 s, 200-700 Hz 0.07 every 2.42 s, 700-2000 Hz 0.07 every 2.68 s"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "far-cars.webm: 100 s, moments over its usual level, loudest first",
+      "got": "59.6 s +9.9 dB, 44.2 s +9.7 dB, 28.2 s +8.5 dB, 75.1 s +8.4 dB, 91.9 s +8.4 dB, 42.8 s +8.3 dB, 12.6 s +7.8 dB, 64.2 s +7.5 dB"
+    },
+    {
+      "ac": "AC-1.30",
+      "result": "INFO",
+      "what": "far-cars.webm: low steady lines, next to its own loudness",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "crowd: every browser gets the same sound",
+      "got": "57.00 and 57.00 s, -23.1 and -23 dB"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "engine: every browser gets the same sound",
+      "got": "53.92 and 53.92 s, -15.9 and -15.8 dB"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "INFO",
+      "what": "engine.m4a: 53.9 s, -15.9 dB, peak 0.91, narrow tones above 1 kHz",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "INFO",
+      "what": "engine.webm: 53.9 s, -15.8 dB, peak 1.00, narrow tones above 1 kHz",
+      "got": "none"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "far-cars: every browser gets the same sound",
+      "got": "100.00 and 100.00 s, -21.9 and -21.9 dB"
+    },
+    {
+      "ac": "AC-1.42",
+      "result": "PASS",
+      "what": "wall: every browser gets the same sound",
+      "got": "3.04 and 3.04 s, -17.8 and -17.8 dB"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "INFO",
+      "what": "wall.m4a: 3.0 s, -17.8 dB, peak 1.08, narrow tones above 1 kHz",
+      "got": "5133 Hz +14.9 dB, 4488 Hz +13.8 dB, 3311 Hz +10.2 dB, 2092 Hz +6.4 dB"
+    },
+    {
+      "ac": "AC-1.36",
+      "result": "INFO",
+      "what": "wall.webm: 3.0 s, -17.8 dB, peak 1.08, narrow tones above 1 kHz",
+      "got": "5133 Hz +15 dB, 4488 Hz +13.1 dB, 3311 Hz +10.3 dB"
+    }
+  ]
+}
