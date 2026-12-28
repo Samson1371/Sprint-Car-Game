@@ -40,7 +40,8 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const { forward, frontLeft, slide, slideGrowth, slidBefore } = motion
   const strength = help * fullStrength
   const speedBlend = rolling * smoothStep(followFrom, followFull, forward)
-  const following = Math.max(caster * speedBlend, strength * speedBlend)
+  const activeCaster = caster * (1 - 0.15 * Math.abs(input))
+  const following = Math.max(activeCaster * speedBlend, strength * speedBlend)
   const helped = strength * speedBlend
   const follow = Math.atan2(frontLeft, Math.max(1, forward))
   const direct = mix(slowReach, fastReach, clamp(forward / fastAt, 0, 1))
@@ -49,8 +50,10 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const easing = slide * slideGrowth < 0 ? smoothStep(shrinking.from, shrinking.full, Math.abs(slide)) : 0
   const swinging = slidBefore * slideGrowth < 0 ? (1 - easing) * smoothStep(swingBack.from, swingBack.full, Math.abs(slidBefore)) : 0
   const tooFast = past(slideGrowth, swingBack.growth)
+  // Yield initial turn-in damping at lower steering help when steering into the turn so it doesn't fight turn-in.
+  const turningIn = input * slide >= 0 && input * slideGrowth > 0 && Math.abs(slide) < slideLimit ? Math.abs(input) * (1 - Math.min(1, strength)) : 0
   // Hands that hold the car straight steady it themselves. Two at it would shake the wheels.
-  const dampGain = Math.max(casterDamp, strength * catchGain)
+  const dampGain = Math.max(casterDamp, strength * catchGain) * (1 - 0.4 * turningIn)
   const farCatch = Math.max(casterCatch, strength * farGain)
   const steadying = (dampGain * mix(1, shrinking.share, easing) * slideGrowth + strength * swingBack.gain * swinging * tooFast) * (1 - hands.holding)
   const caught = rolling * (steadying + strength * slideGain * past(slide, slideLimit) + farCatch * past(slide, farLimit))

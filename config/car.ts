@@ -118,7 +118,7 @@ export const carConfig = {
   steering: {
     /** Front wheel angle at full steering when the car crawls, and at speed. */
     slowReach: 0.42,
-    fastReach: 0.3,
+    fastReach: 0.36,
     /** Speed where the steering has come all the way down to fastReach. */
     fastAt: 25,
     /**
@@ -133,7 +133,7 @@ export const carConfig = {
     /** Mechanical kingpin caster: natural front-axle self-alignment and yaw damping without fighting driver steering. */
     caster: 0.78,
     casterDamp: 0.14,
-    casterCatch: 1.9,
+    casterCatch: 2.1,
     /** The pull of the stagger is steered out on the straights. */
     trim: 0,
   },
