@@ -157,6 +157,7 @@ export class TrackScene {
 
   /** After the graphics card has been lost. The car's shadows are drawn when it is put back on its mark. */
   redraw(renderer: WebGLRenderer): void {
+    for (const target of Object.values(this.reflections)) target.dispose()
     this.reflections = this.reflect(renderer)
   }
 

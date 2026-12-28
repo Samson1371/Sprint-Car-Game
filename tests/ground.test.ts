@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { Vector3 } from 'three'
 import { trackConfig } from '../config/track'
-import { heightAt } from '../src/core/track/ground'
+import { heightAt, heightOnTrack } from '../src/core/track/ground'
 import heights from '../src/core/track/heights.json'
-import { LAP_LENGTH, locate, placeAt, wrapAngle } from '../src/core/track/shape'
+import { LAP_LENGTH, locate, placeAt, stationAt, wrapAngle } from '../src/core/track/shape'
 import { readTrackHeights, readTrackMeshes } from '../tools/track-data/readTrack'
 
 const MODEL = 'public/models/track.glb'
@@ -28,6 +28,16 @@ describe('track shape', () => {
   it('runs along +X on the front straight and turns left', () => {
     expect(placeAt(trackConfig.halfStraight, 8.5)).toMatchObject({ x: 0, z: 34.5, heading: Math.PI / 2 })
     expect(placeAt(LAP_LENGTH / 4 + 21, 0).x).toBeGreaterThan(60)
+  })
+
+  it('wraps stations and ground heights cleanly across the lap seam', () => {
+    for (const offset of [-1.2, -0.3, 0.3, 1.2]) {
+      const wrapped = (offset + LAP_LENGTH) % LAP_LENGTH
+      expect(stationAt(offset)).toBeCloseTo(stationAt(wrapped), 8)
+      expect(stationAt(LAP_LENGTH + offset)).toBeCloseTo(stationAt(wrapped), 8)
+      expect(heightOnTrack(offset, 17)).toBeCloseTo(heightOnTrack(wrapped, 17), 8)
+      expect(heightOnTrack(LAP_LENGTH + offset, 17)).toBeCloseTo(heightOnTrack(wrapped, 17), 8)
+    }
   })
 })
 

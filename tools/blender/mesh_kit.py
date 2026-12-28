@@ -495,7 +495,11 @@ def make_object(p, colors, normals, material, parent=None, box_uv_scale=1.0):
     mesh.materials.append(material)
     mesh.polygons.foreach_set('use_smooth', [not f for f in p.flat])
     mesh.update()
-    mesh.set_sharp_from_angle(angle=math.radians(38))
+    if hasattr(mesh, 'set_sharp_from_angle'):
+        mesh.set_sharp_from_angle(angle=math.radians(38))
+    else:
+        mesh.use_auto_smooth = True
+        mesh.auto_smooth_angle = math.radians(38)
     obj = bpy.data.objects.new(p.name, mesh)
     bpy.context.scene.collection.objects.link(obj)
     if parent is not None:

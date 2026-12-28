@@ -1,6 +1,5 @@
 import { carConfig } from '../../../config/car'
 import type { Surface } from '../track/surface'
-import { clamp } from '../math'
 
 const { relaxation, rub, ratedLoad, loadLoss, mostSlip } = carConfig.tires
 
@@ -63,8 +62,17 @@ export class Tire {
     // Tires hold a smaller share of the load as it climbs, which is what makes load transfer matter.
     const mostForce = load * spec.grip * surface.grip * grip * Math.max(0.5, 1 - loadLoss * (load / ratedLoad - 1))
     const share = slip > 1e-9 ? (mostForce * gripCurve(slip, slidingShare)) / slip : 0
-    this.forceAlong = clamp(-along * share - rub * rubAlong * fadeOut(roll), -mostForce, mostForce)
-    this.forceAcross = clamp(-across * share - rub * rubAcross * fadeOut(roll), -mostForce, mostForce)
+    const rubScale = rub * fadeOut(roll)
+    let fx = -along * share - rubScale * rubAlong
+    let fz = -across * share - rubScale * rubAcross
+    const total = Math.hypot(fx, fz)
+    if (total > mostForce) {
+      const limit = mostForce / total
+      fx *= limit
+      fz *= limit
+    }
+    this.forceAlong = fx
+    this.forceAcross = fz
   }
 }
 

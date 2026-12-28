@@ -107,8 +107,10 @@ export const carConfig = {
       drag: 1.15,
       /** Square metres times side coefficient of both side boards. In a slide they push the car into the turn. */
       side: 2.2,
+      /** Left board sits high, right board sits low: left slides get full side bite and clean air; right slides blanket the foil. */
+      asymmetry: { rightDownLoss: 0.3, rightSideLoss: 0.25 },
     },
-    front: { at: { x: 0, y: 0.75, z: 1.3 }, down: 0.75, drag: 0.2, side: 0.3 },
+    front: { at: { x: 0, y: 0.75, z: 1.3 }, down: 0.75, drag: 0.2, side: 0.3, asymmetry: { rightDownLoss: 0, rightSideLoss: 0 } },
     /** Everything else in the wind. */
     bodyDrag: 0.75,
   },

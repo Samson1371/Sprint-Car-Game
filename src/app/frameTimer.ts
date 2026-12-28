@@ -15,11 +15,16 @@ function sum(values: readonly number[]): number {
 }
 
 export function reportFrames(frameTimesMs: number[]): FrameReport {
+  if (frameTimesMs.length === 0) {
+    return { averageFps: 0, slowest1PercentFps: 0, longestFrameMs: 0, frames: 0, frameTimesMs }
+  }
   const slowestFirst = frameTimesMs.toSorted((a, b) => b - a)
   const slowest = slowestFirst.slice(0, Math.max(1, Math.ceil(frameTimesMs.length * SLOWEST_SHARE)))
+  const totalMs = sum(frameTimesMs)
+  const slowestMs = sum(slowest)
   return {
-    averageFps: (frameTimesMs.length * 1000) / sum(frameTimesMs),
-    slowest1PercentFps: (slowest.length * 1000) / sum(slowest),
+    averageFps: totalMs > 0 ? (frameTimesMs.length * 1000) / totalMs : 0,
+    slowest1PercentFps: slowestMs > 0 ? (slowest.length * 1000) / slowestMs : 0,
     longestFrameMs: slowestFirst[0] ?? 0,
     frames: frameTimesMs.length,
     frameTimesMs,

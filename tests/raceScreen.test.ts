@@ -69,6 +69,9 @@ function openGame() {
       heard.get('blur')!({})
       heard.get('blur2')?.({})
     },
+    disconnectGamepad() {
+      heard.get('gamepaddisconnected')!({})
+    },
   }
 }
 
@@ -93,11 +96,11 @@ describe('driving, pausing and leaving (AC-1.1, 1.15)', () => {
     expect(game.race.frame!.car.speed).toBeGreaterThan(1)
   })
 
-  it('pauses on Esc and on lost focus, freezes the car, and carries on from there', () => {
+  it('pauses on Esc, lost focus, and controller disconnect, freezes the car, and carries on from there', () => {
     game.send({ type: 'goto', screen: 'race' })
     game.down('ArrowUp')
     game.run(1)
-    for (const pause of [() => game.press('Escape'), () => game.blur()]) {
+    for (const pause of [() => game.press('Escape'), () => game.blur(), () => game.disconnectGamepad()]) {
       pause()
       expect(game.state.screen).toBe('pause')
       const x = carX()

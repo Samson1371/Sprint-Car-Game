@@ -83,8 +83,9 @@ export function placeAt(along: number, out: number): { x: number; z: number; hea
 /** Row in the height data for a distance around the lap, with the part between rows as a fraction. */
 export function stationAt(along: number): number {
   const { straightStations, turnStations } = trackConfig
+  const wrapped = wrapLap(along)
   const half = LAP_LENGTH / 2
-  const inHalf = along >= half ? along - half : along
+  const inHalf = wrapped >= half ? wrapped - half : wrapped
   const station = inHalf < STRAIGHT ? (inHalf / STRAIGHT) * straightStations : straightStations + ((inHalf - STRAIGHT) / TURN) * turnStations
-  return along >= half ? station + straightStations + turnStations : station
+  return wrapped >= half ? station + straightStations + turnStations : station
 }

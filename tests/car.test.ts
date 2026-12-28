@@ -80,6 +80,16 @@ describe('the car (AC-1.1, 1.2)', () => {
     expect(fast.load / slow.load).toBeGreaterThan(1.2 * (fast.speed / slow.speed))
   })
 
+  it('gives stronger left-turn side bite and blankets downforce in a right slide on the asymmetrical top wing', async () => {
+    const { topWing, wingForce } = await import('../src/core/car/wings')
+    const straight = wingForce(topWing, 30, 0, 1, { left: 0, down: 0, back: 0 })
+    const leftSlide = wingForce(topWing, 30, -8, 1, { left: 0, down: 0, back: 0 })
+    const rightSlide = wingForce(topWing, 30, 8, 1, { left: 0, down: 0, back: 0 })
+    expect(leftSlide.down).toBeCloseTo(straight.down, 6)
+    expect(rightSlide.down).toBeLessThan(leftSlide.down * 0.9)
+    expect(leftSlide.left).toBeGreaterThan(Math.abs(rightSlide.left) * 1.1)
+  })
+
   it('drives exactly the same way twice from the same seed and inputs', () => {
     const history = (seed: number): string => {
       const simulation = start({ seed })

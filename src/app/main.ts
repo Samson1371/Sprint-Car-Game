@@ -78,6 +78,7 @@ function run(host: HTMLElement, activeView: View, race: RaceScreen): void {
       // A persisted page can come back with the Back button, so it has to stay whole.
       if (event.persisted) return
       closing.abort()
+      race.endDrive()
       activeView.dispose()
     },
     { signal },

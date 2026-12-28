@@ -34,7 +34,8 @@ export class Picture {
     const canvas = this.renderer.domElement
     // The menus are already on the page and belong on top.
     host.prepend(canvas)
-    canvas.addEventListener('webglcontextlost', () => {
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault()
       this.lost = true
       // Dropped while the old graphics context is still the current one.
       this.dropComposer()

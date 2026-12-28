@@ -15,9 +15,15 @@ export function wingForce(wing: typeof top | typeof front, forward: number, left
   const speed = Math.hypot(forward, left)
   // Only air that meets the front edge makes downforce, so a sideways car loses some and a backward one all of it.
   const headOn = Math.max(0, forward)
-  out.down = pressure * wing.down * grip * headOn * headOn
+  const cross = speed > 1e-4 ? left / speed : 0
+  // Tall left board + low right board: left slides (cross < 0) get clean air over the foil and full side bite;
+  // right slides (cross > 0) blanket the top skin behind the tall left board, cutting downforce and side bite.
+  const blanketing = cross > 0 ? Math.min(1, cross * 2) : 0
+  const downScale = 1 - wing.asymmetry.rightDownLoss * blanketing
+  const sideScale = 1 - wing.asymmetry.rightSideLoss * blanketing
+  out.down = pressure * wing.down * grip * downScale * headOn * headOn
   out.back = pressure * wing.drag * forward * speed
-  out.left = -pressure * wing.side * grip * left * speed
+  out.left = -pressure * wing.side * grip * sideScale * left * speed
   return out
 }
 

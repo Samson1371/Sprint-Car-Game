@@ -65,8 +65,13 @@ for p in parts:
 print('TOTAL tris', tris, 'bounds', tuple(round(c, 3) for c in lo), tuple(round(c, 3) for c in hi))
 
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
+gltf_props = bpy.ops.export_scene.gltf.get_rna_type().properties
+color_kwargs = (
+    dict(export_vertex_color='ACTIVE', export_active_vertex_color_when_no_material=True, export_all_vertex_colors=False)
+    if 'export_vertex_color' in gltf_props else dict(export_colors=True)
+)
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(OUT), export_format='GLB', export_yup=True, export_apply=True,
-                          export_texcoords=True, export_normals=True, export_materials='EXPORT', export_vertex_color='ACTIVE',
-                          export_active_vertex_color_when_no_material=True, export_all_vertex_colors=False, export_animations=False)
+                          export_texcoords=True, export_normals=True, export_materials='EXPORT',
+                          export_animations=False, **color_kwargs)
 if '--blend' in argv:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT).replace('.glb', '.blend'))

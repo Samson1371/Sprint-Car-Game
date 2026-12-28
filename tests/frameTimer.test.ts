@@ -30,4 +30,8 @@ describe('frame timing', () => {
   it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])('refuses to measure for %s seconds', async (seconds) => {
     await expect(new FrameTimer().measure(seconds)).rejects.toThrow(RangeError)
   })
+
+  it('returns zeros instead of NaN when no frames were recorded', () => {
+    expect(reportFrames([])).toEqual({ averageFps: 0, slowest1PercentFps: 0, longestFrameMs: 0, frames: 0, frameTimesMs: [] })
+  })
 })

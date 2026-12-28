@@ -81,6 +81,7 @@ export class RaceScreen {
   listen(target: Window, signal: AbortSignal): void {
     this.keys.listen(target, signal)
     target.addEventListener('blur', () => this.pause(), { signal })
+    target.addEventListener('gamepaddisconnected', () => this.pause(), { signal })
     target.document.addEventListener('visibilitychange', () => target.document.hidden && this.pause(), { signal })
   }
 

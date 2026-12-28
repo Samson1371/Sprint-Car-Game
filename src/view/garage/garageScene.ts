@@ -107,8 +107,11 @@ export class GarageScene {
     if (!this.reflections) {
       // The paint reflects this very room.
       const generator = new PMREMGenerator(renderer)
-      this.reflections = generator.fromScene(this.scene, 0, 0.1, 30, { position: new Vector3(0, 0.9, 0) })
-      generator.dispose()
+      try {
+        this.reflections = generator.fromScene(this.scene, 0, 0.1, 30, { position: new Vector3(0, 0.9, 0) })
+      } finally {
+        generator.dispose()
+      }
       this.scene.environment = this.reflections.texture
       this.scene.environmentIntensity = 1.15
     }

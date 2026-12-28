@@ -30,7 +30,10 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
     throw error
   }
   const sound = new Sound()
-  picture.onLost = () => overlay.setCard('lost')
+  picture.onLost = () => {
+    send({ type: 'goto', screen: 'pause' })
+    overlay.setCard('lost')
+  }
   picture.onRestored = () => {
     stages.stage.redraw(picture.renderer)
     overlay.setCard(null)
@@ -38,7 +41,7 @@ export async function createView(host: HTMLElement, state: Readonly<AppState>, s
 
   let drawn = stages.stage.quality
   const draw = (current: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null): void => {
-    sound.update(current.settings.volume, current.screen === 'race' ? race : null)
+    sound.update(current.settings.volume, current.screen === 'race' && !picture.lost ? race : null)
     stages.update(current)
     overlay.setNotes({ quality: stages.note, volume: sound.failed ? 'Some of the sound didn’t load.' : '' })
     overlay.update(current, input, race)
