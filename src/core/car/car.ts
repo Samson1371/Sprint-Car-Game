@@ -259,7 +259,18 @@ export class Car {
       const { tire, config } = corner
       const tread = spin * config.radius
       const grip = corner.grip * (config.rear ? tuning.rearGrip : tuning.frontGrip)
-      tire.step(config.rear ? tires.rear : tires.front, corner.surface, grip, slidingShare, corner.load, corner.speedAlong - tread, corner.speedAcross, Math.abs(tread), slice)
+      tire.step(
+        config.rear ? tires.rear : tires.front,
+        corner.surface,
+        grip,
+        slidingShare,
+        corner.load,
+        corner.speedAlong - tread,
+        corner.speedAcross,
+        Math.abs(tread),
+        slice,
+        Math.hypot(corner.speedAlong, corner.speedAcross),
+      )
       corner.pushAlong += tire.forceAlong / TIRE_SLICES
       corner.pushAcross += tire.forceAcross / TIRE_SLICES
       return tire.forceAlong * config.radius

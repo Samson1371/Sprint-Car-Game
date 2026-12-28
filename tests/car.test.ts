@@ -228,27 +228,41 @@ describe('how it slides', () => {
       }
     })
 
-    it('spins with no steering help on full gas and only the steering that held the turn', () => {
-      for (const speed of [5.5, 6]) {
-        const simulation = start({ steeringHelp: 1 })
-        driveTo(simulation, TURN_ONE + 60, { speed })
-        simulation.steeringHelp = 0
-        let steer = 0
-        const line = follow(8.5, speed)
-        drive(simulation, 1, (car) => {
-          const controls = line(car)
-          steer += (controls.steer! - steer) * 0.05
-          return controls
-        })
+    it('launches straight on full gas without spinning out even with steering help turned down', () => {
+      for (const steeringHelp of [0, 0.2, 0.4]) {
+        const simulation = start({ steeringHelp })
         const spun = spinWatch()
+        let biggest = 0
         let touched = false
-        const last = drive(simulation, 4, () => ({ steer, gas: 1 }), (car, { car: { scrape }, events }) => {
+        const last = drive(simulation, 3, () => ({ gas: 1 }), (car, { car: { scrape }, events }) => {
+          biggest = Math.max(biggest, Math.abs(car.slide) * DEGREES)
           touched ||= scrape > 0 || events.some(({ type }) => type === 'hit')
           return touched || spun(car)
         })
-        expect(touched, `from ${speed} m/s, before it touches anything`).toBe(false)
-        expect(spun(last), `from ${speed} m/s`).toBe(true)
+        expect(touched, `at ${steeringHelp} help, stays off the wall`).toBe(false)
+        expect(spun(last), `at ${steeringHelp} help, does not spin`).toBe(false)
+        expect(biggest, `at ${steeringHelp} help, slide stays small`).toBeLessThan(15)
+        expect(last.speed, `at ${steeringHelp} help, accelerates cleanly`).toBeGreaterThan(20)
       }
+    })
+
+    it('slides wider with no steering help on full gas in a turn without spinning on mild turn-in', () => {
+      const turnSlide = (steeringHelp: number): { biggest: number; spun: boolean } => {
+        const simulation = start({ steeringHelp: 1 })
+        driveTo(simulation, BACK_MIDDLE, { out: 12, speed: 12 })
+        simulation.steeringHelp = steeringHelp
+        const spun = spinWatch()
+        let biggest = 0
+        const last = drive(simulation, 1.5, () => ({ steer: 0.3, gas: 1 }), (car) => {
+          biggest = Math.max(biggest, Math.abs(car.slide) * DEGREES)
+          return spun(car)
+        })
+        return { biggest, spun: spun(last) }
+      }
+      const raw = turnSlide(0)
+      const assisted = turnSlide(0.8)
+      expect(raw.spun).toBe(false)
+      expect(raw.biggest).toBeGreaterThan(assisted.biggest + 5)
     })
   })
 

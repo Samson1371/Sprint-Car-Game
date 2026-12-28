@@ -35,15 +35,18 @@ export class Tire {
    * `roll` is how fast tread passes through the contact patch, metres a second.
    * `slidingShare` is the part of peak grip left far past the peak.
    */
-  step(spec: Readonly<TireSpec>, surface: Readonly<Surface>, grip: number, slidingShare: number, load: number, rubAlong: number, rubAcross: number, roll: number, dt: number): void {
+  step(spec: Readonly<TireSpec>, surface: Readonly<Surface>, grip: number, slidingShare: number, load: number, rubAlong: number, rubAcross: number, roll: number, dt: number, groundSpeed = roll): void {
     if (load <= 0) {
       this.reset()
       return
     }
     // Solved for the end of the step, so a fast wheel can't overshoot.
-    const letGo = 1 + (roll / relaxation) * dt
-    this.windAlong = (this.windAlong + rubAlong * dt) / letGo
-    this.windAcross = (this.windAcross + rubAcross * dt) / letGo
+    // Under heavy wheelspin, lateral slip still relaxes near ground speed rather than spinning-tread speed.
+    const rollAcross = Math.min(roll, Math.max(groundSpeed * 2, groundSpeed + 8))
+    const letGoAlong = 1 + (roll / relaxation) * dt
+    const letGoAcross = 1 + (rollAcross / relaxation) * dt
+    this.windAlong = (this.windAlong + rubAlong * dt) / letGoAlong
+    this.windAcross = (this.windAcross + rubAcross * dt) / letGoAcross
 
     const bestAlong = spec.peakAlong * surface.slip * relaxation
     const bestAcross = spec.peakAcross * surface.slip * relaxation

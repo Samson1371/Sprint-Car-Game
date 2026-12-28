@@ -130,6 +130,9 @@ export const carConfig = {
     lock: 0.75,
     /** Radians a second the front wheels turn. */
     speed: 3.6,
+    /** Mechanical kingpin caster: natural front-axle self-alignment and yaw damping even at 0% steering help. */
+    caster: 0.82,
+    casterDamp: 0.08,
     /** The pull of the stagger is steered out on the straights. */
     trim: 0,
   },
