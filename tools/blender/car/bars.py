@@ -6,16 +6,16 @@ from car.base import CARRIER, FR_Y, HUB, LOW, axle_y, both, kit, low_y, rail_x, 
 # --- bumpers and nerf bars
 BAR, STAY = .0130, .0098      # thin bent stainless tube
 bf = kit.part('bumper_front', (0, .36, 1.36))
-bf.tube([(.21, .43, 1.30), (.205, .43, 1.606), (-.205, .43, 1.606), (-.21, .43, 1.30)], BAR, 'chrome', bend=.09)
-bf.tube([(.22, .20, 1.31), (.205, .245, 1.606), (-.205, .245, 1.606), (-.22, .20, 1.31)], BAR, 'chrome', bend=.09)
-both(lambda s: bf.tube([(s * .10, .43, 1.606), (s * .10, .245, 1.606)], STAY, 'chrome', segs=0))
+bf.tube([(.21, .43, 1.30), (.185, .42, 1.606), (-.185, .42, 1.606), (-.21, .43, 1.30)], BAR, 'chrome', bend=.12)
+bf.tube([(.22, .20, 1.31), (.185, .245, 1.606), (-.185, .245, 1.606), (-.22, .20, 1.31)], BAR, 'chrome', bend=.12)
+both(lambda s: bf.tube([(s * .095, .42, 1.606), (s * .095, .245, 1.606)], STAY, 'chrome', segs=0))
 
 br = kit.part('bumper_rear', (0, .52, -1.32))
-br.tube([(.270, .374, -1.49), (.306, .60, -1.54), (.265, .60, -1.886), (-.265, .60, -1.886), (-.306, .60, -1.54), (-.270, .374, -1.49)], BAR,
-        'chrome', bend=.08)                                           # the top hoop stands on the lower bar, clear of the tank
-br.tube([(.245, .33, -1.28), (.27, .37, -1.50), (.24, .42, -1.886), (-.24, .42, -1.886), (-.27, .37, -1.50), (-.245, .33, -1.28)], BAR,
+br.tube([(.270, .374, -1.49), (.308, .555, -1.56), (.255, .545, -1.892), (-.255, .545, -1.892), (-.308, .555, -1.56), (-.270, .374, -1.49)], BAR,
+        'chrome', bend=.09)                                           # hugs the wedge tail shell cleanly
+br.tube([(.245, .33, -1.28), (.27, .37, -1.50), (.235, .405, -1.892), (-.235, .405, -1.892), (-.27, .37, -1.50), (-.245, .33, -1.28)], BAR,
         'chrome', bend=.12)
-both(lambda s: br.tube([(s * .17, .42, -1.886), (s * .17, .60, -1.886)], STAY, 'chrome', segs=0))
+both(lambda s: br.tube([(s * .165, .405, -1.892), (s * .165, .545, -1.892)], STAY, 'chrome', segs=0))
 
 
 def nerf(s):
@@ -38,7 +38,7 @@ both(nerf)
 af = kit.part('axle_front', (0, FR_Y, 1.10))
 af.tube([(-.51, FR_Y, 1.10), (.51, FR_Y, 1.10)], .0335, 'chrome', segs=0, sides=8 if LOW else 18)
 for s in (1, -1):
-    af.tube([(s * .515, .262, 1.10), (s * .505, .426, 1.095)], .020, 'alu', segs=0)                     # kingpin
+    af.tube([(s * .515, .262, 1.10), (s * .505, .426, 1.095)], .020, 'alu', segs=0, free=True)          # kingpin
     af.box((s * .54, FR_Y, 1.10), (.05, .10, .075), 'alu', bevel=.012)
     af.tube([(s * .55, FR_Y, 1.10), (s * .62, FR_Y, 1.10)], .022, 'steel', segs=0)
     af.box((s * .455, FR_Y, 1.10), (.024, .16, .085), 'alu', bevel=.006)                                  # radius rod and shock bracket

@@ -57,22 +57,26 @@ def side_panel(s):
     tall = 0 if s > 0 else .05
 
     def pt(u, v):
-        z = lerp(.14, -.92, u)
-        top = curve([(-.92, 1.00), (-.70, .985), (-.42, .86 + tall), (-.15, .85 + tall), (.14, .955)], z)
-        y = lerp(.41 + .05 * smooth(.75, 1, u), top, v)
-        bulge = .040 * math.sin(math.pi * min(1, v * 1.1)) * math.sin(math.pi * u) ** .6
-        flare = .035 * smooth(.80, 1, v) * math.sin(math.pi * u) ** .5
-        return (s * (.320 + bulge + flare), y, z)
+        # Sweeps forward along the hood edge (z = 0.88) while lifting cleanly above the 4-into-1 headers
+        z = lerp(.88, -.92, u)
+        top = curve([(-.92, 1.00), (-.70, .985), (-.42, .86 + tall), (-.15, .86 + tall), (.14, .955), (.55, .845), (.88, .735)], z)
+        bot = curve([(-.92, .455), (-.60, .410), (.08, .415), (.38, .535), (.68, .645), (.88, .690)], z)
+        y = lerp(bot, top, v)
+        base_x = curve([(-.92, .318), (-.40, .322), (.14, .318), (.55, .302), (.88, .270)], z)
+        cockpit = smooth(.25, .48, u)
+        bulge = .036 * cockpit * math.sin(math.pi * min(1, v * 1.1)) * math.sin(math.pi * u) ** .6
+        flare = .032 * cockpit * smooth(.80, 1, v) * math.sin(math.pi * u) ** .5
+        return (s * (base_x + bulge + flare), y, z)
 
     def uv(u, v):
         # The picture keeps true proportions: v is height, not a share of the panel.
         y = pt(u, v)[1]
         return kit.rect_uv('panel_l' if s > 0 else 'panel_r', u if s > 0 else 1 - u, (1.0 - y) / .60)
-    p.sheet(pt, 10 if LOW else 22, 5 if LOW else 10, .004, 'paint', 'paint_in', uv, flip=s < 0)
-    p.tube([pt(u, 1) for u in [i / 10 for i in range(11)]], .006, 'accent', segs=0)
-    p.tube([pt(u, 0) for u in [i / 6 for i in range(7)]], .005, 'accent', segs=0)
+    p.sheet(pt, 14 if LOW else 28, 5 if LOW else 10, .004, 'paint', 'paint_in', uv, flip=s < 0)
+    p.tube([pt(u, 1) for i in range(15) for u in (i / 14,)], .006, 'accent', segs=0)
+    p.tube([pt(u, 0) for i in range(11) for u in (i / 10,)], .005, 'accent', segs=0)
     if not LOW:
-        for u, v in ((.05, .12), (.05, .85), (.35, .08), (.65, .08), (.95, .12), (.95, .88)):
+        for u, v in ((.10, .30), (.35, .15), (.42, .85), (.65, .10), (.95, .12), (.95, .88)):
             q = V(pt(u, v))
             p.lathe([(.011, 0), (.011, .005), (0, .006)], q, (s, 0, 0), 'bolt', segs=8)
     # headrest panel: a thin pointed sheet from the top of the side panel up the cage's back post

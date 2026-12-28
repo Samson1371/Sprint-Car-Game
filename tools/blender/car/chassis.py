@@ -89,7 +89,7 @@ def rods(s):
     f.tube([body, foot], .0215, 'gold', segs=0)
     for a, b in ((.01, .10), (.92, 1.01)):
         f.tube([body.lerp(foot, a), body.lerp(foot, b)], .0245, 'alu', segs=0)
-    f.tube([body.lerp(foot, .13) + away * 2.1, body.lerp(foot, .63) + away * 2.1], .0155, 'alu', segs=0)
+    f.tube([body.lerp(foot, .13) + away * 2.1, body.lerp(foot, .63) + away * 2.1], .0155, 'alu', segs=0, free=True)
     f.tube([foot, (s * end, axle_y(s * end), -1.05)], .009, 'chrome', segs=0)
     for a in (.14, .46):                                                # clamps that hold the gas canister to the body
         f.tube([body.lerp(foot, a) + away, body.lerp(foot, a + .07) + away], .030, 'black', segs=0)

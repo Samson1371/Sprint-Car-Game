@@ -24,21 +24,22 @@ for k, z in enumerate((ram_z + .035, .05)):         # its two hoses, down the le
             (.268 - d / 2, 1.05, -.885 - d), (.288, .80, -.70 - d), (rail_x(-.70 - d), rail_y(-.70 - d), -.70 - d)], .006, 'cable', bend=.05)
 
 
-# --- tail tank
+# --- tail tank (sleek sloped-wedge 28-gallon sprint car tail shell)
 def tank_ring(z):
-    top = curve([(-1.80, .70), (-1.72, .80), (-1.50, .895), (-1.20, .955), (-.95, .99)], z)
-    bot = curve([(-1.80, .585), (-1.72, .49), (-1.45, .445), (-1.20, .475), (-1.02, .50), (-.95, .46)], z)
-    w = curve([(-1.80, .15), (-1.72, .225), (-1.45, .285), (-1.15, .292), (-.95, .27)], z)
-    n = 14 if LOW else 28
+    top = curve([(-1.82, .565), (-1.75, .640), (-1.50, .795), (-1.20, .935), (-.95, 1.01)], z)
+    bot = curve([(-1.82, .455), (-1.75, .430), (-1.45, .425), (-1.20, .455), (-1.02, .480), (-.95, .455)], z)
+    w = curve([(-1.82, .205), (-1.75, .255), (-1.45, .302), (-1.15, .305), (-.95, .282)], z)
+    n = 16 if LOW else 32
     c, h = (top + bot) / 2, (top - bot) / 2
     out = []
     for i in range(n):
         a = 2 * math.pi * i / n
         ca, sa = math.cos(a), math.sin(a)
-        e = 2 / 3.6
+        e = 2 / 4.8
         px = math.copysign(abs(sa) ** e, sa) * w
         py = math.copysign(abs(ca) ** e, ca) * h
-        px *= 1 - .26 * smooth(-.1, 1, py / h)            # narrower on top
+        # Trapezoidal wedge: wide at the lower rails, tapering cleanly toward the sloped spine
+        px *= 1 - .36 * smooth(-.15, 1, py / h)
         out.append(V((px, c + py, z)))
     return out
 
@@ -57,10 +58,10 @@ def tank_uv(p, nn, c):
     return kit.swatch['paint_in']['uv']
 
 
-zs = (-.95, -1.05, -1.2, -1.35, -1.5, -1.62, -1.72, -1.77, -1.80) if not LOW else (-.95, -1.15, -1.4, -1.6, -1.74, -1.80)
+zs = (-.95, -1.05, -1.2, -1.35, -1.5, -1.64, -1.75, -1.80, -1.82) if not LOW else (-.95, -1.15, -1.4, -1.62, -1.76, -1.82)
 f.loft([tank_ring(z) for z in zs], 'paint', tank_uv)
-f.lathe([(.045, 0), (.045, .02), (.036, .028), (0, .028)], (.11, .925, -1.28), (.12, 1, -.18), 'alu', segs=10 if LOW else 20)
-f.tube([(-.12, .955, -1.02), (-.12, 1.03, -1.05), (-.12, 1.03, -1.12)], .009, 'steel', bend=.03, free=True)      # tank vent
+f.lathe([(.044, 0), (.044, .018), (.035, .026), (0, .026)], (.095, .892, -1.26), (.12, 1, -.36), 'alu', segs=10 if LOW else 20)
+f.tube([(-.11, .965, -1.03), (-.11, 1.045, -1.06), (-.11, 1.045, -1.13)], .009, 'steel', bend=.03, free=True)      # tank vent
 
 
 

@@ -59,9 +59,9 @@ def low_y(z):
 
 
 TOP_A = math.radians(22)
-TOP_C = (1.8300, -.45)           # top wing centre height and z, set so the highest point is 2.40 m
-RAIL = -.185                     # slider rails, below the wing's chord line
-RAM = -.222                      # slider cylinder, between the rails and lined up with them
+TOP_C = (1.715, -.45)            # top wing centre height and z, tight over the cage with highest point at 2.40 m
+RAIL = -.155                     # slider rails, below the wing's chord line
+RAM = -.192                      # slider cylinder, between the rails and lined up with them
 
 
 def slider_y(z):

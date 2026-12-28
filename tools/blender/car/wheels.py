@@ -14,34 +14,46 @@ def wheel(key):
     w = kit.part('wheel_' + key, hub)
     rw = W * (.868 if rear else .77) / 2          # half rim width
     rr = .1905                                   # 15 inch wheel
-    dish = {'rr': -.045, 'rl': -.035, 'fl': -.028, 'fr': -.028}[key]     # where the centre sits, + is outboard
+    # Deep-dish spun aluminum offset: recessed center shows the iconic deep polished barrel
+    dish = {'rr': -.095, 'rl': -.075, 'fl': -.046, 'fr': -.046}[key]
     ax = (s, 0, 0)
-    # barrel: outer lip, down the outer dish, and the back half
-    w.lathe([(rr - .016, dish), (rr - .014, rw * .75), (rr + .006, rw - .012), (rr + .012, rw), (rr + .015, rw - .006),
-             (rr + .008, rw - .022), (rr, rw * .5), (rr, -rw * .5), (rr + .008, -rw + .022), (rr + .015, -rw + .006),
-             (rr + .012, -rw), (rr + .004, -rw + .012), (rr - .016, -rw * .6), (rr - .016, dish)][::-1], hub, ax, 'wheel')
-    # spun centre
-    w.lathe([(rr - .014, dish + .004), (rr - .045, dish + .020), (.10, dish + .034), (.062, dish + .050), (.052, dish + .052), (0, dish + .052)],
-            hub, ax, 'wheel')
-    w.lathe([(0, dish - .012), (.10, dish - .010), (rr - .014, dish - .006)], hub, ax, 'wheel')
-    # hub and drive flange
-    w.lathe([(.050, dish + .045), (.050, dish + .085), (.040, dish + .095), (.026, dish + .097), (.024, dish + .125), (.012, dish + .13), (0, dish + .13)],
-            hub, ax, 'alu', segs=6)
+    # deep-dish spun barrel: rolled outer lip, deep polished outer dish, 0.381 m tire seat, and inner half
+    w.lathe([(rr - .020, dish), (rr - .015, rw * .78), (rr + .006, rw - .012), (rr + .013, rw), (rr + .016, rw - .006),
+             (rr + .008, rw - .022), (rr, rw * .52), (rr, -rw * .52), (rr + .008, -rw + .022), (rr + .015, -rw + .006),
+             (rr + .012, -rw), (rr + .004, -rw + .012), (rr - .018, -rw * .6), (rr - .020, dish)][::-1], hub, ax, 'wheel')
+    # Weld-style open 6-spoke center spider (gold anodized on fronts & RR center like reference sprint cars)
+    center_mat = 'gold' if not rear else 'alu'
+    # outer mounting ring + inner hub flange for the spokes
+    w.lathe([(rr - .018, dish - .008), (rr - .018, dish + .010), (rr - .040, dish + .012), (rr - .040, dish - .008)], hub, ax, center_mat)
+    w.lathe([(.072, dish - .010), (.072, dish + .018), (.052, dish + .034), (0, dish + .034)], hub, ax, center_mat)
+    w.lathe([(0, dish - .012), (.072, dish - .010)], hub, ax, 'alu_dull')
+    # 6 sculpted billet spokes bridging hub flange to outer rim ring
+    spoke_r = .013 if rear else .0115
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        ca, sa = math.cos(a), math.sin(a)
+        p0 = V(hub) + V((s * (dish + .014), .062 * ca, .062 * sa))
+        p1 = V(hub) + V((s * (dish + .004), (rr - .028) * ca, (rr - .028) * sa))
+        w.tube([p0, p1], spoke_r, center_mat, segs=0, sides=6 if LOW else 8)
+    # splined hub / knockoff nut and drive flange
+    w.lathe([(.046, dish + .030), (.046, dish + .062), (.036, dish + .074), (.024, dish + .076), (.022, dish + .102), (.011, dish + .108), (0, dish + .108)],
+            hub, ax, 'chrome', segs=6)
     w.lathe([(0, -W * .30), (.055, -W * .30), (.055, dish)], hub, ax, 'alu', segs=14)
-    nb = 6
-    for k in range(nb):
-        a = 2 * math.pi * k / nb
-        c = V(hub) + V((s * (dish + .034), .082 * math.cos(a), .082 * math.sin(a)))
-        w.lathe([(.009, -.01), (.009, .014), (0, .016)], c, ax, 'bolt', segs=6)
-    # outer ring and its bolts, all the way round the rim
-    o = rw + .001
-    w.lathe([(rr + .028, o - .010), (rr + .028, o + .010), (rr + .022, o + .014), (rr + .002, o + .014), (rr - .004, o + .008),
-             (rr - .004, o - .008)], hub, ax, 'beadlock')
-    nb = (12 if rear else 10) if LOW else (24 if rear else 20)
-    for k in range(nb):
-        a = 2 * math.pi * k / nb
-        c = V(hub) + V((s * (o + .013), (rr + .012) * math.cos(a), (rr + .012) * math.sin(a)))
-        w.lathe([(.0092, 0), (.0092, .007), (.004, .009), (0, .009)], c, ax, 'bolt', segs=5 if LOW else 6)
+    # 6 wheel studs / lug nuts around the hub flange
+    for k in range(6):
+        a = 2 * math.pi * (k + .5) / 6
+        c = V(hub) + V((s * (dish + .018), .060 * math.cos(a), .060 * math.sin(a)))
+        w.lathe([(.008, -.008), (.008, .014), (0, .016)], c, ax, 'bolt', segs=6)
+    # outer beadlock ring on rears (heavy bolted ring on RR, clean rolled beadlock on RL)
+    if rear:
+        o = rw + .001
+        w.lathe([(rr + .028, o - .010), (rr + .028, o + .010), (rr + .022, o + .014), (rr + .002, o + .014), (rr - .004, o + .008),
+                 (rr - .004, o - .008)], hub, ax, 'beadlock')
+        nb = 12 if LOW else 24
+        for k in range(nb):
+            a = 2 * math.pi * k / nb
+            c = V(hub) + V((s * (o + .013), (rr + .012) * math.cos(a), (rr + .012) * math.sin(a)))
+            w.lathe([(.0088, 0), (.0088, .007), (.004, .009), (0, .009)], c, ax, 'bolt', segs=5 if LOW else 6)
     if key == 'rl':
         mud_cover(w, hub, rw, rr)
     tire(key, s, rear, R, W, hub, ax, rw, rr)
@@ -66,11 +78,12 @@ def tire(key, s, rear, R, W, hub, ax, rw, rr):
     t = kit.part('tire_' + key, hub)
     h = W / 2
     side = R - rr
-    crown = .011 if rear else .005               # how much lower the tread's edge is than its middle
-    # (radius, offset), inner bead to outer bead. A round-shouldered balloon, widest half way up the sidewall.
-    half = [(rr + .016, rw - .012), (rr + .030, rw + .001), (rr + side * .26, h * .955), (rr + side * .42, h * .993), (rr + side * .56, h),
-            (rr + side * .72, h * .982), (rr + side * .85, h * .938), (R - crown - side * .055, h * .885),
-            (R - crown, h * .815), (R - crown * .30, h * .45), (R, 0)]
+    crown = .008 if rear else .007               # flatter muscular tread crown on rears, classic rounded front
+    # (radius, offset), inner bead to outer bead. Wider square-shouldered rear barrel like Hoosier dirt tires.
+    sh = .865 if rear else .805
+    half = [(rr + .016, rw - .012), (rr + .030, rw + .001), (rr + side * .26, h * .955), (rr + side * .42, h * .995), (rr + side * .58, h),
+            (rr + side * .74, h * .985), (rr + side * .87, h * .948), (R - crown - side * .045, h * .905),
+            (R - crown, h * sh), (R - crown * .28, h * .46), (R, 0)]
     edge = 8                                     # the ring where tread meets sidewall
     if LOW:
         keep = (0, 1, 2, 4, 5, 6, 8, 10)

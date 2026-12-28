@@ -67,7 +67,7 @@ def foil(part, attack, half_span, chord, thick, nose, dish, kick, rect, under, s
     return top, bottom
 
 
-wt_skin, wt_belly = foil(wt, TOP_A, .76, 1.52, .165, .14, .022, .05, 'foil_top', 'foil_under', 6 if LOW else 20, .038, DENTS)
+wt_skin, wt_belly = foil(wt, TOP_A, .76, 1.52, .165, .14, .032, .062, 'foil_top', 'foil_under', 6 if LOW else 20, .038, DENTS)
 
 
 def board(part, s, x, front, rear, top, bot, clip, rects, nz, ny, dents):
@@ -75,8 +75,8 @@ def board(part, s, x, front, rear, top, bot, clip, rects, nz, ny, dents):
     or the whole lower edge as a list of (z, y)."""
     def pt(u, v):
         z = lerp(front, rear, u)
-        lo = curve(clip, z) if isinstance(clip, list) else bot + clip * (1 - smooth(0, .34, u)) ** 1.6
-        hi = top - .05 * (1 - smooth(0, .10, u)) ** 2
+        lo = curve(clip, z) if isinstance(clip, list) else bot + clip * (1 - smooth(0, .28, u)) ** 1.6
+        hi = top - .018 * (1 - smooth(0, .08, u)) ** 2
         inside = min(1, min(u, 1 - u) * 9, min(v, 1 - v) * 6)
         return (s * (x + dents * inside * dent(z + s * 4, lerp(lo, hi, v), .007, 21)), lerp(lo, hi, v), z)
 
@@ -92,16 +92,16 @@ def board(part, s, x, front, rear, top, bot, clip, rects, nz, ny, dents):
 
 
 for s in (1, -1):
-    # Asymmetrical 410 top wing: left (inside) board sits high above the foil to catch side air,
-    # right (outside) board sits low below the foil so clean air flows over the top and seals underneath.
-    sb_top, sb_bot, sb_clip = (.50, -.26, .08) if s > 0 else (.20, -.56, .22)
+    # Asymmetrical 410 top wing: left (inside) board sits higher above the foil to catch side air,
+    # right (outside) board sits slightly lower while staying well clear of the cockpit.
+    sb_top, sb_bot, sb_clip = (.365, -.395, .04) if s > 0 else (.275, -.485, .08)
     board(wt, s, .764, .915, -.915, sb_top, sb_bot, sb_clip, ('sb_l' if s > 0 else 'sb_r', 'sb_in'), 14 if LOW else 34,
           4 if LOW else 14, DENTS)
     # four braces a side above the wing, from the top skin out to just under the board's top edge
     for z, foot_z in ((.825, .690), (.366, .366), (-.275, -.275), (-.825, -.680)):
         t = .5 - foot_z / 1.52
         foot = V((s * .56, wt_skin(t) + DENTS * min(1, t * 6) * dent(s * .56, foot_z, .006, 3), foot_z))
-        head = V((s * .757, sb_top - .044, z))
+        head = V((s * .757, sb_top - .040, z))
         way = (head - foot).normalized()
         wt.tube([foot + way * .003, head], .009, 'alu', segs=0)
         wt.box(foot + V((-s * .012, .0015, 0)), (.066, .004, .034), 'alu')
@@ -112,7 +112,7 @@ for s in (1, -1):
             for q in (-.034, .012):
                 wt.lathe([(.0045, 0), (.0045, .002), (0, .004)], head + V((s * .002, q, 0)), (-s, 0, 0), 'bolt', segs=6)
     # rods below, from belly to board
-    rod_y = sb_bot + .06 if s > 0 else sb_bot + .10
+    rod_y = sb_bot + .07 if s > 0 else sb_bot + .10
     for z in (.42, -.05, -.52):
         foot = V((s * .47, wt_belly(.5 - z / 1.52) + .006, z))
         wt.tube([foot, (s * .760, rod_y, z)], .0085, 'steel', segs=0)
@@ -125,14 +125,14 @@ wt.box((0, RAM + .034, .235), (.05, .096, .02), 'alu', bevel=.003)      # where 
 
 FW_C = (0, .755, 1.30)            # just high enough for the front tires to pass under it at full steering, and no higher: the driver looks over it
 FW_A = math.radians(30)
-# The boards' lower edge arches over the tires as they steer and rise. (z, y) on the wing's own axes, back to front.
-FW_ARCH = [(-.346, -.170), (-.29, -.150), (-.20, -.095), (-.10, -.050), (0, -.044), (.10, -.068), (.19, -.120), (.255, -.180), (.314, -.215)]
+# Crisp straight-tapered sprint car nose wing boards with subtle tire clearance underneath.
+FW_ARCH = [(-.346, -.160), (-.20, -.145), (0, -.130), (.18, -.140), (.314, -.160)]
 wf = kit.part('wing_front', (0, .66, 1.255))
 wf.xform = wing_frame(FW_C, FW_A)
-_, fw_belly = foil(wf, FW_A, .455, .61, .060, .08, .012, .02, 'fw_top', 'foil_under', 4 if LOW else 10, .020, DENTS * .5)
+_, fw_belly = foil(wf, FW_A, .455, .61, .060, .08, .018, .032, 'fw_top', 'foil_under', 4 if LOW else 10, .024, DENTS * .5)
 for s in (1, -1):
-    # 0.66 m boards. With the edge trim they stop 0.021 m past the wing's front edge
-    board(wf, s, .459, .314, -.346, .085, -.215, FW_ARCH, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 12 if LOW else 22, 2 if LOW else 5,
+    # 0.66 m boards, 0.30 m tall, rising boldly above the nose foil like modern 410 sprint cars
+    board(wf, s, .459, .314, -.346, .140, -.160, FW_ARCH, ('fsb_l', 'fsb_l') if s > 0 else ('fsb_r', 'fsb_r'), 12 if LOW else 22, 2 if LOW else 5,
           DENTS * .5)
     # mounts: the front pair clamps to the torsion tube, the rear pair to the shock mount
     for back, foot in ((.10, V((s * .262, .470, 1.33))), (-.13, V((s * .253, .650, 1.115)))):
