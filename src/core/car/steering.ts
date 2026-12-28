@@ -54,7 +54,8 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const farCatch = Math.max(casterCatch, strength * farGain)
   const steadying = (dampGain * mix(1, shrinking.share, easing) * slideGrowth + strength * swingBack.gain * swinging * tooFast) * (1 - hands.holding)
   const caught = rolling * (steadying + strength * slideGain * past(slide, slideLimit) + farCatch * past(slide, farLimit))
-  return clamp(input * reach + following * follow - caught + Math.min(1, strength) * hands.steer + trim, -lock, lock)
+  const straightHold = Math.max(0.7, Math.min(1, strength))
+  return clamp(input * reach + following * follow - caught + straightHold * hands.steer + trim, -lock, lock)
 }
 
 /** How much of it is over the limit, to its own side. */
