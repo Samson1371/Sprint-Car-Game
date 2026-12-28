@@ -6,7 +6,7 @@ import { isQuality, isShare } from './settings'
 const SCREENS: readonly ScreenId[] = ['menu', 'garage', 'track', 'settings', 'race', 'pause']
 const CAMERAS: readonly CameraId[] = ['grandstand', 'turn', 'helmet']
 const RACE_CAMERAS: readonly RaceCameraId[] = ['chase', 'helmet']
-const SCHEMES: readonly SchemeId[] = [0, 1, 2]
+const SCHEMES: readonly SchemeId[] = [0, 1, 2, 3]
 
 /** `window.__game`: lets a test script read the game and jump anywhere in it. */
 export interface TestHook {

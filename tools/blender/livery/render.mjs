@@ -18,7 +18,7 @@ const page = await browser.newPage()
 await page.setContent(html)
 await page.addScriptTag({ path: join(here, 'liveries.js') })
 const atlas = JSON.parse(readFileSync(join(here, '..', 'atlas.json'), 'utf8'))
-for (const i of [0, 1, 2]) {
+for (const i of [0, 1, 2, 3]) {
   const png = Buffer.from((await page.evaluate(([a, n]) => window.drawLivery(a, n), [atlas, i])).split(',')[1], 'base64')
   await sharp(png).webp({ quality: 84, smartSubsample: true }).toFile(join(outDir, `livery-${i}.webp`))
 }

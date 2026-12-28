@@ -5,7 +5,7 @@ import { isMesh, loadModel, loadTexture } from '../render/assets'
 import { loadTogether } from '../render/release'
 import { type CarLook, type CarTextures, createBodyMaterial, createCarLook, createTireMaterial } from './carMaterial'
 
-const SCHEMES: readonly SchemeId[] = [0, 1, 2]
+const SCHEMES: readonly SchemeId[] = [0, 1, 2, 3]
 const WHEELS = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'] as const
 /** The steering column, from the wheel toward the driver. */
 const COLUMN = new Vector3(0, 0.4, -1).normalize()

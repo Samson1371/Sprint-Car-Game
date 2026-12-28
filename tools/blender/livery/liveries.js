@@ -19,6 +19,12 @@ const SCHEMES = [
     main: ['SOGGY OAR', 'MARINE'], mainFont: 'Passion One', script: 'Lumpy Loaf Bakery', small: ['LOOSE NEUTRAL ELECTRIC', 'BLUE WHISTLE PROPANE', 'WRONG BOLT AUTO PARTS', 'WARPED PLANK LUMBER'],
     hood: 'SOGGY OAR', wingBack: 'SOGGY OAR MARINE',
   },
+  {
+    num: '5B', base: '#2e4628', second: '#6e5234', dark: '#141513', pin: '#a68a5b', numFill: '#c9b382', numLine: '#141513',
+    style: 'chevron', frame: '#141513', accent: '#6e5234', suit: '#2e4628', suit2: '#6e5234', suitText: '#e4d9be', belt: '#141513', cover: '#6e5234', coverMark: '#141513', helmetBase: '#141513',
+    main: ['IRON RIDGE', 'SURPLUS'], mainFont: 'Alfa Slab One', script: 'Bunker Hill Diesel', small: ['MUD DOG DRIVELINES', 'COYOTE RIDGE EXCAVATING', 'OUTPOST WELDING', 'HEAVY TREAD TIRE'],
+    hood: 'IRON RIDGE', wingBack: 'IRON RIDGE SURPLUS',
+  },
 ]
 
 function rng(seed) {
@@ -99,13 +105,26 @@ function draw(canvas, atlas, S, seed) {
       const c = h / 7
       for (let r = 0; r < 7; r++) for (let q = 0; q < 9; q++) if ((r + q) % 2 && rand() > q / 9) { g.fillStyle = S.dark; g.globalAlpha = 0.55; g.fillRect(q * c, r * c, c + 0.5, c + 0.5) }
       g.globalAlpha = 1
+    } else if (S.style === 'chevron') {
+      // Bold tactical military brown & black chevrons cutting across olive green with khaki pinstripes
+      const chev = (x0, x1, col) => poly([
+        [w * x0, -2], [w * x1, -2], [w * (x1 + 0.14), h * 0.5], [w * x1, h + 2],
+        [w * x0, h + 2], [w * (x0 + 0.14), h * 0.5],
+      ], col)
+      chev(0.62, 1.45, S.dark)
+      chev(0.585, 0.62, S.pin)
+      chev(0.36, 0.57, S.second)
+      chev(0.335, 0.36, S.dark)
+      chev(0.295, 0.32, S.pin)
+      poly([[-2, h * 0.74], [w * 0.52, h * 0.74], [w * 0.44, h + 2], [-2, h + 2]], S.dark)
+      poly([[-2, h * 0.72], [w * 0.53, h * 0.72], [w * 0.52, h * 0.745], [-2, h * 0.745]], S.pin)
     } else {
       const wave = (o, col) => { g.beginPath(); g.moveTo(-4, h * (0.70 + o)); g.bezierCurveTo(w * 0.30, h * (1.12 + o), w * 0.52, h * (0.66 + o), w * 0.70, h * (0.28 + o)); g.quadraticCurveTo(w * 0.80, h * (0.05 + o), w + 4, h * (-0.10 + o)); g.lineTo(w + 4, h + 9); g.lineTo(-4, h + 9); g.closePath(); g.fillStyle = col; g.fill() }
       wave(-0.055, S.pin); wave(0, S.base); wave(0.03, S.second); wave(0.34, S.dark)
     }
     g.restore()
   }
-  const nameCol = S.style === 'slash' ? '#ffffff' : S.style === 'swoop' ? S.dark : '#fff4d8'
+  const nameCol = S.style === 'slash' ? '#ffffff' : S.style === 'swoop' ? S.dark : S.style === 'chevron' ? '#e4d9be' : '#fff4d8'
   const nameLine = S.style === 'swoop' ? S.base : S.dark
   function sponsor(cx, cy, w, h, o = {}) {
     const [a, b] = S.main
@@ -119,7 +138,7 @@ function draw(canvas, atlas, S, seed) {
     poly([[0, h * 0.80], [w, h * 0.80], [w, h + 4], [0, h + 4]], S.dark)
     poly([[0, h * 0.785], [w, h * 0.785], [w, h * 0.80], [0, h * 0.80]], S.pin)
     number(w / 2, h * 0.44, w * 0.80, h * 0.46, { skew: 0.08 })
-    text(S.wingBack, w / 2, h * 0.895, w * 0.88, h * 0.10, { font: S.mainFont, fill: S.style === 'swoop' ? S.base : S.second, weight: S.mainFont === 'Passion One' ? 900 : 400 })
+    text(S.wingBack, w / 2, h * 0.895, w * 0.88, h * 0.10, { font: S.mainFont, fill: S.style === 'swoop' ? S.base : S.style === 'chevron' ? S.numFill : S.second, weight: S.mainFont === 'Passion One' ? 900 : 400 })
   })
   inRect('foil_under', (w, h) => { g.fillStyle = S.style === 'swoop' ? '#c9c8c2' : S.base; g.fillRect(-2, -2, w + 4, h + 4) })
   for (const [r, dir] of [['sb_l', 1], ['sb_r', -1]]) {
@@ -130,6 +149,7 @@ function draw(canvas, atlas, S, seed) {
       if (S.style === 'scallop') { sponsor(at(0.36), h * 0.48, w * 0.50, h * 0.52); number(at(0.80), h * 0.42, w * 0.33, h * 0.56, { skew: sk }) }
       if (S.style === 'slash') { sponsor(at(0.27), h * 0.46, w * 0.44, h * 0.52, { fill2: S.second }); number(at(0.83), h * 0.44, w * 0.28, h * 0.62, { skew: sk, halo: '#ffffff' }) }
       if (S.style === 'swoop') { sponsor(at(0.36), h * 0.36, w * 0.52, h * 0.46); number(at(0.82), h * 0.52, w * 0.32, h * 0.58, { skew: sk, halo: '#e9e8e2' }) }
+      if (S.style === 'chevron') { sponsor(at(0.34), h * 0.44, w * 0.48, h * 0.48, { fill2: S.pin }); number(at(0.81), h * 0.44, w * 0.30, h * 0.60, { skew: sk, halo: S.pin }) }
       text(S.small[0], at(0.80), h * 0.86, w * 0.24, h * 0.065, { font: 'Barlow Condensed', weight: 700, fill: '#ffffff', stroke: S.dark, line: 6 })
       text(S.small[2], at(0.42), h * 0.91, w * 0.28, h * 0.06, { font: 'Barlow Condensed', weight: 700, fill: '#ffffff', stroke: S.dark, line: 6 })
     })

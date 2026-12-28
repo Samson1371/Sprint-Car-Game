@@ -83,7 +83,7 @@ function plateScreen<T extends SchemeId | CameraId>(
 }
 
 export function garageScreen(send: Send): Screen {
-  const plates = (['63J', '84Q', '29H'] as const).map((number, i) => ({ value: i as SchemeId, element: button(`plate number scheme-${i}`, number) }))
+  const plates = (['63J', '84Q', '29H', '5B'] as const).map((number, i) => ({ value: i as SchemeId, element: button(`plate number scheme-${i}`, number) }))
   const board = pitBoard({
     mouse: [['Drag', 'spin'], ['Wheel', 'zoom'], ['Click', 'pick paint']],
     keyboard: [['W A S D', 'spin'], ['Q  E', 'zoom'], ['Arrows', 'pick paint'], ['Esc', 'back']],

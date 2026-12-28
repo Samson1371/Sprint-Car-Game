@@ -55,6 +55,7 @@
 .scheme-0 { background: #a81b14 !important; color: #efe3c4 !important; }
 .scheme-1 { background: #123f8f !important; color: #f2b90f !important; }
 .scheme-2 { background: #e9e8e2 !important; color: #e2571b !important; border-color: #127a45 !important; }
+.scheme-3 { background: #2e4628 !important; color: #c9b382 !important; border-color: #6e5234 !important; }
 .overlay .view { font-size: 2.3em; padding: .34em .6em .38em; background: var(--paper); }
 .overlay .view.on { background: var(--red); color: #fbf4e2; }
 .overlay .back { font-size: 2.3em; padding: .34em .6em .38em; background: #161716; color: var(--chalk); border: .06em solid #a7a8a6; }

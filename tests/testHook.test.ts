@@ -24,13 +24,13 @@ describe('test hook', () => {
     const game = createHook()
     game.goto('track')
     game.setCamera('helmet')
-    game.setScheme(2)
+    game.setScheme(3)
     game.setSettings({ quality: 'high' })
     expect(game.state).toEqual({
       screen: 'track',
       camera: 'helmet',
       raceCamera: 'chase',
-      scheme: 2,
+      scheme: 3,
       settings: { quality: 'high', volume: 0.5, steeringHelp: 0.7 },
       settingsBack: 'menu',
       buildId: 'abc1234',
@@ -43,7 +43,7 @@ describe('test hook', () => {
     const before = game.state
     expect(() => game.goto('drive' as ScreenId)).toThrow(/menu, garage, track, settings, race, pause/)
     expect(() => game.setCamera('roof' as CameraId)).toThrow(RangeError)
-    expect(() => game.setScheme(3 as SchemeId)).toThrow(RangeError)
+    expect(() => game.setScheme(4 as SchemeId)).toThrow(RangeError)
     expect(() => game.setSettings({ volume: 2 })).toThrow(RangeError)
     expect(() => game.setSettings({ steeringHelp: 70 })).toThrow(RangeError)
     expect(game.state).toBe(before)

@@ -8,7 +8,7 @@ export type ScreenId = 'menu' | 'garage' | 'track' | 'settings' | 'race' | 'paus
 export type CameraId = 'grandstand' | 'turn' | 'helmet'
 /** Where the player watches from while driving. */
 export type RaceCameraId = 'chase' | 'helmet'
-export type SchemeId = 0 | 1 | 2
+export type SchemeId = 0 | 1 | 2 | 3
 export type Quality = 'low' | 'high'
 
 export interface Settings {

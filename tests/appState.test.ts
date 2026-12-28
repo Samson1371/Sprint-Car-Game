@@ -21,7 +21,7 @@ describe('app state', () => {
     expect(applyIntent(start, { type: 'goto', screen: 'garage' })).toEqual({ ...start, screen: 'garage' })
     expect(applyIntent(start, { type: 'camera', camera: 'helmet' })).toEqual({ ...start, camera: 'helmet' })
     expect(applyIntent(start, { type: 'raceCamera', raceCamera: 'helmet' })).toEqual({ ...start, raceCamera: 'helmet' })
-    expect(applyIntent(start, { type: 'scheme', scheme: 2 })).toEqual({ ...start, scheme: 2 })
+    expect(applyIntent(start, { type: 'scheme', scheme: 3 })).toEqual({ ...start, scheme: 3 })
   })
 
   it('leaves the old state untouched', () => {
