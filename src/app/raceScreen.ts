@@ -35,6 +35,7 @@ interface RaceScreenSources {
   send: (intent: Intent) => void
   getStats: () => ViewStats
   frameTimer: FrameTimer
+  onTearOff?: () => void
 }
 
 /** Starts, runs, pauses and ends the drive, following the screen the player is on. Also runs F2 and F8. */
@@ -44,6 +45,7 @@ export class RaceScreen {
   private readonly send: (intent: Intent) => void
   private readonly getStats: () => ViewStats
   private readonly frameTimer: FrameTimer
+  private readonly onTearOff?: () => void
   private readonly keys = new RaceKeys()
   private readonly pad = new RacePad(() => navigator.getGamepads())
   private readonly input: DriverInput
@@ -58,12 +60,13 @@ export class RaceScreen {
   private testLap: RunningTestLap | null = null
   private report: HTMLElement | null = null
 
-  constructor({ core, host, getState, send, getStats, frameTimer }: RaceScreenSources) {
+  constructor({ core, host, getState, send, getStats, frameTimer, onTearOff }: RaceScreenSources) {
     this.core = core
     this.getState = getState
     this.send = send
     this.getStats = getStats
     this.frameTimer = frameTimer
+    this.onTearOff = onTearOff
     this.input = core.createDriverInput()
     this.tuningPanel = new TuningPanel(this.tuning, () => describeTuning(this.tuning, getState().buildId, getState().settings.steeringHelp))
     host.append(this.panels)
@@ -143,6 +146,9 @@ export class RaceScreen {
         return drive.reset()
       case 'tuning':
         this.tuningOpen = !this.tuningOpen
+        return
+      case 'tearOff':
+        this.onTearOff?.()
     }
   }
 

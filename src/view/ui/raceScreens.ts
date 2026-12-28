@@ -36,25 +36,35 @@ function figures(className: string): { element: HTMLElement; set(text: string): 
   }
 }
 
-/** While driving: speed, this lap, last lap, best lap. Nothing else. */
-export function raceScreen(): Screen & { showRace(race: Readonly<RaceFrame>): void } {
+import type { FlagStatus } from './raceFlag'
+
+/** While driving: speed, lap times, and active track flag. */
+export function raceScreen(): Screen & { showRace(race: Readonly<RaceFrame>, flag?: Readonly<FlagStatus>): void } {
   const laps = (['current', 'last', 'best'] as const).map((which) => ({ which, time: figures('lap-time') }))
   const names = { current: 'Lap', last: 'Last', best: 'Best' }
   const speed = figures('speed-now')
+  const flagSwatch = el('span', 'flag-swatch')
+  const flagLabel = el('span', 'flag-label', 'Green')
+  const flagBanner = el('div', 'flag-banner flag-green', flagSwatch, flagLabel)
   return {
     element: el(
       'div',
       'screen race',
       el('section', 'paper laps', ...laps.map(({ which, time }) => el('p', '', el('span', 'lap-name', names[which]), time.element))),
+      flagBanner,
       el('div', 'speed', speed.element, el('span', 'speed-unit', 'mph')),
     ),
     // Every key belongs to the car here, so there is nothing to choose.
     choices: new Choices([], null),
     show() {},
     open() {},
-    showRace({ car, lap }) {
+    showRace({ car, lap }, flag) {
       for (const { which, time } of laps) time.set(lapText(lap[which]))
       speed.set(String(Math.round(car.speed * MILES_AN_HOUR)))
+      if (flag) {
+        flagBanner.className = `flag-banner flag-${flag.flag}${flag.flash ? ' flash' : ''}`
+        flagLabel.textContent = flag.label
+      }
     },
   }
 }

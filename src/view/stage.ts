@@ -65,11 +65,11 @@ export class Stage {
     }
   }
 
-  draw(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null): void {
+  draw(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null, flag?: Readonly<{ flag: 'green' | 'yellow' | 'white' | 'checkered'; flash: boolean }>): void {
     this.time += dt
     this.setScheme(state.scheme)
     if (race) {
-      this.drawRace(picture, camera, state, dt, race)
+      this.drawRace(picture, camera, state, dt, race, flag)
       return
     }
     if (state.screen === 'garage') {
@@ -82,12 +82,13 @@ export class Stage {
     }
     this.moveCar(picture.renderer, 'track')
     this.track.lookOutOf(null)
+    this.track.setFlag('green', false, dt)
     this.track.update(dt)
     this.aimAt(camera, state.screen === 'track' ? state.camera : state.screen === 'settings' ? 'settings' : 'menu')
     picture.draw(this.track.scene, camera)
   }
 
-  private drawRace(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, dt: number, race: Readonly<RaceFrame>): void {
+  private drawRace(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, dt: number, race: Readonly<RaceFrame>, flag?: Readonly<{ flag: 'green' | 'yellow' | 'white' | 'checkered'; flash: boolean }>): void {
     // On the pause screen the race is a still picture.
     const step = state.screen === 'race' ? dt : 0
     let jumped = this.place !== 'race'
@@ -100,6 +101,7 @@ export class Stage {
       this.track.startDrive(picture.renderer, this.car, race.car)
       this.place = 'race'
     } else if (step > 0) this.track.drive(picture.renderer, this.car, race.car, step)
+    this.track.setFlag(flag?.flag ?? 'green', flag?.flash ?? false, step)
     this.track.update(step)
     this.raceCamera.update(camera, state.raceCamera, race.car, step)
     this.track.lookOutOf(state.raceCamera === 'helmet' ? this.car : null)

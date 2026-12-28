@@ -73,6 +73,7 @@ export interface View {
   resize(width: number, height: number): void
   /** Called on a press. Safe to call more than once: the browser may refuse the first one. */
   unlockAudio(): void
+  tearOff?(): void
   stats(): ViewStats
   dispose(): void
 }

@@ -94,8 +94,30 @@
 .speed-unit { font-family: 'Covered By Your Grace', cursive; font-weight: 400; font-size: 2em; color: #f0c33c; }
 
 /* The edge of the helmet's eye opening, out of focus because it is so close. */
-.visor { position: absolute; inset: 0; visibility: hidden; background: radial-gradient(ellipse 66% 74% at 50% 47%, transparent 74%, rgb(8 7 6 / .55) 86%, #080706 97%); }
+.visor { position: absolute; inset: 0; visibility: hidden; overflow: hidden; background: radial-gradient(ellipse 66% 74% at 50% 47%, transparent 74%, rgb(8 7 6 / .55) 86%, #080706 97%); }
 .visor.down { visibility: visible; }
+.visor-mud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.visor-strip { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .28) 45%, rgb(255 255 255 / .08) 55%, transparent); transform: translateX(-110%); }
+.visor-strip.peel { animation: tearoff-peel .24s ease-out forwards; }
+@keyframes tearoff-peel {
+  0% { opacity: .95; transform: translateX(-100%); }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+.tearoff-hint { position: absolute; left: 50%; bottom: 2.2em; transform: translateX(-50%); display: none; pointer-events: auto; cursor: pointer; font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.1em; letter-spacing: .04em; text-transform: uppercase; padding: .24em .75em .28em; background: rgb(20 21 19 / .86); color: #f0c33c; border: .09em solid #f0c33c; box-shadow: 0 .35em 1em rgb(0 0 0 / .55); }
+.tearoff-hint.show { display: block; }
+
+/* Flagman status badge at top-right while driving. */
+.flag-banner { position: absolute; right: 2.2em; top: 1.8em; display: flex; align-items: center; gap: .65em; padding: .42em .95em .46em .65em; background: linear-gradient(170deg, #1b1c1b, #121312); border: .16em solid #a7a8a6; box-shadow: 0 .45em 1.2em rgb(0 0 0 / .5); color: var(--chalk); }
+.flag-swatch { width: 2.1em; height: 1.4em; border: .08em solid rgb(255 255 255 / .5); flex: none; }
+.flag-label { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.3em; line-height: 1; text-transform: uppercase; letter-spacing: .04em; }
+.flag-green .flag-swatch { background: #1ea84a; }
+.flag-yellow .flag-swatch { background: #f2b90f; }
+.flag-yellow { border-color: #f2b90f; color: #f2b90f; }
+.flag-white .flag-swatch { background: #f3f1e8; }
+.flag-checkered .flag-swatch { background: repeating-conic-gradient(#141513 0% 25%, #f5f3ec 0% 50%) 50% / .7em .7em; }
+.flag-checkered { border-color: #f5f3ec; color: #f0c33c; }
+.flag-banner.flash { animation: flag-flash .55s ease-in-out infinite alternate; }
+@keyframes flag-flash { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 
 .cover { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: #0b0b0b; }
 .covered .cover { display: flex; }

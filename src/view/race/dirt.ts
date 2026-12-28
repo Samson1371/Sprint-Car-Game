@@ -9,37 +9,37 @@ import { CLOD_COLOUR, CLOD_SHAPE, GRAVITY, lampUniform, PUFF_COLOUR, PUFF_SHAPE 
 const TIRES = [
   { x: 0.66, z: 1.1, radius: 0.344, width: 0.18, digs: 0.22 },
   { x: -0.66, z: 1.1, radius: 0.344, width: 0.18, digs: 0.3 },
-  { x: 0.65, z: -1.1, radius: 0.38, width: 0.32, digs: 0.55 },
-  { x: -0.855, z: -1.1, radius: 0.4245, width: 0.36, digs: 1 },
+  { x: 0.65, z: -1.1, radius: 0.38, width: 0.32, digs: 0.62 },
+  { x: -0.855, z: -1.1, radius: 0.4245, width: 0.38, digs: 1.35 },
 ] as const
 
 /** How much each kind of ground gives up, as clods and as dust. */
 const GROUND: Record<SurfaceId, { clods: number; dust: number }> = {
-  tacky: { clods: 1.1, dust: 0.45 },
-  slick: { clods: 0.55, dust: 0.9 },
-  loose: { clods: 1.5, dust: 1.25 },
-  infield: { clods: 0.8, dust: 0.6 },
+  tacky: { clods: 1.35, dust: 0.62 },
+  slick: { clods: 0.6, dust: 0.95 },
+  loose: { clods: 2.35, dust: 1.75 },
+  infield: { clods: 0.9, dust: 0.7 },
 }
 
 /** Most pieces in the air at once, and most made in a second by one tire working as hard as it can. */
 const POOLS = {
-  low: { clods: 1300, dust: 130, clodRate: 2000, dustRate: 95 },
-  high: { clods: 4000, dust: 300, clodRate: 5200, dustRate: 200 },
+  low: { clods: 1600, dust: 150, clodRate: 2500, dustRate: 115 },
+  high: { clods: 5200, dust: 360, clodRate: 6800, dustRate: 250 },
 }
 /** Seconds a piece has to stay before nobody would miss it, standing still. The faster the car, the sooner its dirt is behind the camera. */
-const STAYS = { clods: 0.78, dust: 2.0 }
+const STAYS = { clods: 0.85, dust: 2.15 }
 /** Metres a second at which half that time is enough. */
 const LEFT_BEHIND = 14
 /** Every tire digging as hard as it can in the loosest ground, next to one good tire. */
-const HARDEST = { clods: 3.1, dust: 2.6 }
+const HARDEST = { clods: 4.5, dust: 3.4 }
 /** Metres a second of sliding: below the first a tire throws nothing, and at the second it throws all it can. */
-const LEAST_SLIP = 1.5
-const MOST_SLIP = 15
+const LEAST_SLIP = 1.2
+const MOST_SLIP = 14
 const RATED_LOAD = 1900
 /** Dust a tire lifts just by rolling fast, next to a full slide. */
-const ROLLING_DUST = 0.07
+const ROLLING_DUST = 0.09
 /** Metres a second. No clod leaves faster, however fast the wheel spins. */
-const FASTEST = 11
+const FASTEST = 14.5
 /** Share of the car's own speed the wake gives to clods, at most, and to dust. */
 const CARRIED_CLODS = 0.55
 const CARRIED_DUST = 0.62
@@ -163,7 +163,7 @@ export class Dirt {
       owed.dust += dust * dustShare * dt
       if (owed.clods < 1 && owed.dust < 1) return
       this.drag.set(velocity.x, velocity.y, velocity.z).addScaledVector(this.nose, -wheel.spinSpeed * tire.radius)
-      for (; owed.clods >= 1; owed.clods--) this.throwClod(position, tire, velocity, 0.35 + 0.65 * slide, dt)
+      for (; owed.clods >= 1; owed.clods--) this.throwClod(position, tire, velocity, (0.4 + 0.7 * slide) * (wheel.surface === 'loose' ? 1.25 : 1), dt)
       for (; owed.dust >= 1; owed.dust--) this.liftDust(position, tire, velocity, slide, thicker, dt)
     })
     this.clods.send()
@@ -179,17 +179,17 @@ export class Dirt {
 
   private throwClod(position: Readonly<CarFrame['position']>, tire: (typeof TIRES)[number], velocity: Readonly<CarFrame['velocity']>, strength: number, dt: number): void {
     this.place(position, tire, 0.09)
-    // Most clay leaves in a low, fast fan. A few pieces ride the tread up and go high.
-    const high = Math.random() ** 2.6
-    this.way.copy(this.drag).multiplyScalar(between(0.3, 0.8) * (0.95 - 0.35 * high)).clampLength(0, FASTEST)
-      .addScaledVector(this.up, (0.8 + 6.2 * high + 1.8 * Math.random()) * strength)
+    // Most clay leaves in a low, fast fan. High cushion pieces loft into a tall sprint car rooster tail.
+    const high = Math.random() ** 2.2
+    this.way.copy(this.drag).multiplyScalar(between(0.32, 0.85) * (0.95 - 0.35 * high)).clampLength(0, FASTEST)
+      .addScaledVector(this.up, (1.0 + 7.4 * high + 2.1 * Math.random()) * strength)
     const carried = Math.random() * CARRIED_CLODS
-    this.way.x += velocity.x * carried + (Math.random() + Math.random() - 1) * 1.6 * strength
-    this.way.z += velocity.z * carried + (Math.random() + Math.random() - 1) * 1.6 * strength
-    // Damp clay shears off the tread as crumbs. The biggest lumps are about the size of a walnut.
-    const size = 0.008 + 0.017 * Math.random() ** 5
+    this.way.x += velocity.x * carried + (Math.random() + Math.random() - 1) * 1.7 * strength
+    this.way.z += velocity.z * carried + (Math.random() + Math.random() - 1) * 1.7 * strength
+    // Damp clay shears off the tread as crumbs and walnut-sized cushion clods.
+    const size = 0.009 + 0.021 * Math.random() ** 4.5
     const { x, y, z } = this.up
-    this.clods.add(this.from, this.time.value - Math.random() * dt, this.way, z / y, size, between(0.6, 1.2), x / y)
+    this.clods.add(this.from, this.time.value - Math.random() * dt, this.way, z / y, size, between(0.65, 1.35), x / y)
   }
 
   private liftDust(position: Readonly<CarFrame['position']>, tire: (typeof TIRES)[number], velocity: Readonly<CarFrame['velocity']>, slide: number, thicker: number, dt: number): void {

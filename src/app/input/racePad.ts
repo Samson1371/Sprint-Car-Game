@@ -8,6 +8,7 @@ const COMMAND_BUTTONS: readonly (readonly [button: number, command: RaceCommand]
   [9, 'pause'],
   [3, 'camera'],
   [2, 'reset'],
+  [4, 'tearOff'],
 ]
 const LEFT_TRIGGER = 6
 const RIGHT_TRIGGER = 7

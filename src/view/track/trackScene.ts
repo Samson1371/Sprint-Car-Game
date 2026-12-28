@@ -15,6 +15,8 @@ import { createGlare } from './glare'
 import { type Pole, readPoles } from './poles'
 import { Roost } from './roost'
 import { createClayMaterial, createFenceMaterial, createSkyMaterial, createSoilMaterial, createTreeMaterial } from './surfaces'
+import { TrackLights } from './trackLights'
+import type { FlagKind } from '../ui/raceFlag'
 
 /** From the ground up to the middle of the car, where its light is worked out. */
 const CAR_MIDDLE = 0.8
@@ -35,6 +37,7 @@ export class TrackScene {
   private reflections: Record<'mark' | 'drive', WebGLRenderTarget<Texture>>
   private readonly roost: Roost
   private readonly dirt: Dirt
+  private readonly trackLights: TrackLights
   private readonly cover = new LampCover()
   private readonly middle = new Vector3()
 
@@ -90,7 +93,8 @@ export class TrackScene {
     const airLight = { key: this.light.directions[0]!, strength: this.light.air }
     this.roost = new Roost(this.spot, travel, airLight, quality)
     this.dirt = new Dirt(airLight, quality)
-    this.scene.add(track, sky, trees, createGlare(this.poles, quality, this.cover.uniforms), this.light.group, this.roost.group, this.dirt.group, this.spot)
+    this.trackLights = new TrackLights(this.poles)
+    this.scene.add(track, sky, trees, createGlare(this.poles, quality, this.cover.uniforms), this.light.group, this.roost.group, this.dirt.group, this.trackLights.group, this.spot)
   }
 
   static async load(renderer: WebGLRenderer, quality: Quality, shared: { detail: Texture }): Promise<TrackScene> {
@@ -173,6 +177,10 @@ export class TrackScene {
     return this.middle.copy(ground).setY(ground.y + CAR_MIDDLE)
   }
 
+  setFlag(flag: FlagKind, flash: boolean, dt: number): void {
+    this.trackLights.update(flag, flash, dt)
+  }
+
   update(dt: number): void {
     this.time.value += dt
     this.roost.update(dt)
@@ -182,6 +190,7 @@ export class TrackScene {
     release(this.scene)
     this.shadow.dispose()
     this.light.dispose()
+    this.trackLights.dispose()
     this.cover.dispose()
     for (const target of Object.values(this.reflections)) target.dispose()
     const { detail: _shared, ...own } = this.textures
