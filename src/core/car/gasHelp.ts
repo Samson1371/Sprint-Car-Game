@@ -12,7 +12,7 @@ export function helpWithGas(pedal: number, treadSpeed: number, speed: number, sl
   const spinning = clamp((treadSpeed - speed - allowed) / allowed, 0, 1)
   const sideways = smoothStep(slideFrom, slideFull, Math.abs(slideAngle))
   const assist = Math.min(1, help * strength)
-  const spinAssist = Math.max(0.45, assist)
+  const spinAssist = Math.max(0.65, assist)
   const fromSpin = mix(1, 1 - spinning, spinAssist * rolling)
   const fromSlide = mix(1, mix(1, slideLeast, sideways), assist * rolling)
   return pedal * Math.min(fromSpin, fromSlide)

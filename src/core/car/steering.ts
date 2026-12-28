@@ -4,7 +4,7 @@ import type { Tuning } from '../../../config/tuning'
 import { clamp, mix, smoothStep } from '../math'
 
 const { strength: fullStrength, followFrom, followFull, catchGain, shrinking, swingBack, slideLimit, slideGain, farLimit, farGain } = helpConfig
-const { slowReach, fastReach, fastAt, helpedReach, lock, speed, caster, casterDamp, trim } = carConfig.steering
+const { slowReach, fastReach, fastAt, helpedReach, lock, speed, caster, casterDamp, casterCatch, trim } = carConfig.steering
 
 /** How the car moves, in its own directions. */
 export interface SlideMotion {
@@ -51,8 +51,9 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const tooFast = past(slideGrowth, swingBack.growth)
   // Hands that hold the car straight steady it themselves. Two at it would shake the wheels.
   const dampGain = Math.max(casterDamp, strength * catchGain)
+  const farCatch = Math.max(casterCatch, strength * farGain)
   const steadying = (dampGain * mix(1, shrinking.share, easing) * slideGrowth + strength * swingBack.gain * swinging * tooFast) * (1 - hands.holding)
-  const caught = rolling * (steadying + strength * (slideGain * past(slide, slideLimit) + farGain * past(slide, farLimit)))
+  const caught = rolling * (steadying + strength * slideGain * past(slide, slideLimit) + farCatch * past(slide, farLimit))
   return clamp(input * reach + following * follow - caught + Math.min(1, strength) * hands.steer + trim, -lock, lock)
 }
 

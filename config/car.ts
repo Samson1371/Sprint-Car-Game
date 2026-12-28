@@ -49,7 +49,7 @@ export const carConfig = {
     /** Axle, wheels and engine together, kg m². */
     rearInertia: 13,
     frontInertia: 1.1,
-    /** Newton metres at the crank with the gas flat, by rpm. 737 at 8,700 rpm is 900 hp. */
+    /** Newton metres at the crank with the gas flat, by rpm. 737 at 8,700 rpm is 900 hp; eases in smoothly off idle. */
     torque: [
       [0, 520],
       [2500, 620],
@@ -130,9 +130,10 @@ export const carConfig = {
     lock: 0.75,
     /** Radians a second the front wheels turn. */
     speed: 3.6,
-    /** Mechanical kingpin caster: natural front-axle self-alignment and yaw damping even at 0% steering help. */
-    caster: 0.82,
-    casterDamp: 0.08,
+    /** Mechanical kingpin caster: natural front-axle self-alignment, yaw damping, and deep-slide self-stabilization even at 0% steering help. */
+    caster: 0.96,
+    casterDamp: 0.14,
+    casterCatch: 2.6,
     /** The pull of the stagger is steered out on the straights. */
     trim: 0,
   },

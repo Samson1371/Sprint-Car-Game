@@ -246,23 +246,27 @@ describe('how it slides', () => {
       }
     })
 
-    it('slides wider with no steering help on full gas in a turn without spinning on mild turn-in', () => {
-      const turnSlide = (steeringHelp: number): { biggest: number; spun: boolean } => {
+    it('slides wider with no steering help on full gas in a turn without spinning out of control', () => {
+      const turnSlide = (steeringHelp: number, steer: number): { biggest: number; spun: boolean } => {
         const simulation = start({ steeringHelp: 1 })
         driveTo(simulation, BACK_MIDDLE, { out: 12, speed: 12 })
         simulation.steeringHelp = steeringHelp
         const spun = spinWatch()
         let biggest = 0
-        const last = drive(simulation, 1.5, () => ({ steer: 0.3, gas: 1 }), (car) => {
+        const last = drive(simulation, 1.5, () => ({ steer, gas: 1 }), (car) => {
           biggest = Math.max(biggest, Math.abs(car.slide) * DEGREES)
           return spun(car)
         })
         return { biggest, spun: spun(last) }
       }
-      const raw = turnSlide(0)
-      const assisted = turnSlide(0.8)
-      expect(raw.spun).toBe(false)
-      expect(raw.biggest).toBeGreaterThan(assisted.biggest + 5)
+      const rawMild = turnSlide(0, 0.3)
+      const assistedMild = turnSlide(0.8, 0.3)
+      expect(rawMild.spun).toBe(false)
+      expect(rawMild.biggest).toBeGreaterThan(assistedMild.biggest + 5)
+
+      const rawFull = turnSlide(0, 1)
+      expect(rawFull.spun).toBe(false)
+      expect(rawFull.biggest).toBeLessThan(55)
     })
   })
 
