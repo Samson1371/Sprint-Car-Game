@@ -6,6 +6,7 @@ import { Drive } from './drive'
 import type { FrameReport, FrameTimer } from './frameTimer'
 import { type RaceCommand, RaceKeys } from './input/raceKeys'
 import { RacePad } from './input/racePad'
+import { TouchControls } from './input/touchControls'
 import { el } from './panels/elements'
 import './panels/panels.css'
 import { testLapReport } from './panels/testLapReport'
@@ -51,6 +52,7 @@ export class RaceScreen {
   private readonly startInPits: boolean
   private readonly keys = new RaceKeys()
   private readonly pad = new RacePad(() => navigator.getGamepads())
+  private readonly touch = new TouchControls()
   private readonly input: DriverInput
   private readonly commands: RaceCommand[] = []
   private readonly padCommands: RaceCommand[] = []
@@ -87,6 +89,7 @@ export class RaceScreen {
 
   listen(target: Window, signal: AbortSignal): void {
     this.keys.listen(target, signal)
+    this.touch.listen(target, signal)
     target.addEventListener('blur', () => this.pause(), { signal })
     target.addEventListener('gamepaddisconnected', () => this.pause(), { signal })
     target.document.addEventListener('visibilitychange', () => target.document.hidden && this.pause(), { signal })
@@ -110,7 +113,9 @@ export class RaceScreen {
     } else {
       this.runPlayer(dt)
     }
-    this.showTuning(this.tuningOpen && !this.testLap && !this.report && this.getState().screen === 'race')
+    const driving = !this.testLap && !this.report && this.getState().screen === 'race'
+    this.showTuning(this.tuningOpen && driving)
+    this.showTouch(this.touch.enabled && driving)
   }
 
   private readControls(): void {
@@ -119,6 +124,8 @@ export class RaceScreen {
     this.padCommands.length = 0
     this.keys.drain(this.commands)
     this.keys.readHeld(this.input.keys)
+    this.touch.drain(this.commands)
+    this.touch.addHeld(this.input.keys)
     this.pad.read(this.input, this.padCommands)
   }
 
@@ -240,6 +247,15 @@ export class RaceScreen {
   private closeReport(): void {
     this.report?.remove()
     this.report = null
+  }
+
+  private showTouch(show: boolean): void {
+    const { element } = this.touch
+    if (show === element.isConnected) return
+    if (show) return this.panels.append(element)
+    // A finger still down when the buttons go never gets to lift from them.
+    this.touch.release()
+    element.remove()
   }
 
   private showTuning(show: boolean): void {

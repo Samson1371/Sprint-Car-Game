@@ -1,0 +1,32 @@
+.touch-controls {
+  --size: min(21vmin, 110px);
+  position: absolute; inset: 0; pointer-events: none;
+  font: 700 min(4.2vmin, 20px) 'Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; color: #ece8dc;
+}
+.touch-button {
+  display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  background: rgb(18 19 18 / .55); border: 2px solid rgb(236 232 220 / .65); border-radius: 14px;
+}
+.touch-button[data-down='true'], .touch-command:active { background: rgb(179 34 26 / .85); }
+.touch-steer, .touch-pedals { position: absolute; bottom: max(3vmin, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 2.5vmin; }
+.touch-steer { left: max(3vmin, env(safe-area-inset-left)); }
+.touch-pedals { right: max(3vmin, env(safe-area-inset-right)); }
+.touch-steer .touch-button { width: var(--size); height: var(--size); font-size: 1.8em; }
+.touch-brake { width: var(--size); height: var(--size); }
+.touch-gas { width: var(--size); height: calc(var(--size) * 1.45); font-size: 1.3em; }
+.touch-commands { position: absolute; left: 50%; bottom: max(3vmin, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 1.5vmin; }
+.touch-command { width: min(15vmin, 76px); height: min(10vmin, 48px); }
+.touch-turn { display: none; }
+
+/* Upright, the small buttons go in their own row above the big ones. */
+@media (orientation: portrait) {
+  .touch-controls { --size: min(20vw, 110px); }
+  .touch-commands { bottom: calc(var(--size) * 1.45 + 8vmin); }
+  #game:has(.touch-controls) .pit-cue { top: 27%; font-size: 1.8em; }
+  .touch-turn { display: block; position: absolute; left: 0; right: 0; top: 35%; margin: 0; text-align: center; text-shadow: 0 1px 3px #000; }
+}
+
+/* The speed board and the bottom prompts make room for the buttons. */
+#game:has(.touch-controls) .speed { bottom: auto; top: 6.8em; }
+#game:has(.touch-controls) .trailer-enter, #game:has(.touch-controls) .tearoff-hint { bottom: 46%; }

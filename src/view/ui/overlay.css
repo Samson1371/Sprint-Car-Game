@@ -133,3 +133,12 @@
 .overlay .trailer-enter { position: absolute; left: 50%; bottom: 2.4em; transform: translateX(-50%); display: none; padding: .42em 1.2em .46em; background: var(--red); border: .14em solid #f0c33c; box-shadow: 0 .55em 1.5em rgb(0 0 0 / .6); color: #fbf4e2; font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.8em; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .overlay .trailer-enter.show { display: block; }
 .overlay .trailer-enter:hover { background: #cc2b22; }
+
+/* A phone on its side is too short for the smallest type above, and it has no keys or buttons to explain. */
+@media (pointer: coarse) {
+  .overlay .pitboard { display: none; }
+  .overlay .plates { right: 1em; flex-wrap: wrap; row-gap: .8em; }
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  .overlay { font-size: 2.3vh; }
+}

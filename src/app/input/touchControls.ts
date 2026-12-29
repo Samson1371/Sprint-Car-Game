@@ -1,0 +1,99 @@
+import type { HeldKeys } from '../../core'
+import { el } from '../panels/elements'
+import type { RaceCommand } from './raceKeys'
+import './touchControls.css'
+
+type DriveKey = keyof HeldKeys
+
+const DRIVE_BUTTONS: Readonly<Record<DriveKey, string>> = { left: '◀', right: '▶', brake: 'Brake', gas: 'Gas' }
+const COMMAND_BUTTONS: readonly (readonly [command: RaceCommand, label: string])[] = [
+  ['pause', 'Pause'],
+  ['camera', 'Camera'],
+  ['reset', 'Reset'],
+  ['stagePush', 'Push'],
+]
+
+/** On-screen buttons for driving on a phone or tablet. They act like the driving keys, so steering ramps the same way. */
+export class TouchControls {
+  readonly element: HTMLElement
+  /** True once this looks like a device that is played by touch. */
+  enabled = false
+  /** Which driving button each finger is on. */
+  private readonly fingers = new Map<number, DriveKey>()
+  private readonly pressed: RaceCommand[] = []
+  private readonly drive = new Map<DriveKey, HTMLElement>()
+
+  constructor() {
+    const driveButton = (key: DriveKey): HTMLElement => {
+      const button = el('div', `touch-button touch-${key}`, DRIVE_BUTTONS[key])
+      button.setAttribute('data-drive', key)
+      this.drive.set(key, button)
+      return button
+    }
+    const commands = COMMAND_BUTTONS.map(([command, label]) => {
+      const button = el('div', 'touch-button touch-command', label)
+      button.setAttribute('data-command', command)
+      return button
+    })
+    this.element = el(
+      'div',
+      'touch-controls',
+      el('div', 'touch-steer', driveButton('left'), driveButton('right')),
+      el('div', 'touch-commands', ...commands),
+      el('div', 'touch-pedals', driveButton('brake'), driveButton('gas')),
+      el('p', 'touch-turn', 'Turn your phone sideways for a wider view'),
+    )
+  }
+
+  listen(target: Window, signal: AbortSignal): void {
+    const options = { capture: true, signal }
+    if (target.matchMedia?.('(pointer: coarse)').matches) this.enabled = true
+    const under = (event: PointerEvent, attribute: string): string | null =>
+      target.document.elementFromPoint(event.clientX, event.clientY)?.closest(`[${attribute}]`)?.getAttribute(attribute) ?? null
+    // A finger can slide from one button to the next, so look at what is under it, not where it started.
+    const follow = (event: PointerEvent): void => {
+      const key = under(event, 'data-drive') as DriveKey | null
+      if (key) this.fingers.set(event.pointerId, key)
+      else this.fingers.delete(event.pointerId)
+      this.light()
+    }
+    const lift = (event: PointerEvent): void => {
+      this.fingers.delete(event.pointerId)
+      this.light()
+    }
+    target.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'touch') this.enabled = true
+      const command = under(event, 'data-command') as RaceCommand | null
+      if (command) this.pressed.push(command)
+      follow(event)
+    }, options)
+    target.addEventListener('pointermove', (event) => {
+      if (event.buttons !== 0) follow(event)
+    }, options)
+    target.addEventListener('pointerup', lift, options)
+    target.addEventListener('pointercancel', lift, options)
+    target.addEventListener('blur', () => this.release(), { signal })
+    this.element.addEventListener('contextmenu', (event) => event.preventDefault(), { signal })
+  }
+
+  /** Adds the buttons held now to `held`. */
+  addHeld(held: HeldKeys): void {
+    for (const key of this.fingers.values()) held[key] = true
+  }
+
+  /** Moves the presses since the last call into `out`. */
+  drain(out: RaceCommand[]): void {
+    out.push(...this.pressed)
+    this.pressed.length = 0
+  }
+
+  release(): void {
+    this.fingers.clear()
+    this.light()
+  }
+
+  private light(): void {
+    const down = new Set(this.fingers.values())
+    for (const [key, button] of this.drive) button.setAttribute('data-down', String(down.has(key)))
+  }
+}
