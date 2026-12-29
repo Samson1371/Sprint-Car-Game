@@ -15,7 +15,7 @@ interface Throw {
 
 /** The right rear does nearly all the work in a slide. */
 const THROWS: readonly Throw[] = [
-  { from: new Vector3(-0.855, 0.10, -1.42), width: 0.36, share: 0.76, strength: 1 },
+  { from: new Vector3(-0.75, 0.10, -1.42), width: 0.36, share: 0.76, strength: 1 },
   { from: new Vector3(0.65, 0.08, -1.40), width: 0.30, share: 0.17, strength: 0.62 },
   { from: new Vector3(-0.66, 0.05, 1.0), width: 0.16, share: 0.07, strength: 0.34 },
 ]

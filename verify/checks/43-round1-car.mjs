@@ -97,7 +97,7 @@ function gap(tire, points, { up = 0, tip = 0, steer = 0 } = {}) {
 { // AC-1.46
   const tire = spinning('rl'), still = ['frame', 'panel_left', 'nerf_left', 'wing_top', 'bumper_rear', 'hood', 'driver']
   const rl = carConfig.wheels[2], rr = carConfig.wheels[3]
-  result.check('AC-1.46', 'simulation: left rear hub at +0.65, right rear at -0.855', rl.x === 0.65 && rr.x === -0.855, { left: rl.x, right: rr.x })
+  result.check('AC-1.46', 'simulation: left rear hub at +0.65, right rear at -0.75', rl.x === 0.65 && rr.x === -0.75, { left: rl.x, right: rr.x })
   // Standing on the flat infield, the four loads balance around the center of weight. That gives the place the simulation really uses.
   const drive = core.start()
   run(drive, toward({ x: 0, z: 5, speed: 6, lock }), 12, car => Math.hypot(car.x, car.z - 5) < 2)

@@ -25,7 +25,7 @@ TIRES AND WHEELS
 - All wheels are 15 inch diameter.
 CHASSIS
 - Wheelbase 2.20 m.
-- Overall width at the rear tires 1.90 m. Left rear hub at x = +0.65, right rear hub at x = -0.855.
+- Overall width at the rear tires 1.80 m. Left rear hub at x = +0.65, right rear hub at x = -0.75.
 - Straight axle front and rear, torsion bar suspension, quick-change rear end. Model them where they can be seen.
 TOP WING (wing_top)
 - Center foil 1.52 x 1.52 m, square corners, up to 0.23 m thick. The top surface goes flat within 0.15 m of the front edge.

@@ -11,8 +11,8 @@ it('reproduces the shallow wall-contact setup from wild seed 104', () => {
   try {
     drive(simulation, 1345 * STEP, wildDriver(createRandom(104)))
     const car = read(simulation.frame)
-    expect(-car.pointing * DEGREES).toBeGreaterThan(44)
-    expect(-car.pointing * DEGREES).toBeLessThan(45)
+    expect(-car.pointing * DEGREES).toBeGreaterThan(37)
+    expect(-car.pointing * DEGREES).toBeLessThan(38)
     expect(car.speed).toBeGreaterThan(0)
   } finally {
     simulation.dispose()

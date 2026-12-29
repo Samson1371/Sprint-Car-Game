@@ -8,10 +8,10 @@ export const carConfig = {
     /** With driver. */
     mass: 646,
     /**
-     * Tail heavy, like the real thing: the rear tires carry 60%. A touch to the right, or the left rear would carry
-     * so much more than the right rear that a boot of gas turned the nose toward the wall.
+     * Tail heavy, like the real thing: the rear tires carry 60%. Set so the right rear carries about 46% of that. With
+     * much less, a boot of gas turns the nose toward the wall.
      */
-    center: { x: -0.04, y: 0.42, z: -0.22 },
+    center: { x: 0.008, y: 0.42, z: -0.22 },
     /** Resistance to pitching, turning and rolling, kg m². The engine sits in the middle, so it turns quickly. */
     inertia: { x: 620, y: 700, z: 210 },
   },
@@ -22,7 +22,7 @@ export const carConfig = {
     { x: -0.66, z: 1.1, radius: 0.344, halfWidth: 0.1, rear: false },
     // 94 and 105 inches around: the 11 inches of stagger.
     { x: 0.65, z: -1.1, radius: 0.38, halfWidth: 0.19, rear: true },
-    { x: -0.855, z: -1.1, radius: 0.4245, halfWidth: 0.205, rear: true },
+    { x: -0.75, z: -1.1, radius: 0.4245, halfWidth: 0.205, rear: true },
   ],
 
   suspension: {
@@ -150,8 +150,8 @@ export const carConfig = {
       [0.34, 1.62],
       [-0.34, 1.62],
       [-0.74, 1.42],
-      [-1.04, -0.68],
-      [-1.04, -1.52],
+      [-0.935, -0.68],
+      [-0.935, -1.52],
     ],
     /** Metres up. Hub height is in between: a tire or a bumper that touches higher than that would roll the car over. */
     bottom: 0.2,

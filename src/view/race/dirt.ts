@@ -10,7 +10,7 @@ const TIRES = [
   { x: 0.66, z: 1.1, radius: 0.344, width: 0.18, digs: 0.22 },
   { x: -0.66, z: 1.1, radius: 0.344, width: 0.18, digs: 0.3 },
   { x: 0.65, z: -1.1, radius: 0.38, width: 0.32, digs: 0.62 },
-  { x: -0.855, z: -1.1, radius: 0.4245, width: 0.38, digs: 1.35 },
+  { x: -0.75, z: -1.1, radius: 0.4245, width: 0.38, digs: 1.35 },
 ] as const
 
 /** How much each kind of ground gives up, as clods and as dust. */
