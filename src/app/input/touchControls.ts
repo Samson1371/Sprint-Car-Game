@@ -9,12 +9,10 @@ type DriveKey = keyof HeldKeys
 const SIDES_KEY = 'sprint-car-touch-sides'
 /** How far a finger may stray from its button and still hold it, as a share of the button's width. */
 const SLIP = 0.6
-/** The gas is a pedal, not a switch. A thumb starts it here, 0 to 1, wherever it lands on the button. */
+/** The gas is a pedal, not a switch. A thumb starts it here, 0 to 1. */
 const FIRST_GAS = 0.25
-/** The least a thumb can hold it at. */
-const LEAST_GAS = 0.08
-/** Pixels a thumb slides up from where it landed to floor it. Sliding back down eases off. */
-const PEDAL_TRAVEL = 100
+/** Seconds of holding to get from there to flat out. */
+const GAS_BUILD = 1.5
 
 const DRIVE_BUTTONS: Readonly<Record<DriveKey, string>> = { left: '◀', right: '▶', brake: 'Brake', gas: 'Gas' }
 const COMMAND_BUTTONS: readonly (readonly [command: RaceCommand, label: string])[] = [
@@ -29,9 +27,8 @@ export class TouchControls {
   readonly element: HTMLElement
   /** True once this looks like a device that is played by touch. */
   enabled = false
-  /** 0 to 1, how far the gas is pressed, and where on the screen the thumb started it. */
+  /** 0 to 1, how far the gas is pressed. */
   gas = 0
-  private gasFrom: { finger: number; y: number } | null = null
   /** Which driving button each finger is on. */
   private readonly fingers = new Map<number, DriveKey>()
   private readonly pressed: RaceCommand[] = []
@@ -80,14 +77,13 @@ export class TouchControls {
       const held = this.fingers.get(event.pointerId)
       if (key) this.fingers.set(event.pointerId, key)
       // A thumb that rolls just off its button is still on it. It lets go well clear of it.
-      // A thumb pushing the pedal slides far past it, so the gas holds until the thumb lifts or rolls onto another button.
-      else if (held && held !== 'gas' && !this.near(held, event)) this.fingers.delete(event.pointerId)
-      this.pedal(event)
+      else if (held && !this.near(held, event)) this.fingers.delete(event.pointerId)
+      this.pedal()
       this.light()
     }
     const lift = (event: PointerEvent): void => {
       this.fingers.delete(event.pointerId)
-      this.pedal(event)
+      this.pedal()
       this.light()
     }
     target.addEventListener('pointerdown', (event) => {
@@ -119,24 +115,24 @@ export class TouchControls {
 
   release(): void {
     this.fingers.clear()
-    this.gasFrom = null
-    this.gas = 0
-    this.button('gas').setAttribute('style', '--gas: 0')
+    this.pedal()
     this.light()
   }
 
-  private pedal({ pointerId, clientY }: PointerEvent): void {
-    if (this.fingers.get(pointerId) === 'gas') {
-      if (this.gasFrom?.finger !== pointerId) this.gasFrom = { finger: pointerId, y: clientY }
-      const slid = (this.gasFrom.y - clientY) / PEDAL_TRAVEL
-      // Past the floor the start comes along, so sliding back eases off at once.
-      if (slid > 1 - FIRST_GAS) this.gasFrom.y = clientY + (1 - FIRST_GAS) * PEDAL_TRAVEL
-      this.gas = Math.min(1, Math.max(LEAST_GAS, FIRST_GAS + slid))
-    } else if (this.gasFrom?.finger === pointerId) {
-      this.gasFrom = null
-      this.gas = 0
-    } else return
-    this.button('gas').setAttribute('style', `--gas: ${this.gas.toFixed(2)}`)
+  /** Call once a picture while the car is driving. The gas builds for as long as it is held. */
+  step(dt: number): void {
+    if (this.gas > 0) this.press(Math.min(1, this.gas + ((1 - FIRST_GAS) * dt) / GAS_BUILD))
+  }
+
+  /** A finger coming onto the gas starts it, and lifting the last one shuts it at once. */
+  private pedal(): void {
+    const held = [...this.fingers.values()].includes('gas')
+    if (held !== this.gas > 0) this.press(held ? FIRST_GAS : 0)
+  }
+
+  private press(gas: number): void {
+    this.gas = gas
+    this.button('gas').setAttribute('style', `--gas: ${gas.toFixed(2)}`)
   }
 
   private button(key: DriveKey): HTMLElement {

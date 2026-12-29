@@ -105,6 +105,9 @@ export class RaceScreen {
   /** Call once a picture, before drawing. `actions` are the menu presses since the last one. */
   update(dt: number, actions: readonly UiAction[]): void {
     this.readControls()
+    // On the grid it waits at a light touch, so nobody leaves the line flat out and sideways.
+    const { heat } = this.drive?.frame ?? {}
+    if (this.getState().screen === 'race' && !heat?.countdown) this.touch.step(dt)
     if (this.report) {
       this.drive?.hold()
       if (actions.includes('back') || actions.includes('accept')) this.closeReport()

@@ -49,8 +49,8 @@ Menus and garage:
 | Zoom in the garage | Wheel | E in, Q out (or + and -) | Right trigger in, left trigger out |
 
 On a phone or tablet, buttons appear on screen while you drive: gas and brake on the left, steering on the right, and
-pause, camera, reset, push and swap in the middle. Gas works like a pedal: a touch is light throttle, and sliding
-your thumb up presses it further. Swap trades the two sides over. Hold the phone sideways. Menus work by tapping.
+pause, camera, reset, push and swap in the middle. Gas starts light and builds to full over a second and a half
+while held. Lifting shuts it. Swap trades the two sides over. Hold the phone sideways. Menus work by tapping.
 
 The buttons are named as on an Xbox-style controller. Your browser may keep the sound off until you press a key or click.
 
