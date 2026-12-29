@@ -58,7 +58,11 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const steadying = (dampGain * mix(1, shrinking.share, easing) * slideGrowth + strength * swingBack.gain * swinging * tooFast) * (1 - hands.holding)
   const caught = rolling * (steadying + strength * slideGain * past(slide, slideLimit) + farCatch * past(slide, farLimit))
   const straightHold = Math.max(0.7, Math.min(1, strength))
-  return clamp(input * reach + following * follow - caught + straightHold * hands.steer + trim, -lock, lock)
+  const wanted = input * reach + following * follow - caught + straightHold * hands.steer + trim
+  // With little or no help, a held direction is obeyed: caster may add to it, but never takes any of it away.
+  const obey = (1 - Math.min(1, strength)) * smoothStep(0, 0.05, Math.abs(input))
+  const asked = input * reach + trim
+  return clamp(mix(wanted, input > 0 ? Math.max(wanted, asked) : Math.min(wanted, asked), obey), -lock, lock)
 }
 
 /** How much of it is over the limit, to its own side. */

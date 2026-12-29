@@ -246,7 +246,7 @@ describe('how it slides', () => {
       }
     })
 
-    it('slides wider with no steering help on full gas in a turn without spinning out of control', () => {
+    it('slides wider with no steering help, and comes around with full gas and full steering held', () => {
       const turnSlide = (steeringHelp: number, steer: number): { biggest: number; spun: boolean } => {
         const simulation = start({ steeringHelp: 1 })
         driveTo(simulation, BACK_MIDDLE, { out: 12, speed: 12 })
@@ -265,8 +265,23 @@ describe('how it slides', () => {
       expect(rawMild.biggest).toBeGreaterThan(assistedMild.biggest + 5)
 
       const rawFull = turnSlide(0, 1)
-      expect(rawFull.spun).toBe(false)
-      expect(rawFull.biggest).toBeLessThan(55)
+      // Nothing catches it: at 0% the wheels stay where the key puts them.
+      expect(rawFull.biggest).toBeGreaterThan(55)
+    })
+
+    it('never turns the front wheels against a held key with no steering help', () => {
+      for (const key of ['left', 'right'] as const) {
+        const simulation = start({ steeringHelp: 0 })
+        driveTo(simulation, BACK_MIDDLE, { out: 12, speed: 20 })
+        const way = key === 'left' ? 1 : -1
+        let steps = 0
+        let least = Infinity
+        holdKeys(simulation, 1.5, { gas: true, [key]: true }, (_, frame) => {
+          // The first moments are the wheels still on their way over.
+          if (++steps > 60) least = Math.min(least, frame.car.steer * way)
+        })
+        expect(least, `${key} held`).toBeGreaterThan(0)
+      }
     })
   })
 
