@@ -25,16 +25,19 @@ export class TuningPanel {
   ) {
     const about = el('p', 'tuning-about')
     this.rows = new Map(tuningIds.map((id) => [id, this.row(id, about)]))
-    const buttons = el('div', 'panel-buttons', button('Reset', () => this.reset()), copyButton('Copy settings', describe))
+    const reset = button('Reset', () => this.reset())
+    const copy = copyButton('Copy settings', describe)
+    reset.tabIndex = copy.tabIndex = 0
+    const buttons = el('div', 'panel-buttons', reset, copy)
     this.element = el('section', 'paper tuning', el('h2', '', 'Tuning'), ...[...this.rows.values()].map((row) => row.element), about, buttons)
     this.element.setAttribute('aria-label', 'Tuning')
-    about.textContent = 'Changes work at once. F2 closes this.'
+    about.textContent = 'Changes work at once. Tab moves between controls; F2 closes this.'
   }
 
   private row(id: TuningId, about: HTMLElement): Row {
     const { name, about: text, least, most } = tuningSliders[id]
     const fader = el('input', 'fader')
-    Object.assign(fader, { type: 'range', min: String(least), max: String(most), step: '0.01', tabIndex: -1 })
+    Object.assign(fader, { type: 'range', min: String(least), max: String(most), step: '0.01', tabIndex: 0 })
     fader.setAttribute('aria-label', name)
     const amount = el('span', 'tuning-amount')
     const show = (value: number): void => {
@@ -48,6 +51,7 @@ export class TuningPanel {
     })
     const element = el('label', 'tuning-row', el('span', 'tuning-name', name), fader, amount)
     element.addEventListener('pointerenter', () => (about.textContent = text))
+    fader.addEventListener('focus', () => (about.textContent = text))
     show(this.tuning[id])
     return { element, show }
   }

@@ -6,7 +6,7 @@ import { FrameTimer } from './frameTimer'
 import { InputDevices } from './input/inputDevices'
 import { RaceScreen } from './raceScreen'
 import { browserStorage, loadSettings, saveSettings } from './settings'
-import { reloadOnAccept, showStartFailure } from './startFailure'
+import { reloadOnAccept, showStartFailure, startResources } from './startFailure'
 import { createTestHook } from './testHook'
 
 /** Longest step passed on, in seconds. Keeps a stall or a hidden tab from making things jump. */
@@ -110,13 +110,19 @@ async function start(): Promise<void> {
   const host = document.getElementById('game')
   if (!host) throw new Error('index.html has no #game element')
   let race: RaceScreen
+  let loadedView: View | undefined
   try {
     // Asked for at the same time, so the loading card shows without waiting for the physics.
-    const [core, loadedView] = await Promise.all([loadCore(), createView(host, state, send)])
-    race = new RaceScreen({ core, host, getState: () => state, send, getStats: () => loadedView.stats(), frameTimer, onTearOff: () => loadedView.tearOff?.(), startInPits: true })
+    const [core, readyView] = await startResources(loadCore(), createView(host, state, send), () => showStartFailure(host, true))
+    loadedView = readyView
+    race = new RaceScreen({ core, host, getState: () => state, send, getStats: () => readyView.stats(), frameTimer, onTearOff: () => readyView.tearOff?.(), startInPits: true })
     raceScreen = race
     view = loadedView
   } catch (error) {
+    if (loadedView) {
+      loadedView.dispose()
+      showStartFailure(host, true)
+    }
     showStartFailure(host)
     waitForReload()
     throw error

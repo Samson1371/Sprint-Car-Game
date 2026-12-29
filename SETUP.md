@@ -1,43 +1,15 @@
-# Setup: do these once, in order
+# Setup
 
-Use regular PowerShell, not Administrator. If a step shows an error, stop and send it to Claude.
+For current developer setup, supported Node versions, controls and validation commands, see [README.md](README.md).
+Clone this existing repository rather than creating or reinitializing it. To publish from a fork, configure its
+**Settings > Pages > Source** as **GitHub Actions**, and allow the workflow to deploy to the `github-pages` environment.
 
-## 1. Put the package in place
+## Historical stage 1 handoff
 
-Save `sprint-car-game.zip` to Downloads, then:
+The following is retained as a record of the original Band setup and playtest process. Seat names, paths, UI labels,
+stage instructions and handoff expectations may no longer be current; these are not required to run the game.
 
-```powershell
-Expand-Archive "$env:USERPROFILE\Downloads\sprint-car-game.zip" -DestinationPath C:\Users\bradl\band
-New-Item -ItemType Directory -Force C:\Users\bradl\band\sprint-scratch | Out-Null
-cd C:\Users\bradl\band\sprint-car-game
-dir
-```
-
-You should see `mandates`, `skills`, `specs`, `docs` and `SETUP.md`.
-
-## 2. Create the GitHub repo
-
-1. Go to https://github.com/new
-2. Name: `sprint-car-game`. Choose **Public**. Leave README, .gitignore and license **off**.
-3. Create it, then:
-
-```powershell
-cd C:\Users\bradl\band\sprint-car-game
-git init -b work
-git config core.autocrlf false
-git add .
-git commit -m "Factory files: mandates, skills, stage 1 spec"
-git remote add origin https://github.com/Samson1371/sprint-car-game.git
-git push origin work:main
-git push -u origin work
-```
-
-## 3. Turn on the web link
-
-On GitHub, open the repo, then **Settings > Pages**. Under **Source**, pick **GitHub Actions**. The link stays
-empty until the Lead pushes the first checked build.
-
-## 4. Set up the five seats in Band
+### Set up the five seats in Band
 
 First update Band: **Settings > General > Version & CLI > Check for updates**, then **Install update**.
 

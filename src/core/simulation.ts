@@ -67,12 +67,13 @@ export class Simulation {
     this.touch = new Touch(this.world, this.car, this.wall)
     this.pits = new PitController(pitsOpen)
     const along = FINISH_LINE - start.beforeLine
-    this.laps = new LapClock(along)
     if (pitsOpen && startInPits) {
       const staged = this.pits.stagePush(pushVehicle)
       this.car.putAtWorld(staged.x, staged.z, staged.heading)
+      this.laps = new LapClock(locate(staged.x, staged.z, this.spot).along)
     } else {
       this.car.putAt(along, start.out)
+      this.laps = new LapClock(along)
       this.pits.parkRigInfield()
     }
     this.write()
@@ -110,7 +111,8 @@ export class Simulation {
     const afterSpeed = Math.hypot(afterVel.x, afterVel.y, afterVel.z)
     this.pits.afterCar(afterPos, afterRot, afterSpeed, playerPedals.gas, STEP, this.current.events)
     locate(afterPos.x, afterPos.z, this.spot)
-    this.laps.step(this.spot.along, this.spot.out, STEP)
+    const inPits = this.pitsOpen && afterPos.z < trackConfig.pits.bounds.zMax
+    this.laps.step(this.spot.along, this.spot.out, STEP, inPits)
     this.write()
   }
 
@@ -127,6 +129,7 @@ export class Simulation {
     this.current.events.length = 0
     const staged = this.pits.stagePush(vehicle)
     this.car.putAtWorld(staged.x, staged.z, staged.heading)
+    this.laps.relocate(locate(staged.x, staged.z, this.spot).along)
     this.touch.reset()
     this.keys.reset()
     this.current.events.push({ type: 'reset' })

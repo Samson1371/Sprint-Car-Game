@@ -1,4 +1,5 @@
 import type { HeldKeys } from '../../core'
+import { inTuningPanel } from './keyboardInput'
 
 /** What the app itself does with a press while the player drives. */
 export type RaceCommand = 'pause' | 'camera' | 'reset' | 'tuning' | 'testLap' | 'tearOff' | 'enterTrailer' | 'stagePush'
@@ -38,8 +39,18 @@ export class RaceKeys {
 
   listen(target: Window, signal: AbortSignal): void {
     const options = { capture: true, signal }
-    target.addEventListener('keydown', (event) => this.keyDown(event) && event.preventDefault(), options)
+    target.addEventListener('keydown', (event) => {
+      // F2 closes the panel and Escape still pauses. All other keys belong to its controls.
+      if (inTuningPanel(event.target) && event.code !== 'F2' && event.code !== 'Escape') return
+      if (this.keyDown(event)) event.preventDefault()
+    }, options)
     target.addEventListener('keyup', (event) => this.keyUp(event), options)
+    target.addEventListener('focusin', (event) => {
+      if (inTuningPanel(event.target)) {
+        this.down.clear()
+        this.pressed.length = 0
+      }
+    }, options)
     // Keys let go in another window never send a keyup here.
     target.addEventListener('blur', () => this.down.clear(), { signal })
   }

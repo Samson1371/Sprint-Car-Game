@@ -35,14 +35,23 @@ export class LapClock {
     return this.leftAt?.along ?? this.along
   }
 
+  /** Reposition without driving: no distance or line crossing is credited, and the active lap is invalid. */
+  relocate(along: number): void {
+    this.along = along
+    this.gained = 0
+    this.leftAt = null
+    if (this.current !== null) this.cut = true
+  }
+
   /** `along` and `out` are the car's track position after a step of `dt` seconds. */
-  step(along: number, out: number, dt: number): void {
+  step(along: number, out: number, dt: number, inPits = false): void {
     const moved = lapStep(this.along, along)
     const toLine = lapStep(this.along, FINISH_LINE)
     const crossed = moved > 0 && toLine >= 0 && toLine < moved
     this.along = along
     this.gained += moved
     if (this.current !== null) this.current += dt
+    if (inPits) this.cut = true
     this.watchForCuts(out)
     if (crossed) this.cross((moved - toLine) * (dt / moved), moved - toLine)
   }

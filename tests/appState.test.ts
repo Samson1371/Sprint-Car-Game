@@ -51,6 +51,25 @@ describe('app state', () => {
     expect(go(settings, 'menu', 'settings').settingsBack).toBe('menu')
   })
 
+  it('keeps a drive in the trailer and through its settings, but not after quitting', () => {
+    const go = (from: typeof start, ...screens: ScreenId[]) => screens.reduce((state, screen) => applyIntent(state, { type: 'goto', screen }), from)
+    const trailer = go(start, 'race', 'garage')
+    expect(trailer.trailerBack).toBe('race')
+    expect(hasDrive(trailer)).toBe(true)
+    expect(hasDrive(go(trailer, 'garage'))).toBe(true)
+    expect(hasDrive(go(trailer, 'race'))).toBe(true)
+    const settings = go(trailer, 'settings')
+    expect(settings.settingsBack).toBe('pause')
+    expect(hasDrive(go(settings, 'pause', 'race'))).toBe(true)
+    for (const quit of [go(trailer, 'menu'), go(settings, 'menu')]) {
+      expect(hasDrive(quit)).toBe(false)
+      expect(quit.trailerBack).toBeUndefined()
+      expect(hasDrive(go(quit, 'garage'))).toBe(false)
+      expect(go(quit, 'garage').trailerBack).toBeUndefined()
+    }
+    expect(hasDrive(go(start, 'garage'))).toBe(false)
+  })
+
   it("won't pause when there is no drive", () => {
     expect(applyIntent(start, { type: 'goto', screen: 'pause' }).screen).toBe('menu')
   })

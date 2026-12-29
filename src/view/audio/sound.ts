@@ -59,14 +59,16 @@ export class Sound {
 
   /** Each part plays as soon as it is in, and one that won't load doesn't silence the other. */
   private async load(context: AudioContext, out: AudioNode): Promise<void> {
-    this.stands = new GainNode(context)
-    this.stands.connect(out)
-    const parts = [
-      Ambience.load(context, this.stands).then((ambience) => void (this.ambience = ambience)),
-      DrivingSounds.load(context, out).then((driving) => void (this.driving = driving)),
-    ]
-    const results = await Promise.allSettled(parts)
-    if (context.state !== 'closed') this.failed = results.some(({ status }) => status === 'rejected')
+    const failed = (): void => { if (this.context === context) this.failed = true }
+    try {
+      this.driving = new DrivingSounds(context, out, failed)
+    } catch { failed() }
+    try {
+      this.stands = new GainNode(context)
+      this.stands.connect(out)
+      const ambience = await Ambience.load(context, this.stands)
+      if (this.context === context) this.ambience = ambience
+    } catch { failed() }
   }
 }
 

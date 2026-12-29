@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { GamepadInput, type Pad } from '../src/app/input/gamepadInput'
 import { KeyboardInput } from '../src/app/input/keyboardInput'
-import { reloadOnAccept, showStartFailure } from '../src/app/startFailure'
+import { reloadOnAccept, showStartFailure, startResources } from '../src/app/startFailure'
 import type { InputFrame } from '../src/shared/view'
 
 /** Stands in for the page element the game draws into. */
@@ -26,6 +26,54 @@ describe('when the view fails to load', () => {
     showStartFailure(host)
     expect(host.textContent).toMatch(/could not start/)
     expect(host.style.color).toBe('#fff')
+  })
+
+  it('can replace a loading screen with actionable failure text', () => {
+    const host = hostHolding('Loading')
+    showStartFailure(host, true)
+    expect(host.textContent).toMatch(/could not start.*reload/i)
+  })
+})
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (error: Error) => void
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no })
+  return { promise, resolve, reject }
+}
+
+describe('concurrent startup', () => {
+  it('reports a physics failure immediately and disposes a late view', async () => {
+    const core = deferred<void>(), view = deferred<{ dispose(): void }>()
+    const report = vi.fn(), dispose = vi.fn(), error = new Error('physics')
+    const start = startResources(core.promise, view.promise, report)
+    core.reject(error)
+    await expect(start).rejects.toBe(error)
+    expect(report).toHaveBeenCalledOnce()
+    view.resolve({ dispose })
+    await view.promise
+    await Promise.resolve()
+    expect(dispose).toHaveBeenCalledOnce()
+  })
+
+  it('disposes an already loaded view on physics failure', async () => {
+    const core = deferred<void>(), dispose = vi.fn(), report = vi.fn()
+    const start = startResources(core.promise, Promise.resolve({ dispose }), report)
+    await Promise.resolve()
+    core.reject(new Error('physics'))
+    await expect(start).rejects.toThrow('physics')
+    expect(dispose).toHaveBeenCalledOnce()
+    expect(report).toHaveBeenCalledOnce()
+  })
+
+  it('does not replace an earlier specific view error when physics later fails', async () => {
+    const core = deferred<void>(), view = deferred<{ dispose(): void }>(), report = vi.fn()
+    const start = startResources(core.promise, view.promise, report)
+    view.reject(new Error('view'))
+    await expect(start).rejects.toThrow('view')
+    core.reject(new Error('physics'))
+    await Promise.resolve()
+    expect(report).not.toHaveBeenCalled()
   })
 })
 

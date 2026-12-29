@@ -44,8 +44,21 @@ export class KeyboardInput {
   listen(target: Window, signal: AbortSignal): void {
     const options = { capture: true, signal }
     // Cancelling the browser's response stops a focused button from also being clicked.
-    target.addEventListener('keydown', (event) => this.keyDown(event) && event.preventDefault(), options)
-    target.addEventListener('keyup', (event) => this.keyUp(event) && event.preventDefault(), options)
+    target.addEventListener('keydown', (event) => {
+      // The tuning panel uses ordinary browser focus and controls, not the game's menu navigation.
+      if (inTuningPanel(event.target) || (event.code === 'Tab' && target.document.querySelector?.('.tuning'))) return
+      if (this.keyDown(event)) event.preventDefault()
+    }, options)
+    target.addEventListener('keyup', (event) => {
+      const used = this.keyUp(event)
+      if (used && !inTuningPanel(event.target) && !(event.code === 'Tab' && target.document.querySelector?.('.tuning'))) event.preventDefault()
+    }, options)
+    target.addEventListener('focusin', (event) => {
+      if (inTuningPanel(event.target)) {
+        this.releaseAll()
+        this.repeater.drain(0, [])
+      }
+    }, options)
     // Keys let go in another window never send a keyup here. Not in capture mode: that
     // would also catch a button inside the page losing focus.
     target.addEventListener('blur', () => this.releaseAll(), { signal })
@@ -96,4 +109,9 @@ export class KeyboardInput {
     }
     return acted || this.heldMotion.size > 0
   }
+}
+
+/** Only the tuning panel opts into native keyboard interaction; the game menus keep their own controls. */
+export function inTuningPanel(target: EventTarget | null): boolean {
+  return typeof (target as Element | null)?.closest === 'function' && !!(target as Element).closest('.tuning')
 }

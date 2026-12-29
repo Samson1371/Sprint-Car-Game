@@ -26,28 +26,34 @@ export class Picture {
 
   constructor(host: HTMLElement) {
     this.renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-    this.renderer.toneMapping = ACESFilmicToneMapping
-    this.renderer.outputColorSpace = SRGBColorSpace
-    this.renderer.shadowMap.enabled = true
-    this.renderer.shadowMap.type = PCFShadowMap
-    this.renderer.info.autoReset = false
     const canvas = this.renderer.domElement
-    // The menus are already on the page and belong on top.
-    host.prepend(canvas)
-    canvas.addEventListener('webglcontextlost', (event) => {
-      event.preventDefault()
-      this.lost = true
-      // Dropped while the old graphics context is still the current one.
-      this.dropComposer()
-      this.onLost()
-    })
-    canvas.addEventListener('webglcontextrestored', () => {
-      this.lost = false
-      this.onRestored()
-    })
-    const context = this.renderer.getContext()
-    const named = context.getExtension('WEBGL_debug_renderer_info')
-    this.gpu = String(context.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : context.RENDERER))
+    try {
+      this.renderer.toneMapping = ACESFilmicToneMapping
+      this.renderer.outputColorSpace = SRGBColorSpace
+      this.renderer.shadowMap.enabled = true
+      this.renderer.shadowMap.type = PCFShadowMap
+      this.renderer.info.autoReset = false
+      // The menus are already on the page and belong on top.
+      host.prepend(canvas)
+      canvas.addEventListener('webglcontextlost', (event) => {
+        event.preventDefault()
+        this.lost = true
+        // Dropped while the old graphics context is still the current one.
+        this.dropComposer()
+        this.onLost()
+      })
+      canvas.addEventListener('webglcontextrestored', () => {
+        this.lost = false
+        this.onRestored()
+      })
+      const context = this.renderer.getContext()
+      const named = context.getExtension('WEBGL_debug_renderer_info')
+      this.gpu = String(context.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : context.RENDERER))
+    } catch (error) {
+      this.renderer.dispose()
+      canvas.remove()
+      throw error
+    }
   }
 
   setQuality(quality: Quality): void {
@@ -92,22 +98,29 @@ export class Picture {
   private buildComposer(scene: Scene, camera: PerspectiveCamera): EffectComposer {
     const size = this.renderer.getDrawingBufferSize(new Vector2())
     const composer = new EffectComposer(this.renderer, new WebGLRenderTarget(size.x, size.y, { type: HalfFloatType, samples: 4 }))
-    this.renderPass = new RenderPass(scene, camera)
-    composer.addPass(this.renderPass)
-    const bloom = new UnrealBloomPass(new Vector2(size.x / 2, size.y / 2), 0.22, 0.55, 1.6)
-    // A pinpoint glint on chrome is far brighter than a lamp. Capped, it sparkles without a halo.
-    const glow = bloom.materialHighPassFilter
-    glow.fragmentShader = glow.fragmentShader.replace('65504.0', BRIGHTEST_GLOW.toFixed(1))
-    composer.addPass(bloom)
-    composer.addPass(new OutputPass())
     this.composer = composer
-    return composer
+    try {
+      // A supplied target is already in physical pixels, but the composer treats its size as
+      // logical pixels when adding passes. Reset its logical size before adding any passes.
+      composer.setSize(this.width, this.height)
+      this.renderPass = new RenderPass(scene, camera)
+      composer.addPass(this.renderPass)
+      const bloom = new UnrealBloomPass(size, 0.22, 0.55, 1.6)
+      composer.addPass(bloom)
+      // A pinpoint glint on chrome is far brighter than a lamp. Capped, it sparkles without a halo.
+      const glow = bloom.materialHighPassFilter
+      glow.fragmentShader = glow.fragmentShader.replace('65504.0', BRIGHTEST_GLOW.toFixed(1))
+      composer.addPass(new OutputPass())
+      return composer
+    } catch (error) {
+      this.dropComposer()
+      throw error
+    }
   }
 
   private dropComposer(): void {
     for (const pass of this.composer?.passes ?? []) pass.dispose()
-    this.composer?.renderTarget1.dispose()
-    this.composer?.renderTarget2.dispose()
+    this.composer?.dispose()
     this.composer = null
     this.renderPass = null
   }

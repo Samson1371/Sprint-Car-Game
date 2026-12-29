@@ -125,6 +125,56 @@ describe('driving, pausing and leaving (AC-1.1, 1.15)', () => {
     game.run(FRAME)
     expect(carX()).toBeCloseTo(-8, 0)
   })
+
+  it('keeps the same frozen drive when entering the trailer and disposes it on quit', () => {
+    game.send({ type: 'goto', screen: 'race' })
+    game.down('ArrowUp')
+    game.run(2)
+    game.up('ArrowUp')
+    const frame = game.race.frame!
+    const x = frame.car.position.x
+    // Stand in for the pit controller detecting the trailer bay on the displayed frame.
+    frame.pit.atTrailer = true
+    game.press('KeyE')
+    expect(game.state).toMatchObject({ screen: 'garage', trailerBack: 'race' })
+    expect(game.race.frame).toBe(frame)
+    game.run(2)
+    expect(carX()).toBe(x)
+    game.send({ type: 'goto', screen: 'race' })
+    expect(game.race.frame).toBe(frame)
+    game.run(FRAME)
+    expect(carX()).toBeGreaterThan(x)
+    game.send({ type: 'goto', screen: 'garage' })
+    game.send({ type: 'goto', screen: 'menu' })
+    expect(game.race.frame).toBeNull()
+    game.send({ type: 'goto', screen: 'race' })
+    game.run(FRAME)
+    expect(carX()).toBeCloseTo(-8, 0)
+  })
+
+  it('enters the trailer with a controller only when the car is at the bay', () => {
+    let pressed = false
+    vi.stubGlobal('navigator', { getGamepads: () => [{
+      connected: true, mapping: 'standard', axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === 0 && pressed, value: i === 0 && pressed ? 1 : 0 })),
+    }] })
+    game.send({ type: 'goto', screen: 'race' })
+    game.run(FRAME)
+    const frame = game.race.frame!
+    pressed = true
+    game.run(FRAME)
+    expect(game.state.screen).toBe('race')
+    frame.pit.atTrailer = true
+    game.run(FRAME)
+    expect(game.state.screen).toBe('race') // Holding the earlier press is not a new command.
+    pressed = false
+    game.run(FRAME)
+    frame.pit.atTrailer = true
+    pressed = true
+    game.run(FRAME)
+    expect(game.state).toMatchObject({ screen: 'garage', trailerBack: 'race' })
+    expect(game.race.frame).toBe(frame)
+  })
 })
 
 describe('the F2 tuning panel (AC-1.17)', () => {

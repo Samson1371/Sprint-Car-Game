@@ -155,6 +155,14 @@ describe('driving on a controller (AC-1.14)', () => {
     expect(readAll([all], [pad()], [all]).commands).toHaveLength(6)
   })
 
+  it('enters the trailer with A and stages a push with Select, once per press', () => {
+    const pitButtons = pad({ down: [0, 8] })
+    expect(readAll([pitButtons], [pitButtons], [pad()], [pitButtons]).commands).toEqual([
+      'enterTrailer', 'stagePush', 'enterTrailer', 'stagePush',
+    ])
+    expect(readAll([{ ...pitButtons, mapping: '' }]).commands).toEqual([])
+  })
+
   it('ignores the noise of a stick at rest', () => {
     expect(readAll([pad({ stick: 0.05, gas: 0.02 })]).input).toMatchObject({ steer: 0, gas: 0 })
   })

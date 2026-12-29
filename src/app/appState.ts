@@ -4,9 +4,10 @@ export function createAppState(settings: Settings, buildId: string): AppState {
   return { screen: 'menu', camera: 'grandstand', raceCamera: 'chase', scheme: 0, settings, settingsBack: 'menu', buildId }
 }
 
-/** A drive is kept while the player is on the track, on the pause screen, or in Settings opened from there. */
+/** A drive is kept on the track, while paused, in its Settings, and in its trailer. */
 export function hasDrive(state: Readonly<AppState>): boolean {
-  return state.screen === 'race' || state.screen === 'pause' || (state.screen === 'settings' && state.settingsBack === 'pause')
+  return state.screen === 'race' || state.screen === 'pause' || (state.screen === 'settings' && state.settingsBack === 'pause') ||
+    (state.screen === 'garage' && state.trailerBack === 'race')
 }
 
 /** Returns a new state and leaves the old one alone, so the view can compare the two. */

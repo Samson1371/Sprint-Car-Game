@@ -11,9 +11,21 @@ class Tour {
   readonly clock = new LapClock(START)
   private along = START
 
-  go(metres: number, { speed = 20, out = 8.5 } = {}): this {
+  go(metres: number, { speed = 20, out = 8.5, inPits = false } = {}): this {
     const step = Math.sign(metres) * speed * STEP
-    for (let gone = 0; gone < Math.abs(metres); gone += Math.abs(step)) this.clock.step(wrapLap((this.along += step)), out, STEP)
+    for (let gone = 0; gone < Math.abs(metres); gone += Math.abs(step)) this.clock.step(wrapLap((this.along += step)), out, STEP, inPits)
+    return this
+  }
+
+  relocate(to: number): this {
+    this.along = to
+    this.clock.relocate(wrapLap(to))
+    return this
+  }
+
+  reset(): this {
+    this.along = this.clock.returnTo
+    this.clock.putBack()
     return this
   }
 
@@ -81,5 +93,57 @@ describe('the lap clock (AC-1.16)', () => {
     const left = tour.clock.returnTo
     tour.go(25, { out: -8 })
     expect(tour.clock.returnTo).toBeCloseTo(left, 0)
+  })
+
+  it('relocates without crossing the line, invalidates the active lap, and keeps previous records', () => {
+    const tour = new Tour().go(10).go(LAP_LENGTH).go(40)
+    const { current, last, best } = tour.clock
+    tour.relocate(FINISH_LINE - 1)
+    expect(tour.clock).toMatchObject({ current, last, best, returnTo: FINISH_LINE - 1 })
+    tour.go(5)
+    expect(tour.clock.last).toBe(last)
+    expect(tour.clock.best).toBe(best)
+    expect(tour.clock.current).toBeLessThan(1)
+    tour.go(LAP_LENGTH, { speed: 25 })
+    expect(tour.clock.last).toBeCloseTo(LAP_LENGTH / 25, 1)
+    expect(tour.clock.best).toBeLessThan(best!)
+  })
+
+  it('clears the off-track return point on relocation without crediting its distance', () => {
+    const tour = new Tour().go(30).go(25, { out: -8 })
+    tour.relocate(FINISH_LINE - 2)
+    expect(tour.clock.returnTo).toBe(FINISH_LINE - 2)
+    tour.clock.putBack()
+    expect(tour.clock.returnTo).toBe(FINISH_LINE - 2)
+    tour.go(5)
+    expect(tour.clock.last).toBeNull()
+    tour.go(LAP_LENGTH)
+    expect(tour.clock.last).not.toBeNull()
+  })
+
+  it('invalidates pit excursions even though the pits are outside, not inside, the oval', () => {
+    const tour = new Tour().go(60).go(30, { inPits: true }).go(LAP_LENGTH - 70)
+    expect(tour.clock.last).toBeNull()
+    tour.go(LAP_LENGTH)
+    expect(tour.clock.last).not.toBeNull()
+  })
+
+  it('reset rolls back off-track progress without forgiving an already invalidated lap', () => {
+    const short = new Tour().go(60).go(5, { out: -8 }).reset().go(LAP_LENGTH)
+    expect(short.clock.last).not.toBeNull()
+    const long = new Tour().go(60).go(20, { out: -8 }).reset().go(LAP_LENGTH)
+    expect(long.clock.last).toBeNull()
+    long.go(LAP_LENGTH)
+    expect(long.clock.last).not.toBeNull()
+  })
+
+  it('can relocate before the clock starts without creating a crossing or a lap', () => {
+    const tour = new Tour().relocate(FINISH_LINE + 2)
+    expect(tour.clock.current).toBeNull()
+    tour.go(LAP_LENGTH - 1)
+    expect(tour.clock.current).not.toBeNull()
+    expect(tour.clock.last).toBeNull()
+    tour.go(LAP_LENGTH)
+    expect(tour.clock.last).not.toBeNull()
   })
 })

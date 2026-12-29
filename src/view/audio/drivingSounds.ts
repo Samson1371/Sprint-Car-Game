@@ -10,23 +10,21 @@ const FOLLOW = 0.03
 
 /** Everything the player's own car makes: engine, tires and wall. Silent unless a drive is running. */
 export class DrivingSounds {
-  private constructor(
-    private readonly context: BaseAudioContext,
-    private readonly gate: GainNode,
-    /** Tires and wall. Turned down with the engine, so they never come out on top of it. */
-    private readonly contact: GainNode,
-    private readonly engine: Engine,
-    private readonly tires: Tires,
-    private readonly wall: Wall,
-  ) {}
+  private readonly gate: GainNode
+  /** Tires and wall follow the engine when it is available. */
+  private readonly contact: GainNode
+  private engine: Engine | null = null
+  private tires: Tires | null = null
+  private wall: Wall | null = null
 
-  static async load(context: BaseAudioContext, out: AudioNode): Promise<DrivingSounds> {
-    const gate = new GainNode(context, { gain: 0 })
-    gate.connect(out)
-    const contact = new GainNode(context, { gain: 0 })
-    contact.connect(gate)
-    const [engine, wall] = await Promise.all([Engine.load(context, gate), Wall.load(context, contact)])
-    return new DrivingSounds(context, gate, contact, engine, new Tires(context, contact), wall)
+  constructor(private readonly context: BaseAudioContext, out: AudioNode, onFailure: () => void) {
+    this.gate = new GainNode(context, { gain: 0 })
+    this.gate.connect(out)
+    this.contact = new GainNode(context, { gain: 0 })
+    this.contact.connect(this.gate)
+    try { this.tires = new Tires(context, this.contact) } catch { onFailure() }
+    void Engine.load(context, this.gate).then((engine) => { this.engine = engine }, onFailure)
+    void Wall.load(context, this.contact).then((wall) => { this.wall = wall }, onFailure)
   }
 
   /** Call every frame. `race` is null whenever no drive is running, the pause screen included. */
@@ -34,11 +32,11 @@ export class DrivingSounds {
     const lit = Boolean(race && race.pit.engineLit)
     this.gate.gain.setTargetAtTime(lit ? 1 : 0, this.context.currentTime, GATE)
     if (!race || !lit) return
-    this.engine.update(race.car)
-    this.contact.gain.setTargetAtTime(this.engine.loudness, this.context.currentTime, FOLLOW)
-    this.tires.update(race.car)
-    this.wall.update(race.car)
-    for (const event of race.events) if (event.type === 'hit') this.wall.hit(event.speed)
+    this.engine?.update(race.car)
+    this.contact.gain.setTargetAtTime(this.engine?.loudness ?? 1, this.context.currentTime, FOLLOW)
+    this.tires?.update(race.car)
+    this.wall?.update(race.car)
+    for (const event of race.events) if (event.type === 'hit') this.wall?.hit(event.speed)
   }
 
   /** Shuts at once. For when nobody will be calling update() for a while, so nothing slips out before the next call. */

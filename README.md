@@ -12,7 +12,7 @@ Stage 1 is the first drive: you, a winged 410 sprint car and an empty dirt track
 
 - **Drive:** slide the car around Red Hollow Speedway and beat your best lap. The dirt is tacky at the bottom, slicker in
   the middle and loose by the wall. Lift to step the back out, then steer with the gas.
-- **Garage:** spin the car, zoom in, and switch between three paint schemes.
+- **Garage:** spin the car, zoom in, and switch between four paint schemes: 63J, 84Q, 29H and 5B.
 - **Track:** a dirt oval at night, seen from the grandstand, low in the turn, and from inside the helmet.
 - **Settings:** Low or High quality, volume, and steering help from 0 to 100%. All are kept for next time. Start on Low if
   your computer has basic graphics. Turn the steering help down when you want to catch every slide yourself.
@@ -30,6 +30,9 @@ Driving:
 | Change camera, chase or helmet | C | Y |
 | Put the car back on the track | R | X |
 | Pause | Esc | Start |
+| Tear off a dirty visor | T | Left bumper |
+| Enter the trailer when in position | E | A |
+| Stage a push vehicle | P | Back / View |
 | Open the tuning panel | F2 | |
 | Run the 60-second test lap and get a report | F8 | |
 
@@ -49,15 +52,17 @@ The buttons are named as on an Xbox-style controller. Your browser may keep the 
 
 ## Run it yourself
 
-You need Node 22 or newer.
+Use Node 22.12 or later within Node 22, Node 24, or Node 26 and newer. The locked Vitest does not support Node 23 or 25. CI uses Node 22.
 
 ```
 npm ci
 npm run dev
 ```
 
-`npm run build` makes the finished site in `dist/`. `npm run typecheck` and `npm test` check the code. Every push to `main`
-runs those checks and then publishes the game.
+`npm run build` makes the finished site in `dist/`. Run `npm run typecheck`, `npm test`, `npm run bots`, and
+`npm run check:assets` for the checks. The asset check verifies file rows, not their legal provenance or runtime-generated assets;
+those still need human review. Pull requests run these checks and build without deployment. A push to `main` or a manual publish
+runs the same validation, then deploys its validated build to GitHub Pages only if it passes.
 
 ## How it's put together
 
