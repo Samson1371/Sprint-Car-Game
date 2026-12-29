@@ -127,6 +127,7 @@ export class RaceScreen {
     this.touch.drain(this.commands)
     this.touch.addHeld(this.input.keys)
     this.pad.read(this.input, this.padCommands)
+    this.input.gas = Math.max(this.input.gas, this.touch.gas)
   }
 
   private runPlayer(dt: number): void {

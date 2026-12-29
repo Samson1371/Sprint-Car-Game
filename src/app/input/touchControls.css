@@ -18,6 +18,8 @@
 .touch-steer .touch-button { width: var(--size); height: var(--size); font-size: 1.8em; }
 .touch-brake { width: var(--size); height: var(--size); }
 .touch-gas { width: var(--size); height: calc(var(--size) * 1.45); font-size: 1.3em; }
+/* The pedal fills from the bottom as far as it is pressed. */
+.touch-gas[data-down='true'] { background: linear-gradient(to top, rgb(179 34 26 / .9) calc(var(--gas, 0) * 100%), rgb(18 19 18 / .55) 0); }
 .touch-commands { position: absolute; left: 50%; bottom: max(3vmin, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 1.5vmin; }
 .touch-command { width: min(14vmin, 72px); height: min(10vmin, 48px); }
 .touch-turn { display: none; }
