@@ -30,7 +30,9 @@ export function pitBoard(lines: Record<Device, readonly (readonly [string, strin
 
 export function menuScreen(send: Send, buildId: string): Screen {
   const items: readonly [ScreenId, string][] = [['race', 'Drive'], ['garage', 'Trailer'], ['track', 'Track'], ['settings', 'Settings']]
-  const choices = items.map(([screen, name]) => ({ element: button('event', el('span', 'event-name', name)), accept: () => send({ type: 'goto', screen }) }))
+  const plate = (name: string, intent: Intent) => ({ element: button('event', el('span', 'event-name', name)), accept: () => send(intent) })
+  const choices = items.map(([screen, name]) => plate(name, { type: 'goto', screen }))
+  choices.splice(1, 0, plate('Heat race', { type: 'goto', screen: 'race', heat: true }))
   const program = el(
     'section',
     'paper program',

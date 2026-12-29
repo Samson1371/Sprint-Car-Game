@@ -2,6 +2,7 @@ import type { PerspectiveCamera, Texture, WebGLRenderer } from 'three'
 import type { RaceFrame } from '../shared/race'
 import type { AppState, InputFrame, Quality, SchemeId } from '../shared/view'
 import { CarModel } from './car/carModel'
+import { BotCars } from './race/botCars'
 import { GarageScene } from './garage/garageScene'
 import { RaceCamera } from './race/raceCamera'
 import { loadTexture } from './render/assets'
@@ -18,6 +19,7 @@ export class Stage {
   private place: 'track' | 'garage' | 'race' | null = null
   private scheme: SchemeId | null = null
   private time = 0
+  private bots: BotCars | null = null
   private readonly raceCamera: RaceCamera
 
   private constructor(
@@ -80,6 +82,7 @@ export class Stage {
       picture.draw(this.garage.scene, camera)
       return
     }
+    this.clearBots()
     this.moveCar(picture.renderer, 'track')
     this.track.lookOutOf(null)
     this.track.setFlag('green', false, dt)
@@ -96,6 +99,9 @@ export class Stage {
       if (event.type === 'reset') jumped = true
       else if (event.type === 'hit') this.raceCamera.hit(event.speed)
     }
+    // A new drive or another paint starts the other cars afresh.
+    if (jumped || !race.heat) this.clearBots()
+    if (race.heat) (this.bots ??= new BotCars(this.car, state.scheme)).show(race.heat.bots, this.track.scene)
     if (jumped) {
       this.raceCamera.cut()
       this.track.startDrive(picture.renderer, this.car, race.car)
@@ -118,7 +124,13 @@ export class Stage {
     this.place = null
   }
 
+  private clearBots(): void {
+    this.bots?.dispose()
+    this.bots = null
+  }
+
   dispose(): void {
+    this.clearBots()
     this.car.dispose()
     this.track.dispose()
     this.garage.dispose()

@@ -86,4 +86,14 @@ describe('app state', () => {
     expect(applyIntent(start, { type: 'settings', settings: { steeringHelp: 1.1 } }).settings.steeringHelp).toBe(1)
     expect(applyIntent(start, { type: 'settings', settings: { steeringHelp: Number.NaN } }).settings.steeringHelp).toBe(0.7)
   })
+
+  it('keeps a heat race through a pause and drops it with the drive', () => {
+    const racing = applyIntent(start, { type: 'goto', screen: 'race', heat: true })
+    expect(racing.heat).toBe(true)
+    const back = applyIntent(applyIntent(racing, { type: 'goto', screen: 'pause' }), { type: 'goto', screen: 'race' })
+    expect(back.heat).toBe(true)
+    const menu = applyIntent(racing, { type: 'goto', screen: 'menu' })
+    expect(menu).not.toHaveProperty('heat')
+    expect(applyIntent(menu, { type: 'goto', screen: 'race' })).not.toHaveProperty('heat')
+  })
 })

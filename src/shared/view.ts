@@ -33,6 +33,8 @@ export interface AppState {
   /** Where Back goes from the Trailer screen: menu normally, or race when entered from the pit stall. */
   trailerBack?: 'menu' | 'race'
   buildId: string
+  /** Set when the drive is a heat race. */
+  heat?: boolean
 }
 
 export type UiAction = 'up' | 'down' | 'left' | 'right' | 'accept' | 'back'
@@ -53,7 +55,7 @@ export interface InputFrame {
 
 export type Intent =
   /** 'race' starts a drive, or carries on with a paused one. 'pause' does nothing without a drive. 'menu' ends the drive. */
-  | { type: 'goto'; screen: ScreenId }
+  | { type: 'goto'; screen: ScreenId; heat?: boolean }
   | { type: 'camera'; camera: CameraId }
   | { type: 'raceCamera'; raceCamera: RaceCameraId }
   | { type: 'scheme'; scheme: SchemeId }

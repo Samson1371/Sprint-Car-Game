@@ -13,8 +13,12 @@ export function hasDrive(state: Readonly<AppState>): boolean {
 /** Returns a new state and leaves the old one alone, so the view can compare the two. */
 export function applyIntent(state: Readonly<AppState>, intent: Intent): AppState {
   switch (intent.type) {
-    case 'goto':
-      return goTo(state, intent.screen)
+    case 'goto': {
+      const next = goTo(state, intent.screen)
+      if (!hasDrive(next)) delete next.heat
+      else if (!hasDrive(state) && intent.heat) next.heat = true
+      return next
+    }
     case 'camera':
       return { ...state, camera: intent.camera }
     case 'raceCamera':

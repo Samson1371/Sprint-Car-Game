@@ -15,6 +15,8 @@ import { FINISH_LINE, locate, type TrackSpot } from './track/shape'
 import { addInfield, addPitSolids } from './track/solids'
 import { Roughness } from './track/surface'
 import { PitController } from './pits'
+import { Heat } from './race/heat'
+import { raceConfig } from '../../config/race'
 
 const { start } = trackConfig
 
@@ -30,6 +32,8 @@ export interface SimulationOptions {
   startInPits?: boolean
   /** Push rig type for push-starts ('truck' or 'atv'). */
   pushVehicle?: 'truck' | 'atv'
+  /** A heat race against the bots, from a grid on the front straight. There is no pushing off in one. */
+  heat?: boolean
 }
 
 /** Loads the physics engine. Wait for it once before the first `new Simulation()`. */
@@ -50,11 +54,14 @@ export class Simulation {
   private readonly laps: LapClock
   private readonly pits: PitController
   private readonly pitsOpen: boolean
+  private readonly heat: Heat | null
   private readonly keys = new KeyRamp()
   private readonly current = createRaceFrame()
   private readonly spot: TrackSpot = { along: 0, out: 0, heading: 0 }
 
-  constructor({ seed, steeringHelp, tuning = defaultTuning(), pitsOpen = false, startInPits = false, pushVehicle = 'truck' }: SimulationOptions) {
+  constructor({ seed, steeringHelp, tuning = defaultTuning(), pitsOpen = false, startInPits = false, pushVehicle = 'truck', heat = false }: SimulationOptions) {
+    this.heat = heat ? new Heat() : null
+    if (heat) startInPits = false
     this.steeringHelp = steeringHelp
     this.tuning = tuning
     this.pitsOpen = pitsOpen
@@ -72,8 +79,9 @@ export class Simulation {
       this.car.putAtWorld(staged.x, staged.z, staged.heading)
       this.laps = new LapClock(locate(staged.x, staged.z, this.spot).along)
     } else {
-      this.car.putAt(along, start.out)
-      this.laps = new LapClock(along)
+      const spot = heat ? { along: FINISH_LINE - raceConfig.grid.player.back, out: raceConfig.grid.player.out } : { along, out: start.out }
+      this.car.putAt(spot.along, spot.out)
+      this.laps = new LapClock(spot.along)
       this.pits.parkRigInfield()
     }
     this.write()
@@ -92,6 +100,7 @@ export class Simulation {
       gas: clamp(Math.max(input.gas, this.keys.gas), 0, 1),
       brake: clamp(Math.max(input.brake, this.keys.brake), 0, 1),
     }
+    if (this.heat?.waiting) Object.assign(playerPedals, { gas: 0, brake: 1 })
     const pos = this.car.body.translation()
     const rot = this.car.body.rotation()
     const pushStep = this.pits.beforeCar(pos, rot, speed, playerPedals, STEP)
@@ -112,6 +121,7 @@ export class Simulation {
     const afterSpeed = Math.hypot(afterVel.x, afterVel.y, afterVel.z)
     this.pits.afterCar(afterPos, afterRot, afterSpeed, playerPedals.gas, STEP, this.current.events)
     locate(afterPos.x, afterPos.z, this.spot)
+    this.heat?.step(this.car, this.spot.along, this.spot.out, STEP, this.current.events)
     const inPits = this.pitsOpen && afterPos.z < trackConfig.pits.bounds.zMax
     this.laps.step(this.spot.along, this.spot.out, STEP, inPits)
     this.write()
@@ -126,7 +136,7 @@ export class Simulation {
 
   /** Stages the car in the pit lane for a fresh push-start onto the back straight. */
   stagePush(vehicle: 'truck' | 'atv'): void {
-    if (!this.pitsOpen) return
+    if (!this.pitsOpen || this.heat) return
     this.current.events.length = 0
     const staged = this.pits.stagePush(vehicle)
     this.car.putAtWorld(staged.x, staged.z, staged.heading)
@@ -158,5 +168,6 @@ export class Simulation {
     this.current.car.scrape = this.touch.scrape
     this.laps.write(this.current.lap)
     this.pits.write(this.current.pit)
+    if (this.heat) this.current.heat = this.heat.write(this.current.heat)
   }
 }

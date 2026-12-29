@@ -35,3 +35,5 @@
 /* The speed board and the bottom prompts make room for the buttons. */
 #game:has(.touch-controls) .speed { bottom: auto; top: 6.8em; }
 #game:has(.touch-controls) .trailer-enter, #game:has(.touch-controls) .tearoff-hint { bottom: 46%; }
+/* No push-offs in a heat race. */
+.touch-controls[data-heat='true'] [data-command='stagePush'] { display: none; }

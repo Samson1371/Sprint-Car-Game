@@ -1,4 +1,4 @@
-import type { CarFrame, LapFrame, PitFrame, Quat, RaceEvent, Vec3, WheelFrame } from '../shared/race'
+import type { CarFrame, HeatFrame, LapFrame, PitFrame, Quat, RaceEvent, Vec3, WheelFrame } from '../shared/race'
 import { mix } from './math'
 
 type Writable<T> = { -readonly [K in keyof T]: T[K] }
@@ -8,6 +8,7 @@ export interface MutableRaceFrame {
   car: Writable<CarFrame>
   lap: LapFrame
   pit: PitFrame
+  heat?: HeatFrame
   events: RaceEvent[]
 }
 
@@ -66,6 +67,25 @@ function mixQuat(from: Readonly<Quat>, to: Readonly<Quat>, share: number, out: Q
   out.w /= length
 }
 
+function createHeat({ bots }: HeatFrame): HeatFrame {
+  return {
+    countdown: 0, lap: 1, laps: 0, place: 1, field: 1, finished: null,
+    bots: bots.map(() => ({ position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 }, steer: 0, roll: 0 })),
+  }
+}
+
+function blendHeat(from: Readonly<HeatFrame>, to: Readonly<HeatFrame>, share: number, out: HeatFrame): void {
+  const { bots } = out
+  Object.assign(out, to, { bots })
+  bots.forEach((bot, i) => {
+    const a = from.bots[i]!, b = to.bots[i]!
+    mixVec(a.position, b.position, share, bot.position)
+    mixQuat(a.rotation, b.rotation, share, bot.rotation)
+    bot.steer = mix(a.steer, b.steer, share)
+    bot.roll = mix(a.roll, b.roll, share)
+  })
+}
+
 /** Writes the car and lap clock between two steps into `out`, so motion stays smooth at any frame rate. Leaves events alone. */
 export function blendFrames(from: Readonly<MutableRaceFrame>, to: Readonly<MutableRaceFrame>, share: number, out: MutableRaceFrame): void {
   const a = from.car
@@ -98,6 +118,8 @@ export function blendFrames(from: Readonly<MutableRaceFrame>, to: Readonly<Mutab
   out.lap.current = ran ? mix(from.lap.current!, to.lap.current!, share) : to.lap.current
   out.lap.last = to.lap.last
   out.lap.best = to.lap.best
+  if (from.heat && to.heat) blendHeat(from.heat, to.heat, share, (out.heat ??= createHeat(to.heat)))
+  else delete out.heat
   out.pit.phase = to.pit.phase
   out.pit.engineLit = to.pit.engineLit
   out.pit.atTrailer = to.pit.atTrailer

@@ -1,4 +1,4 @@
-import type { RaceFrame } from '../../shared/race'
+import type { HeatFrame, RaceFrame } from '../../shared/race'
 import type { ScreenId } from '../../shared/view'
 import { Choices } from './choices'
 import { button, el } from './dom'
@@ -39,6 +39,44 @@ function figures(className: string): { element: HTMLElement; set(text: string): 
 import type { FlagStatus } from './raceFlag'
 import type { PushVehicle } from '../../shared/view'
 
+const PLACES = ['1st', '2nd', '3rd', '4th']
+
+/** Lap and place in a heat race, the countdown, and the result. */
+function heatBoard(send: Send): { element: HTMLElement; show(heat: Readonly<HeatFrame> | undefined, dt: number): void } {
+  const standing = el('p', 'heat-standing')
+  const call = el('p', 'heat-call')
+  const again = button('heat-button', 'Race again')
+  again.addEventListener('click', () => {
+    send({ type: 'goto', screen: 'menu' })
+    send({ type: 'goto', screen: 'race', heat: true })
+  })
+  const quit = button('heat-button', 'Menu')
+  quit.addEventListener('click', () => send({ type: 'goto', screen: 'menu' }))
+  const result = el('div', 'heat-result', again, quit)
+  const element = el('div', 'heat', standing, call, result)
+  let go = 0
+  let counting = false
+  const write = (to: HTMLElement, text: string): void => {
+    if (to.textContent !== text) to.textContent = text
+  }
+  return {
+    element,
+    show(heat, dt) {
+      element.classList.toggle('show', heat !== undefined)
+      if (!heat) return
+      const { countdown, lap, laps, place, field, finished } = heat
+      if (countdown > 0) counting = true
+      else if (counting) (counting = false), (go = 1.2)
+      else go = Math.max(0, go - dt)
+      write(standing, `Lap ${lap}/${laps} · ${PLACES[place - 1]} of ${field}`)
+      const calls = finished ? `You finished ${PLACES[finished.place - 1]} · ${lapText(finished.seconds)}` : countdown > 0 ? String(Math.ceil(countdown)) : go > 0 ? 'Green!' : ''
+      write(call, calls)
+      call.classList.toggle('show', calls !== '')
+      result.classList.toggle('show', finished !== null)
+    },
+  }
+}
+
 /** While driving: speed, lap times, active track flag, and pit / push-start prompts. */
 export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceFrame>, flag?: Readonly<FlagStatus>, pushVehicle?: PushVehicle, dt?: number): void } {
   const laps = (['current', 'last', 'best'] as const).map((which) => ({ which, time: figures('lap-time') }))
@@ -53,6 +91,7 @@ export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceF
   trailerBtn.addEventListener('click', () => send({ type: 'goto', screen: 'garage' }))
 
   let firedFlash = 0
+  const heatShown = heatBoard(send)
   return {
     element: el(
       'div',
@@ -61,13 +100,15 @@ export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceF
       flagBanner,
       pitCue,
       trailerBtn,
+      heatShown.element,
       el('div', 'speed', speed.element, el('span', 'speed-unit', 'mph')),
     ),
     // Every key belongs to the car here, so there is nothing to choose.
     choices: new Choices([], null),
     show() {},
     open() {},
-    showRace({ car, lap, pit, events }, flag, pushVehicle = 'truck', dt = 0) {
+    showRace({ car, lap, pit, events, heat }, flag, pushVehicle = 'truck', dt = 0) {
+      heatShown.show(heat, dt)
       for (const { which, time } of laps) time.set(lapText(lap[which]))
       speed.set(String(Math.round(car.speed * MILES_AN_HOUR)))
       if (flag) {

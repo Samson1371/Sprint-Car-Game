@@ -142,3 +142,18 @@
 @media (pointer: coarse) and (max-height: 500px) {
   .overlay { font-size: 2.3vh; }
 }
+
+/* The heat race: standing at the top, the countdown and result in the middle. */
+.heat { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; gap: 1em; pointer-events: none; color: var(--chalk); text-align: center; }
+.heat.show { display: flex; }
+.overlay .heat p { padding: .15em .7em .2em; background: rgb(20 21 19 / .8); font-family: 'League Gothic', 'Arial Narrow', sans-serif; text-transform: uppercase; line-height: 1.1; }
+.overlay .heat .heat-standing { margin-top: .5em; font-size: max(22px, 3em); }
+.overlay .heat .heat-call { visibility: hidden; margin-top: 1.6em; font-size: max(34px, 5em); color: #f0c33c; }
+.overlay .heat .heat-call.show { visibility: visible; }
+.heat-result { display: none; gap: 1.2em; }
+.heat-result.show { display: flex; }
+.overlay .heat-button { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: max(22px, 2.8em); text-transform: uppercase; padding: .3em 1em; background: var(--red); border: 2px solid var(--chalk); }
+/* A phone on its side has room for one row fewer, so the menu closes up. */
+@media (max-height: 500px) {
+  .overlay .event-name { font-size: 3em; }
+}

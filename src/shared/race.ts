@@ -88,11 +88,38 @@ export type RaceEvent =
   /** The 410 engine just fired off the push truck or four-wheeler. */
   | { type: 'fired' }
 
+/** One car raced against. */
+export interface BotFrame {
+  position: Vec3
+  rotation: Quat
+  /** Front wheels. Positive steers left. */
+  steer: number
+  /** How far the wheels have rolled, radians. */
+  roll: number
+}
+
+export interface HeatFrame {
+  /** Seconds until the green flag, 0 once racing. */
+  countdown: number
+  /** The lap the player is on, 1 to `laps`. */
+  lap: number
+  laps: number
+  /** 1 is leading. */
+  place: number
+  /** Cars in the race, the player's too. */
+  field: number
+  /** Null until the player takes the flag. */
+  finished: { place: number; seconds: number } | null
+  bots: BotFrame[]
+}
+
 /** The app reuses this object, so read it during draw() and don't keep it. */
 export interface RaceFrame {
   car: CarFrame
   lap: LapFrame
   pit: PitFrame
+  /** Only in a heat race. */
+  heat?: HeatFrame
   /** What happened since the last draw. */
   events: readonly RaceEvent[]
 }

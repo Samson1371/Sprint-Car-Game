@@ -1,0 +1,124 @@
+import { raceConfig } from '../../../config/race'
+import { trackConfig } from '../../../config/track'
+import type { HeatFrame, RaceEvent, Vec3 } from '../../shared/race'
+import type { Car } from '../car/car'
+import { headingOf } from '../math'
+import { LAP_LENGTH, placeAt } from '../track/shape'
+import { aheadOf, Bot, type Runner } from './bot'
+
+const { laps, grid, contact } = raceConfig
+const { surfaces, shortcut, halfStraight } = trackConfig
+const DISTANCE = laps * LAP_LENGTH
+
+/** The two circles a car bumps with. */
+const circles = (x: number, z: number, heading: number): [number, number][] =>
+  [1, -1].map((end) => [x + Math.sin(heading) * contact.ahead * end, z + Math.cos(heading) * contact.ahead * end])
+
+/** A heat race: the bots, the flag, everyone's place, and the bumping. */
+export class Heat {
+  private readonly bots = raceConfig.bots.map((pace, i) => new Bot(pace, -grid.bots[i]!.back, grid.bots[i]!.out))
+  private readonly player: Runner = { progress: -grid.player.back, out: grid.player.out, speed: 0 }
+  private countdown: number = raceConfig.countdown
+  private clock = 0
+  /** Cars in the order they took the flag. */
+  private readonly over: Runner[] = []
+  private finishedAt = 0
+  /** Where the player left the clay, while off it. */
+  private leftAt: number | null = null
+  private along: number
+  private sinceHit: number = contact.hitGap
+
+  constructor() {
+    this.along = -grid.player.back + halfStraight
+  }
+
+  /** The car is held on the brakes until the green flag. */
+  get waiting(): boolean {
+    return this.countdown > 0
+  }
+
+  /** Call after the world has stepped. `along` and `out` are the player's place on the track. */
+  step(car: Car, along: number, out: number, dt: number, events: RaceEvent[]): void {
+    this.sinceHit += dt
+    const { player, bots } = this
+    player.progress += aheadOf(this.along, along)
+    this.along = along
+    player.out = out
+    const velocity = car.body.linvel()
+    player.speed = Math.hypot(velocity.x, velocity.z)
+    // Cutting across the infield gains nothing.
+    if (out < surfaces.infieldBelow) this.leftAt ??= player.progress
+    else if (this.leftAt !== null) {
+      if (player.progress - this.leftAt > shortcut) player.progress = this.leftAt
+      this.leftAt = null
+    }
+
+    if (this.countdown > 0) {
+      this.countdown = Math.max(0, this.countdown - dt)
+      return
+    }
+    this.clock += dt
+    for (const bot of bots) bot.step([player, ...bots].filter((other) => other !== bot), this.over.includes(bot), dt)
+    this.bump(car, events)
+    for (const runner of [player, ...bots]) {
+      if (runner.progress < DISTANCE || this.over.includes(runner) || (runner === player && this.leftAt !== null)) continue
+      this.over.push(runner)
+      if (runner === player) this.finishedAt = this.clock
+    }
+  }
+
+  private bump(car: Car, events: RaceEvent[]): void {
+    const { body } = car
+    for (const bot of this.bots) {
+      const position = body.translation()
+      const at = placeAt(bot.progress + halfStraight, bot.out)
+      if (Math.hypot(at.x - position.x, at.z - position.z) > 5) continue
+      let deepest = 0
+      let nx = 0, nz = 0
+      for (const [px, pz] of circles(position.x, position.z, headingOf(body.rotation()))) {
+        for (const [bx, bz] of circles(at.x, at.z, at.heading)) {
+          const gap = Math.hypot(px - bx, pz - bz)
+          const depth = 2 * contact.radius - gap
+          if (depth <= deepest || gap < 1e-6) continue
+          deepest = depth
+          nx = (px - bx) / gap
+          nz = (pz - bz) / gap
+        }
+      }
+      if (deepest === 0) continue
+      const share = contact.playerShare
+      body.setTranslation({ x: position.x + nx * deepest * share, y: position.y, z: position.z + nz * deepest * share }, true)
+      // Which way is out from the infield, and along, where the bot is.
+      const outX = -Math.cos(at.heading), outZ = Math.sin(at.heading)
+      const onX = Math.sin(at.heading), onZ = Math.cos(at.heading)
+      bot.out -= (nx * outX + nz * outZ) * deepest * (1 - share)
+      const velocity = body.linvel()
+      const closing = -((velocity.x - onX * bot.speed) * nx + (velocity.z - onZ * bot.speed) * nz)
+      if (closing <= 0) continue
+      const push = closing * (1 + contact.bounce)
+      body.setLinvel({ x: velocity.x + nx * push * share, y: velocity.y, z: velocity.z + nz * push * share }, true)
+      bot.speed = Math.max(0, bot.speed - (nx * onX + nz * onZ) * push * (1 - share))
+      if (closing > contact.hitSpeed && this.sinceHit >= contact.hitGap) {
+        this.sinceHit = 0
+        const hitAt: Vec3 = { x: position.x - nx * contact.radius, y: position.y + 0.5, z: position.z - nz * contact.radius }
+        events.push({ type: 'hit', speed: closing, at: hitAt })
+        car.dropLine()
+      }
+    }
+  }
+
+  write(frame: HeatFrame | undefined): HeatFrame {
+    const { player, bots } = this
+    const heat = frame ?? {
+      countdown: 0, lap: 1, laps, place: 1, field: bots.length + 1, finished: null,
+      bots: bots.map(() => ({ position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 }, steer: 0, roll: 0 })),
+    }
+    const finish = this.over.indexOf(player)
+    heat.countdown = this.countdown
+    heat.lap = Math.min(laps, Math.max(1, Math.floor(player.progress / LAP_LENGTH) + 1))
+    heat.place = finish >= 0 ? finish + 1 : 1 + bots.filter((bot) => this.over.includes(bot) || bot.progress > player.progress).length
+    heat.finished = finish >= 0 ? { place: finish + 1, seconds: this.finishedAt } : null
+    bots.forEach((bot, i) => bot.write(heat.bots[i]!))
+    return heat
+  }
+}

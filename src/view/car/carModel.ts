@@ -29,6 +29,8 @@ export class CarModel {
     private readonly rubber: MeshStandardMaterial,
     private readonly look: CarLook,
     private readonly liveries: readonly Texture[],
+    private readonly textures: CarTextures,
+    private readonly quality: Quality,
   ) {
     this.wheels = WHEELS.map((name) => this.part(name))
     // Leans with its axle, then steers, then rolls.
@@ -60,7 +62,30 @@ export class CarModel {
       object.castShadow = true
       object.receiveShadow = true
     })
-    return new CarModel(model, body, driver, rubber, look, liveries)
+    return new CarModel(model, body, driver, rubber, look, liveries, textures, quality)
+  }
+
+  /** Another car like this one, in the given paint. It shares the shapes and pictures, so only dispose of its materials. */
+  copy(scheme: SchemeId): CarModel {
+    const model = this.root.clone(true)
+    model.removeFromParent()
+    const look = createCarLook()
+    const livery = this.liveries[scheme]!
+    const body = createBodyMaterial(livery, this.textures, look, this.quality)
+    const driver = createBodyMaterial(livery, this.textures, look, this.quality, true)
+    const rubber = createTireMaterial(this.textures, look)
+    model.traverse((object) => {
+      if (!isMesh(object)) return
+      object.material = object.name.startsWith('tire') ? rubber : object.name === 'driver' ? driver : body
+    })
+    return new CarModel(model, body, driver, rubber, look, this.liveries, this.textures, this.quality)
+  }
+
+  disposeCopy(): void {
+    this.body.dispose()
+    this.driver.dispose()
+    this.rubber.dispose()
+    this.root.removeFromParent()
   }
 
   part(name: string): Object3D {
@@ -91,6 +116,11 @@ export class CarModel {
     })
     this.layAxles()
     this.turnSteeringWheel(steer)
+  }
+
+  /** Turns all four wheels, radians. */
+  roll(angle: number): void {
+    for (const wheel of this.wheels) wheel.rotation.x = angle % (2 * Math.PI)
   }
 
   /** Puts the car, its wheels and its axles where the simulation says they are. */

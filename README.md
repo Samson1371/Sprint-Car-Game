@@ -8,7 +8,7 @@ You need an up-to-date Chrome, Edge or Firefox with graphics acceleration on. Th
 
 ## What's in it now
 
-Stage 1 is the first drive: you, a winged 410 sprint car and an empty dirt track at night. There are no other cars yet.
+Stage 1 is the first drive: you, a winged 410 sprint car and an empty dirt track at night. Heat race, on the menu, puts you at the back of a five-lap race against three other cars.
 
 - **Drive:** slide the car around Red Hollow Speedway and beat your best lap. The dirt is tacky at the bottom, slicker in
   the middle and loose by the wall. Lift to step the back out, then steer with the gas.

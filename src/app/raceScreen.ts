@@ -131,7 +131,7 @@ export class RaceScreen {
   }
 
   private runPlayer(dt: number): void {
-    const { screen, settings } = this.getState()
+    const { screen, settings, heat } = this.getState()
     if (this.commands.includes('testLap') && TEST_LAP_SCREENS.includes(screen)) {
       this.startTestLap()
       return
@@ -148,6 +148,7 @@ export class RaceScreen {
           tuning: this.tuning,
           pitsOpen: true,
           startInPits: this.startInPits,
+          heat,
           pushVehicle: settings.pushVehicle,
         }),
       )
@@ -253,7 +254,10 @@ export class RaceScreen {
   private showTouch(show: boolean): void {
     const { element } = this.touch
     if (show === element.isConnected) return
-    if (show) return this.panels.append(element)
+    if (show) {
+      element.setAttribute('data-heat', String(this.getState().heat === true))
+      return this.panels.append(element)
+    }
     // A finger still down when the buttons go never gets to lift from them.
     this.touch.release()
     element.remove()
