@@ -5,6 +5,9 @@ import './touchControls.css'
 
 type DriveKey = keyof HeldKeys
 
+/** Where the choice of sides is kept. */
+const SIDES_KEY = 'sprint-car-touch-sides'
+
 const DRIVE_BUTTONS: Readonly<Record<DriveKey, string>> = { left: '◀', right: '▶', brake: 'Brake', gas: 'Gas' }
 const COMMAND_BUTTONS: readonly (readonly [command: RaceCommand, label: string])[] = [
   ['pause', 'Pause'],
@@ -22,6 +25,8 @@ export class TouchControls {
   private readonly fingers = new Map<number, DriveKey>()
   private readonly pressed: RaceCommand[] = []
   private readonly drive = new Map<DriveKey, HTMLElement>()
+  /** Gas and brake under the left thumb and steering under the right, or the other way around. */
+  private pedalsLeft = true
 
   constructor() {
     const driveButton = (key: DriveKey): HTMLElement => {
@@ -35,19 +40,27 @@ export class TouchControls {
       button.setAttribute('data-command', command)
       return button
     })
+    const swap = el('div', 'touch-button touch-command', 'Swap')
+    swap.setAttribute('data-swap', 'sides')
     this.element = el(
       'div',
       'touch-controls',
       el('div', 'touch-steer', driveButton('left'), driveButton('right')),
-      el('div', 'touch-commands', ...commands),
+      el('div', 'touch-commands', ...commands, swap),
       el('div', 'touch-pedals', driveButton('brake'), driveButton('gas')),
       el('p', 'touch-turn', 'Turn your phone sideways for a wider view'),
     )
+    this.arrange()
   }
 
   listen(target: Window, signal: AbortSignal): void {
     const options = { capture: true, signal }
     if (target.matchMedia?.('(pointer: coarse)').matches) this.enabled = true
+    // A browser that blocks storage still swaps, it just forgets.
+    try {
+      this.pedalsLeft = target.localStorage.getItem(SIDES_KEY) !== 'steering-left'
+    } catch {}
+    this.arrange()
     const under = (event: PointerEvent, attribute: string): string | null =>
       target.document.elementFromPoint(event.clientX, event.clientY)?.closest(`[${attribute}]`)?.getAttribute(attribute) ?? null
     // A finger can slide from one button to the next, so look at what is under it, not where it started.
@@ -65,7 +78,8 @@ export class TouchControls {
       if (event.pointerType === 'touch') this.enabled = true
       const command = under(event, 'data-command') as RaceCommand | null
       if (command) this.pressed.push(command)
-      follow(event)
+      if (under(event, 'data-swap')) this.swap(target)
+      else follow(event)
     }, options)
     target.addEventListener('pointermove', (event) => {
       if (event.buttons !== 0) follow(event)
@@ -90,6 +104,19 @@ export class TouchControls {
   release(): void {
     this.fingers.clear()
     this.light()
+  }
+
+  private swap(target: Window): void {
+    this.release()
+    this.pedalsLeft = !this.pedalsLeft
+    this.arrange()
+    try {
+      target.localStorage.setItem(SIDES_KEY, this.pedalsLeft ? 'pedals-left' : 'steering-left')
+    } catch {}
+  }
+
+  private arrange(): void {
+    this.element.setAttribute('data-pedals', this.pedalsLeft ? 'left' : 'right')
   }
 
   private light(): void {

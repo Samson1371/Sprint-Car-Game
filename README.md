@@ -48,8 +48,8 @@ Menus and garage:
 | Turn the view in the garage | Drag | W A S D | Right stick |
 | Zoom in the garage | Wheel | E in, Q out (or + and -) | Right trigger in, left trigger out |
 
-On a phone or tablet, buttons appear on screen while you drive: steering on the left, brake and gas on the right, and
-pause, camera, reset and push in the middle. Hold the phone sideways. Menus work by tapping.
+On a phone or tablet, buttons appear on screen while you drive: gas and brake on the left, steering on the right, and
+pause, camera, reset, push and swap in the middle. Swap trades the two sides over. Hold the phone sideways. Menus work by tapping.
 
 The buttons are named as on an Xbox-style controller. Your browser may keep the sound off until you press a key or click.
 

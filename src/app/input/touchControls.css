@@ -12,11 +12,14 @@
 .touch-steer, .touch-pedals { position: absolute; bottom: max(3vmin, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 2.5vmin; }
 .touch-steer { left: max(3vmin, env(safe-area-inset-left)); }
 .touch-pedals { right: max(3vmin, env(safe-area-inset-right)); }
+/* Swapped over. The gas stays at the outer edge. */
+.touch-controls[data-pedals='left'] .touch-steer { left: auto; right: max(3vmin, env(safe-area-inset-right)); }
+.touch-controls[data-pedals='left'] .touch-pedals { right: auto; left: max(3vmin, env(safe-area-inset-left)); flex-direction: row-reverse; }
 .touch-steer .touch-button { width: var(--size); height: var(--size); font-size: 1.8em; }
 .touch-brake { width: var(--size); height: var(--size); }
 .touch-gas { width: var(--size); height: calc(var(--size) * 1.45); font-size: 1.3em; }
 .touch-commands { position: absolute; left: 50%; bottom: max(3vmin, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 1.5vmin; }
-.touch-command { width: min(15vmin, 76px); height: min(10vmin, 48px); }
+.touch-command { width: min(14vmin, 72px); height: min(10vmin, 48px); }
 .touch-turn { display: none; }
 
 /* Upright, the small buttons go in their own row above the big ones. */
