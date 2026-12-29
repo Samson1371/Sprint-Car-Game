@@ -7,6 +7,8 @@ type DriveKey = keyof HeldKeys
 
 /** Where the choice of sides is kept. */
 const SIDES_KEY = 'sprint-car-touch-sides'
+/** How far a finger may stray from its button and still hold it, as a share of the button's width. */
+const SLIP = 0.6
 
 const DRIVE_BUTTONS: Readonly<Record<DriveKey, string>> = { left: '◀', right: '▶', brake: 'Brake', gas: 'Gas' }
 const COMMAND_BUTTONS: readonly (readonly [command: RaceCommand, label: string])[] = [
@@ -66,8 +68,10 @@ export class TouchControls {
     // A finger can slide from one button to the next, so look at what is under it, not where it started.
     const follow = (event: PointerEvent): void => {
       const key = under(event, 'data-drive') as DriveKey | null
+      const held = this.fingers.get(event.pointerId)
       if (key) this.fingers.set(event.pointerId, key)
-      else this.fingers.delete(event.pointerId)
+      // A thumb that rolls just off its button is still on it. It lets go well clear of it.
+      else if (held && !this.near(held, event)) this.fingers.delete(event.pointerId)
       this.light()
     }
     const lift = (event: PointerEvent): void => {
@@ -104,6 +108,12 @@ export class TouchControls {
   release(): void {
     this.fingers.clear()
     this.light()
+  }
+
+  private near(key: DriveKey, { clientX, clientY }: PointerEvent): boolean {
+    const box = this.drive.get(key)!.getBoundingClientRect()
+    const slack = box.width * SLIP
+    return clientX >= box.left - slack && clientX <= box.right + slack && clientY >= box.top - slack && clientY <= box.bottom + slack
   }
 
   private swap(target: Window): void {

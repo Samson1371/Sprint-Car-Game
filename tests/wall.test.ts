@@ -5,7 +5,7 @@ import { carConfig } from '../config/car'
 import { LAP_LENGTH, locate, wrapAngle } from '../src/core/track/shape'
 import { rotate } from '../src/core/math'
 import type { RaceFrame } from '../src/shared/race'
-import { ahead, type Controls, DEGREES, drive, driveTo, follow, newDrive, read, type Reading } from './support/driving'
+import { ahead, type Controls, DEGREES, drive, driveTo, follow, holdKeys, newDrive, read, type Reading } from './support/driving'
 
 beforeAll(loadPhysics)
 
@@ -202,4 +202,19 @@ it('meets a wall with its tires where they are drawn (AC-1.10, 1.46)', () => {
     expect(along.length, 'outline points along the tire').toBeGreaterThanOrEqual(2)
     for (const [pointX] of along) expect(Math.abs(pointX * side + rounding - (Math.abs(x) + halfWidth))).toBeLessThan(0.03)
   }
+})
+
+it.each([0, 0.8])('comes off the wall with the gas flat and the steering held away from it, at %s help', (steeringHelp) => {
+  const simulation = newDrive({ steeringHelp })
+  driveTo(simulation, 60, { speed: 24, out: trackConfig.wall.out - 2.5 })
+  let touched = false
+  let on = 0
+  holdKeys(simulation, 5, () => ({ gas: true, left: touched }), (car) => {
+    const near = trackConfig.wall.out - car.out < 1.3
+    touched ||= near
+    if (near) on += STEP
+  })
+  expect(touched, "the test's own car reached the wall").toBe(true)
+  expect(on).toBeLessThan(2.5)
+  simulation.dispose()
 })

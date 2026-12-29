@@ -34,9 +34,9 @@ export interface HandsOff {
  * Mechanical caster always pulls the front wheels gently toward where the car is going. Steering help adds
  * practiced-hands follow-through on top of that and steers against a slide that grows fast or is past what most hands
  * could hold. In between, the slide belongs to the driver's steering and gas. With no steering at all, `hands` keep the
- * car straight. `rolling` is how much of the help applies while the car gets going, 0 to 1.
+ * car straight. `way` is the side last steered to, 1 for left. `rolling` is how much of the help applies while the car gets going, 0 to 1.
  */
-export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rolling: number, hands: Readonly<HandsOff>, help: number, tuning: Readonly<Tuning>): number {
+export function wantedSteer(input: number, way: number, motion: Readonly<SlideMotion>, rolling: number, hands: Readonly<HandsOff>, help: number, tuning: Readonly<Tuning>): number {
   const { forward, frontLeft, slide, slideGrowth, slidBefore } = motion
   const strength = help * fullStrength
   const speedBlend = rolling * smoothStep(followFrom, followFull, forward)
@@ -58,11 +58,16 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const steadying = (dampGain * mix(1, shrinking.share, easing) * slideGrowth + strength * swingBack.gain * swinging * tooFast) * (1 - hands.holding)
   const caught = rolling * (steadying + strength * slideGain * past(slide, slideLimit) + farCatch * past(slide, farLimit))
   const straightHold = Math.max(0.7, Math.min(1, strength))
-  const wanted = input * reach + following * follow - caught + straightHold * hands.steer + trim
-  // With little or no help, a held direction is obeyed: caster may add to it, but never takes any of it away.
-  const obey = (1 - Math.min(1, strength)) * smoothStep(0, 0.05, Math.abs(input))
-  const asked = input * reach + trim
-  return clamp(mix(wanted, input > 0 ? Math.max(wanted, asked) : Math.min(wanted, asked), obey), -lock, lock)
+  const own = input * reach + following * follow - caught + trim
+  // With little or no help, the driver's direction is obeyed. While held, caster may add to it but never takes any
+  // away. Let go in that turn, the wheels may straighten but not swing over to the other side.
+  const manual = 1 - Math.min(1, strength)
+  const steering = smoothStep(0, 0.05, Math.abs(input))
+  const side = steering > 0 ? Math.sign(input) : way
+  const obey = manual * (steering > 0 || way * slide > 0 ? 1 : 0)
+  const least = input * reach + trim
+  const obeyed = side > 0 ? Math.max(own, least) : side < 0 ? Math.min(own, least) : own
+  return clamp(mix(own, obeyed, obey) + straightHold * hands.steer, -lock, lock)
 }
 
 /** How much of it is over the limit, to its own side. */

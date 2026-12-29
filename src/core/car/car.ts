@@ -5,7 +5,7 @@ import { helpConfig } from '../../../config/help'
 import type { Tuning } from '../../../config/tuning'
 import type { Vec3 } from '../../shared/race'
 import type { MutableRaceFrame } from '../frame'
-import { type Axes, clamp, cross, dot, headingOf, normalize, readAxes, smoothStep, standOn } from '../math'
+import { type Axes, clamp, cross, dot, headingOf, mix, normalize, readAxes, smoothStep, standOn } from '../math'
 import { heightAt, heightOnTrack, normalAt } from '../track/ground'
 import { locate, placeAt, type TrackSpot } from '../track/shape'
 import { type Roughness, type Surface, surfaceAt } from '../track/surface'
@@ -78,6 +78,8 @@ export class Car {
   private readonly wing: WingForce = { left: 0, down: 0, back: 0 }
   private rearSpin = 0
   private steer = 0
+  /** The side the driver last steered to, 1 for left. 0 before any. */
+  private steeredTo = 0
   private lastSlide = 0
   private slidBefore = 0
   private readonly hands = new StraightHands()
@@ -136,6 +138,8 @@ export class Car {
     this.engine.reset()
     this.rearSpin = 0
     this.steer = 0
+    this.steeredTo = 0
+    this.onWall = false
     this.lastSlide = 0
     this.slidBefore = 0
     this.hands.reset()
@@ -151,6 +155,14 @@ export class Car {
     }
   }
 
+  /** Radians the front wheels are turned. Positive is left. */
+  get steerAngle(): number {
+    return this.steer
+  }
+
+  /** Set while the wall touches the car, from the step before. */
+  onWall = false
+
   /** After a hit the car goes another way, so the help must not steer back to the one from before. */
   dropLine(): void {
     this.hands.reset()
@@ -159,6 +171,7 @@ export class Car {
   /** Works out every force for the coming step and hands the total to Rapier. */
   push(pedals: Readonly<Pedals>, help: number, tuning: Readonly<Tuning>, dt: number, engineLit = true, pushForce = 0): void {
     this.pedals = pedals
+    if (Math.abs(pedals.steer) > 0.05) this.steeredTo = Math.sign(pedals.steer)
     const position = this.body.translation()
     const velocity = this.body.linvel()
     const turning = this.body.angvel()
@@ -187,9 +200,13 @@ export class Car {
     const heading = { x: position.x, z: position.z, nose: headingOf(this.body.rotation()), course: Math.atan2(velocity.x, velocity.z), turning: upTurning, bend: (upTurning - slideGrowth) * moving, slide: slide * moving, forward }
     const hands = { steer: this.hands.step(pedals.steer, heading, dt), holding: this.hands.holding }
     const motion = { forward, frontLeft: left + upTurning * frontAxle, slide: slide * sliding, slideGrowth: slideGrowth * sliding, slidBefore: this.slidBefore }
-    this.steer = turnToward(this.steer, wantedSteer(pedals.steer, motion, rolling, hands, help, tuning), tuning, dt)
+    this.steer = turnToward(this.steer, wantedSteer(pedals.steer, this.steeredTo, motion, rolling, hands, help, tuning), tuning, dt)
     const treadSpeed = (this.rearSpin * (wheelConfig[2].radius + wheelConfig[3].radius)) / 2
     this.gas = engineLit ? helpWithGas(pedals.gas, treadSpeed, speed, slide, rolling, help) : 0
+    // On the gas a car lies flat along the wall, too fast to turn off it. Steering away from it, which is left going
+    // the racing way, the scrape takes the power as lifting would. A slow car keeps it all, to work itself free.
+    const along = smoothStep(outline.wall.friction.slowBelow, outline.wall.friction.fastAbove, speed)
+    if (this.onWall && pedals.steer > 0) this.gas *= mix(1, outline.wall.gasLeft, pedals.steer * along)
     this.engine.followPedal(this.gas, tuning.throttleBite, dt)
 
     for (const corner of this.corners) this.standCorner(corner, position, velocity, turning, middle)

@@ -186,6 +186,8 @@ export const carConfig = {
       mostPushOut: 0.5,
       /** Metres from the wall that already scrape, because neither the wall nor the car is smooth. */
       graze: 0.02,
+      /** Share of the gas that gets through while the car is on the wall and steered fully away from it. */
+      gasLeft: 0.4,
     },
   },
 } as const

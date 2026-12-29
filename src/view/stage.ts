@@ -105,7 +105,7 @@ export class Stage {
     this.track.updatePitVisuals(race.pit.pushRig, state.settings.pushVehicle, inPits, step)
     this.track.setFlag(flag?.flag ?? 'green', flag?.flash ?? false, step)
     this.track.update(step)
-    this.raceCamera.update(camera, state.raceCamera, race.car, step)
+    this.raceCamera.update(camera, state.raceCamera, race.car, step, race.pit.phase === 'pushing')
     this.track.lookOutOf(state.raceCamera === 'helmet' ? this.car : null)
     picture.draw(this.track.scene, camera)
   }

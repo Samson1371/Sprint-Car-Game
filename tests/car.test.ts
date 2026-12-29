@@ -328,3 +328,15 @@ describe('how it slides', () => {
     expect(Math.abs(loose / slick - 1)).toBeGreaterThan(0.03)
   })
 })
+
+it('does not swing the front wheels past straight when a turn is let go, with no steering help', () => {
+  const simulation = newDrive({ steeringHelp: 0 })
+  driveTo(simulation, 60, { speed: 20, out: 7 })
+  holdKeys(simulation, 0.5, { gas: true, left: true })
+  let least = Infinity
+  holdKeys(simulation, 0.6, { gas: true }, (car, frame) => {
+    if (car.slide > 0) least = Math.min(least, frame.car.steer)
+  })
+  expect(least).toBeGreaterThan(-0.02)
+  simulation.dispose()
+})

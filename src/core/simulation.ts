@@ -98,6 +98,7 @@ export class Simulation {
     this.car.push(pushStep.pedals, this.steeringHelp, this.tuning, STEP, pushStep.engineLit, pushStep.pushForce)
     this.touch.before()
     this.wall.push(STEP)
+    this.car.onWall = this.wall.grazing
     this.world.step()
     this.touch.after(STEP, this.current.events)
     if (this.touch.scrape > 0) this.car.dropLine()

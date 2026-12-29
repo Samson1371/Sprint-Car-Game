@@ -1,4 +1,5 @@
 import { type PerspectiveCamera, Quaternion, Vector3 } from 'three'
+import { trackConfig } from '../../../config/track'
 import type { CarFrame } from '../../shared/race'
 import type { RaceCameraId } from '../../shared/view'
 import { type GroundHeight, keepInside } from '../track/course'
@@ -10,6 +11,13 @@ const CHASE = { back: 5.3, height: 1.72, lookUp: 0.92, lookAhead: 1.6, fov: 54, 
 export const DRIVER_EYE: Readonly<Vector3> = new Vector3(0, 1.225, -0.475)
 const HELMET = { from: DRIVER_EYE, to: new Vector3(0, 1.02, 3), fov: 76, fovFast: 82, turnHead: 0.5, mostTurn: 0.42 }
 const MOST_STEP = 1 / 60
+/** While the push vehicle is behind the car, the chase camera goes out to one side and up to see past it. */
+const PUSHED = { back: 6, height: 3.4, side: 3.4, in: 6, out: 1.1 }
+const PITS = trackConfig.pits
+
+/** Out in the pit lane, behind one of its two gates. */
+const inPitLane = ({ x, z }: Vector3): boolean =>
+  z < PITS.bounds.zMax && [PITS.exitGate, PITS.entryGate].some(({ xMin, xMax }) => x > xMin - 3 && x < xMax + 3)
 
 const smoothstep = (from: number, to: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)))
@@ -29,6 +37,9 @@ export class RaceCamera {
   private shake = 0
   private time = 0
   private fresh = true
+  /** 0 to 1, how far the camera has moved to see past a push vehicle. */
+  private lifted = 0
+  private pushed = false
   private readonly travel = [0, 0, 0, 0]
   private readonly position = new Vector3()
   private readonly rotation = new Quaternion()
@@ -49,7 +60,8 @@ export class RaceCamera {
   }
 
   /** `dt` is 0 while the drive stands still. */
-  update(camera: PerspectiveCamera, view: RaceCameraId, car: Readonly<CarFrame>, dt: number): void {
+  update(camera: PerspectiveCamera, view: RaceCameraId, car: Readonly<CarFrame>, dt: number, pushed = false): void {
+    this.pushed = pushed
     this.position.copy(car.position as Vector3)
     this.rotation.copy(car.rotation as Quaternion)
     this.nose.set(0, 0, 1).applyQuaternion(this.rotation)
@@ -69,6 +81,7 @@ export class RaceCamera {
     this.head = 0
     this.shake = 0
     car.wheels.forEach((wheel, i) => (this.travel[i] = wheel.travel))
+    this.lifted = this.pushed ? 1 : 0
     this.fresh = false
   }
 
@@ -95,6 +108,8 @@ export class RaceCamera {
     const turn = clamp(-car.slideAngle * HELMET.turnHead, HELMET.mostTurn) * smoothstep(3, 9, car.speed)
     this.head += (turn - this.head) * ease(5)
     this.shake *= Math.exp(-5.5 * dt)
+    // Quick to rise, slow to come down, so the vehicle has peeled away first.
+    this.lifted += ((this.pushed ? 1 : 0) - this.lifted) * ease(this.pushed ? PUSHED.in : PUSHED.out)
     this.time += dt
   }
 
@@ -109,12 +124,14 @@ export class RaceCamera {
   private placeChase(camera: PerspectiveCamera, car: Readonly<CarFrame>): void {
     const { position, look } = this
     const wayX = Math.sin(this.yaw), wayZ = Math.cos(this.yaw)
-    const back = CHASE.back + Math.min(0.9, Math.max(-0.6, (car.speed - this.easedSpeed) * 0.12))
+    const back = CHASE.back + (PUSHED.back - CHASE.back) * this.lifted + Math.min(0.9, Math.max(-0.6, (car.speed - this.easedSpeed) * 0.12))
     look.set(position.x + wayX * CHASE.lookAhead, position.y + CHASE.lookUp, position.z + wayZ * CHASE.lookAhead)
-    camera.position.set(position.x - wayX * back, 0, position.z - wayZ * back)
+    const side = PUSHED.side * this.lifted
+    camera.position.set(position.x - wayX * back + wayZ * side, 0, position.z - wayZ * back - wayX * side)
     // Only clamp the camera inside the oval wall when the car itself is inside the oval.
-    if (position.z > -42.5) keepInside(camera.position, CHASE.mostOut)
-    camera.position.y = Math.max(position.y + CHASE.height, this.ground.at(camera.position.x, camera.position.z) + CHASE.lowest)
+    // Following the car out of the pits, it stays in the lane until it has come through the gate itself.
+    if (position.z > -42.5 && !inPitLane(camera.position)) keepInside(camera.position, CHASE.mostOut)
+    camera.position.y = Math.max(position.y + CHASE.height + (PUSHED.height - CHASE.height) * this.lifted, this.ground.at(camera.position.x, camera.position.z) + CHASE.lowest)
     this.jolt(camera.position, 0.10)
     camera.up.set(0, 1, 0).lerp(this.up, CHASE.bank)
     camera.lookAt(look)
