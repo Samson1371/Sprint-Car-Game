@@ -19,7 +19,7 @@ export class Overlay {
   private readonly raceFlag = new RaceFlag()
   private readonly cover = el('div', 'cover')
   private readonly screens: Readonly<Record<ScreenId, Screen>>
-  private readonly showRace: (race: Readonly<RaceFrame>, flag?: Readonly<FlagStatus>) => void
+  private readonly showRace: (race: Readonly<RaceFrame>, flag?: Readonly<FlagStatus>, pushVehicle?: AppState['settings']['pushVehicle'], dt?: number) => void
   private readonly setSettingsNotes: (notes: Readonly<SettingsNotes>) => void
   private shown: ScreenId | null = null
   private lastState: Readonly<AppState> | null = null
@@ -30,7 +30,7 @@ export class Overlay {
   constructor(host: HTMLElement, buildId: string, send: (intent: Intent) => void) {
     const settings = settingsScreen(send)
     this.setSettingsNotes = settings.setNotes
-    const race = raceScreen()
+    const race = raceScreen(send)
     this.showRace = race.showRace
     this.screens = { race, pause: pauseScreen(send), menu: menuScreen(send, buildId), garage: garageScreen(send), track: trackScreen(send), settings }
     this.visor.append(this.visorMud.canvas, this.visorMud.strip)
@@ -87,7 +87,7 @@ export class Overlay {
       flag = this.raceFlag.update(race, step)
       if (state.screen === 'race') {
         this.visorMud.update(race, step)
-        this.showRace(race, flag)
+        this.showRace(race, flag, state.settings.pushVehicle, step)
       }
     } else if (this.driving) {
       this.driving = false

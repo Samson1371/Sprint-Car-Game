@@ -15,7 +15,7 @@ export function keepInside(point: { x: number; z: number }, most: number): void 
 }
 
 const CELL = 0.5
-const REACH_X = 90, REACH_Z = 64
+const REACH_X = 90, REACH_Z = 76
 const COLUMNS = Math.ceil((2 * REACH_X) / CELL) + 1
 const ROWS = Math.ceil((2 * REACH_Z) / CELL) + 1
 

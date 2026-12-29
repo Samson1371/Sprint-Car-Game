@@ -1,7 +1,7 @@
 import type { HeldKeys } from '../../core'
 
 /** What the app itself does with a press while the player drives. */
-export type RaceCommand = 'pause' | 'camera' | 'reset' | 'tuning' | 'testLap' | 'tearOff'
+export type RaceCommand = 'pause' | 'camera' | 'reset' | 'tuning' | 'testLap' | 'tearOff' | 'enterTrailer' | 'stagePush'
 
 type DriveKey = keyof HeldKeys
 
@@ -23,6 +23,8 @@ const COMMAND_KEYS: Readonly<Record<string, RaceCommand>> = {
   KeyC: 'camera',
   KeyR: 'reset',
   KeyT: 'tearOff',
+  KeyE: 'enterTrailer',
+  KeyP: 'stagePush',
   F2: 'tuning',
   F8: 'testLap',
 }

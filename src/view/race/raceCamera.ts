@@ -112,7 +112,8 @@ export class RaceCamera {
     const back = CHASE.back + Math.min(0.9, Math.max(-0.6, (car.speed - this.easedSpeed) * 0.12))
     look.set(position.x + wayX * CHASE.lookAhead, position.y + CHASE.lookUp, position.z + wayZ * CHASE.lookAhead)
     camera.position.set(position.x - wayX * back, 0, position.z - wayZ * back)
-    keepInside(camera.position, CHASE.mostOut)
+    // Only clamp the camera inside the oval wall when the car itself is inside the oval.
+    if (position.z > -42.5) keepInside(camera.position, CHASE.mostOut)
     camera.position.y = Math.max(position.y + CHASE.height, this.ground.at(camera.position.x, camera.position.z) + CHASE.lowest)
     this.jolt(camera.position, 0.10)
     camera.up.set(0, 1, 0).lerp(this.up, CHASE.bank)

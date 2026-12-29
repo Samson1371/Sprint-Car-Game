@@ -28,7 +28,15 @@ export function applyIntent(state: Readonly<AppState>, intent: Intent): AppState
 function goTo(state: Readonly<AppState>, screen: ScreenId): AppState {
   if (screen === 'pause' && !hasDrive(state)) return { ...state }
   const settingsBack = screen === 'settings' && hasDrive(state) ? 'pause' : 'menu'
-  return { ...state, screen, settingsBack }
+  if (screen === 'garage') {
+    const next: AppState = { ...state, screen, settingsBack }
+    if (hasDrive(state)) next.trailerBack = 'race'
+    else delete next.trailerBack
+    return next
+  }
+  const next: AppState = { ...state, screen, settingsBack }
+  if (next.trailerBack !== undefined) delete next.trailerBack
+  return next
 }
 
 /** Stepping a slider in tenths can land just past either end. */
@@ -41,5 +49,6 @@ function changeSettings(current: Readonly<Settings>, change: Partial<Settings>):
     quality: change.quality ?? current.quality,
     volume: share(change.volume, current.volume),
     steeringHelp: share(change.steeringHelp, current.steeringHelp),
+    pushVehicle: change.pushVehicle ?? current.pushVehicle,
   }
 }

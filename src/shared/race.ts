@@ -57,16 +57,42 @@ export interface LapFrame {
   best: number | null
 }
 
+export type DrivePhase = 'pushing' | 'racing' | 'pits' | 'parked'
+
+export interface PushRigFrame {
+  visible: boolean
+  state: 'pushing' | 'peeling' | 'parked'
+  position: Vec3
+  /** Heading in radians about +Y from +Z. */
+  heading: number
+  /** Forward speed in m/s (used for wheel spin). */
+  speed: number
+  /** Flashing amber roof/beacon light. */
+  beacon: boolean
+}
+
+export interface PitFrame {
+  phase: DrivePhase
+  /** True once the 410 engine has fired; false while being push-started. */
+  engineLit: boolean
+  /** True when stopped inside your team's trailer bay and ready to enter the Trailer screen. */
+  atTrailer: boolean
+  pushRig: PushRigFrame
+}
+
 export type RaceEvent =
   /** Speed is metres a second into the wall or object. */
   | { type: 'hit'; speed: number; at: Vec3 }
   /** The car jumped: cut the camera and drop the dust trail. */
   | { type: 'reset' }
+  /** The 410 engine just fired off the push truck or four-wheeler. */
+  | { type: 'fired' }
 
 /** The app reuses this object, so read it during draw() and don't keep it. */
 export interface RaceFrame {
   car: CarFrame
   lap: LapFrame
+  pit: PitFrame
   /** What happened since the last draw. */
   events: readonly RaceEvent[]
 }

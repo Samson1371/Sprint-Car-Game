@@ -29,7 +29,7 @@ export function pitBoard(lines: Record<Device, readonly (readonly [string, strin
 }
 
 export function menuScreen(send: Send, buildId: string): Screen {
-  const items: readonly [ScreenId, string][] = [['race', 'Drive'], ['garage', 'Garage'], ['track', 'Track'], ['settings', 'Settings']]
+  const items: readonly [ScreenId, string][] = [['race', 'Drive'], ['garage', 'Trailer'], ['track', 'Track'], ['settings', 'Settings']]
   const choices = items.map(([screen, name]) => ({ element: button('event', el('span', 'event-name', name)), accept: () => send({ type: 'goto', screen }) }))
   const program = el(
     'section',
@@ -56,8 +56,10 @@ function plateScreen<T extends SchemeId | CameraId>(
   choose: (value: T) => void,
   send: Send,
   board: ReturnType<typeof pitBoard>,
+  backTarget?: (state: Readonly<AppState>) => { screen: ScreenId; label: string },
 ): Screen {
-  const goBack = (): void => send({ type: 'goto', screen: 'menu' })
+  let target: ScreenId = 'menu'
+  const goBack = (): void => send({ type: 'goto', screen: target })
   const back = button('back', 'Back')
   const list = new Choices(
     [...plates.map(({ value, element }) => ({ element, accept: () => choose(value), land: () => choose(value) })), { element: back, accept: goBack }],
@@ -68,6 +70,11 @@ function plateScreen<T extends SchemeId | CameraId>(
     element: el('div', `screen ${name}`, el('header', 'paper tag', el('h2', '', title)), board.element, el('div', 'plates', ...plates.map((plate) => plate.element), back)),
     choices: list,
     show(state, device) {
+      if (backTarget) {
+        const next = backTarget(state)
+        target = next.screen
+        back.textContent = next.label
+      }
       if (current(state) !== last) {
         last = current(state)
         list.pick(plates.findIndex((plate) => plate.value === last))
@@ -89,7 +96,16 @@ export function garageScreen(send: Send): Screen {
     keyboard: [['W A S D', 'spin'], ['Q  E', 'zoom'], ['Arrows', 'pick paint'], ['Esc', 'back']],
     gamepad: [['Right stick', 'spin'], ['Triggers', 'zoom'], ['D-pad', 'pick paint'], ['B', 'back']],
   })
-  return plateScreen('garage', 'Garage', plates, (state) => state.scheme, (scheme) => send({ type: 'scheme', scheme }), send, board)
+  return plateScreen(
+    'garage',
+    'Trailer',
+    plates,
+    (state) => state.scheme,
+    (scheme) => send({ type: 'scheme', scheme }),
+    send,
+    board,
+    (state) => (state.trailerBack === 'race' ? { screen: 'race', label: 'Roll out' } : { screen: 'menu', label: 'Back' }),
+  )
 }
 
 export function trackScreen(send: Send): Screen {

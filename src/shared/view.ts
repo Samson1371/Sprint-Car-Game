@@ -10,6 +10,7 @@ export type CameraId = 'grandstand' | 'turn' | 'helmet'
 export type RaceCameraId = 'chase' | 'helmet'
 export type SchemeId = 0 | 1 | 2 | 3
 export type Quality = 'low' | 'high'
+export type PushVehicle = 'truck' | 'atv'
 
 export interface Settings {
   quality: Quality
@@ -17,6 +18,8 @@ export interface Settings {
   volume: number
   /** 0 (the player steers alone) to 1 (the front wheels follow the slide by themselves). */
   steeringHelp: number
+  /** Vehicle that pushes the sprint car out of the pits onto the track. */
+  pushVehicle: PushVehicle
 }
 
 export interface AppState {
@@ -27,6 +30,8 @@ export interface AppState {
   settings: Settings
   /** Where Back goes from the Settings screen. */
   settingsBack: 'menu' | 'pause'
+  /** Where Back goes from the Trailer screen: menu normally, or race when entered from the pit stall. */
+  trailerBack?: 'menu' | 'race'
   buildId: string
 }
 

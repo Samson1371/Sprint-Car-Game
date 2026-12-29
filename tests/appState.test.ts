@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyIntent, createAppState, hasDrive } from '../src/app/appState'
 import type { ScreenId } from '../src/shared/view'
 
-const start = createAppState({ quality: 'low', volume: 0.5, steeringHelp: 0.7 }, 'abc1234')
+const start = createAppState({ quality: 'low', volume: 0.5, steeringHelp: 0.7, pushVehicle: 'truck' }, 'abc1234')
 
 describe('app state', () => {
   it('starts on the menu with the saved settings and build id', () => {
@@ -11,7 +11,7 @@ describe('app state', () => {
       camera: 'grandstand',
       raceCamera: 'chase',
       scheme: 0,
-      settings: { quality: 'low', volume: 0.5, steeringHelp: 0.7 },
+      settings: { quality: 'low', volume: 0.5, steeringHelp: 0.7, pushVehicle: 'truck' },
       settingsBack: 'menu',
       buildId: 'abc1234',
     })
@@ -35,6 +35,7 @@ describe('app state', () => {
       quality: 'high',
       volume: 0.5,
       steeringHelp: 0.7,
+      pushVehicle: 'truck',
     })
   })
 

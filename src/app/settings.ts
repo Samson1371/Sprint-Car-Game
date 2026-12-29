@@ -1,5 +1,5 @@
 import { defaultSettings } from '../../config/settings'
-import type { Quality, Settings } from '../shared/view'
+import type { PushVehicle, Quality, Settings } from '../shared/view'
 
 const STORAGE_KEY = 'sprint-car-game.settings'
 
@@ -7,6 +7,10 @@ type SettingsStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export function isQuality(value: unknown): value is Quality {
   return value === 'low' || value === 'high'
+}
+
+export function isPushVehicle(value: unknown): value is PushVehicle {
+  return value === 'truck' || value === 'atv'
 }
 
 /** Volume and steering help both run from 0 to 1. */
@@ -21,6 +25,7 @@ function readSettings(saved: unknown): Settings {
     quality: isQuality(fields.quality) ? fields.quality : defaultSettings.quality,
     volume: isShare(fields.volume) ? fields.volume : defaultSettings.volume,
     steeringHelp: isShare(fields.steeringHelp) ? fields.steeringHelp : defaultSettings.steeringHelp,
+    pushVehicle: isPushVehicle(fields.pushVehicle) ? fields.pushVehicle : defaultSettings.pushVehicle,
   }
 }
 

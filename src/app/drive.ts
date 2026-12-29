@@ -71,6 +71,12 @@ export class Drive {
     this.jumpToNow()
   }
 
+  stagePush(vehicle: 'truck' | 'atv'): void {
+    this.simulation.stagePush(vehicle)
+    this.events.push(...this.simulation.frame.events)
+    this.jumpToNow()
+  }
+
   /** Shows the car where it is now, with no blend from where it was. */
   private jumpToNow(): void {
     this.owed = 0

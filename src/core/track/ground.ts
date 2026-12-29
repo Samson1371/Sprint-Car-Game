@@ -45,7 +45,13 @@ export function heightOnTrack(along: number, out: number): number {
   const slopeNext = ((after - here) / (step + stepAfter(row + 1))) * step
   const u2 = u * u
   const u3 = u2 * u
-  return (2 * u3 - 3 * u2 + 1) * here + (u3 - 2 * u2 + u) * slopeHere + (3 * u2 - 2 * u3) * next + (u3 - u2) * slopeNext
+  const trackHeight = (2 * u3 - 3 * u2 + 1) * here + (u3 - 2 * u2 + u) * slopeHere + (3 * u2 - 2 * u3) * next + (u3 - u2) * slopeNext
+  // Outside the wall, ground_out in track.glb ramps smoothly from the banked wall crest down to flat y = 0 in the pits.
+  const wallOut = trackConfig.wall.out
+  if (out <= wallOut + 2.2) return trackHeight
+  const t = Math.min(1, (out - (wallOut + 2.2)) / 7.8)
+  const drop = t * t * (3 - 2 * t)
+  return trackHeight * (1 - drop)
 }
 
 export function heightAt(x: number, z: number): number {

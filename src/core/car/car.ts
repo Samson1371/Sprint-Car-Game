@@ -124,6 +124,11 @@ export class Car {
   /** Stands the car still at a track position, facing the racing direction. */
   putAt(along: number, out: number): void {
     const { x, z, heading } = placeAt(along, out)
+    this.putAtWorld(x, z, heading)
+  }
+
+  /** Stands the car still at an arbitrary world (x, z) and heading. */
+  putAtWorld(x: number, z: number, heading: number): void {
     this.body.setTranslation({ x, y: heightAt(x, z), z }, true)
     this.body.setRotation(standOn(normalAt(x, z, zero()), heading), true)
     this.body.setLinvel(zero(), true)
@@ -152,7 +157,7 @@ export class Car {
   }
 
   /** Works out every force for the coming step and hands the total to Rapier. */
-  push(pedals: Readonly<Pedals>, help: number, tuning: Readonly<Tuning>, dt: number): void {
+  push(pedals: Readonly<Pedals>, help: number, tuning: Readonly<Tuning>, dt: number, engineLit = true, pushForce = 0): void {
     this.pedals = pedals
     const position = this.body.translation()
     const velocity = this.body.linvel()
@@ -184,13 +189,18 @@ export class Car {
     const motion = { forward, frontLeft: left + upTurning * frontAxle, slide: slide * sliding, slideGrowth: slideGrowth * sliding, slidBefore: this.slidBefore }
     this.steer = turnToward(this.steer, wantedSteer(pedals.steer, motion, rolling, hands, help, tuning), tuning, dt)
     const treadSpeed = (this.rearSpin * (wheelConfig[2].radius + wheelConfig[3].radius)) / 2
-    this.gas = helpWithGas(pedals.gas, treadSpeed, speed, slide, rolling, help)
+    this.gas = engineLit ? helpWithGas(pedals.gas, treadSpeed, speed, slide, rolling, help) : 0
     this.engine.followPedal(this.gas, tuning.throttleBite, dt)
 
     for (const corner of this.corners) this.standCorner(corner, position, velocity, turning, middle)
-    this.turnWheels(pedals.brake, tuning, dt)
+    this.turnWheels(pedals.brake, tuning, dt, engineLit)
     for (const corner of this.corners) this.pushCorner(corner, middle)
     this.pushAir(position, velocity, forward, left, middle, tuning)
+    if (pushForce > 0) {
+      this.force.x += axes.forward.x * pushForce
+      this.force.y += axes.forward.y * pushForce
+      this.force.z += axes.forward.z * pushForce
+    }
     this.keepUpright(position, turning)
 
     this.body.resetForces(true)
@@ -251,7 +261,7 @@ export class Car {
   }
 
   /** Turns the wheels through one step. Both rear wheels share one axle, so stagger and wheelspin come out by themselves. */
-  private turnWheels(brake: number, tuning: Readonly<Tuning>, dt: number): void {
+  private turnWheels(brake: number, tuning: Readonly<Tuning>, dt: number, engineLit = true): void {
     const slice = dt / TIRE_SLICES
     const slidingShare = clamp(1 - (1 - tires.slidingShare) * (2 - tuning.slideForgiveness), 0.3, 1)
     const [fl, fr, rl, rr] = this.corners as [Corner, Corner, Corner, Corner]
@@ -281,7 +291,8 @@ export class Car {
         corner.spin = brakeAxle(spun, brakes.front * brake * tuning.brakePower, driveline.frontInertia, slice)
       }
       const held = grab(rl, this.rearSpin) + grab(rr, this.rearSpin)
-      const spun = this.rearSpin + ((this.engine.axleTorque(this.rearSpin, tuning.liftRotation) - held) / driveline.rearInertia) * slice
+      const driveTorque = engineLit ? this.engine.axleTorque(this.rearSpin, tuning.liftRotation) : 0
+      const spun = this.rearSpin + ((driveTorque - held) / driveline.rearInertia) * slice
       this.rearSpin = brakeAxle(spun, brakes.rear * brake * tuning.brakePower, driveline.rearInertia, slice)
     }
     rl.spin = this.rearSpin
@@ -366,7 +377,7 @@ export class Car {
     return -Math.atan2(left, forward) * smoothStep(0.3, 1.5, Math.hypot(forward, left))
   }
 
-  write(frame: MutableRaceFrame): void {
+  write(frame: MutableRaceFrame, engineLit = true): void {
     const { car } = frame
     const position = this.body.translation()
     const velocity = this.body.linvel()
@@ -378,7 +389,7 @@ export class Car {
     car.steer = this.steer
     car.throttle = this.gas
     car.brake = this.pedals.brake
-    car.engineRpm = this.engine.rpm(this.rearSpin)
+    car.engineRpm = engineLit ? this.engine.rpm(this.rearSpin) : 0
     for (const [i, corner] of this.corners.entries()) {
       const wheel = car.wheels[i]!
       wheel.angle = corner.angle
@@ -392,11 +403,13 @@ export class Car {
   }
 
   /** True while every number is real and the car is on the ground side of the world. */
-  isSound(): boolean {
+  isSound(pitsOpen = false): boolean {
     const { x, y, z } = this.body.translation()
     const velocity = this.body.linvel()
     const q = this.body.rotation()
     const real = [x, y, z, velocity.x, velocity.y, velocity.z, q.x, q.y, q.z, q.w, this.rearSpin, this.steer].every(Number.isFinite)
-    return real && locate(x, z, this.spot).out < trackConfig.wall.out && y > heightAt(x, z) - 0.5
+    const onOval = locate(x, z, this.spot).out < trackConfig.wall.out
+    const inPits = pitsOpen && z < -trackConfig.insideRadius && x >= trackConfig.pits.bounds.xMin - 2 && x <= trackConfig.pits.bounds.xMax + 2 && z >= trackConfig.pits.bounds.zMin - 2
+    return real && (onOval || inPits) && y > heightAt(x, z) - 0.5
   }
 }

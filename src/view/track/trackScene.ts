@@ -1,6 +1,6 @@
 import { CylinderGeometry, Group, type Material, Mesh, Scene, SphereGeometry, type Texture, Vector3, type WebGLRenderer, type WebGLRenderTarget } from 'three'
-import type { CarFrame } from '../../shared/race'
-import type { Quality } from '../../shared/view'
+import type { CarFrame, PushRigFrame } from '../../shared/race'
+import type { PushVehicle, Quality } from '../../shared/view'
 import type { CarModel } from '../car/carModel'
 import { Dirt } from '../race/dirt'
 import { LampCover } from '../race/lampCover'
@@ -12,7 +12,9 @@ import { createBakedMaterial, createGlowMaterial } from '../shading/baked'
 import { CarShadow } from '../shading/carShadow'
 import { GroundHeight } from './course'
 import { createGlare } from './glare'
+import { carvePitGates, PitsVisual } from './pits'
 import { type Pole, readPoles } from './poles'
+import { PushRigVisual } from './pushRig'
 import { Roost } from './roost'
 import { createClayMaterial, createFenceMaterial, createSkyMaterial, createSoilMaterial, createTreeMaterial } from './surfaces'
 import { TrackLights } from './trackLights'
@@ -38,6 +40,8 @@ export class TrackScene {
   private readonly roost: Roost
   private readonly dirt: Dirt
   private readonly trackLights: TrackLights
+  private readonly pitsVisual: PitsVisual
+  private readonly pushRig: PushRigVisual
   private readonly cover = new LampCover()
   private readonly middle = new Vector3()
 
@@ -70,6 +74,10 @@ export class TrackScene {
       mesh.renderOrder = order
       mesh.matrixAutoUpdate = false
     }
+    // Open the two backstretch pit gates through the baked concrete wall and catch fence.
+    carvePitGates(meshNamed(track, 'props'))
+    carvePitGates(meshNamed(track, 'fence'))
+
     const soil = createSoilMaterial(textures, this.shadow.uniforms)
     // Big, near things first, so the graphics card can skip what they hide.
     dress('props', createBakedMaterial(textures.world, 0.72), -3)
@@ -94,7 +102,21 @@ export class TrackScene {
     this.roost = new Roost(this.spot, travel, airLight, quality)
     this.dirt = new Dirt(airLight, quality)
     this.trackLights = new TrackLights(this.poles)
-    this.scene.add(track, sky, trees, createGlare(this.poles, quality, this.cover.uniforms), this.light.group, this.roost.group, this.dirt.group, this.trackLights.group, this.spot)
+    this.pitsVisual = new PitsVisual(this.ground)
+    this.pushRig = new PushRigVisual(this.ground)
+    this.scene.add(
+      track,
+      sky,
+      trees,
+      createGlare(this.poles, quality, this.cover.uniforms),
+      this.light.group,
+      this.roost.group,
+      this.dirt.group,
+      this.trackLights.group,
+      this.pitsVisual.group,
+      this.pushRig.group,
+      this.spot,
+    )
   }
 
   static async load(renderer: WebGLRenderer, quality: Quality, shared: { detail: Texture }): Promise<TrackScene> {
@@ -128,6 +150,7 @@ export class TrackScene {
     this.shadow.draw(renderer, car.root, this.light.directions, this.light.shares)
     this.roost.group.visible = true
     this.dirt.clear()
+    this.pushRig.update(null, 'truck', 0)
   }
 
   /** The player's drive begins, or the car has jumped: everything about it is drawn fresh. */
@@ -147,6 +170,11 @@ export class TrackScene {
     this.light.follow(this.above(car.root.position))
     this.shadow.follow(renderer, car.root, this.light.directions, this.light.shares)
     this.dirt.update(frame, dt)
+  }
+
+  updatePitVisuals(rig: Readonly<PushRigFrame> | null, vehicle: PushVehicle, inPits: boolean, dt: number): void {
+    this.pushRig.update(rig, vehicle, dt)
+    this.pitsVisual.update(dt, inPits)
   }
 
   /** What the car hides from its driver. Once for each car, and again after the graphics card has been lost. */
@@ -191,6 +219,7 @@ export class TrackScene {
     this.shadow.dispose()
     this.light.dispose()
     this.trackLights.dispose()
+    this.pitsVisual.dispose()
     this.cover.dispose()
     for (const target of Object.values(this.reflections)) target.dispose()
     const { detail: _shared, ...own } = this.textures

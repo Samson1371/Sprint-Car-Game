@@ -69,4 +69,12 @@ export const trackConfig = {
   shortcut: 10,
   /** Where Drive puts the car: metres before the finish line, and out from the inside edge. */
   start: { beforeLine: 8, out: 8.5 },
+  /** Backstretch pits: open gates, pit yard bounds, your team's trailer bay, and push-out staging lane. */
+  pits: {
+    exitGate: { xMin: 32.5, xMax: 41.0 },
+    entryGate: { xMin: -41.0, xMax: -32.5 },
+    bounds: { xMin: -46, xMax: 46, zMin: -58.5, zMax: -43.3 },
+    trailerBay: { x: -36.5, z: -54.8, halfWidth: 4.0, halfLength: 3.6 },
+    staging: { x: 36.8, z: -51.5, heading: -0.22 },
+  },
 } as const

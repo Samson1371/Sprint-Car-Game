@@ -31,8 +31,9 @@ export class DrivingSounds {
 
   /** Call every frame. `race` is null whenever no drive is running, the pause screen included. */
   update(race: Readonly<RaceFrame> | null): void {
-    this.gate.gain.setTargetAtTime(race ? 1 : 0, this.context.currentTime, GATE)
-    if (!race) return
+    const lit = Boolean(race && race.pit.engineLit)
+    this.gate.gain.setTargetAtTime(lit ? 1 : 0, this.context.currentTime, GATE)
+    if (!race || !lit) return
     this.engine.update(race.car)
     this.contact.gain.setTargetAtTime(this.engine.loudness, this.context.currentTime, FOLLOW)
     this.tires.update(race.car)

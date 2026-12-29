@@ -6,7 +6,7 @@ import type { RaceFrame } from '../src/shared/race'
 import type { CameraId, SchemeId, ScreenId } from '../src/shared/view'
 
 function createHook(race: RaceFrame | null = null) {
-  let state = createAppState({ quality: 'low', volume: 0.5, steeringHelp: 0.7 }, 'abc1234')
+  let state = createAppState({ quality: 'low', volume: 0.5, steeringHelp: 0.7, pushVehicle: 'truck' }, 'abc1234')
   return createTestHook({
     isReady: () => true,
     getState: () => state,
@@ -31,7 +31,7 @@ describe('test hook', () => {
       camera: 'helmet',
       raceCamera: 'chase',
       scheme: 3,
-      settings: { quality: 'high', volume: 0.5, steeringHelp: 0.7 },
+      settings: { quality: 'high', volume: 0.5, steeringHelp: 0.7, pushVehicle: 'truck' },
       settingsBack: 'menu',
       buildId: 'abc1234',
     })

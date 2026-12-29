@@ -34,3 +34,43 @@ export function addInfield(world: World): void {
   }
   for (const [x, z] of barrels) stand(world, RAPIER.ColliderDesc.cylinder((2 - BOTTOM) / 2, barrelRadius), x, z, 0, 2)
 }
+
+/** Solid boundaries and obstacles in the backstretch pit yard when the pit gates are open. */
+export function addPitSolids(world: World): void {
+  const { bounds, exitGate, entryGate } = trackConfig.pits
+  const r = infield.rounding
+  const wallT = 0.6
+  const height = 4
+
+  // Outer perimeter of the pit yard: back (behind haulers), left, and right.
+  const spanX = bounds.xMax - bounds.xMin + 2
+  const spanZ = bounds.zMax - bounds.zMin + 2
+  stand(world, box(spanX, wallT, height, r), (bounds.xMin + bounds.xMax) / 2, bounds.zMin - wallT / 2, 0, height)
+  stand(world, box(wallT, spanZ, height, r), bounds.xMin - wallT / 2, (bounds.zMin + bounds.zMax) / 2, 0, height)
+  stand(world, box(wallT, spanZ, height, r), bounds.xMax + wallT / 2, (bounds.zMin + bounds.zMax) / 2, 0, height)
+
+  // Back face of the backstretch concrete wall (z = -43.65), leaving open gaps at entryGate and exitGate.
+  const wallZ = bounds.zMax - 0.35
+  const segments: readonly [number, number][] = [
+    [bounds.xMin, entryGate.xMin - 0.15],
+    [entryGate.xMax + 0.15, exitGate.xMin - 0.15],
+    [exitGate.xMax + 0.15, bounds.xMax],
+  ]
+  for (const [x0, x1] of segments) {
+    if (x1 - x0 <= 0.4) continue
+    stand(world, box(x1 - x0, 0.5, height, r), (x0 + x1) / 2, wallZ, 0, height)
+  }
+
+  // Backstretch light poles at x = -30, 0, 30, z = -49.
+  for (const x of [-30, 0, 30]) {
+    stand(world, RAPIER.ColliderDesc.cylinder((height - BOTTOM) / 2, 0.32), x, -49, 0, height)
+  }
+  // Scoreboard & billboard supports along z = -51.5.
+  for (const [cx, w, z] of [
+    [0, 12.6, -51.2],
+    [-21, 9.0, -52.1],
+    [18, 9.0, -52.1],
+  ] as const) {
+    stand(world, box(w, 0.6, height, r), cx, z, 0, height)
+  }
+}

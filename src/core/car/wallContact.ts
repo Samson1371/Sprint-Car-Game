@@ -3,7 +3,7 @@ import { carConfig } from '../../../config/car'
 import type { Vec3 } from '../../shared/race'
 import { cross, dot, mix, rotate, smoothStep } from '../math'
 import { locate, type TrackSpot } from '../track/shape'
-import { levelGap, wallGap } from '../track/wall'
+import { inPitGate, inPitYard, levelGap, wallGap } from '../track/wall'
 import type { Car } from './car'
 
 const { outline } = carConfig
@@ -83,6 +83,7 @@ export class WallContact {
   constructor(
     private readonly world: World,
     private readonly car: Car,
+    private readonly pitsOpen = false,
   ) {}
 
   /** Call with every other force of the step already on the car, just before the world steps. */
@@ -92,6 +93,7 @@ export class WallContact {
     this.grazing = false
     const { body } = this.car
     const position = body.translation()
+    if (this.pitsOpen && inPitYard(position.x, position.z) && position.z < -43.6) return
     if (levelGap(position.x, position.z) > NOWHERE_NEAR) return
     // Copied, because Rapier uses the same memory for its next answer.
     const spins = [...body.effectiveWorldInvInertia().elements] as unknown as InverseInertia
@@ -127,6 +129,7 @@ export class WallContact {
       const { place, arm, off, level, up } = corner
       const at = rotate(rotation, place)
       for (const axis of AXES) at[axis] += position[axis]
+      if (this.pitsOpen && (inPitGate(at.x, at.z) || inPitYard(at.x, at.z))) continue
       if (levelGap(at.x, at.z) > NOT_THIS_STEP) continue
       const gap = wallGap(at, off.way) - outline.rounding
       for (const axis of AXES) arm[axis] = at[axis] - middle[axis]

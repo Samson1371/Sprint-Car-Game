@@ -1,4 +1,4 @@
-import type { CarFrame, LapFrame, Quat, RaceEvent, Vec3, WheelFrame } from '../shared/race'
+import type { CarFrame, LapFrame, PitFrame, Quat, RaceEvent, Vec3, WheelFrame } from '../shared/race'
 import { mix } from './math'
 
 type Writable<T> = { -readonly [K in keyof T]: T[K] }
@@ -7,6 +7,7 @@ type Writable<T> = { -readonly [K in keyof T]: T[K] }
 export interface MutableRaceFrame {
   car: Writable<CarFrame>
   lap: LapFrame
+  pit: PitFrame
   events: RaceEvent[]
 }
 
@@ -30,6 +31,12 @@ export function createRaceFrame(): MutableRaceFrame {
       wheels: [createWheel(), createWheel(), createWheel(), createWheel()],
     },
     lap: { current: null, last: null, best: null },
+    pit: {
+      phase: 'racing',
+      engineLit: true,
+      atTrailer: false,
+      pushRig: { visible: false, state: 'parked', position: { x: 0, y: 0, z: 0 }, heading: 0, speed: 0, beacon: false },
+    },
     events: [],
   }
 }
@@ -38,6 +45,11 @@ function mixVec(from: Readonly<Vec3>, to: Readonly<Vec3>, share: number, out: Ve
   out.x = mix(from.x, to.x, share)
   out.y = mix(from.y, to.y, share)
   out.z = mix(from.z, to.z, share)
+}
+
+function mixAngle(from: number, to: number, share: number): number {
+  const diff = to - from - 2 * Math.PI * Math.round((to - from) / (2 * Math.PI))
+  return from + diff * share
 }
 
 function mixQuat(from: Readonly<Quat>, to: Readonly<Quat>, share: number, out: Quat): void {
@@ -86,4 +98,22 @@ export function blendFrames(from: Readonly<MutableRaceFrame>, to: Readonly<Mutab
   out.lap.current = ran ? mix(from.lap.current!, to.lap.current!, share) : to.lap.current
   out.lap.last = to.lap.last
   out.lap.best = to.lap.best
+  out.pit.phase = to.pit.phase
+  out.pit.engineLit = to.pit.engineLit
+  out.pit.atTrailer = to.pit.atTrailer
+  const rigA = from.pit.pushRig
+  const rigB = to.pit.pushRig
+  const rig = out.pit.pushRig
+  rig.visible = rigB.visible
+  rig.state = rigB.state
+  rig.beacon = rigB.beacon
+  if (rigA.visible && rigB.visible) {
+    mixVec(rigA.position, rigB.position, share, rig.position)
+    rig.heading = mixAngle(rigA.heading, rigB.heading, share)
+    rig.speed = mix(rigA.speed, rigB.speed, share)
+  } else {
+    Object.assign(rig.position, rigB.position)
+    rig.heading = rigB.heading
+    rig.speed = rigB.speed
+  }
 }

@@ -12,8 +12,9 @@ import { LapClock } from './laps'
 import { clamp } from './math'
 import { STEP } from './step'
 import { FINISH_LINE, locate, type TrackSpot } from './track/shape'
-import { addInfield } from './track/solids'
+import { addInfield, addPitSolids } from './track/solids'
 import { Roughness } from './track/surface'
+import { PitController } from './pits'
 
 const { start } = trackConfig
 
@@ -23,6 +24,12 @@ export interface SimulationOptions {
   /** 0 to 1. */
   steeringHelp: number
   tuning?: Tuning
+  /** Opens the backstretch pit gates and pit yard. */
+  pitsOpen?: boolean
+  /** Starts in the pit staging lane for a push-start onto the track. */
+  startInPits?: boolean
+  /** Push rig type for push-starts ('truck' or 'atv'). */
+  pushVehicle?: 'truck' | 'atv'
 }
 
 /** Loads the physics engine. Wait for it once before the first `new Simulation()`. */
@@ -41,22 +48,33 @@ export class Simulation {
   private readonly touch: Touch
   private readonly wall: WallContact
   private readonly laps: LapClock
+  private readonly pits: PitController
+  private readonly pitsOpen: boolean
   private readonly keys = new KeyRamp()
   private readonly current = createRaceFrame()
   private readonly spot: TrackSpot = { along: 0, out: 0, heading: 0 }
 
-  constructor({ seed, steeringHelp, tuning = defaultTuning() }: SimulationOptions) {
+  constructor({ seed, steeringHelp, tuning = defaultTuning(), pitsOpen = false, startInPits = false, pushVehicle = 'truck' }: SimulationOptions) {
     this.steeringHelp = steeringHelp
     this.tuning = tuning
+    this.pitsOpen = pitsOpen
     this.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 })
     this.world.timestep = STEP
     addInfield(this.world)
+    if (pitsOpen) addPitSolids(this.world)
     this.car = new Car(this.world, new Roughness(seed))
-    this.wall = new WallContact(this.world, this.car)
+    this.wall = new WallContact(this.world, this.car, pitsOpen)
     this.touch = new Touch(this.world, this.car, this.wall)
+    this.pits = new PitController(pitsOpen)
     const along = FINISH_LINE - start.beforeLine
     this.laps = new LapClock(along)
-    this.car.putAt(along, start.out)
+    if (pitsOpen && startInPits) {
+      const staged = this.pits.stagePush(pushVehicle)
+      this.car.putAtWorld(staged.x, staged.z, staged.heading)
+    } else {
+      this.car.putAt(along, start.out)
+      this.pits.parkRigInfield()
+    }
     this.write()
   }
 
@@ -68,23 +86,30 @@ export class Simulation {
     this.current.events.length = 0
     const { speed, slideAngle } = this.current.car
     this.keys.step(input.keys, this.tuning.steeringSpeed, STEP, { speed, slide: slideAngle })
-    const pedals: Pedals = {
+    const playerPedals: Pedals = {
       steer: clamp(input.steer + this.keys.steer, -1, 1),
       gas: clamp(Math.max(input.gas, this.keys.gas), 0, 1),
       brake: clamp(Math.max(input.brake, this.keys.brake), 0, 1),
     }
-    this.car.push(pedals, this.steeringHelp, this.tuning, STEP)
+    const pos = this.car.body.translation()
+    const rot = this.car.body.rotation()
+    const pushStep = this.pits.beforeCar(pos, rot, speed, playerPedals, STEP)
+    this.car.push(pushStep.pedals, this.steeringHelp, this.tuning, STEP, pushStep.engineLit, pushStep.pushForce)
     this.touch.before()
     this.wall.push(STEP)
     this.world.step()
     this.touch.after(STEP, this.current.events)
     if (this.touch.scrape > 0) this.car.dropLine()
-    if (!this.car.isSound()) {
+    if (!this.car.isSound(this.pitsOpen)) {
       this.recoveries++
       this.putBack()
     }
-    const { x, z } = this.car.body.translation()
-    locate(x, z, this.spot)
+    const afterPos = this.car.body.translation()
+    const afterRot = this.car.body.rotation()
+    const afterVel = this.car.body.linvel()
+    const afterSpeed = Math.hypot(afterVel.x, afterVel.y, afterVel.z)
+    this.pits.afterCar(afterPos, afterRot, afterSpeed, playerPedals.gas, STEP, this.current.events)
+    locate(afterPos.x, afterPos.z, this.spot)
     this.laps.step(this.spot.along, this.spot.out, STEP)
     this.write()
   }
@@ -93,6 +118,18 @@ export class Simulation {
   reset(): void {
     this.current.events.length = 0
     this.putBack()
+    this.write()
+  }
+
+  /** Stages the car in the pit lane for a fresh push-start onto the back straight. */
+  stagePush(vehicle: 'truck' | 'atv'): void {
+    if (!this.pitsOpen) return
+    this.current.events.length = 0
+    const staged = this.pits.stagePush(vehicle)
+    this.car.putAtWorld(staged.x, staged.z, staged.heading)
+    this.touch.reset()
+    this.keys.reset()
+    this.current.events.push({ type: 'reset' })
     this.write()
   }
 
@@ -105,6 +142,7 @@ export class Simulation {
     const along = this.laps.returnTo
     this.laps.putBack()
     this.car.putAt(along, start.out)
+    if (this.pitsOpen && this.pits.isPushing) this.pits.parkRigInfield()
     this.touch.reset()
     // A key still down counts from zero again, as a new press.
     this.keys.reset()
@@ -112,8 +150,9 @@ export class Simulation {
   }
 
   private write(): void {
-    this.car.write(this.current)
+    this.car.write(this.current, this.pits.isEngineLit)
     this.current.car.scrape = this.touch.scrape
     this.laps.write(this.current.lap)
+    this.pits.write(this.current.pit)
   }
 }

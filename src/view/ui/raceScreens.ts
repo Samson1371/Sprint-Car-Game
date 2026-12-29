@@ -37,34 +37,55 @@ function figures(className: string): { element: HTMLElement; set(text: string): 
 }
 
 import type { FlagStatus } from './raceFlag'
+import type { PushVehicle } from '../../shared/view'
 
-/** While driving: speed, lap times, and active track flag. */
-export function raceScreen(): Screen & { showRace(race: Readonly<RaceFrame>, flag?: Readonly<FlagStatus>): void } {
+/** While driving: speed, lap times, active track flag, and pit / push-start prompts. */
+export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceFrame>, flag?: Readonly<FlagStatus>, pushVehicle?: PushVehicle, dt?: number): void } {
   const laps = (['current', 'last', 'best'] as const).map((which) => ({ which, time: figures('lap-time') }))
   const names = { current: 'Lap', last: 'Last', best: 'Best' }
   const speed = figures('speed-now')
   const flagSwatch = el('span', 'flag-swatch')
   const flagLabel = el('span', 'flag-label', 'Green')
   const flagBanner = el('div', 'flag-banner flag-green', flagSwatch, flagLabel)
+
+  const pitCue = el('div', 'pit-cue')
+  const trailerBtn = button('trailer-enter', 'Enter Trailer [E]')
+  trailerBtn.addEventListener('click', () => send({ type: 'goto', screen: 'garage' }))
+
+  let firedFlash = 0
   return {
     element: el(
       'div',
       'screen race',
       el('section', 'paper laps', ...laps.map(({ which, time }) => el('p', '', el('span', 'lap-name', names[which]), time.element))),
       flagBanner,
+      pitCue,
+      trailerBtn,
       el('div', 'speed', speed.element, el('span', 'speed-unit', 'mph')),
     ),
     // Every key belongs to the car here, so there is nothing to choose.
     choices: new Choices([], null),
     show() {},
     open() {},
-    showRace({ car, lap }, flag) {
+    showRace({ car, lap, pit, events }, flag, pushVehicle = 'truck', dt = 0) {
       for (const { which, time } of laps) time.set(lapText(lap[which]))
       speed.set(String(Math.round(car.speed * MILES_AN_HOUR)))
       if (flag) {
         flagBanner.className = `flag-banner flag-${flag.flag}${flag.flash ? ' flash' : ''}`
         flagLabel.textContent = flag.label
       }
+      if (events.some((e) => e.type === 'fired')) firedFlash = 2.6
+      else if (firedFlash > 0) firedFlash = Math.max(0, firedFlash - dt)
+
+      const rigName = pushVehicle === 'atv' ? '4-Wheeler' : 'Push truck'
+      let cueText = ''
+      if (pit.phase === 'pushing') cueText = `${rigName} pushing — hold gas to fire`
+      else if (firedFlash > 0) cueText = '410 fired — green track'
+      else if (pit.phase === 'pits') cueText = 'In the pits — pull into your trailer bay'
+
+      pitCue.classList.toggle('show', cueText.length > 0 && !pit.atTrailer)
+      if (pitCue.textContent !== cueText) pitCue.textContent = cueText
+      trailerBtn.classList.toggle('show', pit.atTrailer)
     },
   }
 }

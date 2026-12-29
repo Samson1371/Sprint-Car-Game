@@ -1,4 +1,4 @@
-import type { AppState, Quality } from '../../shared/view'
+import type { AppState, PushVehicle, Quality } from '../../shared/view'
 import { Choices } from './choices'
 import { button, el } from './dom'
 import { pitBoard, type Screen, type Send } from './screens'
@@ -42,7 +42,9 @@ export function settingsScreen(send: Send): Screen & { setNotes(notes: Readonly<
   let backTo: AppState['settingsBack'] = 'menu'
   const goBack = (): void => send({ type: 'goto', screen: backTo })
   let quality: Quality = 'low'
+  let pushVehicle: PushVehicle = 'truck'
   const setQuality = (value: Quality): void => send({ type: 'settings', settings: { quality: value } })
+  const setPushVehicle = (value: PushVehicle): void => send({ type: 'settings', settings: { pushVehicle: value } })
   const volume = slider('Volume', String, (value) => send({ type: 'settings', settings: { volume: value } }))
   const help = slider('Steering help', (step) => `${step * 10}%`, (value) => send({ type: 'settings', settings: { steeringHelp: value } }))
 
@@ -50,9 +52,16 @@ export function settingsScreen(send: Send): Screen & { setNotes(notes: Readonly<
   const high = button('choice', 'High')
   low.addEventListener('click', () => setQuality('low'))
   high.addEventListener('click', () => setQuality('high'))
+
+  const truck = button('choice', 'Push truck')
+  const atv = button('choice', '4-Wheeler')
+  truck.addEventListener('click', () => setPushVehicle('truck'))
+  atv.addEventListener('click', () => setPushVehicle('atv'))
+
   const back = button('event', el('span', 'event-name', 'Back'))
 
   const qualityRow = el('div', 'setting', el('span', 'setting-name', 'Quality'), el('span', 'setting-value', low, high))
+  const pushRow = el('div', 'setting', el('span', 'setting-name', 'Push rig'), el('span', 'setting-value', truck, atv))
   const note = el('p', 'setting-note')
   note.setAttribute('role', 'status')
   const board = pitBoard({
@@ -65,20 +74,24 @@ export function settingsScreen(send: Send): Screen & { setNotes(notes: Readonly<
       { element: qualityRow, adjust: () => setQuality(quality === 'low' ? 'high' : 'low') },
       { element: volume.row, adjust: volume.adjust },
       { element: help.row, adjust: help.adjust },
+      { element: pushRow, adjust: () => setPushVehicle(pushVehicle === 'truck' ? 'atv' : 'truck') },
       { element: back, accept: goBack },
     ],
     goBack,
   )
   return {
-    element: el('div', 'screen settings', el('section', 'paper program', el('h1', '', el('span', 'title-big', 'Settings')), qualityRow, volume.row, help.row, el('nav', 'events', back), note), board.element),
+    element: el('div', 'screen settings', el('section', 'paper program', el('h1', '', el('span', 'title-big', 'Settings')), qualityRow, volume.row, help.row, pushRow, el('nav', 'events', back), note), board.element),
     choices,
     show(state, device) {
       quality = state.settings.quality
+      pushVehicle = state.settings.pushVehicle
       backTo = state.settingsBack
       volume.show(state.settings.volume)
       help.show(state.settings.steeringHelp)
       low.classList.toggle('on', quality === 'low')
       high.classList.toggle('on', quality === 'high')
+      truck.classList.toggle('on', pushVehicle === 'truck')
+      atv.classList.toggle('on', pushVehicle === 'atv')
       board.show(device)
     },
     open: () => choices.pick(0),

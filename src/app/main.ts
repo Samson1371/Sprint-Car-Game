@@ -113,7 +113,7 @@ async function start(): Promise<void> {
   try {
     // Asked for at the same time, so the loading card shows without waiting for the physics.
     const [core, loadedView] = await Promise.all([loadCore(), createView(host, state, send)])
-    race = new RaceScreen({ core, host, getState: () => state, send, getStats: () => loadedView.stats(), frameTimer, onTearOff: () => loadedView.tearOff?.() })
+    race = new RaceScreen({ core, host, getState: () => state, send, getStats: () => loadedView.stats(), frameTimer, onTearOff: () => loadedView.tearOff?.(), startInPits: true })
     raceScreen = race
     view = loadedView
   } catch (error) {

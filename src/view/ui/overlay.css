@@ -126,3 +126,10 @@
 .overlay .trouble h1 { font-family: 'League Gothic', 'Arial Narrow', sans-serif; text-transform: uppercase; line-height: .84; padding-bottom: .12em; margin-bottom: .7em; border-bottom: .06em double var(--ink); }
 .overlay .trouble-line { font-size: 1.6em; line-height: 1.25; margin-bottom: .5em; }
 .overlay .trouble .event { margin: 1em 0 0; width: 100%; box-sizing: border-box; }
+
+/* Pit-lane / push-start cue and Trailer parking prompt while driving. */
+.pit-cue { position: absolute; left: 50%; top: 1.8em; transform: translateX(-50%); display: none; padding: .38em 1.05em .42em; background: linear-gradient(170deg, #1b1c1b, #121312); border: .15em solid #f0c33c; box-shadow: 0 .45em 1.2em rgb(0 0 0 / .55); color: #f0c33c; font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.35em; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.pit-cue.show { display: block; }
+.overlay .trailer-enter { position: absolute; left: 50%; bottom: 2.4em; transform: translateX(-50%); display: none; padding: .42em 1.2em .46em; background: var(--red); border: .14em solid #f0c33c; box-shadow: 0 .55em 1.5em rgb(0 0 0 / .6); color: #fbf4e2; font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.8em; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.overlay .trailer-enter.show { display: block; }
+.overlay .trailer-enter:hover { background: #cc2b22; }

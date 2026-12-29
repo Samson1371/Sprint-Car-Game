@@ -36,6 +36,8 @@ interface RaceScreenSources {
   getStats: () => ViewStats
   frameTimer: FrameTimer
   onTearOff?: () => void
+  /** When true, new player drives begin in the pit staging lane with a push-start onto the back straight. */
+  startInPits?: boolean
 }
 
 /** Starts, runs, pauses and ends the drive, following the screen the player is on. Also runs F2 and F8. */
@@ -46,6 +48,7 @@ export class RaceScreen {
   private readonly getStats: () => ViewStats
   private readonly frameTimer: FrameTimer
   private readonly onTearOff?: () => void
+  private readonly startInPits: boolean
   private readonly keys = new RaceKeys()
   private readonly pad = new RacePad(() => navigator.getGamepads())
   private readonly input: DriverInput
@@ -60,13 +63,14 @@ export class RaceScreen {
   private testLap: RunningTestLap | null = null
   private report: HTMLElement | null = null
 
-  constructor({ core, host, getState, send, getStats, frameTimer, onTearOff }: RaceScreenSources) {
+  constructor({ core, host, getState, send, getStats, frameTimer, onTearOff, startInPits = false }: RaceScreenSources) {
     this.core = core
     this.getState = getState
     this.send = send
     this.getStats = getStats
     this.frameTimer = frameTimer
     this.onTearOff = onTearOff
+    this.startInPits = startInPits
     this.input = core.createDriverInput()
     this.tuningPanel = new TuningPanel(this.tuning, () => describeTuning(this.tuning, getState().buildId, getState().settings.steeringHelp))
     host.append(this.panels)
@@ -119,7 +123,7 @@ export class RaceScreen {
   }
 
   private runPlayer(dt: number): void {
-    const { screen } = this.getState()
+    const { screen, settings } = this.getState()
     if (this.commands.includes('testLap') && TEST_LAP_SCREENS.includes(screen)) {
       this.startTestLap()
       return
@@ -128,10 +132,20 @@ export class RaceScreen {
     if (screen === 'pause' && this.padCommands.includes('pause')) {
       this.send({ type: 'goto', screen: 'race' })
     } else if (screen === 'race') {
-      this.drive ??= new Drive(this.core, new this.core.Simulation({ seed: DRIVE_SEED, steeringHelp: this.getState().settings.steeringHelp, tuning: this.tuning }))
+      this.drive ??= new Drive(
+        this.core,
+        new this.core.Simulation({
+          seed: DRIVE_SEED,
+          steeringHelp: settings.steeringHelp,
+          tuning: this.tuning,
+          pitsOpen: true,
+          startInPits: this.startInPits,
+          pushVehicle: settings.pushVehicle,
+        }),
+      )
       for (const command of [...this.commands, ...this.padCommands]) this.obey(command, this.drive)
     }
-    this.drive?.setSteeringHelp(this.getState().settings.steeringHelp)
+    this.drive?.setSteeringHelp(settings.steeringHelp)
     if (this.getState().screen === 'race') this.drive?.run(dt, () => this.input)
     else this.drive?.hold()
   }
@@ -149,6 +163,13 @@ export class RaceScreen {
         return
       case 'tearOff':
         this.onTearOff?.()
+        return
+      case 'enterTrailer':
+        if (drive.frame.pit.atTrailer) this.send({ type: 'goto', screen: 'garage' })
+        return
+      case 'stagePush':
+        drive.stagePush(this.getState().settings.pushVehicle)
+        return
     }
   }
 

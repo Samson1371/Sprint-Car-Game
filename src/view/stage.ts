@@ -94,13 +94,15 @@ export class Stage {
     let jumped = this.place !== 'race'
     for (const event of race.events) {
       if (event.type === 'reset') jumped = true
-      else this.raceCamera.hit(event.speed)
+      else if (event.type === 'hit') this.raceCamera.hit(event.speed)
     }
     if (jumped) {
       this.raceCamera.cut()
       this.track.startDrive(picture.renderer, this.car, race.car)
       this.place = 'race'
     } else if (step > 0) this.track.drive(picture.renderer, this.car, race.car, step)
+    const inPits = race.pit.phase === 'pits' || race.pit.phase === 'parked'
+    this.track.updatePitVisuals(race.pit.pushRig, state.settings.pushVehicle, inPits, step)
     this.track.setFlag(flag?.flag ?? 'green', flag?.flash ?? false, step)
     this.track.update(step)
     this.raceCamera.update(camera, state.raceCamera, race.car, step)

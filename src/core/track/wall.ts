@@ -43,3 +43,16 @@ export function wallGap(point: Readonly<Vec3>, normal: Vec3): number {
 export function levelGap(x: number, z: number): number {
   return wall.out - locate(x, z, spot).out
 }
+
+/** True when (x, z) lies in either open backstretch pit gate corridor. */
+export function inPitGate(x: number, z: number): boolean {
+  if (z >= 0) return false
+  const { exitGate, entryGate } = trackConfig.pits
+  return (x >= exitGate.xMin && x <= exitGate.xMax) || (x >= entryGate.xMin && x <= entryGate.xMax)
+}
+
+/** True when (x, z) is outside the backstretch wall in the pit yard. */
+export function inPitYard(x: number, z: number): boolean {
+  const { bounds } = trackConfig.pits
+  return z < bounds.zMax && x >= bounds.xMin - 2 && x <= bounds.xMax + 2 && z >= bounds.zMin - 2
+}
