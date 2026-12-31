@@ -123,7 +123,7 @@ export class Simulation {
     this.touch.before()
     this.wall.push(STEP)
     this.car.onWall = this.wall.grazing
-    if (this.wall.into > 0) this.wreck.onWallHit(this.wall.into, this.wall.at, this.car, this.current.events)
+    if (this.wall.into > 0 && !this.pits.isPushing) this.wreck.onWallHit(this.wall.into, this.wall.at, this.car, this.current.events)
     this.world.step()
     this.touch.after(STEP, this.current.events)
     if (this.touch.scrape > 0) this.car.dropLine()

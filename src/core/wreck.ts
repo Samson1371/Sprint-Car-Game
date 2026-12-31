@@ -4,12 +4,16 @@ import { clamp, dot, headingOf, mix, readAxes, standOn } from './math'
 import { heightAt, normalAt } from './track/ground'
 import { wrapAngle } from './track/shape'
 
-/** Wall impact speed (m/s normal into the wall) that breaks the front or rear end. */
-const BREAK_HIT_SPEED = 6.5
+/** Wall impact speed (m/s normal into the wall) that breaks the front or rear end on a single slam. */
+const BREAK_HIT_SPEED = 10.5
+/** Wall impact speed (m/s normal into the wall) above which repeated heavy hits accumulate structural wear. */
+const WEAR_HIT_SPEED = 7.5
 /** Wall impact speed (m/s normal into the wall) that launches the sprint car into a flip. */
-const FLIP_HIT_SPEED = 11.0
+const FLIP_HIT_SPEED = 15.0
 /** Second hard hit on an already broken car that flips it. */
-const BROKEN_FLIP_SPEED = 8.5
+const BROKEN_FLIP_SPEED = 11.5
+/** Minimum seconds between counted wall hits so a single scrape doesn't stack. */
+const HIT_COOLDOWN = 0.65
 /** Seconds the car must stay settled before the recovery truck rolls out. */
 const SETTLE_TIME = 1.0
 /** Maximum tumbling wait before recovery starts anyway. */
@@ -43,6 +47,8 @@ export class WreckController {
   stage: WreckStage = 'none'
   tow = false
   crumple = 0
+  private wear = 0
+  private sinceHit = HIT_COOLDOWN
   private stageTime = 0
   private settledFor = 0
   private hookStartRot: Quat = { x: 0, y: 0, z: 0, w: 1 }
@@ -81,6 +87,8 @@ export class WreckController {
     this.stage = 'none'
     this.tow = false
     this.crumple = 0
+    this.wear = 0
+    this.sinceHit = HIT_COOLDOWN
     this.stageTime = 0
     this.settledFor = 0
     this.truck.visible = false
@@ -93,6 +101,7 @@ export class WreckController {
   onWallHit(hitSpeed: number, hitAt: Readonly<Vec3>, car: Car, events: RaceEvent[]): void {
     if (!this.enabled || this.isBeingRecovered) return
     if (this.kind === 'flipped') return
+    if (this.sinceHit < HIT_COOLDOWN) return
 
     const pos = car.body.translation()
     const axes = readAxes(car.body.rotation(), {
@@ -108,19 +117,20 @@ export class WreckController {
 
     const shouldFlip = hitSpeed >= FLIP_HIT_SPEED || (this.kind !== 'none' && hitSpeed >= BROKEN_FLIP_SPEED)
     if (shouldFlip) {
+      this.sinceHit = 0
       this.kind = 'flipped'
       this.stage = 'tumbling'
       this.tow = true
-      this.crumple = clamp((hitSpeed - 9) / 8, 0.6, 1)
+      this.crumple = clamp((hitSpeed - 12) / 8, 0.6, 1)
       this.stageTime = 0
       this.settledFor = 0
       // Launch the car upward and into a realistic sprint-car barrel roll away from the wall.
       const vel = car.body.linvel()
-      const lift = clamp(hitSpeed * 0.42, 3.8, 6.2)
+      const lift = clamp(hitSpeed * 0.36, 3.8, 6.2)
       car.body.setLinvel({ x: vel.x * 0.72, y: Math.max(vel.y, 0) + lift, z: vel.z * 0.72 }, true)
       const rollSign = localX <= 0 ? 1 : -1
-      const rollRate = rollSign * clamp(hitSpeed * 0.55, 5.5, 9.5)
-      const pitchRate = -Math.sign(localZ || 1) * clamp(hitSpeed * 0.2, 1.5, 3.2)
+      const rollRate = rollSign * clamp(hitSpeed * 0.48, 5.5, 9.5)
+      const pitchRate = -Math.sign(localZ || 1) * clamp(hitSpeed * 0.16, 1.5, 3.2)
       const ang = car.body.angvel()
       car.body.setAngvel(
         {
@@ -135,20 +145,25 @@ export class WreckController {
       return
     }
 
-    if (this.kind === 'none' && hitSpeed >= BREAK_HIT_SPEED) {
-      this.kind = localZ >= -0.15 ? 'front' : 'rear'
-      this.stage = 'tumbling'
-      this.tow = false
-      this.crumple = clamp((hitSpeed - 5) / 6, 0.55, 1)
-      this.stageTime = 0
-      this.settledFor = 0
-      car.dropLine()
-      events.push({ type: 'wreck', kind: this.kind })
+    if (this.kind === 'none' && hitSpeed >= WEAR_HIT_SPEED) {
+      this.sinceHit = 0
+      this.wear += hitSpeed >= BREAK_HIT_SPEED ? 1 : (hitSpeed - WEAR_HIT_SPEED) / (BREAK_HIT_SPEED - WEAR_HIT_SPEED) * 0.55
+      if (this.wear >= 1) {
+        this.kind = localZ >= -0.15 ? 'front' : 'rear'
+        this.stage = 'tumbling'
+        this.tow = false
+        this.crumple = clamp((hitSpeed - 7) / 6, 0.55, 1)
+        this.stageTime = 0
+        this.settledFor = 0
+        car.dropLine()
+        events.push({ type: 'wreck', kind: this.kind })
+      }
     }
   }
 
   /** Steps the recovery sequence (settling → truck approaching → hooking → towing/pushing off → done). */
   step(car: Car, dt: number): void {
+    this.sinceHit += dt
     if (!this.active) return
     this.stageTime += dt
     const pos = car.body.translation()

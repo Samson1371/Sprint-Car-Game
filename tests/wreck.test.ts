@@ -45,9 +45,16 @@ function slamWall(sim: Simulation, speed: number, angleDeg: number): void {
 }
 
 describe('sprint car wrecks, flips, and recovery', () => {
-  it('breaks the front end on a moderate nose-in wall hit and sends the push truck to push the car off', () => {
+  it('survives a normal wall bump without breaking', () => {
     const sim = start()
-    slamWall(sim, 16, 30) // ~8 m/s normal into wall, nose-first
+    slamWall(sim, 14, 25) // ~5.9 m/s normal into wall -> solid brush, should not break
+    expect(sim.frame.wreck.kind).toBe('none')
+    expect(sim.recoveries).toBe(0)
+  })
+
+  it('breaks the front end on a hard nose-in wall slam and sends the push truck to push the car off', () => {
+    const sim = start()
+    slamWall(sim, 24, 30) // ~12 m/s normal into wall, nose-first
     expect(sim.frame.wreck.kind).toBe('front')
     expect(sim.frame.wreck.tow).toBe(false)
     expect(sim.frame.car.engineRpm).toBe(0)
@@ -78,7 +85,7 @@ describe('sprint car wrecks, flips, and recovery', () => {
     expect(sim.frame.wreck.truck.visible).toBe(false)
   })
 
-  it('breaks the rear end on a moderate tail-first wall slap', () => {
+  it('breaks the rear end on a hard tail-first wall slam', () => {
     const sim = start()
     // Put the car angled so the rear bumper hits the wall first while sliding outward.
     const internal = sim as unknown as {
@@ -93,7 +100,7 @@ describe('sprint car wrecks, flips, and recovery', () => {
     internal.car.putAt(60, 15.6)
     const yaw = Math.PI / 2 + 35 / DEGREES // Nose angled inward (-Z), tail angled outward (+Z)
     internal.car.body.setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, true)
-    internal.car.body.setLinvel({ x: 10, y: 0, z: 8.5 }, true)
+    internal.car.body.setLinvel({ x: 10, y: 0, z: 12 }, true)
     const input = createDriverInput()
     for (let i = 0; i < 120; i++) {
       sim.step(input)
@@ -104,9 +111,9 @@ describe('sprint car wrecks, flips, and recovery', () => {
     expect(sim.recoveries).toBe(0)
   })
 
-  it('flips the car on a hard high-speed wall hit, flies the red flag, and sends the wrecker to tow it off', () => {
+  it('flips the car on a severe high-speed wall hit, flies the red flag, and sends the wrecker to tow it off', () => {
     const sim = start()
-    slamWall(sim, 28, 35) // ~16 m/s normal into wall -> flip!
+    slamWall(sim, 30, 40) // ~19 m/s normal into wall -> flip!
     expect(sim.frame.wreck.kind).toBe('flipped')
     expect(sim.frame.wreck.tow).toBe(true)
 

@@ -209,7 +209,7 @@ export class CarModel {
     this.axles.forEach((axle, i) => {
       const left = this.wheels[i * 2]!, right = this.wheels[i * 2 + 1]!
       const slope = (left.position.y - right.position.y) / (left.position.x - right.position.x)
-      const atRest = (this.hubs[i * 2]!.y - this.hubs[i * 2 + 1]!.y) / (this.hubs[i * 2]!.x - this.hubs[i * 2]!.x)
+      const atRest = (this.hubs[i * 2]!.y - this.hubs[i * 2 + 1]!.y) / (this.hubs[i * 2]!.x - this.hubs[i * 2 + 1]!.x)
       axle.position.y = right.position.y - right.position.x * slope
       axle.rotation.z = left.rotation.z = right.rotation.z = Math.atan(slope) - Math.atan(atRest)
     })
