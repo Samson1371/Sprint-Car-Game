@@ -17,7 +17,8 @@ interface RigModel {
   wheels: Mesh[]
   wheelRadius: number
   beaconMesh: MeshBasicMaterial
-  beaconLight: PointLight
+  /** Where the beacon's light comes from, on the rig. */
+  beaconAt: readonly [number, number, number]
 }
 
 function buildPushTruck(): RigModel {
@@ -68,9 +69,6 @@ function buildPushTruck(): RigModel {
   // Roof amber strobe light bar
   box(1.05, 0.12, 0.22, steel, 0, 1.88, 0.25)
   box(0.92, 0.16, 0.18, beaconMesh, 0, 1.96, 0.25)
-  const beaconLight = new PointLight(0xffa010, 0, 14, 1.8)
-  beaconLight.position.set(0, 2.25, 0.25)
-  root.add(beaconLight)
 
   // 4 chunky pickup wheels
   const wheelRadius = 0.42
@@ -93,7 +91,7 @@ function buildPushTruck(): RigModel {
     wheels.push(wheel)
   }
 
-  return { root, wheels, wheelRadius, beaconMesh, beaconLight }
+  return { root, wheels, wheelRadius, beaconMesh, beaconAt: [0, 2.25, 0.25] }
 }
 
 function buildFourWheeler(): RigModel {
@@ -150,9 +148,6 @@ function buildFourWheeler(): RigModel {
   const beaconBulb = new Mesh(new SphereGeometry(0.09, 8, 6), beaconMesh)
   beaconBulb.position.set(-0.42, 1.72, -0.82)
   root.add(beaconBulb)
-  const beaconLight = new PointLight(0xffa010, 0, 12, 1.8)
-  beaconLight.position.set(-0.42, 1.85, -0.82)
-  root.add(beaconLight)
 
   // 4 knobby ATV tires
   const wheelRadius = 0.31
@@ -175,7 +170,7 @@ function buildFourWheeler(): RigModel {
     wheels.push(wheel)
   }
 
-  return { root, wheels, wheelRadius, beaconMesh, beaconLight }
+  return { root, wheels, wheelRadius, beaconMesh, beaconAt: [-0.42, 1.85, -0.82] }
 }
 
 interface WreckerModel extends RigModel {
@@ -229,16 +224,13 @@ function buildWrecker(): WreckerModel {
   box(1.0, 0.14, 0.16, boomSteel, 0, 2.28, -3.05)
 
   // Tow sling / strap extending from boom tip down to the towed sprint car
-  const sling = box(0.14, 0.1, 1.8, slingMat, 0, 1.38, -3.35)
-  sling.rotation.x = -0.58
+  const sling = box(0.14, 0.1, 1.45, slingMat, 0, 1.55, -3.08)
+  sling.rotation.x = Math.PI / 2
   sling.visible = false
 
   // Red/amber emergency strobe bar
   box(1.25, 0.12, 0.24, steel, 0, 1.96, 0.35)
   box(1.12, 0.18, 0.2, beaconMesh, 0, 2.04, 0.35)
-  const beaconLight = new PointLight(0xff3020, 0, 16, 1.8)
-  beaconLight.position.set(0, 2.35, 0.35)
-  root.add(beaconLight)
 
   // Chunky dually wrecker tires
   const wheelRadius = 0.45
@@ -263,7 +255,7 @@ function buildWrecker(): WreckerModel {
     wheels.push(wheel)
   }
 
-  return { root, wheels, wheelRadius, beaconMesh, beaconLight, sling }
+  return { root, wheels, wheelRadius, beaconMesh, beaconAt: [0, 2.35, 0.35], sling }
 }
 
 /** Manages the 3D Push Truck, Four-Wheeler, and Wreck Recovery Tow Truck models in the track scene. */
@@ -272,6 +264,8 @@ export class PushRigVisual {
   private readonly rigs: Record<PushVehicle, RigModel>
   private readonly wrecker: WreckerModel
   private time = 0
+  /** One light for whichever rig is out. It is always in the scene, so no material has to be rebuilt when a rig appears. */
+  private readonly beacon = new PointLight(0xffa010, 0, 14, 1.8)
 
   constructor(private readonly ground: GroundHeight) {
     this.rigs = {
@@ -282,7 +276,7 @@ export class PushRigVisual {
     this.rigs.truck.root.visible = false
     this.rigs.atv.root.visible = false
     this.wrecker.root.visible = false
-    this.group.add(this.rigs.truck.root, this.rigs.atv.root, this.wrecker.root)
+    this.group.add(this.rigs.truck.root, this.rigs.atv.root, this.wrecker.root, this.beacon)
   }
 
   update(frame: Readonly<PushRigFrame> | null, vehicle: PushVehicle, dt: number, wreck?: Readonly<import('../../shared/race').WreckFrame>): void {
@@ -297,7 +291,10 @@ export class PushRigVisual {
     this.wrecker.root.visible = show && useWrecker
     this.rigs.truck.root.visible = show && (useRecoveryPush || (!recovering && vehicle === 'truck'))
     this.rigs.atv.root.visible = show && !recovering && vehicle === 'atv'
-    if (!show || !activeFrame) return
+    if (!show || !activeFrame) {
+      this.beacon.intensity = 0
+      return
+    }
 
     const rig: RigModel = useWrecker ? this.wrecker : useRecoveryPush ? this.rigs.truck : this.rigs[vehicle]
     const { x, y, z } = activeFrame.position
@@ -319,11 +316,16 @@ export class PushRigVisual {
     if (useWrecker) {
       this.wrecker.sling.visible = wreck!.stage === 'hooking' || wreck!.stage === 'recovering' || wreck!.stage === 'done'
       rig.beaconMesh.color.setHex(pulse > 0.5 ? 0xff2820 : 0xffaa14)
-      rig.beaconLight.color.setHex(pulse > 0.5 ? 0xff2820 : 0xffaa14)
-      rig.beaconLight.intensity = activeFrame.beacon ? 16 : 0
+      this.beacon.color.setHex(pulse > 0.5 ? 0xff2820 : 0xffaa14)
+      this.beacon.intensity = activeFrame.beacon ? 16 : 0
+      this.beacon.distance = 16
     } else {
       rig.beaconMesh.color.setHex(pulse > 0.5 ? 0xffbb22 : 0x553308)
-      rig.beaconLight.intensity = pulse * 14
+      this.beacon.color.setHex(0xffa010)
+      this.beacon.intensity = pulse * 14
+      this.beacon.distance = rig === this.rigs.atv ? 12 : 14
     }
+    rig.root.updateMatrix()
+    this.beacon.position.set(...rig.beaconAt).applyMatrix4(rig.root.matrix)
   }
 }

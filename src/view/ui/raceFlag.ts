@@ -33,6 +33,12 @@ export class RaceFlag {
 
   update(race: Readonly<RaceFrame>, dt: number): FlagStatus {
     const { car, lap, events, heat, wreck } = race
+    // Once the flag is out it stays out, whatever happens to the car.
+    if (heat && heat.finished !== null) {
+      this.flag = 'checkered'
+      this.label = 'Checkered'
+      return { flag: this.flag, label: this.label, flash: true }
+    }
     if (wreck && wreck.kind !== 'none') {
       if (wreck.kind === 'flipped') {
         this.flag = 'red'
@@ -61,11 +67,6 @@ export class RaceFlag {
     }
 
     if (heat) {
-      if (heat.finished !== null) {
-        this.flag = 'checkered'
-        this.label = 'Checkered'
-        return { flag: this.flag, label: this.label, flash: true }
-      }
       if (heat.countdown > 0) {
         this.waitingGrid = true
         this.flag = 'yellow'

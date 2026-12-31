@@ -40,6 +40,22 @@ export class Heat {
     return this.countdown > 0
   }
 
+  /** True once the player has taken the flag. */
+  get finished(): boolean {
+    return this.over.includes(this.player)
+  }
+
+  /** The race goes on without the player, who is being towed or pushed off: no progress and no bumping. */
+  advance(dt: number): void {
+    if (this.countdown > 0) {
+      this.countdown = Math.max(0, this.countdown - dt)
+      return
+    }
+    this.clock += dt
+    for (const bot of this.bots) bot.step(this.bots.filter((other) => other !== bot), this.over.includes(bot), dt)
+    this.takeFlag(this.bots)
+  }
+
   /** Syncs tracking after R puts the car back on the clay so a reset never gains or wraps progress. */
   relocate(along: number): void {
     if (this.leftAt !== null) {
@@ -62,7 +78,8 @@ export class Heat {
     // Cutting across the infield gains nothing.
     if (out < surfaces.infieldBelow) this.leftAt ??= prevProgress
     else if (this.leftAt !== null) {
-      if (player.progress - this.leftAt > shortcut) player.progress = this.leftAt
+      // The lap with the cut doesn't count, as on the lap clock. A whole lap off keeps the finish on the line.
+      if (player.progress - this.leftAt > shortcut) player.progress -= LAP_LENGTH
       this.leftAt = null
     }
 
@@ -73,10 +90,14 @@ export class Heat {
     this.clock += dt
     for (const bot of bots) bot.step([player, ...bots].filter((other) => other !== bot), this.over.includes(bot), dt)
     this.bump(car, events)
-    for (const runner of [player, ...bots]) {
-      if (runner.progress < DISTANCE || this.over.includes(runner) || (runner === player && this.leftAt !== null)) continue
+    this.takeFlag([player, ...bots])
+  }
+
+  private takeFlag(runners: readonly Runner[]): void {
+    for (const runner of runners) {
+      if (runner.progress < DISTANCE || this.over.includes(runner) || (runner === this.player && this.leftAt !== null)) continue
       this.over.push(runner)
-      if (runner === player) this.finishedAt = this.clock
+      if (runner === this.player) this.finishedAt = this.clock
     }
   }
 

@@ -52,6 +52,25 @@ export function carvePitGates(mesh: Mesh<BufferGeometry>): void {
   }
 }
 
+/** Where the track model has a pickup parked, on the spot the team's trailer and bay now take. */
+const PICKUP = { x: -36.5, z: -58.5, reach: 3.3, top: 3 }
+
+/** Takes that pickup out of the baked scenery. */
+export function removeBakedPickup(mesh: Mesh<BufferGeometry>): void {
+  const geom = mesh.geometry
+  const pos = geom.getAttribute('position')
+  const index = geom.index
+  if (!pos || !index) return
+  const inside = (i: number): boolean =>
+    pos.getY(i) < PICKUP.top && Math.hypot(pos.getX(i) - PICKUP.x, pos.getZ(i) - PICKUP.z) < PICKUP.reach
+  const kept: number[] = []
+  for (let t = 0; t < index.count; t += 3) {
+    const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2)
+    if (!(inside(a) && inside(b) && inside(c))) kept.push(a, b, c)
+  }
+  geom.setIndex(kept)
+}
+
 function makeSignTexture(top: string, bottom: string, bg = '#1b1d1b', accent = '#f0c33c', fg = '#f4efe2'): CanvasTexture {
   const canvas = document.createElement('canvas')
   canvas.width = 512

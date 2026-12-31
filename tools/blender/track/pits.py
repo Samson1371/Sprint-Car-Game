@@ -31,7 +31,8 @@ for i, x in enumerate((-46, -29, -11, 7, 25, 43)):
     glow.box((x - .5, 3.0, z + 1.6), (2.4, .07, .12), 'warm')
     WARM.append(V((x - .5, 2.8, z + 2.2)))
     props.box((x + 2.5, .5, z + 2.2), (1.2, 1.0, .6), 'red', bevel=.03)
-    if i % 2 == 0:
+    # The team's own trailer and bay take the first of these spots.
+    if i % 2 == 0 and i:
         truck(V((x + 9.5, 0, z + 3.5)), .4 + i, (3, 0, 1)[i // 2])
 # --- billboards on posts behind the back straight and in turns 3 and 4
 for i, (x, z, a) in enumerate(((-21, -52, 0), (18, -52, 0), (92, -14, -math.pi / 2), (-92, 12, math.pi / 2))):

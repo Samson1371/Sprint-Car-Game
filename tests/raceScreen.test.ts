@@ -362,6 +362,11 @@ describe('heat race finish buttons', () => {
     frame.heat = { countdown: 0, lap: 5, laps: 5, place: 1, field: 4, finished: { place: 1, seconds: 82.5 }, bots: [] }
     screen.showRace(frame)
 
+    // A press just after the flag, such as a habit tap of the brake, does nothing.
+    screen.choices.act('accept')
+    expect(sent).toEqual([])
+    screen.showRace(frame, undefined, 'truck', 2)
+
     // Default highlight is Race again (index 0)
     screen.choices.act('accept')
     expect(sent).toEqual([

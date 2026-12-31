@@ -40,6 +40,8 @@ import type { FlagStatus } from './raceFlag'
 import type { PushVehicle } from '../../shared/view'
 
 const PLACES = ['1st', '2nd', '3rd', '4th']
+/** Seconds after the flag before the result's buttons work. */
+const RESULT_WAIT = 1.2
 
 /** Lap and place in a heat race, the countdown, and the result. */
 function heatBoard(send: Send): { element: HTMLElement; choices: Choices; show(heat: Readonly<HeatFrame> | undefined, dt: number): void } {
@@ -47,16 +49,20 @@ function heatBoard(send: Send): { element: HTMLElement; choices: Choices; show(h
   const call = el('p', 'heat-call')
   const again = button('heat-button', 'Race again')
   const quit = button('heat-button', 'Menu')
+  /** Seconds since the flag. A press meant for the brakes must not start the next race. */
+  let over = 0
+  const settled = (): boolean => over >= RESULT_WAIT
   const choices = new Choices(
     [
       {
         element: again,
         accept: () => {
+          if (!settled()) return
           send({ type: 'goto', screen: 'menu' })
           send({ type: 'goto', screen: 'race', heat: true })
         },
       },
-      { element: quit, accept: () => send({ type: 'goto', screen: 'menu' }) },
+      { element: quit, accept: () => void (settled() && send({ type: 'goto', screen: 'menu' })) },
     ],
     () => send({ type: 'goto', screen: 'menu' }),
   )
@@ -75,6 +81,7 @@ function heatBoard(send: Send): { element: HTMLElement; choices: Choices; show(h
       element.classList.toggle('show', heat !== undefined)
       if (!heat) {
         wasFinished = false
+        over = 0
         return
       }
       const { countdown, lap, laps, place, field, finished } = heat
@@ -88,6 +95,7 @@ function heatBoard(send: Send): { element: HTMLElement; choices: Choices; show(h
       const isFinished = finished !== null
       if (isFinished && !wasFinished) choices.pick(0)
       wasFinished = isFinished
+      over = isFinished ? over + dt : 0
       result.classList.toggle('show', isFinished)
     },
   }
@@ -103,13 +111,18 @@ export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceF
   const flagBanner = el('div', 'flag-banner flag-green', flagSwatch, flagLabel)
 
   const pitCue = el('div', 'pit-cue')
-  const trailerBtn = button('trailer-enter', 'Enter Trailer [E]')
+  // A touch screen has no keys to name.
+  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+  const key = (name: string): string => (touch ? '' : ` [${name}]`)
+  const trailerBtn = button('trailer-enter', `Enter Trailer${key('E')}`)
   trailerBtn.addEventListener('click', () => send({ type: 'goto', screen: 'garage' }))
 
   let firedFlash = 0
+  let drive: Readonly<RaceFrame> | null = null
   const heatShown = heatBoard(send)
+  let screen: HTMLElement
   return {
-    element: el(
+    element: screen = el(
       'div',
       'screen race',
       el('section', 'paper laps', ...laps.map(({ which, time }) => el('p', '', el('span', 'lap-name', names[which]), time.element))),
@@ -123,7 +136,14 @@ export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceF
     choices: heatShown.choices,
     show() {},
     open() {},
-    showRace({ car, lap, pit, wreck, events, heat }, flag, pushVehicle = 'truck', dt = 0) {
+    showRace(race, flag, pushVehicle = 'truck', dt = 0) {
+      const { car, lap, pit, wreck, events, heat } = race
+      if (race !== drive) {
+        drive = race
+        firedFlash = 0
+        heatShown.show(undefined, 0)
+      }
+      screen.classList.toggle('in-heat', heat !== undefined)
       heatShown.show(heat, dt)
       for (const { which, time } of laps) time.set(lapText(lap[which]))
       speed.set(String(Math.round(car.speed * MILES_AN_HOUR)))
@@ -137,15 +157,16 @@ export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceF
       const rigName = pushVehicle === 'atv' ? '4-Wheeler' : 'Push truck'
       let cueText = ''
       if (wreck && wreck.kind !== 'none') {
+        const repair = touch ? '' : ' — [R] to repair'
         if (wreck.kind === 'flipped') {
-          if (wreck.stage === 'hooking') cueText = 'Wrecker hooking up — [R] to repair'
-          else if (wreck.stage === 'recovering' || wreck.stage === 'done') cueText = 'Wrecker towing you to the pits — [R] to repair'
-          else cueText = 'Flipped! Red flag — wrecker rolling out [R]'
+          if (wreck.stage === 'hooking') cueText = `Wrecker hooking up${repair}`
+          else if (wreck.stage === 'recovering' || wreck.stage === 'done') cueText = `Wrecker towing you to the pits${repair}`
+          else cueText = `Flipped! Red flag — wrecker rolling out${key('R')}`
         } else {
           const part = wreck.kind === 'front' ? 'Front end broken' : 'Rear end broken'
-          if (wreck.stage === 'hooking') cueText = `${part} — push truck lining up [R]`
-          else if (wreck.stage === 'recovering' || wreck.stage === 'done') cueText = `${part} — push truck pushing you off [R]`
-          else cueText = `${part} — push truck rolling out [R]`
+          if (wreck.stage === 'hooking') cueText = `${part} — push truck lining up${key('R')}`
+          else if (wreck.stage === 'recovering' || wreck.stage === 'done') cueText = `${part} — push truck pushing you off${key('R')}`
+          else cueText = `${part} — push truck rolling out${key('R')}`
         }
       } else if (pit.phase === 'pushing') cueText = `${rigName} pushing — hold gas to fire`
       else if (firedFlash > 0) cueText = '410 fired — green track'

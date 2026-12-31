@@ -149,7 +149,7 @@ export class VisorMud {
   private refreshHint(): void {
     const show = this.active && this.mud >= 0.14 && this.remaining > 0
     this.hint.classList.toggle('show', show)
-    if (show) this.hint.textContent = `Tear-off [T] · ${this.remaining}`
+    if (show) this.hint.textContent = `Tear-off${typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? '' : ' [T]'} · ${this.remaining}`
   }
 
   dispose(): void {

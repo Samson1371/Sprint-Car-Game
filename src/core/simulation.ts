@@ -9,9 +9,9 @@ import type { DriverInput } from './controls'
 import { createRaceFrame } from './frame'
 import { KeyRamp } from './keyRamp'
 import { LapClock } from './laps'
-import { clamp } from './math'
+import { clamp, headingOf } from './math'
 import { STEP } from './step'
-import { FINISH_LINE, locate, type TrackSpot } from './track/shape'
+import { FINISH_LINE, locate, placeAt, type TrackSpot, wrapAngle } from './track/shape'
 import { addInfield, addPitSolids } from './track/solids'
 import { Roughness } from './track/surface'
 import { PitController } from './pits'
@@ -20,6 +20,8 @@ import { raceConfig } from '../../config/race'
 import { WreckController } from './wreck'
 
 const { start } = trackConfig
+/** The slow lap after the checkered flag: speeds in metres a second, distances in metres. */
+const COOL_DOWN = { speed: 12, gas: 0.3, brake: 0.6, ahead: 9, lead: 0.5, steer: 1.6 }
 
 export interface SimulationOptions {
   /** Lays out the small bumps and patches in the dirt. The same seed and inputs give the same drive. */
@@ -103,6 +105,9 @@ export class Simulation {
     this.current.events.length = 0
     if (this.wreck.isBeingRecovered) {
       this.wreck.step(this.car, STEP)
+      // The race and the lap clock go on while the truck has you.
+      this.heat?.advance(STEP)
+      this.laps.idle(STEP)
       if (this.wreck.readyToRepair) this.putBack()
       this.write()
       return
@@ -115,15 +120,18 @@ export class Simulation {
       brake: clamp(Math.max(input.brake, this.keys.brake), 0, 1),
     }
     if (this.heat?.waiting) Object.assign(playerPedals, { gas: 0, brake: 1 })
+    // After the checkered flag the car takes a slow lap by itself, and nothing can break it.
+    const finished = this.heat?.finished ?? false
+    if (finished) Object.assign(playerPedals, this.coolDown(speed))
     const pos = this.car.body.translation()
     const rot = this.car.body.rotation()
     const pushStep = this.pits.beforeCar(pos, rot, speed, playerPedals, STEP)
     const engineLit = pushStep.engineLit && !this.wreck.active
-    this.car.push(pushStep.pedals, this.steeringHelp, this.tuning, STEP, engineLit, pushStep.pushForce, this.wreck.kind)
+    this.car.push(pushStep.pedals, finished ? 1 : this.steeringHelp, this.tuning, STEP, engineLit, pushStep.pushForce, this.wreck.kind)
     this.touch.before()
     this.wall.push(STEP)
     this.car.onWall = this.wall.grazing
-    if (this.wall.into > 0 && !this.pits.isPushing) this.wreck.onWallHit(this.wall.into, this.wall.at, this.car, this.current.events)
+    if (this.wall.into > 0 && !this.pits.isPushing && !finished) this.wreck.onWallHit(this.wall.into, this.wall.at, this.car, this.current.events)
     this.world.step()
     this.touch.after(STEP, this.current.events)
     if (this.touch.scrape > 0) this.car.dropLine()
@@ -139,11 +147,10 @@ export class Simulation {
     this.pits.afterCar(afterPos, afterRot, afterSpeed, playerPedals.gas, STEP, this.current.events)
     if (this.current.events.some((e) => e.type === 'fired')) this.car.dropLine()
     locate(afterPos.x, afterPos.z, this.spot)
-    if (!this.wreck.isFlipped) {
-      this.heat?.step(this.car, this.spot.along, this.spot.out, STEP, this.current.events)
-    }
+    this.heat?.step(this.car, this.spot.along, this.spot.out, STEP, this.current.events)
     const inPits = this.pitsOpen && afterPos.z < trackConfig.pits.bounds.zMax
     this.laps.step(this.spot.along, this.spot.out, STEP, inPits)
+    if (this.wreck.active) this.laps.spoil()
     this.write()
   }
 
@@ -171,6 +178,19 @@ export class Simulation {
   /** Frees the physics engine's memory. The simulation can't be used after this. */
   dispose(): void {
     this.world.free()
+  }
+
+  /** Pedals and steering that bring the finished car round the middle of the track at an easy pace. */
+  private coolDown(speed: number): Pedals {
+    const pos = this.car.body.translation()
+    const { along } = locate(pos.x, pos.z, this.spot)
+    const aim = placeAt(along + COOL_DOWN.ahead + speed * COOL_DOWN.lead, trackConfig.lapLine)
+    const turn = wrapAngle(Math.atan2(aim.x - pos.x, aim.z - pos.z) - headingOf(this.car.body.rotation()))
+    return {
+      steer: clamp(turn * COOL_DOWN.steer, -1, 1),
+      gas: speed < COOL_DOWN.speed ? COOL_DOWN.gas : 0,
+      brake: speed > COOL_DOWN.speed + 2 ? COOL_DOWN.brake : 0,
+    }
   }
 
   private putBack(): void {

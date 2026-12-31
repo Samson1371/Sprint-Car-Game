@@ -37,7 +37,7 @@ export class PitController {
   private engineLit = true
   private atTrailer = false
   private pushTime = 0
-  private pushOffset = 3.85
+  private pushOffset = 4.8
   private readonly rig: PushRigFrame = {
     visible: false,
     state: 'parked',
@@ -59,7 +59,7 @@ export class PitController {
 
   /** Sets up a fresh push-start from the pit staging lane. */
   stagePush(vehicle: 'truck' | 'atv'): { x: number; z: number; heading: number } {
-    this.pushOffset = vehicle === 'atv' ? 2.45 : 3.85
+    this.pushOffset = vehicle === 'atv' ? 3.15 : 4.8
     const { x, z, heading } = pits.staging
     this.phase = 'pushing'
     this.engineLit = false

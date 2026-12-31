@@ -68,7 +68,7 @@
 .setting.picked { background: rgb(179 34 26 / .13); box-shadow: inset .34em 0 0 var(--red); }
 .setting-name { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.7em; text-transform: uppercase; line-height: 1; }
 .setting-value { display: flex; align-items: center; gap: .5em; }
-.overlay .choice { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.2em; line-height: 1; text-transform: uppercase; padding: .2em .55em .24em; border: .06em solid var(--ink); }
+.overlay .choice { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.2em; line-height: 1; text-transform: uppercase; white-space: nowrap; padding: .2em .55em .24em; border: .06em solid var(--ink); }
 .overlay .choice.on { background: var(--red); border-color: var(--red); color: #fbf4e2; }
 .fader { appearance: none; width: 8.6em; height: 2.4em; margin: 0; background: none; cursor: pointer; pointer-events: auto; outline: none; font-size: 1em; }
 .fader::-webkit-slider-runnable-track { height: .5em; background: linear-gradient(90deg, var(--red) var(--fill, 50%), rgb(29 24 20 / .32) var(--fill, 50%)); }
@@ -131,6 +131,8 @@
 
 /* Pit-lane / push-start cue and Trailer parking prompt while driving. */
 .pit-cue { position: absolute; left: 50%; top: 1.8em; transform: translateX(-50%); display: none; padding: .38em 1.05em .42em; background: linear-gradient(170deg, #1b1c1b, #121312); border: .15em solid #f0c33c; box-shadow: 0 .45em 1.2em rgb(0 0 0 / .55); color: #f0c33c; font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.35em; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+/* Under the heat standing, not over it. */
+.race.in-heat .pit-cue { top: 2.9em; }
 .pit-cue.show { display: block; }
 .overlay .trailer-enter { position: absolute; left: 50%; bottom: 2.4em; transform: translateX(-50%); display: none; padding: .42em 1.2em .46em; background: var(--red); border: .14em solid #f0c33c; box-shadow: 0 .55em 1.5em rgb(0 0 0 / .6); color: #fbf4e2; font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: 2.8em; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .overlay .trailer-enter.show { display: block; }
@@ -151,7 +153,7 @@
 .overlay .heat p { padding: .15em .7em .2em; background: rgb(20 21 19 / .8); font-family: 'League Gothic', 'Arial Narrow', sans-serif; text-transform: uppercase; line-height: 1.1; }
 .overlay .heat .heat-standing { margin-top: .5em; font-size: max(22px, 3em); }
 .overlay .heat .heat-call { visibility: hidden; margin-top: 1.6em; font-size: max(34px, 5em); color: #f0c33c; }
-.overlay .heat .heat-call.show { visibility: visible; }
+.overlay .heat .heat-call.show { visibility: inherit; }
 .heat-result { display: none; gap: 1.2em; }
 .heat-result.show { display: flex; }
 .overlay .heat-button { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: max(22px, 2.8em); text-transform: uppercase; padding: .3em 1em; background: var(--red); border: 2px solid var(--chalk); }
@@ -159,4 +161,11 @@
 /* A phone on its side has room for one row fewer, so the menu closes up. */
 @media (max-height: 500px) {
   .overlay .event-name { font-size: 3em; }
+}
+
+/* A phone held upright is too narrow to put anything between the lap board and the flag, so it goes underneath. */
+@media (orientation: portrait) {
+  .overlay .heat { padding-top: 12.5em; }
+  .pit-cue { top: 6em; width: 90%; white-space: normal; text-align: center; }
+  .race.in-heat .pit-cue { top: 8em; }
 }

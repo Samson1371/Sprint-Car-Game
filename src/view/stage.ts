@@ -70,7 +70,8 @@ export class Stage {
   draw(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null, flag?: Readonly<{ flag: 'green' | 'yellow' | 'red' | 'white' | 'checkered'; flash: boolean }>): void {
     this.time += dt
     this.setScheme(state.scheme)
-    if (race) {
+    // The trailer keeps the drive waiting, but it is the trailer that is drawn.
+    if (race && state.screen !== 'garage') {
       this.drawRace(picture, camera, state, dt, race, flag)
       return
     }
@@ -83,6 +84,7 @@ export class Stage {
       return
     }
     this.clearBots()
+    this.track.setPitGates(true)
     this.moveCar(picture.renderer, 'track')
     this.track.lookOutOf(null)
     this.track.setFlag('green', false, dt)
@@ -99,6 +101,7 @@ export class Stage {
       if (event.type === 'reset') jumped = true
       else if (event.type === 'hit') this.raceCamera.hit(event.speed)
     }
+    this.track.setPitGates(!race.heat)
     // A new drive or another paint starts the other cars afresh.
     if (jumped || !race.heat) this.clearBots()
     if (race.heat) (this.bots ??= new BotCars(this.car, state.scheme)).show(race.heat.bots, this.track.scene)

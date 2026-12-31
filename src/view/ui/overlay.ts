@@ -26,6 +26,8 @@ export class Overlay {
   private lastDevice: InputFrame['device'] | null = null
   private card: CardId | null = null
   private driving = false
+  /** The drive on screen. Each drive has its own picture, so another one means a new drive. */
+  private drive: Readonly<RaceFrame> | null = null
 
   constructor(host: HTMLElement, buildId: string, send: (intent: Intent) => void) {
     const settings = settingsScreen(send)
@@ -66,7 +68,7 @@ export class Overlay {
       this.shown = state.screen
       this.lastState = null
     }
-    const helmetDown = race ? state.raceCamera === 'helmet' : state.screen === 'track' && state.camera === 'helmet'
+    const helmetDown = race && state.screen !== 'garage' ? state.raceCamera === 'helmet' : state.screen === 'track' && state.camera === 'helmet'
     const screen = this.screens[state.screen]
     if (state !== this.lastState || input.device !== this.lastDevice) {
       screen.show(state, input.device)
@@ -77,11 +79,11 @@ export class Overlay {
     }
     let flag: Readonly<FlagStatus> = IDLE_FLAG
     if (race) {
-      const reset = !this.driving || race.events.some((event) => event.type === 'reset')
-      if (reset) {
-        this.visorMud.reset()
-        this.raceFlag.reset()
-      }
+      // Tear-offs come back with a new drive, not when the car is put back on the track.
+      const fresh = !this.driving || race !== this.drive
+      if (fresh) this.visorMud.reset()
+      if (fresh || race.events.some((event) => event.type === 'reset')) this.raceFlag.reset()
+      this.drive = race
       this.driving = true
       const step = state.screen === 'race' ? dt : 0
       flag = this.raceFlag.update(race, step)

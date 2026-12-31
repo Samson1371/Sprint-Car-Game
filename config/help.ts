@@ -1,6 +1,7 @@
 /**
  * What steering help does. It moves the front wheels the way practiced hands would, and takes gas away like a light
- * right foot. It never adds grip, force or speed. At 0% the hands and the pedal go straight to the car.
+ * right foot. It never adds grip, force or speed. At 0% the player steers alone, though a little of the light foot stays,
+ * so full gas can be driven: see helpWithGas().
  */
 export const helpConfig = {
   /** Strength at 100%. Above 1, so the default of 80% follows a slide completely and 100% steers out of it. */

@@ -20,6 +20,8 @@ export class BotCars {
 
   show(bots: readonly BotFrame[], scene: Object3D): void {
     const paints = SCHEMES.filter((scheme) => scheme !== this.playerScheme)
+    // A copy takes the car as it stands for its resting shape, so take any damage off first.
+    if (this.cars.length < bots.length) this.like.stand(0)
     while (this.cars.length < bots.length) {
       const model = this.like.copy(paints[this.cars.length % paints.length]!)
       model.setMud(0.55)

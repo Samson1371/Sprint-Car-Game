@@ -1,4 +1,4 @@
-import { CylinderGeometry, Group, type Material, Mesh, Scene, SphereGeometry, type Texture, Vector3, type WebGLRenderer, type WebGLRenderTarget } from 'three'
+import { type BufferAttribute, type BufferGeometry, CylinderGeometry, Group, type Material, Mesh, Scene, SphereGeometry, type Texture, Vector3, type WebGLRenderer, type WebGLRenderTarget } from 'three'
 import type { CarFrame, PushRigFrame } from '../../shared/race'
 import type { PushVehicle, Quality } from '../../shared/view'
 import type { CarModel } from '../car/carModel'
@@ -12,7 +12,7 @@ import { createBakedMaterial, createGlowMaterial } from '../shading/baked'
 import { CarShadow } from '../shading/carShadow'
 import { GroundHeight } from './course'
 import { createGlare } from './glare'
-import { carvePitGates, PitsVisual } from './pits'
+import { carvePitGates, PitsVisual, removeBakedPickup } from './pits'
 import { type Pole, readPoles } from './poles'
 import { PushRigVisual } from './pushRig'
 import { Roost } from './roost'
@@ -42,6 +42,8 @@ export class TrackScene {
   private readonly trackLights: TrackLights
   private readonly pitsVisual: PitsVisual
   private readonly pushRig: PushRigVisual
+  /** The baked wall and fence, with the pit gates shut and open. */
+  private readonly gates: { geometry: BufferGeometry; shut: BufferAttribute | null; open: BufferAttribute | null }[]
   private readonly cover = new LampCover()
   private readonly middle = new Vector3()
 
@@ -75,8 +77,13 @@ export class TrackScene {
       mesh.matrixAutoUpdate = false
     }
     // Open the two backstretch pit gates through the baked concrete wall and catch fence.
-    carvePitGates(meshNamed(track, 'props'))
-    carvePitGates(meshNamed(track, 'fence'))
+    removeBakedPickup(meshNamed(track, 'props'))
+    this.gates = ['props', 'fence'].map((name) => {
+      const mesh = meshNamed(track, name)
+      const shut = mesh.geometry.index
+      carvePitGates(mesh)
+      return { geometry: mesh.geometry, shut, open: mesh.geometry.index }
+    })
 
     const soil = createSoilMaterial(textures, this.shadow.uniforms)
     // Big, near things first, so the graphics card can skip what they hide.
@@ -203,6 +210,14 @@ export class TrackScene {
 
   private above(ground: Vector3): Vector3 {
     return this.middle.copy(ground).setY(ground.y + CAR_MIDDLE)
+  }
+
+  /** The pit gates are shut in a heat race, as the wall is solid there. */
+  setPitGates(open: boolean): void {
+    for (const gate of this.gates) {
+      const index = open ? gate.open : gate.shut
+      if (gate.geometry.index !== index) gate.geometry.setIndex(index)
+    }
   }
 
   setFlag(flag: FlagKind, flash: boolean, dt: number): void {

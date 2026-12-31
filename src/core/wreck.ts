@@ -25,6 +25,10 @@ const MAX_RECOVER_TIME = 12.0
 /** Seconds after reaching the infield/pit area before auto-repairing. */
 const DONE_HOLD = 0.8
 
+/** Metres between the middles of the truck and the car: pushing it from behind, or towing it. */
+const PUSH_GAP = 4.8
+const TOW_GAP = 4.35
+
 /** Infield recovery exit point (near the backstretch infield apron / pit exit). */
 const RECOVERY_EXIT = { x: -12, z: -18 }
 
@@ -53,6 +57,8 @@ export class WreckController {
   private settledFor = 0
   private hookStartRot: Quat = { x: 0, y: 0, z: 0, w: 1 }
   private hookStartPos: Vec3 = { x: 0, y: 0, z: 0 }
+  private truckStart = { x: 0, z: 0, heading: 0 }
+  private truckMark = { x: 0, z: 0, heading: 0 }
   private readonly truck: PushRigFrame = {
     visible: false,
     state: 'parked',
@@ -128,7 +134,7 @@ export class WreckController {
       const vel = car.body.linvel()
       const lift = clamp(hitSpeed * 0.36, 3.8, 6.2)
       car.body.setLinvel({ x: vel.x * 0.72, y: Math.max(vel.y, 0) + lift, z: vel.z * 0.72 }, true)
-      const rollSign = localX <= 0 ? 1 : -1
+      const rollSign = localX <= 0 ? -1 : 1
       const rollRate = rollSign * clamp(hitSpeed * 0.48, 5.5, 9.5)
       const pitchRate = -Math.sign(localZ || 1) * clamp(hitSpeed * 0.16, 1.5, 3.2)
       const ang = car.body.angvel()
@@ -186,8 +192,8 @@ export class WreckController {
       // Wrecker pulls up in front of the flipped car facing toward the infield exit;
       // Push truck pulls up behind the broken car's tail tank to push it off.
       const exitHeading = Math.atan2(RECOVERY_EXIT.x - pos.x, RECOVERY_EXIT.z - pos.z)
-      const targetX = this.tow ? pos.x + Math.sin(exitHeading) * 3.6 : pos.x - Math.sin(carHeading) * 3.85
-      const targetZ = this.tow ? pos.z + Math.cos(exitHeading) * 3.6 : pos.z - Math.cos(carHeading) * 3.85
+      const targetX = this.tow ? pos.x + Math.sin(exitHeading) * TOW_GAP : pos.x - Math.sin(carHeading) * PUSH_GAP
+      const targetZ = this.tow ? pos.z + Math.cos(exitHeading) * TOW_GAP : pos.z - Math.cos(carHeading) * PUSH_GAP
       const dist = this.driveTruckToward(targetX, targetZ, 7.5, dt)
       if (dist < 1.25 || this.stageTime > 8.5) {
         this.stage = 'hooking'
@@ -195,7 +201,8 @@ export class WreckController {
         this.truck.speed = 0
         this.hookStartRot = { ...car.body.rotation() }
         this.hookStartPos = { ...pos }
-        this.truck.heading = this.tow ? exitHeading : carHeading
+        this.truckStart = { x: this.truck.position.x, z: this.truck.position.z, heading: this.truck.heading }
+        this.truckMark = { x: targetX, z: targetZ, heading: this.tow ? exitHeading : carHeading }
         car.body.setLinvel({ x: 0, y: 0, z: 0 }, true)
         car.body.setAngvel({ x: 0, y: 0, z: 0 }, true)
       }
@@ -205,6 +212,12 @@ export class WreckController {
     if (this.stage === 'hooking') {
       const t = clamp(this.stageTime / HOOK_TIME, 0, 1)
       const exitHeading = Math.atan2(RECOVERY_EXIT.x - this.hookStartPos.x, RECOVERY_EXIT.z - this.hookStartPos.z)
+      // The truck swings round onto its mark, so neither it nor the car jumps.
+      const { truckStart: from, truckMark: to } = this
+      this.truck.position.x = mix(from.x, to.x, t)
+      this.truck.position.z = mix(from.z, to.z, t)
+      this.truck.position.y = heightAt(this.truck.position.x, this.truck.position.z)
+      this.truck.heading = wrapAngle(from.heading + wrapAngle(to.heading - from.heading) * t)
       if (this.tow) {
         // Right the flipped car onto its wheels and lift the nose slightly onto the wrecker's sling.
         const upright = standOn(normalAt(this.hookStartPos.x, this.hookStartPos.z, { x: 0, y: 1, z: 0 }), exitHeading)
@@ -229,7 +242,7 @@ export class WreckController {
       const fwdX = Math.sin(this.truck.heading)
       const fwdZ = Math.cos(this.truck.heading)
       // Wrecker tows the car behind its boom; push truck pushes the car ahead of its push bumper.
-      const offset = this.tow ? -3.8 : 3.85
+      const offset = this.tow ? -TOW_GAP : PUSH_GAP
       const cx = this.truck.position.x + fwdX * offset
       const cz = this.truck.position.z + fwdZ * offset
       const cy = heightAt(cx, cz) + (this.tow ? 0.14 : 0)

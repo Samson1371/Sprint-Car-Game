@@ -43,6 +43,17 @@ export class LapClock {
     if (this.current !== null) this.cut = true
   }
 
+  /** The lap being driven won't count. */
+  spoil(): void {
+    if (this.current !== null) this.cut = true
+  }
+
+  /** Time passes with the car in the hands of the recovery crew. */
+  idle(dt: number): void {
+    if (this.current !== null) this.current += dt
+    this.spoil()
+  }
+
   /** `along` and `out` are the car's track position after a step of `dt` seconds. */
   step(along: number, out: number, dt: number, inPits = false): void {
     const moved = lapStep(this.along, along)
