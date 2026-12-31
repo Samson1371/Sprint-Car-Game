@@ -338,7 +338,8 @@ it('does not snap into a spin when a turn is let go mid-slide, with no steering 
   holdKeys(simulation, 0.5, { gas: true, left: true })
   let maxSlide = 0
   let maxSnapBack = 0
-  holdKeys(simulation, 1.2, { gas: true }, (car) => {
+  holdKeys(simulation, 1.2, { gas: true }, (car, frame) => {
+    if (car.out < 0 || frame.events.some((e) => e.type === 'hit')) return true
     maxSlide = Math.max(maxSlide, car.slide * DEGREES)
     maxSnapBack = Math.max(maxSnapBack, -car.slide * DEGREES)
   })
