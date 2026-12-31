@@ -78,8 +78,6 @@ export class Car {
   private readonly wing: WingForce = { left: 0, down: 0, back: 0 }
   private rearSpin = 0
   private steer = 0
-  /** The side the driver last steered to, 1 for left. 0 before any. */
-  private steeredTo = 0
   private lastSlide = 0
   private slidBefore = 0
   private readonly hands = new StraightHands()
@@ -138,7 +136,6 @@ export class Car {
     this.engine.reset()
     this.rearSpin = 0
     this.steer = 0
-    this.steeredTo = 0
     this.onWall = false
     this.lastSlide = 0
     this.slidBefore = 0
@@ -171,8 +168,6 @@ export class Car {
   /** Works out every force for the coming step and hands the total to Rapier. */
   push(pedals: Readonly<Pedals>, help: number, tuning: Readonly<Tuning>, dt: number, engineLit = true, pushForce = 0, damage: import('../../shared/race').WreckKind = 'none'): void {
     this.pedals = pedals
-    if (Math.abs(pedals.steer) > 0.35) this.steeredTo = Math.sign(pedals.steer)
-    else if (Math.abs(pedals.steer) < 0.05 && Math.abs(this.lastSlide) < 0.04) this.steeredTo = 0
     const position = this.body.translation()
     const velocity = this.body.linvel()
     const turning = this.body.angvel()
@@ -201,7 +196,7 @@ export class Car {
     const heading = { x: position.x, z: position.z, nose: headingOf(this.body.rotation()), course: Math.atan2(velocity.x, velocity.z), turning: upTurning, bend: (upTurning - slideGrowth) * moving, slide: slide * moving, forward }
     const hands = { steer: this.hands.step(pedals.steer, heading, dt), holding: this.hands.holding }
     const motion = { forward, frontLeft: left + upTurning * frontAxle, slide: slide * sliding, slideGrowth: slideGrowth * sliding, slidBefore: this.slidBefore }
-    const wanted = damage === 'front' ? -0.45 + pedals.steer * 0.12 : wantedSteer(pedals.steer, this.steeredTo, motion, rolling, hands, help, tuning)
+    const wanted = damage === 'front' ? -0.45 + pedals.steer * 0.12 : wantedSteer(pedals.steer, motion, rolling, hands, help, tuning)
     this.steer = turnToward(this.steer, wanted, tuning, dt)
     const treadSpeed = (this.rearSpin * (wheelConfig[2].radius + wheelConfig[3].radius)) / 2
     const canDrive = engineLit && damage === 'none'

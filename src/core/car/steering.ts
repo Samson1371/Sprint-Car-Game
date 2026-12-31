@@ -36,7 +36,7 @@ export interface HandsOff {
  * could hold. In between, the slide belongs to the driver's steering and gas. With no steering at all, `hands` keep the
  * car straight. `way` is the side last steered to, 1 for left. `rolling` is how much of the help applies while the car gets going, 0 to 1.
  */
-export function wantedSteer(input: number, way: number, motion: Readonly<SlideMotion>, rolling: number, hands: Readonly<HandsOff>, help: number, tuning: Readonly<Tuning>): number {
+export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rolling: number, hands: Readonly<HandsOff>, help: number, tuning: Readonly<Tuning>): number {
   const { forward, frontLeft, slide, slideGrowth, slidBefore } = motion
   const strength = help * fullStrength
   const speedBlend = rolling * smoothStep(followFrom, followFull, forward)
@@ -60,17 +60,7 @@ export function wantedSteer(input: number, way: number, motion: Readonly<SlideMo
   const caught = rolling * (steadying + strength * slideGain * past(slide, slideLimit) + farCatch * past(slide, farLimit))
   const straightHold = Math.max(0.7, Math.min(1, strength))
   const own = input * reach + following * follow - caught + trim
-  // With little or no help, a deliberate turn is obeyed: while held, caster may add to it but never takes any
-  // away, and letting go in that turn lets the wheels straighten without swinging over to the other side.
-  // Small taps keep natural caster and damping so barely pressing a key feels like nudging a real wheel.
-  const manual = 1 - Math.min(1, strength)
-  const steering = smoothStep(0.18, 0.45, Math.abs(input))
-  const release = way * slide > 0 ? smoothStep(0.06, 0.16, Math.abs(slide)) : 0
-  const side = steering > 0 ? Math.sign(input) : way
-  const obey = manual * Math.max(steering, release)
-  const least = input * reach + trim
-  const obeyed = side > 0 ? Math.max(own, least) : side < 0 ? Math.min(own, least) : own
-  return clamp(mix(own, obeyed, obey) + straightHold * hands.steer, -lock, lock)
+  return clamp(own + straightHold * hands.steer, -lock, lock)
 }
 
 /** How much of it is over the limit, to its own side. */

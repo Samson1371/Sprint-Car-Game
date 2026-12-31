@@ -265,22 +265,25 @@ describe('how it slides', () => {
       expect(rawMild.biggest).toBeGreaterThan(assistedMild.biggest + 5)
 
       const rawFull = turnSlide(0, 1)
-      // Nothing catches it: at 0% the wheels stay where the key puts them.
-      expect(rawFull.biggest).toBeGreaterThan(55)
+      // At 0% help, full gas + full lock still steps out much wider than assisted steering.
+      expect(rawFull.biggest).toBeGreaterThan(45)
     })
 
-    it('never turns the front wheels against a held key with no steering help', () => {
-      for (const key of ['left', 'right'] as const) {
-        const simulation = start({ steeringHelp: 0 })
-        driveTo(simulation, BACK_MIDDLE, { out: 12, speed: 20 })
-        const way = key === 'left' ? 1 : -1
-        let steps = 0
-        let least = Infinity
-        holdKeys(simulation, 1.5, { gas: true, [key]: true }, (_, frame) => {
-          // The first moments are the wheels still on their way over.
-          if (++steps > 60) least = Math.min(least, frame.car.steer * way)
-        })
-        expect(least, `${key} held`).toBeGreaterThan(0)
+    it('holds part-throttle steady left through corners without spinning at 0% steering help', () => {
+      for (const gas of [0.3, 0.5, 0.7, 0.8]) {
+        for (const steer of [0.3, 0.5, 0.7]) {
+          // 18 -> 50 mph near the outside wall (loose cushion)
+          const simulation = start({ steeringHelp: 0 })
+          driveTo(simulation, BACK_MIDDLE - 20, { out: 14.5, speed: 8 })
+          let biggestClean = 0
+          let hit = false
+          drive(simulation, 3.0, () => ({ gas, steer }), (car, frame) => {
+            if (frame.car.scrape > 0 || frame.events.some((e) => e.type === 'hit')) hit = true
+            if (!hit) biggestClean = Math.max(biggestClean, Math.abs(car.slide) * DEGREES)
+            return false
+          })
+          expect(biggestClean, `0% help gas=${gas} steer=${steer} near outside wall`).toBeLessThan(65)
+        }
       }
     })
   })
@@ -329,15 +332,18 @@ describe('how it slides', () => {
   })
 })
 
-it('does not swing the front wheels past straight when a turn is let go, with no steering help', () => {
+it('does not snap into a spin when a turn is let go mid-slide, with no steering help', () => {
   const simulation = newDrive({ steeringHelp: 0 })
   driveTo(simulation, 60, { speed: 20, out: 7 })
   holdKeys(simulation, 0.5, { gas: true, left: true })
-  let least = Infinity
-  holdKeys(simulation, 0.6, { gas: true }, (car, frame) => {
-    if (car.slide > 0) least = Math.min(least, frame.car.steer)
+  let maxSlide = 0
+  let maxSnapBack = 0
+  holdKeys(simulation, 1.2, { gas: true }, (car) => {
+    maxSlide = Math.max(maxSlide, car.slide * DEGREES)
+    maxSnapBack = Math.max(maxSnapBack, -car.slide * DEGREES)
   })
-  expect(least).toBeGreaterThan(-0.02)
+  expect(maxSlide).toBeLessThan(55)
+  expect(maxSnapBack).toBeLessThan(15)
   simulation.dispose()
 })
 
