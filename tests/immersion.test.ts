@@ -81,4 +81,29 @@ describe('dirt-track immersion', () => {
     pad.read(createDriverInput(), padCommands)
     expect(padCommands).toEqual(['tearOff'])
   })
+
+  it('shows Grid, Green flag, final-lap White flag, and Checkered flag during a heat race', () => {
+    const flag = new RaceFlag()
+    const frame = createRaceFrame()
+    frame.heat = { countdown: 2.5, lap: 1, laps: 5, place: 4, field: 4, finished: null, bots: [] }
+
+    // Steady yellow on the grid during countdown
+    const grid = flag.update(frame, 0.1)
+    expect(grid).toEqual({ flag: 'yellow', label: 'Grid', flash: false })
+
+    // Green flag drops when countdown hits 0
+    frame.heat.countdown = 0
+    const green = flag.update(frame, 0.1)
+    expect(green).toEqual({ flag: 'green', label: 'Green flag', flash: true })
+
+    // Final lap shows white flag
+    frame.heat.lap = 5
+    const white = flag.update(frame, 3.0)
+    expect(white).toEqual({ flag: 'white', label: 'White flag', flash: true })
+
+    // Crossing the finish line shows checkered flag
+    frame.heat.finished = { place: 1, seconds: 84.2 }
+    const checkered = flag.update(frame, 0.1)
+    expect(checkered).toEqual({ flag: 'checkered', label: 'Checkered', flash: true })
+  })
 })

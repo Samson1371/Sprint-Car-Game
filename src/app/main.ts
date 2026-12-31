@@ -62,10 +62,11 @@ function run(host: HTMLElement, activeView: View, race: RaceScreen): void {
     const dt = Math.min(frameTimeMs / 1000, MAX_STEP)
     const input = devices.read(dt)
     if (input.device === 'gamepad' && input.actions.length > 0) unlockAudio()
-    const wasDriving = state.screen === 'race' || race.covered
+    const isDriving = (): boolean => (state.screen === 'race' && !race.frame?.heat?.finished) || race.covered
+    const wasDriving = isDriving()
     race.update(dt, input.actions)
-    const driving = state.screen === 'race' || race.covered
-    // Gas is also "up" in a menu. Without this, pausing with it held would run through the pause screen's list.
+    const driving = isDriving()
+    // Gas is also "up" in a menu. Without this, pausing or finishing a heat with it held would move the menu highlight.
     if (wasDriving && !driving) devices.releaseHeld()
     drivingInput.device = input.device
     activeView.draw(state, wasDriving || driving ? drivingInput : input, dt, race.frame)

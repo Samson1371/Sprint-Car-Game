@@ -61,7 +61,10 @@ export class Simulation {
 
   constructor({ seed, steeringHelp, tuning = defaultTuning(), pitsOpen = false, startInPits = false, pushVehicle = 'truck', heat = false }: SimulationOptions) {
     this.heat = heat ? new Heat() : null
-    if (heat) startInPits = false
+    if (heat) {
+      startInPits = false
+      pitsOpen = false
+    }
     this.steeringHelp = steeringHelp
     this.tuning = tuning
     this.pitsOpen = pitsOpen
@@ -154,9 +157,17 @@ export class Simulation {
   }
 
   private putBack(): void {
-    const along = this.laps.returnTo
-    this.laps.putBack()
-    this.car.putAt(along, start.out)
+    if (this.heat?.waiting) {
+      const along = FINISH_LINE - raceConfig.grid.player.back
+      this.laps.putBack()
+      this.car.putAt(along, raceConfig.grid.player.out)
+      this.heat.relocate(along)
+    } else {
+      const along = this.laps.returnTo
+      this.laps.putBack()
+      this.car.putAt(along, start.out)
+      this.heat?.relocate(along)
+    }
     if (this.pitsOpen && this.pits.isPushing) this.pits.parkRigInfield()
     this.touch.reset()
     // A key still down counts from zero again, as a new press.

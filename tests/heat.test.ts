@@ -66,4 +66,58 @@ describe('heat race', () => {
     expect(simulation.recoveries).toBe(0)
     simulation.dispose()
   })
+
+  it('keeps the car on its grid box when reset during the countdown and closes the pit gates', () => {
+    const simulation = new Simulation({ seed: 1, steeringHelp: 0.8, pitsOpen: true, heat: true })
+    try {
+      const start = structuredClone(simulation.frame.car.position)
+      simulation.reset()
+      expect(simulation.frame.car.position.x).toBeCloseTo(start.x, 3)
+      expect(simulation.frame.car.position.z).toBeCloseTo(start.z, 3)
+      expect(simulation.frame.pit.pushRig.visible).toBe(false)
+    } finally {
+      simulation.dispose()
+    }
+  })
+
+  it('clamps bumped bots inside the outside concrete wall', () => {
+    const simulation = heat()
+    try {
+      race(simulation, raceConfig.countdown + 0.1, 0)
+      const internal = simulation as unknown as {
+        car: { putAt(along: number, out: number): void }
+        heat: { bots: { progress: number; out: number }[] }
+      }
+      const bot = internal.heat.bots[0]!
+      bot.out = 15.9
+      // Place the player just inside the bot, overlapping it outward toward the wall.
+      internal.car.putAt(bot.progress + 42, bot.out - 0.8)
+      simulation.step(createDriverInput())
+      expect(bot.out).toBeLessThanOrEqual(16.0)
+      expect(bot.out).toBeGreaterThanOrEqual(1.0)
+    } finally {
+      simulation.dispose()
+    }
+  })
+
+  it('does not inflate HUD place or lap while cutting through the infield, and syncs on reset', () => {
+    const simulation = heat()
+    try {
+      race(simulation, raceConfig.countdown + 0.2, 0)
+      const internal = simulation as unknown as {
+        car: { putAt(along: number, out: number): void }
+      }
+      expect(simulation.frame.heat!.place).toBe(4)
+      // Drop the car onto the infield grass and advance it ahead of the bots.
+      internal.car.putAt(42 + 60, -4)
+      simulation.step(createDriverInput())
+      expect(simulation.frame.heat!.place).toBe(4)
+      expect(simulation.frame.heat!.lap).toBe(1)
+      simulation.reset()
+      simulation.step(createDriverInput())
+      expect(simulation.frame.heat!.place).toBe(4)
+    } finally {
+      simulation.dispose()
+    }
+  })
 })

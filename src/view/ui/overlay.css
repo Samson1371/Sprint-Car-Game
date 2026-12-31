@@ -153,6 +153,7 @@
 .heat-result { display: none; gap: 1.2em; }
 .heat-result.show { display: flex; }
 .overlay .heat-button { font-family: 'League Gothic', 'Arial Narrow', sans-serif; font-size: max(22px, 2.8em); text-transform: uppercase; padding: .3em 1em; background: var(--red); border: 2px solid var(--chalk); }
+.overlay .heat-button.picked { outline: .12em solid #f0c33c; outline-offset: .12em; background: #cc2b22; }
 /* A phone on its side has room for one row fewer, so the menu closes up. */
 @media (max-height: 500px) {
   .overlay .event-name { font-size: 3em; }

@@ -94,7 +94,8 @@ export class Overlay {
       this.visorMud.reset()
       this.raceFlag.reset()
     }
-    if (this.card === null) for (const action of input.actions) screen.choices.act(action)
+    const allowChoices = state.screen !== 'race' || Boolean(race?.heat?.finished)
+    if (this.card === null && allowChoices) for (const action of input.actions) screen.choices.act(action)
     else if (this.card === 'lost' && input.actions.includes('accept')) this.reload()
     return flag
   }

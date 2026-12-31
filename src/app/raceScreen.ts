@@ -107,7 +107,8 @@ export class RaceScreen {
     this.readControls()
     // On the grid it waits at a light touch, so nobody leaves the line flat out and sideways.
     const { heat } = this.drive?.frame ?? {}
-    if (this.getState().screen === 'race' && !heat?.countdown) this.touch.step(dt)
+    const finishedHeat = Boolean(heat?.finished)
+    if (this.getState().screen === 'race' && !heat?.countdown && !finishedHeat) this.touch.step(dt)
     if (this.report) {
       this.drive?.hold()
       if (actions.includes('back') || actions.includes('accept')) this.closeReport()
@@ -116,7 +117,8 @@ export class RaceScreen {
     } else {
       this.runPlayer(dt)
     }
-    const driving = !this.testLap && !this.report && this.getState().screen === 'race'
+    const afterFinished = Boolean(this.drive?.frame.heat?.finished)
+    const driving = !this.testLap && !this.report && this.getState().screen === 'race' && !afterFinished
     this.showTuning(this.tuningOpen && driving)
     this.showTouch(this.touch.enabled && driving)
   }
@@ -149,17 +151,21 @@ export class RaceScreen {
           seed: DRIVE_SEED,
           steeringHelp: settings.steeringHelp,
           tuning: this.tuning,
-          pitsOpen: true,
+          pitsOpen: !heat,
           startInPits: this.startInPits,
           heat,
           pushVehicle: settings.pushVehicle,
         }),
       )
-      for (const command of [...this.commands, ...this.padCommands]) this.obey(command, this.drive)
+      if (!this.drive.frame.heat?.finished) {
+        for (const command of [...this.commands, ...this.padCommands]) this.obey(command, this.drive)
+      }
     }
     this.drive?.setSteeringHelp(settings.steeringHelp)
-    if (this.getState().screen === 'race') this.drive?.run(dt, () => this.input)
-    else this.drive?.hold()
+    if (this.getState().screen === 'race') {
+      const coasting = Boolean(this.drive?.frame.heat?.finished)
+      this.drive?.run(dt, () => (coasting ? this.core.createDriverInput() : this.input))
+    } else this.drive?.hold()
   }
 
   private obey(command: RaceCommand, drive: Drive): void {

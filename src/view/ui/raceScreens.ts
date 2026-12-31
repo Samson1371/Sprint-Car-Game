@@ -42,28 +42,41 @@ import type { PushVehicle } from '../../shared/view'
 const PLACES = ['1st', '2nd', '3rd', '4th']
 
 /** Lap and place in a heat race, the countdown, and the result. */
-function heatBoard(send: Send): { element: HTMLElement; show(heat: Readonly<HeatFrame> | undefined, dt: number): void } {
+function heatBoard(send: Send): { element: HTMLElement; choices: Choices; show(heat: Readonly<HeatFrame> | undefined, dt: number): void } {
   const standing = el('p', 'heat-standing')
   const call = el('p', 'heat-call')
   const again = button('heat-button', 'Race again')
-  again.addEventListener('click', () => {
-    send({ type: 'goto', screen: 'menu' })
-    send({ type: 'goto', screen: 'race', heat: true })
-  })
   const quit = button('heat-button', 'Menu')
-  quit.addEventListener('click', () => send({ type: 'goto', screen: 'menu' }))
+  const choices = new Choices(
+    [
+      {
+        element: again,
+        accept: () => {
+          send({ type: 'goto', screen: 'menu' })
+          send({ type: 'goto', screen: 'race', heat: true })
+        },
+      },
+      { element: quit, accept: () => send({ type: 'goto', screen: 'menu' }) },
+    ],
+    () => send({ type: 'goto', screen: 'menu' }),
+  )
   const result = el('div', 'heat-result', again, quit)
   const element = el('div', 'heat', standing, call, result)
   let go = 0
   let counting = false
+  let wasFinished = false
   const write = (to: HTMLElement, text: string): void => {
     if (to.textContent !== text) to.textContent = text
   }
   return {
     element,
+    choices,
     show(heat, dt) {
       element.classList.toggle('show', heat !== undefined)
-      if (!heat) return
+      if (!heat) {
+        wasFinished = false
+        return
+      }
       const { countdown, lap, laps, place, field, finished } = heat
       if (countdown > 0) counting = true
       else if (counting) (counting = false), (go = 1.2)
@@ -72,7 +85,10 @@ function heatBoard(send: Send): { element: HTMLElement; show(heat: Readonly<Heat
       const calls = finished ? `You finished ${PLACES[finished.place - 1]} · ${lapText(finished.seconds)}` : countdown > 0 ? String(Math.ceil(countdown)) : go > 0 ? 'Green!' : ''
       write(call, calls)
       call.classList.toggle('show', calls !== '')
-      result.classList.toggle('show', finished !== null)
+      const isFinished = finished !== null
+      if (isFinished && !wasFinished) choices.pick(0)
+      wasFinished = isFinished
+      result.classList.toggle('show', isFinished)
     },
   }
 }
@@ -103,8 +119,8 @@ export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceF
       heatShown.element,
       el('div', 'speed', speed.element, el('span', 'speed-unit', 'mph')),
     ),
-    // Every key belongs to the car here, so there is nothing to choose.
-    choices: new Choices([], null),
+    // Choices belong to the heat finish buttons and are only acted on once a heat has finished.
+    choices: heatShown.choices,
     show() {},
     open() {},
     showRace({ car, lap, pit, events, heat }, flag, pushVehicle = 'truck', dt = 0) {

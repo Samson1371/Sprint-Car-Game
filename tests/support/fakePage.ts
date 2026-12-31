@@ -6,11 +6,29 @@ export class FakeElement {
   parent: FakeElement | null = null
   readonly children: FakeElement[] = []
   readonly style = { setProperty: (): void => {} }
+  readonly classList = {
+    toggle: (name: string, force?: boolean): boolean => {
+      const names = new Set(this.className.split(' ').filter(Boolean))
+      const on = force ?? !names.has(name)
+      if (on) names.add(name)
+      else names.delete(name)
+      this.className = [...names].join(' ')
+      return on
+    },
+  }
   value = ''
   private ownText = ''
   private readonly listeners = new Map<string, (() => void)[]>()
 
   constructor(readonly tag: string) {}
+
+  get childElementCount(): number {
+    return this.children.length
+  }
+
+  get lastElementChild(): FakeElement | null {
+    return this.children[this.children.length - 1] ?? null
+  }
 
   append(...inside: (FakeElement | string)[]): void {
     for (const item of inside) {

@@ -2,13 +2,16 @@ import { raceConfig } from '../../../config/race'
 import { trackConfig } from '../../../config/track'
 import type { HeatFrame, RaceEvent, Vec3 } from '../../shared/race'
 import type { Car } from '../car/car'
-import { headingOf } from '../math'
+import { clamp, headingOf } from '../math'
 import { LAP_LENGTH, placeAt } from '../track/shape'
 import { aheadOf, Bot, type Runner } from './bot'
 
 const { laps, grid, contact } = raceConfig
 const { surfaces, shortcut, halfStraight } = trackConfig
 const DISTANCE = laps * LAP_LENGTH
+/** Keeps bumped bots on the clay, clear of the infield marker tires and outside concrete wall. */
+const BOT_MIN_OUT = 1.0
+const BOT_MAX_OUT = trackConfig.wall.out - 1.3
 
 /** The two circles a car bumps with. */
 const circles = (x: number, z: number, heading: number): [number, number][] =>
@@ -37,17 +40,27 @@ export class Heat {
     return this.countdown > 0
   }
 
+  /** Syncs tracking after R puts the car back on the clay so a reset never gains or wraps progress. */
+  relocate(along: number): void {
+    if (this.leftAt !== null) {
+      this.player.progress = Math.min(this.player.progress, this.leftAt)
+      this.leftAt = null
+    }
+    this.along = along
+  }
+
   /** Call after the world has stepped. `along` and `out` are the player's place on the track. */
   step(car: Car, along: number, out: number, dt: number, events: RaceEvent[]): void {
     this.sinceHit += dt
     const { player, bots } = this
+    const prevProgress = player.progress
     player.progress += aheadOf(this.along, along)
     this.along = along
     player.out = out
     const velocity = car.body.linvel()
     player.speed = Math.hypot(velocity.x, velocity.z)
     // Cutting across the infield gains nothing.
-    if (out < surfaces.infieldBelow) this.leftAt ??= player.progress
+    if (out < surfaces.infieldBelow) this.leftAt ??= prevProgress
     else if (this.leftAt !== null) {
       if (player.progress - this.leftAt > shortcut) player.progress = this.leftAt
       this.leftAt = null
@@ -91,7 +104,7 @@ export class Heat {
       // Which way is out from the infield, and along, where the bot is.
       const outX = -Math.cos(at.heading), outZ = Math.sin(at.heading)
       const onX = Math.sin(at.heading), onZ = Math.cos(at.heading)
-      bot.out -= (nx * outX + nz * outZ) * deepest * (1 - share)
+      bot.out = clamp(bot.out - (nx * outX + nz * outZ) * deepest * (1 - share), BOT_MIN_OUT, BOT_MAX_OUT)
       const velocity = body.linvel()
       const closing = -((velocity.x - onX * bot.speed) * nx + (velocity.z - onZ * bot.speed) * nz)
       if (closing <= 0) continue
@@ -114,9 +127,11 @@ export class Heat {
       bots: bots.map(() => ({ position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 }, steer: 0, roll: 0 })),
     }
     const finish = this.over.indexOf(player)
+    // While cutting through the infield, don't credit unverified forward progress in the HUD.
+    const scoredProgress = this.leftAt !== null ? Math.min(player.progress, this.leftAt) : player.progress
     heat.countdown = this.countdown
-    heat.lap = Math.min(laps, Math.max(1, Math.floor(player.progress / LAP_LENGTH) + 1))
-    heat.place = finish >= 0 ? finish + 1 : 1 + bots.filter((bot) => this.over.includes(bot) || bot.progress > player.progress).length
+    heat.lap = Math.min(laps, Math.max(1, Math.floor(scoredProgress / LAP_LENGTH) + 1))
+    heat.place = finish >= 0 ? finish + 1 : 1 + bots.filter((bot) => this.over.includes(bot) || bot.progress > scoredProgress).length
     heat.finished = finish >= 0 ? { place: finish + 1, seconds: this.finishedAt } : null
     bots.forEach((bot, i) => bot.write(heat.bots[i]!))
     return heat

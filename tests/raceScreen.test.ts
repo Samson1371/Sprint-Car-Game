@@ -9,6 +9,7 @@ import { describeTuning } from '../src/app/panels/tuningPanel'
 import { RaceScreen } from '../src/app/raceScreen'
 import * as core from '../src/core'
 import type { AppState, Intent, UiAction, ViewStats } from '../src/shared/view'
+import { raceScreen } from '../src/view/ui/raceScreens'
 import { type FakeElement, useFakePage } from './support/fakePage'
 
 beforeAll(core.loadPhysics)
@@ -350,5 +351,33 @@ describe('the F8 test lap (AC-1.18)', () => {
       ['Average', '41.3 fps'],
       ['Slowest 1%', '30.0 fps'],
     ])
+  })
+})
+
+describe('heat race finish buttons', () => {
+  it('supports keyboard and gamepad navigation between Race again and Menu once finished', () => {
+    const sent: Intent[] = []
+    const screen = raceScreen((intent) => sent.push(intent))
+    const frame = core.createRaceFrame()
+    frame.heat = { countdown: 0, lap: 5, laps: 5, place: 1, field: 4, finished: { place: 1, seconds: 82.5 }, bots: [] }
+    screen.showRace(frame)
+
+    // Default highlight is Race again (index 0)
+    screen.choices.act('accept')
+    expect(sent).toEqual([
+      { type: 'goto', screen: 'menu' },
+      { type: 'goto', screen: 'race', heat: true },
+    ])
+
+    // Moving right highlights Menu (index 1)
+    sent.length = 0
+    screen.choices.act('right')
+    screen.choices.act('accept')
+    expect(sent).toEqual([{ type: 'goto', screen: 'menu' }])
+
+    // Back returns to Menu
+    sent.length = 0
+    screen.choices.act('back')
+    expect(sent).toEqual([{ type: 'goto', screen: 'menu' }])
   })
 })

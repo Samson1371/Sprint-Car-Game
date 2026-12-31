@@ -11,13 +11,15 @@ export interface FlagStatus {
 const SPIN_ANGLE = 1.22 // ~70 degrees
 const HARD_HIT = 2.8 // m/s impact speed
 
-/** Tracks the active track flag (green, yellow caution, white hot-pace, checkered new best) during a drive. */
+/** Tracks the active track flag (green, yellow caution, white hot-pace/final-lap, checkered) during a drive. */
 export class RaceFlag {
   private flag: FlagKind = 'green'
   private label = 'Green'
   private hold = 2.5
   private lastBest: number | null = null
   private started = false
+  private waitingGrid = false
+  private whiteShown = false
 
   reset(): void {
     this.flag = 'green'
@@ -25,18 +27,48 @@ export class RaceFlag {
     this.hold = 2.5
     this.lastBest = null
     this.started = false
+    this.waitingGrid = false
+    this.whiteShown = false
   }
 
   update(race: Readonly<RaceFrame>, dt: number): FlagStatus {
-    const { car, lap, events } = race
+    const { car, lap, events, heat } = race
     if (!this.started) {
       this.started = true
       this.lastBest = lap.best
-      this.flag = 'green'
-      this.label = 'Green flag'
-      this.hold = 2.5
+      if (heat && heat.countdown > 0) {
+        this.waitingGrid = true
+        this.flag = 'yellow'
+        this.label = 'Grid'
+        this.hold = 0
+      } else {
+        this.flag = 'green'
+        this.label = 'Green flag'
+        this.hold = 2.5
+      }
     } else if (dt > 0) {
       this.hold = Math.max(0, this.hold - dt)
+    }
+
+    if (heat) {
+      if (heat.finished !== null) {
+        this.flag = 'checkered'
+        this.label = 'Checkered'
+        return { flag: this.flag, label: this.label, flash: true }
+      }
+      if (heat.countdown > 0) {
+        this.waitingGrid = true
+        this.flag = 'yellow'
+        this.label = 'Grid'
+        this.hold = 0
+        return { flag: this.flag, label: this.label, flash: false }
+      }
+      if (this.waitingGrid) {
+        this.waitingGrid = false
+        this.flag = 'green'
+        this.label = 'Green flag'
+        this.hold = 2.5
+      }
     }
 
     const racing = race.pit.phase === 'racing'
@@ -49,12 +81,19 @@ export class RaceFlag {
       this.flag = 'yellow'
       this.label = 'Caution'
       this.hold = 3.2
-    } else if (newBest) {
+    } else if (heat && heat.lap >= heat.laps) {
+      if (!this.whiteShown) {
+        this.whiteShown = true
+        this.hold = 2.5
+      }
+      this.flag = 'white'
+      this.label = 'White flag'
+    } else if (!heat && newBest) {
       this.flag = 'checkered'
       this.label = 'New best!'
       this.hold = 4.0
     } else if (this.hold <= 0) {
-      const hotPace = lap.best !== null && lap.current !== null && lap.current > lap.best * 0.65 && lap.current < lap.best
+      const hotPace = !heat && lap.best !== null && lap.current !== null && lap.current > lap.best * 0.65 && lap.current < lap.best
       if (hotPace) {
         this.flag = 'white'
         this.label = 'Hot pace'
