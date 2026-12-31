@@ -147,8 +147,10 @@ export function trackReflections(renderer: WebGLRenderer, poles: readonly Pole[]
   ring.position.y = 2.5
   scene.add(ground, ring)
   const generator = new PMREMGenerator(renderer)
-  const target = generator.fromScene(scene, 0, 0.1, 200)
-  generator.dispose()
-  release(scene)
-  return target
+  try {
+    return generator.fromScene(scene, 0, 0.1, 200)
+  } finally {
+    generator.dispose()
+    release(scene)
+  }
 }

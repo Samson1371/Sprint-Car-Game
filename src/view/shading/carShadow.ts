@@ -111,41 +111,48 @@ export class CarShadow {
     up.set(0, 1, 0).applyQuaternion(car.quaternion)
     centre.copy(car.position).addScaledVector(up, 0.7)
     const wasClipping = renderer.localClippingEnabled, wasShadow = renderer.shadowMap.enabled, wasClearing = renderer.autoClear
-    renderer.localClippingEnabled = true
-    renderer.shadowMap.enabled = false
-    for (const [slice, height] of [[this.low, 0.60], [this.touching, 0.13]] as const) {
-      const plane = slice.clippingPlanes![0]!
-      plane.setFromNormalAndCoplanarPoint(plane.normal.copy(up).negate(), this.point.copy(car.position).addScaledVector(up, height))
-    }
-    const size = raw.width / 2
-    for (const i of tiles) {
-      const direction = i === UNDER ? up : toLights[i]!
-      camera.position.copy(centre).addScaledVector(direction, 20)
-      const overhead = Math.abs(direction.y) > 0.95
-      camera.up.set(0, overhead ? 0 : 1, overhead ? 1 : 0)
-      camera.lookAt(centre)
-      camera.updateMatrixWorld()
-      this.fromCar[i]!.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(car.matrixWorld)
-      raw.viewport.set((i % 2) * size, Math.floor(i / 2) * size, size, size)
-      raw.scissor.copy(raw.viewport)
-      raw.scissorTest = true
-      renderer.setRenderTarget(raw)
-      renderer.autoClear = true
-      scene.background = this.black
-      for (const material of i === UNDER ? [this.low, this.touching] : [this.solid]) {
-        scene.overrideMaterial = material
-        renderer.render(scene, camera)
-        // The second slice goes on top of the first.
-        scene.background = null
-        renderer.autoClear = false
+    try {
+      renderer.localClippingEnabled = true
+      renderer.shadowMap.enabled = false
+      for (const [slice, height] of [[this.low, 0.60], [this.touching, 0.13]] as const) {
+        const plane = slice.clippingPlanes![0]!
+        plane.setFromNormalAndCoplanarPoint(plane.normal.copy(up).negate(), this.point.copy(car.position).addScaledVector(up, height))
       }
+      const size = raw.width / 2
+      for (const i of tiles) {
+        const direction = i === UNDER ? up : toLights[i]!
+        camera.position.copy(centre).addScaledVector(direction, 20)
+        const overhead = Math.abs(direction.y) > 0.95
+        camera.up.set(0, overhead ? 0 : 1, overhead ? 1 : 0)
+        camera.lookAt(centre)
+        camera.updateMatrixWorld()
+        this.fromCar[i]!.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(car.matrixWorld)
+        raw.viewport.set((i % 2) * size, Math.floor(i / 2) * size, size, size)
+        raw.scissor.copy(raw.viewport)
+        raw.scissorTest = true
+        renderer.setRenderTarget(raw)
+        renderer.autoClear = true
+        scene.background = this.black
+        for (const material of i === UNDER ? [this.low, this.touching] : [this.solid]) {
+          scene.overrideMaterial = material
+          renderer.render(scene, camera)
+          // The second slice goes on top of the first.
+          scene.background = null
+          renderer.autoClear = false
+        }
+      }
+      renderer.autoClear = wasClearing
+      if (home) home.add(car)
+      else car.removeFromParent()
+      for (const i of tiles) this.blur(renderer, i)
+    } finally {
+      if (home) home.add(car)
+      else if (car.parent === scene) car.removeFromParent()
+      renderer.autoClear = wasClearing
+      renderer.setRenderTarget(null)
+      renderer.localClippingEnabled = wasClipping
+      renderer.shadowMap.enabled = wasShadow
     }
-    renderer.autoClear = wasClearing
-    if (home) home.add(car)
-    for (const i of tiles) this.blur(renderer, i)
-    renderer.setRenderTarget(null)
-    renderer.localClippingEnabled = wasClipping
-    renderer.shadowMap.enabled = wasShadow
   }
 
   private blur(renderer: WebGLRenderer, tile: number): void {

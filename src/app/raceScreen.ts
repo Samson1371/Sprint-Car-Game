@@ -98,6 +98,7 @@ export class RaceScreen {
   /** The next time the race screen opens, it starts a new drive. */
   endDrive(): void {
     this.dropTestLap()
+    this.tuningOpen = false
     this.drive?.dispose()
     this.drive = null
   }

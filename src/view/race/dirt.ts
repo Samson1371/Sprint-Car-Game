@@ -189,7 +189,8 @@ export class Dirt {
     // Damp clay shears off the tread as crumbs and walnut-sized cushion clods.
     const size = 0.009 + 0.021 * Math.random() ** 4.5
     const { x, y, z } = this.up
-    this.clods.add(this.from, this.time.value - Math.random() * dt, this.way, z / y, size, between(0.65, 1.35), x / y)
+    const safeY = Math.abs(y) < 0.05 ? (y < 0 ? -0.05 : 0.05) : y
+    this.clods.add(this.from, this.time.value - Math.random() * dt, this.way, z / safeY, size, between(0.65, 1.35), x / safeY)
   }
 
   private liftDust(position: Readonly<CarFrame['position']>, tire: (typeof TIRES)[number], velocity: Readonly<CarFrame['velocity']>, slide: number, thicker: number, dt: number): void {

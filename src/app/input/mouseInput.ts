@@ -10,6 +10,8 @@ function isCanvas(target: EventTarget | null): boolean {
 /** Drags and wheel over the 3D picture. Clicks on menu items are the view's own events. */
 export class MouseInput {
   private dragging = false
+  private activePointerId: number | null = null
+  private hasLast = false
   private lastX = 0
   private lastY = 0
   private dragX = 0
@@ -22,12 +24,12 @@ export class MouseInput {
     const options = { capture: true, signal }
     target.addEventListener(
       'pointerdown',
-      (event) => this.press(event.clientX, event.clientY, event.button === LEFT_BUTTON && isCanvas(event.target)),
+      (event) => this.press(event.clientX, event.clientY, event.button === LEFT_BUTTON && isCanvas(event.target), event.pointerId),
       options,
     )
-    target.addEventListener('pointermove', (event) => this.move(event.clientX, event.clientY), options)
-    target.addEventListener('pointerup', () => this.release(), options)
-    target.addEventListener('pointercancel', () => this.release(), options)
+    target.addEventListener('pointermove', (event) => this.move(event.clientX, event.clientY, event.pointerId), options)
+    target.addEventListener('pointerup', (event) => this.release(event.pointerId), options)
+    target.addEventListener('pointercancel', (event) => this.release(event.pointerId), options)
     // Not in capture mode: that would also catch a button inside the page losing focus.
     target.addEventListener('blur', () => this.release(), { signal })
     target.addEventListener(
@@ -42,14 +44,24 @@ export class MouseInput {
     )
   }
 
-  press(x: number, y: number, startsDrag: boolean): void {
+  press(x: number, y: number, startsDrag: boolean, pointerId = 0): void {
     this.pressed = true
+    if (this.dragging) return
     this.dragging = startsDrag
+    this.activePointerId = startsDrag ? pointerId : null
+    this.hasLast = true
     this.lastX = x
     this.lastY = y
   }
 
-  move(x: number, y: number): void {
+  move(x: number, y: number, pointerId?: number): void {
+    if (this.dragging && pointerId !== undefined && this.activePointerId !== pointerId) return
+    if (!this.hasLast) {
+      this.hasLast = true
+      this.lastX = x
+      this.lastY = y
+      return
+    }
     const dx = x - this.lastX
     const dy = y - this.lastY
     this.lastX = x
@@ -60,8 +72,10 @@ export class MouseInput {
     this.dragY += dy
   }
 
-  release(): void {
+  release(pointerId?: number): void {
+    if (pointerId !== undefined && this.activePointerId !== null && this.activePointerId !== pointerId) return
     this.dragging = false
+    this.activePointerId = null
   }
 
   /** deltaMode is the browser's unit: 0 pixels, 1 lines, 2 pages. */

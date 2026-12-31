@@ -89,6 +89,13 @@ export class PitController {
     this.rig.heading = BACKSTRAIGHT_HEADING
   }
 
+  /** Marks the car back on the racing surface without moving a peeling or parked push rig. */
+  leavePits(): void {
+    this.phase = 'racing'
+    this.engineLit = true
+    this.atTrailer = false
+  }
+
   /** Computes push-start steering/force before Car.push() runs. */
   beforeCar(
     carPos: Readonly<{ x: number; z: number }>,

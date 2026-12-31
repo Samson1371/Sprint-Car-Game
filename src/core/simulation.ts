@@ -206,7 +206,10 @@ export class Simulation {
       this.car.putAt(along, start.out)
       this.heat?.relocate(along)
     }
-    if (this.pitsOpen && this.pits.isPushing) this.pits.parkRigInfield()
+    if (this.pitsOpen) {
+      if (this.pits.isPushing) this.pits.parkRigInfield()
+      else this.pits.leavePits()
+    }
     this.touch.reset()
     // A key still down counts from zero again, as a new press.
     this.keys.reset()
@@ -215,7 +218,7 @@ export class Simulation {
 
   private write(): void {
     this.car.write(this.current, this.pits.isEngineLit && !this.wreck.active)
-    this.current.car.scrape = this.touch.scrape
+    this.current.car.scrape = this.wreck.isBeingRecovered ? 0 : this.touch.scrape
     this.laps.write(this.current.lap)
     this.pits.write(this.current.pit)
     this.wreck.write(this.current.wreck)

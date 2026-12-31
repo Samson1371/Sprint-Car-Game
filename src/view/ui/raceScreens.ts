@@ -82,6 +82,8 @@ function heatBoard(send: Send): { element: HTMLElement; choices: Choices; show(h
       if (!heat) {
         wasFinished = false
         over = 0
+        counting = false
+        go = 0
         return
       }
       const { countdown, lap, laps, place, field, finished } = heat

@@ -1,7 +1,7 @@
 import type { RaceFrame } from '../shared/race'
 import type { AppState, CameraId, Intent, RaceCameraId, SchemeId, ScreenId, Settings, ViewStats } from '../shared/view'
 import type { FrameReport } from './frameTimer'
-import { isQuality, isShare } from './settings'
+import { isPushVehicle, isQuality, isShare } from './settings'
 
 const SCREENS: readonly ScreenId[] = ['menu', 'garage', 'track', 'settings', 'race', 'pause']
 const CAMERAS: readonly CameraId[] = ['grandstand', 'turn', 'helmet']
@@ -48,10 +48,11 @@ function requireOneOf<T>(allowed: readonly T[], value: T, name: string): T {
 }
 
 function requireSettings(settings: Partial<Settings>): Partial<Settings> {
-  const { quality, volume, steeringHelp } = settings
+  const { quality, volume, steeringHelp, pushVehicle } = settings
   if (quality !== undefined && !isQuality(quality)) throw new RangeError(`quality must be low or high; got ${String(quality)}`)
   if (volume !== undefined && !isShare(volume)) throw new RangeError(`volume must be 0 to 1; got ${String(volume)}`)
   if (steeringHelp !== undefined && !isShare(steeringHelp)) throw new RangeError(`steeringHelp must be 0 to 1; got ${String(steeringHelp)}`)
+  if (pushVehicle !== undefined && !isPushVehicle(pushVehicle)) throw new RangeError(`pushVehicle must be truck or atv; got ${String(pushVehicle)}`)
   return settings
 }
 

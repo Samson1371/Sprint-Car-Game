@@ -56,7 +56,11 @@ function run(host: HTMLElement, activeView: View, race: RaceScreen): void {
   function frame(now: number): void {
     if (signal.aborted) return
     requestAnimationFrame(frame)
-    const frameTimeMs = lastTime === null ? 0 : now - lastTime
+    if (document.hidden) {
+      lastTime = null
+      return
+    }
+    const frameTimeMs = lastTime === null ? 0 : Math.max(0, now - lastTime)
     if (lastTime !== null) frameTimer.recordFrame(frameTimeMs)
     lastTime = now
     const dt = Math.min(frameTimeMs / 1000, MAX_STEP)

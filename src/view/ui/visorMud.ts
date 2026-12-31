@@ -68,6 +68,11 @@ export class VisorMud {
   }
 
   reset(): void {
+    if (this.swipeTimer !== null) {
+      window.clearTimeout(this.swipeTimer)
+      this.swipeTimer = null
+    }
+    this.strip.classList.remove('peel')
     this.remaining = MAX_TEAROFFS
     this.mud = 0
     this.owed = 0

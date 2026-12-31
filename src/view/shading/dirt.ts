@@ -18,8 +18,11 @@ export const CLOD_SHAPE = /* glsl */ `
     float lump = 1.0 + 0.30 * sin(k.x + 1.9 * sin(k.y)) + 0.22 * sin(k.z * 1.7 + k.x);
     vec3 p = tumble * (position * lump * vec3(1.0, 0.62 + 0.3 * seed, 1.25)) * size;
     // Fast pieces smear along the way they fly.
-    vec3 way = normalize(v);
-    p += way * dot(p, way) * length(v) * 0.16;
+    float speed = length(v);
+    if (speed > 1e-4) {
+      vec3 way = v / speed;
+      p += way * dot(p, way) * speed * 0.16;
+    }
     vLit = 0.36 + 0.95 * max(dot(tumble * normalize(normal * 0.25 + position), key), 0.0);
     vTone = seed;
     return centre + p;

@@ -27,11 +27,18 @@ export class Sound {
 
   unlock(): void {
     if (!this.context) {
-      this.context = new AudioContext()
-      this.master = new GainNode(this.context, { gain: loudness(this.volume) })
-      this.master.connect(this.context.destination)
-      document.addEventListener('visibilitychange', this.quietWhenHidden)
-      void this.load(this.context, this.master)
+      try {
+        this.context = new AudioContext()
+        this.master = new GainNode(this.context, { gain: loudness(this.volume) })
+        this.master.connect(this.context.destination)
+        document.addEventListener('visibilitychange', this.quietWhenHidden)
+        void this.load(this.context, this.master)
+      } catch {
+        this.failed = true
+        this.context = null
+        this.master = null
+        return
+      }
     }
     // The browser may say no to this press. The app asks again on the next one.
     if (this.context.state === 'suspended') this.context.resume().catch(() => {})
@@ -53,6 +60,8 @@ export class Sound {
     document.removeEventListener('visibilitychange', this.quietWhenHidden)
     void this.context?.close()
     this.context = null
+    this.master = null
+    this.stands = null
     this.ambience = null
     this.driving = null
   }

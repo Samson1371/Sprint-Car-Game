@@ -51,8 +51,9 @@ export class RaceKeys {
         this.pressed.length = 0
       }
     }, options)
-    // Keys let go in another window never send a keyup here.
+    // Keys let go in another window or while the tab is hidden never send a keyup here.
     target.addEventListener('blur', () => this.down.clear(), { signal })
+    target.document?.addEventListener?.('visibilitychange', () => { if (target.document.hidden) this.down.clear() }, { signal })
   }
 
   /** Returns true if the game uses this key. */

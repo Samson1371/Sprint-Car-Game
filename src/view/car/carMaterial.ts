@@ -162,7 +162,8 @@ export function createTireMaterial(textures: CarTextures, look: CarLook): MeshSt
         float around = length(position.yz);
         vec2 spoke = position.yz / max(around, 1e-4);
         vec3 down = -(uGroundUp * mat3(modelMatrix));
-        vec2 downDir = normalize(down.yz);
+        float downLen = length(down.yz);
+        vec2 downDir = downLen > 1e-4 ? down.yz / downLen : vec2(0.0, -1.0);
         float c = dot(spoke, downDir), angle = acos(clamp(c, -1.0, 1.0)), turn = atan(spoke.x * downDir.y - spoke.y * downDir.x, c);
         float patchAngle = mix(0.15, 0.255, rearTire);
         float swell = angle < patchAngle ? 1.0 / cos(angle) - 1.0 : (1.0 / cos(patchAngle) - 1.0) * exp(-(angle - patchAngle) * 5.0);

@@ -44,14 +44,15 @@ export class Drift {
     const { fade, spread, quietest } = this.options
     const [from, taken] = this.pick()
     const playbackRate = between(1 - PACE, 1 + PACE), length = taken / playbackRate
+    const curveFade = Math.min(fade, length * 0.5)
     const rise = fadeIn(between(quietest, 1))
     const source = new AudioBufferSourceNode(this.context, { buffer: this.buffer, playbackRate })
     const gain = new GainNode(this.context, { gain: 0 })
-    gain.gain.setValueCurveAtTime(rise, at, fade)
-    gain.gain.setValueCurveAtTime(rise.slice().reverse(), at + length - fade, fade)
+    gain.gain.setValueCurveAtTime(rise, at, curveFade)
+    gain.gain.setValueCurveAtTime(rise.slice().reverse(), at + length - curveFade, curveFade)
     source.connect(gain).connect(new StereoPannerNode(this.context, { pan: between(-spread, spread) })).connect(this.out)
     source.start(at, from, taken)
-    return length - fade
+    return Math.max(0.05, length - curveFade)
   }
 
   /** Where the next slice starts and how long it is, in seconds of the recording, clear of the last one. */

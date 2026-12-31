@@ -45,11 +45,7 @@ export function carvePitGates(mesh: Mesh<BufferGeometry>): void {
     if (inGate(cx, cy, cz)) continue
     kept.push(a, b, c)
   }
-  if (index) {
-    geom.setIndex(kept)
-  } else {
-    geom.setIndex(kept)
-  }
+  geom.setIndex(kept)
 }
 
 /** Where the track model has a pickup parked, on the spot the team's trailer and bay now take. */

@@ -126,8 +126,10 @@ export function blendFrames(from: Readonly<MutableRaceFrame>, to: Readonly<Mutab
   out.lap.current = ran ? mix(from.lap.current!, to.lap.current!, share) : to.lap.current
   out.lap.last = to.lap.last
   out.lap.best = to.lap.best
-  if (from.heat && to.heat) blendHeat(from.heat, to.heat, share, (out.heat ??= createHeat(to.heat)))
-  else delete out.heat
+  if (from.heat && to.heat) {
+    if (!out.heat || out.heat.bots.length !== to.heat.bots.length) out.heat = createHeat(to.heat)
+    blendHeat(from.heat, to.heat, share, out.heat)
+  } else delete out.heat
   out.pit.phase = to.pit.phase
   out.pit.engineLit = to.pit.engineLit
   out.pit.atTrailer = to.pit.atTrailer
