@@ -39,8 +39,9 @@ export class RaceFlag {
       this.hold = Math.max(0, this.hold - dt)
     }
 
-    const hardHit = events.some((event) => event.type === 'hit' && event.speed >= HARD_HIT)
-    const spun = car.speed > 3 && Math.abs(car.slideAngle) > SPIN_ANGLE
+    const racing = race.pit.phase === 'racing'
+    const hardHit = racing && events.some((event) => event.type === 'hit' && event.speed >= HARD_HIT)
+    const spun = racing && car.speed > 3 && Math.abs(car.slideAngle) > SPIN_ANGLE
     const newBest = lap.best !== null && (this.lastBest === null || lap.best < this.lastBest - 1e-4)
     if (lap.best !== null) this.lastBest = lap.best
 

@@ -40,7 +40,7 @@ export function wantedSteer(input: number, way: number, motion: Readonly<SlideMo
   const { forward, frontLeft, slide, slideGrowth, slidBefore } = motion
   const strength = help * fullStrength
   const speedBlend = rolling * smoothStep(followFrom, followFull, forward)
-  const activeCaster = caster * (1 - 0.15 * Math.abs(input))
+  const activeCaster = caster * (1 - 0.22 * Math.abs(input))
   const following = Math.max(activeCaster * speedBlend, strength * speedBlend)
   const helped = strength * speedBlend
   const follow = Math.atan2(frontLeft, Math.max(1, forward))

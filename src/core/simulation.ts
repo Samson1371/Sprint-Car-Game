@@ -120,6 +120,7 @@ export class Simulation {
     const afterVel = this.car.body.linvel()
     const afterSpeed = Math.hypot(afterVel.x, afterVel.y, afterVel.z)
     this.pits.afterCar(afterPos, afterRot, afterSpeed, playerPedals.gas, STEP, this.current.events)
+    if (this.current.events.some((e) => e.type === 'fired')) this.car.dropLine()
     locate(afterPos.x, afterPos.z, this.spot)
     this.heat?.step(this.car, this.spot.along, this.spot.out, STEP, this.current.events)
     const inPits = this.pitsOpen && afterPos.z < trackConfig.pits.bounds.zMax

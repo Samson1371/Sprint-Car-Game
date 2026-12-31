@@ -103,14 +103,15 @@ describe('backstretch pits, trailer stall, and push-start', () => {
       // Staged outside the backstretch wall in the pit yard.
       expect(sim.frame.car.position.z).toBeLessThan(-43.3)
 
-      const { fired } = runSteps(sim, 5)
+      const { fired } = runSteps(sim, 8)
       expect(fired).toBe(true)
       expect(sim.recoveries).toBe(0)
       expect(sim.frame.pit.engineLit).toBe(true)
       expect(sim.frame.pit.phase).toBe('racing')
       expect(sim.frame.car.engineRpm).toBeGreaterThan(1500)
-      // Car is now out on the back straight.
+      // Car is now out on the back straight clay, not shot across the infield.
       expect(sim.frame.car.position.z).toBeGreaterThan(-43.3)
+      expect(sim.frame.car.position.z).toBeLessThan(-26)
       // Push rig is peeling off to the infield or parked.
       expect(['peeling', 'parked']).toContain(sim.frame.pit.pushRig.state)
 
@@ -133,7 +134,7 @@ describe('backstretch pits, trailer stall, and push-start', () => {
       expect(sim.frame.pit.phase).toBe('pushing')
 
       // Drive out until lit, then test pit yard soundness via PitController's trailer bay coordinates.
-      runSteps(sim, 5)
+      runSteps(sim, 8)
       expect(sim.frame.pit.engineLit).toBe(true)
       expect(trailerBay.z).toBeLessThan(trackConfig.pits.bounds.zMax)
     } finally {

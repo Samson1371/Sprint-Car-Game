@@ -9,14 +9,18 @@ const { pits } = trackConfig
 
 /** Target infield parking spot for the push vehicle after peeling off the back straight. */
 const PEEL_TARGET = { x: 6, z: -19.5 }
-/** Target push speed in m/s (~25 mph) while pushing the sprint car out onto the back straight. */
-const TARGET_PUSH_SPEED = 11.0
+/** Controlled speed (m/s) while climbing the pit gate ramp and turning onto the back straight. */
+const GATE_PUSH_SPEED = 5.8
+/** Target push speed in m/s (~23 mph) once aligned down the back straight. */
+const TARGET_PUSH_SPEED = 10.5
 /** Speed on the back straight at which the 410 fires automatically (m/s). */
 const AUTO_FIRE_SPEED = 8.8
 /** Minimum speed on the back straight to fire the 410 when the player presses gas (m/s). */
 const MANUAL_FIRE_SPEED = 6.0
+/** Backstretch racing heading (-X). */
+const BACKSTRAIGHT_HEADING = -Math.PI / 2
 /** Fallback time limit (seconds) so a push can never hang. */
-const MAX_PUSH_TIME = 9.0
+const MAX_PUSH_TIME = 11.0
 
 export interface PushStep {
   pedals: Pedals
@@ -38,7 +42,7 @@ export class PitController {
     visible: false,
     state: 'parked',
     position: { x: PEEL_TARGET.x, y: 0, z: PEEL_TARGET.z },
-    heading: -Math.PI / 2,
+    heading: BACKSTRAIGHT_HEADING,
     speed: 0,
     beacon: false,
   }
@@ -82,7 +86,7 @@ export class PitController {
     this.rig.position.x = PEEL_TARGET.x
     this.rig.position.z = PEEL_TARGET.z
     this.rig.position.y = heightAt(PEEL_TARGET.x, PEEL_TARGET.z)
-    this.rig.heading = -Math.PI / 2
+    this.rig.heading = BACKSTRAIGHT_HEADING
   }
 
   /** Computes push-start steering/force before Car.push() runs. */
@@ -98,15 +102,18 @@ export class PitController {
     }
     this.pushTime += dt
     const carHeading = headingOf(carRot)
-    // Aim straight through the pit exit gate first, then curve smoothly left onto the back straight.
-    const targetX = carPos.z < -41.5 ? 35.6 : carPos.x - 16
-    const targetZ = carPos.z < -41.5 ? -36.5 : -34.5
+    const throughGate = carPos.z > -41.8
+    // Sub-stage 1: climb straight through the pit exit gate.
+    // Sub-stage 2: curve smoothly left onto the back straight line (z = -35.5, heading -PI/2).
+    const targetX = throughGate ? carPos.x - 14 : 36.2
+    const targetZ = throughGate ? -35.5 : -39.5
     const desiredHeading = Math.atan2(targetX - carPos.x, targetZ - carPos.z)
     const headingError = wrapAngle(desiredHeading - carHeading)
-    const autoSteer = clamp(headingError * 1.6, -0.75, 0.75)
-    // Let the player nudge steering slightly, while the push rig keeps the car lined up cleanly.
-    const steer = clamp(autoSteer + playerPedals.steer * 0.25, -1, 1)
-    const pushForce = clamp((TARGET_PUSH_SPEED - carSpeed) * 950, 0, 5200)
+    const autoSteer = clamp(headingError * 2.2, -0.95, 0.95)
+    const steer = clamp(autoSteer + playerPedals.steer * 0.2, -1, 1)
+    const aligned = Math.abs(wrapAngle(BACKSTRAIGHT_HEADING - carHeading)) < 0.55
+    const wantedSpeed = throughGate && aligned ? TARGET_PUSH_SPEED : GATE_PUSH_SPEED
+    const pushForce = clamp((wantedSpeed - carSpeed) * 1100, 0, 5600)
     return {
       pedals: { steer, gas: 0, brake: 0 },
       engineLit: false,
@@ -129,9 +136,10 @@ export class PitController {
     if (this.phase === 'pushing') {
       this.placeRigBehind(carPos.x, carPos.z, carHeading)
       this.rig.speed = carSpeed
-      const onTrack = carPos.z > -41.5
+      const onBackstretch = carPos.z > -41.0
+      const linedUp = Math.abs(wrapAngle(BACKSTRAIGHT_HEADING - carHeading)) < 0.24
       const fired =
-        (onTrack && (carSpeed >= AUTO_FIRE_SPEED || (carSpeed >= MANUAL_FIRE_SPEED && playerGas > 0.2))) ||
+        (onBackstretch && linedUp && (carSpeed >= AUTO_FIRE_SPEED || (carSpeed >= MANUAL_FIRE_SPEED && playerGas > 0.2))) ||
         this.pushTime >= MAX_PUSH_TIME
       if (fired) {
         this.engineLit = true
