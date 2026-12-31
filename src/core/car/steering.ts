@@ -47,13 +47,13 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const direct = mix(slowReach, fastReach, clamp(forward / fastAt, 0, 1))
   const assisted = mix(helpedReach.slow, helpedReach.fast, clamp((forward - helpedReach.slowAt) / (25 - helpedReach.slowAt), 0, 1))
   const lowHelp = 1 - smoothStep(0.1, 0.25, help)
-  const reach = mix(direct, assisted, Math.min(1, helped)) * (1 + 0.05 * lowHelp) * tuning.steeringReach
+  const reach = mix(direct, assisted, Math.min(1, helped)) * (1 + 0.07 * lowHelp) * tuning.steeringReach
   // Progressive steering curve at low help: small stick/tap inputs make small turns, full steering near full travel.
   // Fades to linear when countersteering against a slide so catching a slide stays immediate.
   const mag = Math.abs(input)
   const countersteering = input * slide < 0 ? smoothStep(0.06, 0.16, Math.abs(slide)) : 0
   const curveWeight = (1 - Math.min(1, strength)) * (1 - countersteering)
-  const shapedInput = Math.sign(input) * mix(mag, mag * (0.47 + 0.53 * mag * mag), curveWeight)
+  const shapedInput = Math.sign(input) * mix(mag, mag * (0.52 + 0.48 * mag * mag), curveWeight)
   const easing = slide * slideGrowth < 0 ? smoothStep(shrinking.from, shrinking.full, Math.abs(slide)) : 0
   const swinging = slidBefore * slideGrowth < 0 ? (1 - easing) * smoothStep(swingBack.from, swingBack.full, Math.abs(slidBefore)) : 0
   const tooFast = past(slideGrowth, swingBack.growth)

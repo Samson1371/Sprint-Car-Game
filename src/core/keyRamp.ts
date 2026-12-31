@@ -2,7 +2,7 @@ import { controlsConfig } from '../../config/controls'
 import type { HeldKeys } from './controls'
 import { clamp, mix, smoothStep } from './math'
 
-const { steerIn, pressStart, pressFull, rawSteerIn, rawPressStart, rawPressFull, steerOut, catching, gasOn, gasOff, brakeOn, brakeOff } = controlsConfig.keys
+const { steerIn, pressStart, pressFull, rawSteerIn, rawPressStart, rawPressFull, rawSteerOut, steerOut, catching, gasOn, gasOff, brakeOn, brakeOff } = controlsConfig.keys
 
 function approach(from: number, to: number, most: number): number {
   return Math.abs(to - from) <= most ? to : from + Math.sign(to - from) * most
@@ -49,16 +49,20 @@ export class KeyRamp {
 
   /** Share of full steering a second. */
   private steeringRate(wanted: number, { speed, slide, help = 0.8 }: Readonly<KeyMotion>): number {
-    const comingBack = wanted === 0 || wanted * this.steer < 0
+    const releasing = wanted === 0
+    const comingBack = releasing || wanted * this.steer < 0
     const assistedShare = smoothStep(0, 0.4, help)
     const fast = clamp((speed - steerIn.slowAt) / (steerIn.fastAt - steerIn.slowAt), 0, 1)
     const assistedBuild = mix(steerIn.slow, steerIn.fast, fast) * mix(mix(pressStart.slow, pressStart.fast, fast), 1, clamp(this.heldFor / pressFull, 0, 1))
     const rawFast = clamp((speed - rawSteerIn.slowAt) / (rawSteerIn.fastAt - rawSteerIn.slowAt), 0, 1)
     const rawBuild = mix(rawSteerIn.slow, rawSteerIn.fast, rawFast) * mix(mix(rawPressStart.slow, rawPressStart.fast, rawFast), 1, clamp(this.heldFor / rawPressFull, 0, 1))
-    const usual = comingBack ? steerOut : mix(rawBuild, assistedBuild, assistedShare)
+    const returnRate = releasing ? mix(rawSteerOut, steerOut, assistedShare) : steerOut
+    const usual = comingBack ? returnRate : mix(rawBuild, assistedBuild, assistedShare)
     // Measured by the way the steering moves, so back to center and on past it is one quick catch.
+    // At low help, simply letting go of a turn unwinds smoothly instead of slamming straight at catching.steerOut.
     const against = smoothStep(catching.slideFrom, catching.slideFull, -Math.sign(wanted - this.steer) * slide)
-    const intoSlide = against * smoothStep(catching.speedFrom, catching.speedFull, speed)
+    const catchShare = releasing ? assistedShare : 1
+    const intoSlide = against * smoothStep(catching.speedFrom, catching.speedFull, speed) * catchShare
     return mix(usual, comingBack ? catching.steerOut : catching.steerIn, intoSlide)
   }
 }

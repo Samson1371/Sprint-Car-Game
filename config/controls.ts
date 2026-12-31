@@ -13,9 +13,11 @@ export const controlsConfig = {
     pressStart: { slow: 1, fast: 0.4 },
     pressFull: 0.25,
     /** At low steering help, start gentler on brief taps and build steering more slowly at high speed. */
-    rawSteerIn: { slow: 2.36, slowAt: 18, fast: 1.72, fastAt: 32 },
-    rawPressStart: { slow: 0.62, fast: 0.32 },
-    rawPressFull: 0.24,
+    rawSteerIn: { slow: 2.41, slowAt: 18, fast: 1.78, fastAt: 32 },
+    rawPressStart: { slow: 0.66, fast: 0.36 },
+    rawPressFull: 0.23,
+    /** Gradual unwind back to straight when letting go of a steering key at low help, so the car doesn't slam straight off a turn. */
+    rawSteerOut: 2.1,
     /** Back toward straight. Faster, so letting go settles the car at once. */
     steerOut: 4.5,
     /**
