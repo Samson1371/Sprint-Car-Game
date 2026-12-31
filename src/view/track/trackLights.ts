@@ -7,6 +7,7 @@ const BEACON_HEIGHT = 4.8
 const COLOURS: Readonly<Record<FlagKind, number>> = {
   green: 0x26d95c,
   yellow: 0xffb800,
+  red: 0xe62020,
   white: 0xf4f2e8,
   checkered: 0xffffff,
 }

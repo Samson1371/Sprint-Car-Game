@@ -154,6 +154,7 @@ export class RaceScreen {
           pitsOpen: !heat,
           startInPits: this.startInPits,
           heat,
+          wrecks: true,
           pushVehicle: settings.pushVehicle,
         }),
       )

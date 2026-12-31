@@ -60,7 +60,7 @@ export class RaceCamera {
   }
 
   /** `dt` is 0 while the drive stands still. */
-  update(camera: PerspectiveCamera, view: RaceCameraId, car: Readonly<CarFrame>, dt: number, pushed = false): void {
+  update(camera: PerspectiveCamera, view: RaceCameraId, car: Readonly<CarFrame>, dt: number, pushed = false, flipped = false): void {
     this.pushed = pushed
     this.position.copy(car.position as Vector3)
     this.rotation.copy(car.rotation as Quaternion)
@@ -69,7 +69,7 @@ export class RaceCamera {
     if (this.fresh) this.settle(car)
     for (let left = dt; left > 1e-6; left -= MOST_STEP) this.step(car, Math.min(left, MOST_STEP))
     this.feelBumps(car, dt)
-    if (view === 'chase') this.placeChase(camera, car)
+    if (view === 'chase') this.placeChase(camera, car, flipped)
     else this.placeHelmet(camera, car)
     camera.far = 400
   }
@@ -121,10 +121,10 @@ export class RaceCamera {
     })
   }
 
-  private placeChase(camera: PerspectiveCamera, car: Readonly<CarFrame>): void {
+  private placeChase(camera: PerspectiveCamera, car: Readonly<CarFrame>, flipped = false): void {
     const { position, look } = this
     const wayX = Math.sin(this.yaw), wayZ = Math.cos(this.yaw)
-    const back = CHASE.back + (PUSHED.back - CHASE.back) * this.lifted + Math.min(0.9, Math.max(-0.6, (car.speed - this.easedSpeed) * 0.12))
+    const back = CHASE.back + (PUSHED.back - CHASE.back) * this.lifted + (flipped ? 2.2 : 0) + Math.min(0.9, Math.max(-0.6, (car.speed - this.easedSpeed) * 0.12))
     look.set(position.x + wayX * CHASE.lookAhead, position.y + CHASE.lookUp, position.z + wayZ * CHASE.lookAhead)
     const side = PUSHED.side * this.lifted
     camera.position.set(position.x - wayX * back + wayZ * side, 0, position.z - wayZ * back - wayX * side)
@@ -133,7 +133,8 @@ export class RaceCamera {
     if (position.z > -42.5 && !inPitLane(camera.position)) keepInside(camera.position, CHASE.mostOut)
     camera.position.y = Math.max(position.y + CHASE.height + (PUSHED.height - CHASE.height) * this.lifted, this.ground.at(camera.position.x, camera.position.z) + CHASE.lowest)
     this.jolt(camera.position, 0.10)
-    camera.up.set(0, 1, 0).lerp(this.up, CHASE.bank)
+    camera.up.set(0, 1, 0)
+    if (!flipped) camera.up.lerp(this.up, CHASE.bank)
     camera.lookAt(look)
     camera.fov = CHASE.fov + (CHASE.fovFast - CHASE.fov) * smoothstep(0, FAST, this.easedSpeed)
     camera.near = 0.15

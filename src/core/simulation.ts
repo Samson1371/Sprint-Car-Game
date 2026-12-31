@@ -17,6 +17,7 @@ import { Roughness } from './track/surface'
 import { PitController } from './pits'
 import { Heat } from './race/heat'
 import { raceConfig } from '../../config/race'
+import { WreckController } from './wreck'
 
 const { start } = trackConfig
 
@@ -34,6 +35,8 @@ export interface SimulationOptions {
   pushVehicle?: 'truck' | 'atv'
   /** A heat race against the bots, from a grid on the front straight. There is no pushing off in one. */
   heat?: boolean
+  /** Enables realistic wall wrecks: broken front/rear ends, flips, and tow/push recovery. */
+  wrecks?: boolean
 }
 
 /** Loads the physics engine. Wait for it once before the first `new Simulation()`. */
@@ -53,13 +56,14 @@ export class Simulation {
   private readonly wall: WallContact
   private readonly laps: LapClock
   private readonly pits: PitController
+  private readonly wreck: WreckController
   private readonly pitsOpen: boolean
   private readonly heat: Heat | null
   private readonly keys = new KeyRamp()
   private readonly current = createRaceFrame()
   private readonly spot: TrackSpot = { along: 0, out: 0, heading: 0 }
 
-  constructor({ seed, steeringHelp, tuning = defaultTuning(), pitsOpen = false, startInPits = false, pushVehicle = 'truck', heat = false }: SimulationOptions) {
+  constructor({ seed, steeringHelp, tuning = defaultTuning(), pitsOpen = false, startInPits = false, pushVehicle = 'truck', heat = false, wrecks = false }: SimulationOptions) {
     this.heat = heat ? new Heat() : null
     if (heat) {
       startInPits = false
@@ -76,6 +80,7 @@ export class Simulation {
     this.wall = new WallContact(this.world, this.car, pitsOpen)
     this.touch = new Touch(this.world, this.car, this.wall)
     this.pits = new PitController(pitsOpen)
+    this.wreck = new WreckController(wrecks)
     const along = FINISH_LINE - start.beforeLine
     if (pitsOpen && startInPits) {
       const staged = this.pits.stagePush(pushVehicle)
@@ -96,6 +101,12 @@ export class Simulation {
 
   step(input: Readonly<DriverInput>): void {
     this.current.events.length = 0
+    if (this.wreck.isBeingRecovered) {
+      this.wreck.step(this.car, STEP)
+      if (this.wreck.readyToRepair) this.putBack()
+      this.write()
+      return
+    }
     const { speed, slideAngle } = this.current.car
     this.keys.step(input.keys, this.tuning.steeringSpeed, STEP, { speed, slide: slideAngle })
     const playerPedals: Pedals = {
@@ -107,10 +118,12 @@ export class Simulation {
     const pos = this.car.body.translation()
     const rot = this.car.body.rotation()
     const pushStep = this.pits.beforeCar(pos, rot, speed, playerPedals, STEP)
-    this.car.push(pushStep.pedals, this.steeringHelp, this.tuning, STEP, pushStep.engineLit, pushStep.pushForce)
+    const engineLit = pushStep.engineLit && !this.wreck.active
+    this.car.push(pushStep.pedals, this.steeringHelp, this.tuning, STEP, engineLit, pushStep.pushForce, this.wreck.kind)
     this.touch.before()
     this.wall.push(STEP)
     this.car.onWall = this.wall.grazing
+    if (this.wall.into > 0) this.wreck.onWallHit(this.wall.into, this.wall.at, this.car, this.current.events)
     this.world.step()
     this.touch.after(STEP, this.current.events)
     if (this.touch.scrape > 0) this.car.dropLine()
@@ -118,6 +131,7 @@ export class Simulation {
       this.recoveries++
       this.putBack()
     }
+    this.wreck.step(this.car, STEP)
     const afterPos = this.car.body.translation()
     const afterRot = this.car.body.rotation()
     const afterVel = this.car.body.linvel()
@@ -125,7 +139,9 @@ export class Simulation {
     this.pits.afterCar(afterPos, afterRot, afterSpeed, playerPedals.gas, STEP, this.current.events)
     if (this.current.events.some((e) => e.type === 'fired')) this.car.dropLine()
     locate(afterPos.x, afterPos.z, this.spot)
-    this.heat?.step(this.car, this.spot.along, this.spot.out, STEP, this.current.events)
+    if (!this.wreck.isFlipped) {
+      this.heat?.step(this.car, this.spot.along, this.spot.out, STEP, this.current.events)
+    }
     const inPits = this.pitsOpen && afterPos.z < trackConfig.pits.bounds.zMax
     this.laps.step(this.spot.along, this.spot.out, STEP, inPits)
     this.write()
@@ -142,6 +158,7 @@ export class Simulation {
   stagePush(vehicle: 'truck' | 'atv'): void {
     if (!this.pitsOpen || this.heat) return
     this.current.events.length = 0
+    this.wreck.reset()
     const staged = this.pits.stagePush(vehicle)
     this.car.putAtWorld(staged.x, staged.z, staged.heading)
     this.laps.relocate(locate(staged.x, staged.z, this.spot).along)
@@ -157,6 +174,7 @@ export class Simulation {
   }
 
   private putBack(): void {
+    this.wreck.reset()
     if (this.heat?.waiting) {
       const along = FINISH_LINE - raceConfig.grid.player.back
       this.laps.putBack()
@@ -176,10 +194,11 @@ export class Simulation {
   }
 
   private write(): void {
-    this.car.write(this.current, this.pits.isEngineLit)
+    this.car.write(this.current, this.pits.isEngineLit && !this.wreck.active)
     this.current.car.scrape = this.touch.scrape
     this.laps.write(this.current.lap)
     this.pits.write(this.current.pit)
+    this.wreck.write(this.current.wreck)
     if (this.heat) this.current.heat = this.heat.write(this.current.heat)
   }
 }

@@ -46,7 +46,8 @@ export function wantedSteer(input: number, way: number, motion: Readonly<SlideMo
   const follow = Math.atan2(frontLeft, Math.max(1, forward))
   const direct = mix(slowReach, fastReach, clamp(forward / fastAt, 0, 1))
   const assisted = mix(helpedReach.slow, helpedReach.fast, clamp((forward - helpedReach.slowAt) / (fastAt - helpedReach.slowAt), 0, 1))
-  const reach = mix(direct, assisted, Math.min(1, helped)) * tuning.steeringReach
+  const lowHelp = 1 - smoothStep(0.1, 0.25, help)
+  const reach = mix(direct, assisted, Math.min(1, helped)) * (1 - 0.03 * lowHelp) * tuning.steeringReach
   const easing = slide * slideGrowth < 0 ? smoothStep(shrinking.from, shrinking.full, Math.abs(slide)) : 0
   const swinging = slidBefore * slideGrowth < 0 ? (1 - easing) * smoothStep(swingBack.from, swingBack.full, Math.abs(slidBefore)) : 0
   const tooFast = past(slideGrowth, swingBack.growth)

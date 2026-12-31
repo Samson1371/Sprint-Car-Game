@@ -1,4 +1,4 @@
-import type { CarFrame, HeatFrame, LapFrame, PitFrame, Quat, RaceEvent, Vec3, WheelFrame } from '../shared/race'
+import type { CarFrame, HeatFrame, LapFrame, PitFrame, Quat, RaceEvent, Vec3, WheelFrame, WreckFrame } from '../shared/race'
 import { mix } from './math'
 
 type Writable<T> = { -readonly [K in keyof T]: T[K] }
@@ -8,6 +8,7 @@ export interface MutableRaceFrame {
   car: Writable<CarFrame>
   lap: LapFrame
   pit: PitFrame
+  wreck: WreckFrame
   heat?: HeatFrame
   events: RaceEvent[]
 }
@@ -37,6 +38,13 @@ export function createRaceFrame(): MutableRaceFrame {
       engineLit: true,
       atTrailer: false,
       pushRig: { visible: false, state: 'parked', position: { x: 0, y: 0, z: 0 }, heading: 0, speed: 0, beacon: false },
+    },
+    wreck: {
+      kind: 'none',
+      stage: 'none',
+      tow: false,
+      crumple: 0,
+      truck: { visible: false, state: 'parked', position: { x: 0, y: 0, z: 0 }, heading: 0, speed: 0, beacon: false },
     },
     events: [],
   }
@@ -137,5 +145,24 @@ export function blendFrames(from: Readonly<MutableRaceFrame>, to: Readonly<Mutab
     Object.assign(rig.position, rigB.position)
     rig.heading = rigB.heading
     rig.speed = rigB.speed
+  }
+  out.wreck.kind = to.wreck.kind
+  out.wreck.stage = to.wreck.stage
+  out.wreck.tow = to.wreck.tow
+  out.wreck.crumple = mix(from.wreck.crumple, to.wreck.crumple, share)
+  const wA = from.wreck.truck
+  const wB = to.wreck.truck
+  const wOut = out.wreck.truck
+  wOut.visible = wB.visible
+  wOut.state = wB.state
+  wOut.beacon = wB.beacon
+  if (wA.visible && wB.visible) {
+    mixVec(wA.position, wB.position, share, wOut.position)
+    wOut.heading = mixAngle(wA.heading, wB.heading, share)
+    wOut.speed = mix(wA.speed, wB.speed, share)
+  } else {
+    Object.assign(wOut.position, wB.position)
+    wOut.heading = wB.heading
+    wOut.speed = wB.speed
   }
 }

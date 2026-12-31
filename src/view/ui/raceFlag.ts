@@ -1,6 +1,6 @@
 import type { RaceFrame } from '../../shared/race'
 
-export type FlagKind = 'green' | 'yellow' | 'white' | 'checkered'
+export type FlagKind = 'green' | 'yellow' | 'red' | 'white' | 'checkered'
 
 export interface FlagStatus {
   flag: FlagKind
@@ -11,7 +11,7 @@ export interface FlagStatus {
 const SPIN_ANGLE = 1.22 // ~70 degrees
 const HARD_HIT = 2.8 // m/s impact speed
 
-/** Tracks the active track flag (green, yellow caution, white hot-pace/final-lap, checkered) during a drive. */
+/** Tracks the active track flag (green, yellow caution, red wreck, white hot-pace/final-lap, checkered) during a drive. */
 export class RaceFlag {
   private flag: FlagKind = 'green'
   private label = 'Green'
@@ -32,7 +32,17 @@ export class RaceFlag {
   }
 
   update(race: Readonly<RaceFrame>, dt: number): FlagStatus {
-    const { car, lap, events, heat } = race
+    const { car, lap, events, heat, wreck } = race
+    if (wreck && wreck.kind !== 'none') {
+      if (wreck.kind === 'flipped') {
+        this.flag = 'red'
+        this.label = 'Red flag'
+      } else {
+        this.flag = 'yellow'
+        this.label = 'Caution'
+      }
+      return { flag: this.flag, label: this.label, flash: true }
+    }
     if (!this.started) {
       this.started = true
       this.lastBest = lap.best

@@ -169,7 +169,7 @@ export class Car {
   }
 
   /** Works out every force for the coming step and hands the total to Rapier. */
-  push(pedals: Readonly<Pedals>, help: number, tuning: Readonly<Tuning>, dt: number, engineLit = true, pushForce = 0): void {
+  push(pedals: Readonly<Pedals>, help: number, tuning: Readonly<Tuning>, dt: number, engineLit = true, pushForce = 0, damage: import('../../shared/race').WreckKind = 'none'): void {
     this.pedals = pedals
     if (Math.abs(pedals.steer) > 0.35) this.steeredTo = Math.sign(pedals.steer)
     else if (Math.abs(pedals.steer) < 0.05 && Math.abs(this.lastSlide) < 0.04) this.steeredTo = 0
@@ -201,9 +201,11 @@ export class Car {
     const heading = { x: position.x, z: position.z, nose: headingOf(this.body.rotation()), course: Math.atan2(velocity.x, velocity.z), turning: upTurning, bend: (upTurning - slideGrowth) * moving, slide: slide * moving, forward }
     const hands = { steer: this.hands.step(pedals.steer, heading, dt), holding: this.hands.holding }
     const motion = { forward, frontLeft: left + upTurning * frontAxle, slide: slide * sliding, slideGrowth: slideGrowth * sliding, slidBefore: this.slidBefore }
-    this.steer = turnToward(this.steer, wantedSteer(pedals.steer, this.steeredTo, motion, rolling, hands, help, tuning), tuning, dt)
+    const wanted = damage === 'front' ? -0.45 + pedals.steer * 0.12 : wantedSteer(pedals.steer, this.steeredTo, motion, rolling, hands, help, tuning)
+    this.steer = turnToward(this.steer, wanted, tuning, dt)
     const treadSpeed = (this.rearSpin * (wheelConfig[2].radius + wheelConfig[3].radius)) / 2
-    this.gas = engineLit ? helpWithGas(pedals.gas, treadSpeed, speed, slide, rolling, help) : 0
+    const canDrive = engineLit && damage === 'none'
+    this.gas = canDrive ? helpWithGas(pedals.gas, treadSpeed, speed, slide, rolling, help) : 0
     // On the gas a car lies flat along the wall, too fast to turn off it. Steering away from it, which is left going
     // the racing way, the scrape takes the power as lifting would. A slow car keeps it all, to work itself free.
     const along = smoothStep(outline.wall.friction.slowBelow, outline.wall.friction.fastAbove, speed)
@@ -211,15 +213,27 @@ export class Car {
     this.engine.followPedal(this.gas, tuning.throttleBite, dt)
 
     for (const corner of this.corners) this.standCorner(corner, position, velocity, turning, middle)
-    this.turnWheels(pedals.brake, tuning, dt, engineLit)
+    if (damage === 'front') this.corners[1]!.grip *= 0.15
+    else if (damage === 'rear') this.corners[3]!.grip *= 0.2
+    this.turnWheels(damage !== 'none' ? Math.max(pedals.brake, 0.35) : pedals.brake, tuning, dt, canDrive)
     for (const corner of this.corners) this.pushCorner(corner, middle)
+    if (damage === 'front' || damage === 'rear') {
+      // Broken axle / spindle dragging in the clay pulls the disabled car to a halt.
+      const dragForce = damage === 'front' ? 2600 : 2200
+      if (speed > 0.15) {
+        const inv = 1 / Math.max(speed, 0.15)
+        this.force.x -= velocity.x * inv * dragForce
+        this.force.z -= velocity.z * inv * dragForce
+      }
+    }
     this.pushAir(position, velocity, forward, left, middle, tuning)
     if (pushForce > 0) {
       this.force.x += axes.forward.x * pushForce
       this.force.y += axes.forward.y * pushForce
       this.force.z += axes.forward.z * pushForce
     }
-    this.keepUpright(position, turning)
+    if (damage === 'flipped') this.standCage(position, velocity, turning, middle)
+    else this.keepUpright(position, turning)
 
     this.body.resetForces(true)
     this.body.resetTorques(true)
@@ -373,6 +387,56 @@ export class Car {
     this.torque.x += axis.x * most
     this.torque.y += axis.y * most
     this.torque.z += axis.z * most
+  }
+
+  /** Roll-cage, wing, and nose/tail ground contacts while the car is tumbling or resting upside down. */
+  private standCage(position: Vec3, velocity: Vec3, turning: Vec3, middle: Vec3): void {
+    const { left, up, forward } = this.axes
+    const points: readonly [number, number, number][] = [
+      [0.65, 1.55, 0.7],
+      [-0.65, 1.55, 0.7],
+      [0.65, 1.55, -0.95],
+      [-0.65, 1.55, -0.95],
+      [0, 0.65, 1.45],
+      [0, 0.65, -1.35],
+    ]
+    for (const [lx, ly, lz] of points) {
+      const at = {
+        x: position.x + left.x * lx + up.x * ly + forward.x * lz,
+        y: position.y + left.y * lx + up.y * ly + forward.y * lz,
+        z: position.z + left.z * lx + up.z * ly + forward.z * lz,
+      }
+      const ground = heightAt(at.x, at.z)
+      const depth = ground - at.y
+      if (depth <= 0) continue
+      const normal = normalAt(at.x, at.z, zero())
+      const arm = { x: at.x - middle.x, y: at.y - middle.y, z: at.z - middle.z }
+      const spinVel = cross(turning, arm, zero())
+      const vx = velocity.x + spinVel.x
+      const vy = velocity.y + spinVel.y
+      const vz = velocity.z + spinVel.z
+      const vn = vx * normal.x + vy * normal.y + vz * normal.z
+      const push = clamp(depth * 24000 - vn * 2600, 0, 14000)
+      if (push <= 0) continue
+      const tx = vx - normal.x * vn
+      const ty = vy - normal.y * vn
+      const tz = vz - normal.z * vn
+      const slideSpeed = Math.hypot(tx, ty, tz)
+      const drag = slideSpeed > 0.05 ? Math.min(push * 0.75, slideSpeed * 900) / slideSpeed : 0
+      this.pushAt(
+        {
+          x: normal.x * push - tx * drag,
+          y: normal.y * push - ty * drag,
+          z: normal.z * push - tz * drag,
+        },
+        at,
+        middle,
+      )
+    }
+    // Gentle angular damping in the dirt so a tumbled car comes to rest cleanly.
+    this.torque.x -= turning.x * 160
+    this.torque.y -= turning.y * 160
+    this.torque.z -= turning.z * 160
   }
 
   private pushAt(force: Vec3, at: Vec3, middle: Vec3): void {

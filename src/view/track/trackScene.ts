@@ -154,26 +154,26 @@ export class TrackScene {
   }
 
   /** The player's drive begins, or the car has jumped: everything about it is drawn fresh. */
-  startDrive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>): void {
+  startDrive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>, wreck?: Readonly<import('../../shared/race').WreckFrame>): void {
     this.roost.group.visible = false
     this.dirt.clear()
     car.setMud(0.55)
     this.scene.add(car.root)
     this.scene.environment = this.reflections.drive.texture
-    car.follow(frame)
+    car.follow(frame, wreck)
     this.light.follow(this.above(car.root.position))
     this.shadow.draw(renderer, car.root, this.light.directions, this.light.shares)
   }
 
-  drive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>, dt: number): void {
-    car.follow(frame)
+  drive(renderer: WebGLRenderer, car: CarModel, frame: Readonly<CarFrame>, dt: number, wreck?: Readonly<import('../../shared/race').WreckFrame>): void {
+    car.follow(frame, wreck)
     this.light.follow(this.above(car.root.position))
     this.shadow.follow(renderer, car.root, this.light.directions, this.light.shares)
     this.dirt.update(frame, dt)
   }
 
-  updatePitVisuals(rig: Readonly<PushRigFrame> | null, vehicle: PushVehicle, inPits: boolean, dt: number): void {
-    this.pushRig.update(rig, vehicle, dt)
+  updatePitVisuals(rig: Readonly<PushRigFrame> | null, vehicle: PushVehicle, inPits: boolean, dt: number, wreck?: Readonly<import('../../shared/race').WreckFrame>): void {
+    this.pushRig.update(rig, vehicle, dt, wreck)
     this.pitsVisual.update(dt, inPits)
   }
 

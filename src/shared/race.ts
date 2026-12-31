@@ -80,6 +80,20 @@ export interface PitFrame {
   pushRig: PushRigFrame
 }
 
+export type WreckKind = 'none' | 'front' | 'rear' | 'flipped'
+export type WreckStage = 'none' | 'tumbling' | 'approaching' | 'hooking' | 'recovering' | 'done'
+
+export interface WreckFrame {
+  kind: WreckKind
+  stage: WreckStage
+  /** True when the tow truck (wrecker) is recovering a flipped car; false when a push truck pushes off a broken car. */
+  tow: boolean
+  /** 0 to 1 visual bend/crumple severity on the broken axle or top wing. */
+  crumple: number
+  /** Recovery vehicle (wrecker or push truck) pose while recovering a wrecked car. */
+  truck: PushRigFrame
+}
+
 export type RaceEvent =
   /** Speed is metres a second into the wall or object. */
   | { type: 'hit'; speed: number; at: Vec3 }
@@ -87,6 +101,8 @@ export type RaceEvent =
   | { type: 'reset' }
   /** The 410 engine just fired off the push truck or four-wheeler. */
   | { type: 'fired' }
+  /** The car broke a front/rear end or flipped on a hard wall impact. */
+  | { type: 'wreck'; kind: Exclude<WreckKind, 'none'> }
 
 /** One car raced against. */
 export interface BotFrame {
@@ -118,6 +134,7 @@ export interface RaceFrame {
   car: CarFrame
   lap: LapFrame
   pit: PitFrame
+  wreck: WreckFrame
   /** Only in a heat race. */
   heat?: HeatFrame
   /** What happened since the last draw. */

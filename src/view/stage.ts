@@ -67,7 +67,7 @@ export class Stage {
     }
   }
 
-  draw(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null, flag?: Readonly<{ flag: 'green' | 'yellow' | 'white' | 'checkered'; flash: boolean }>): void {
+  draw(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, input: Readonly<InputFrame>, dt: number, race: Readonly<RaceFrame> | null, flag?: Readonly<{ flag: 'green' | 'yellow' | 'red' | 'white' | 'checkered'; flash: boolean }>): void {
     this.time += dt
     this.setScheme(state.scheme)
     if (race) {
@@ -91,7 +91,7 @@ export class Stage {
     picture.draw(this.track.scene, camera)
   }
 
-  private drawRace(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, dt: number, race: Readonly<RaceFrame>, flag?: Readonly<{ flag: 'green' | 'yellow' | 'white' | 'checkered'; flash: boolean }>): void {
+  private drawRace(picture: Picture, camera: PerspectiveCamera, state: Readonly<AppState>, dt: number, race: Readonly<RaceFrame>, flag?: Readonly<{ flag: 'green' | 'yellow' | 'red' | 'white' | 'checkered'; flash: boolean }>): void {
     // On the pause screen the race is a still picture.
     const step = state.screen === 'race' ? dt : 0
     let jumped = this.place !== 'race'
@@ -104,14 +104,15 @@ export class Stage {
     if (race.heat) (this.bots ??= new BotCars(this.car, state.scheme)).show(race.heat.bots, this.track.scene)
     if (jumped) {
       this.raceCamera.cut()
-      this.track.startDrive(picture.renderer, this.car, race.car)
+      this.track.startDrive(picture.renderer, this.car, race.car, race.wreck)
       this.place = 'race'
-    } else if (step > 0) this.track.drive(picture.renderer, this.car, race.car, step)
+    } else if (step > 0) this.track.drive(picture.renderer, this.car, race.car, step, race.wreck)
     const inPits = race.pit.phase === 'pits' || race.pit.phase === 'parked'
-    this.track.updatePitVisuals(race.pit.pushRig, state.settings.pushVehicle, inPits, step)
+    this.track.updatePitVisuals(race.pit.pushRig, state.settings.pushVehicle, inPits, step, race.wreck)
     this.track.setFlag(flag?.flag ?? 'green', flag?.flash ?? false, step)
     this.track.update(step)
-    this.raceCamera.update(camera, state.raceCamera, race.car, step, race.pit.phase === 'pushing')
+    const lifted = race.pit.phase === 'pushing' || (race.wreck && race.wreck.kind !== 'none')
+    this.raceCamera.update(camera, state.raceCamera, race.car, step, lifted, race.wreck?.kind === 'flipped')
     this.track.lookOutOf(state.raceCamera === 'helmet' ? this.car : null)
     picture.draw(this.track.scene, camera)
   }

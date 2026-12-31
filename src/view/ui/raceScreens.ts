@@ -123,7 +123,7 @@ export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceF
     choices: heatShown.choices,
     show() {},
     open() {},
-    showRace({ car, lap, pit, events, heat }, flag, pushVehicle = 'truck', dt = 0) {
+    showRace({ car, lap, pit, wreck, events, heat }, flag, pushVehicle = 'truck', dt = 0) {
       heatShown.show(heat, dt)
       for (const { which, time } of laps) time.set(lapText(lap[which]))
       speed.set(String(Math.round(car.speed * MILES_AN_HOUR)))
@@ -136,7 +136,18 @@ export function raceScreen(send: Send): Screen & { showRace(race: Readonly<RaceF
 
       const rigName = pushVehicle === 'atv' ? '4-Wheeler' : 'Push truck'
       let cueText = ''
-      if (pit.phase === 'pushing') cueText = `${rigName} pushing — hold gas to fire`
+      if (wreck && wreck.kind !== 'none') {
+        if (wreck.kind === 'flipped') {
+          if (wreck.stage === 'hooking') cueText = 'Wrecker hooking up — [R] to repair'
+          else if (wreck.stage === 'recovering' || wreck.stage === 'done') cueText = 'Wrecker towing you to the pits — [R] to repair'
+          else cueText = 'Flipped! Red flag — wrecker rolling out [R]'
+        } else {
+          const part = wreck.kind === 'front' ? 'Front end broken' : 'Rear end broken'
+          if (wreck.stage === 'hooking') cueText = `${part} — push truck lining up [R]`
+          else if (wreck.stage === 'recovering' || wreck.stage === 'done') cueText = `${part} — push truck pushing you off [R]`
+          else cueText = `${part} — push truck rolling out [R]`
+        }
+      } else if (pit.phase === 'pushing') cueText = `${rigName} pushing — hold gas to fire`
       else if (firedFlash > 0) cueText = '410 fired — green track'
       else if (pit.phase === 'pits') cueText = 'In the pits — pull into your trailer bay'
 

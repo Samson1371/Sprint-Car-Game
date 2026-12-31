@@ -113,6 +113,8 @@
 .flag-green .flag-swatch { background: #1ea84a; }
 .flag-yellow .flag-swatch { background: #f2b90f; }
 .flag-yellow { border-color: #f2b90f; color: #f2b90f; }
+.flag-red .flag-swatch { background: #e62020; }
+.flag-red { border-color: #e62020; color: #ff5a52; }
 .flag-white .flag-swatch { background: #f3f1e8; }
 .flag-checkered .flag-swatch { background: repeating-conic-gradient(#141513 0% 25%, #f5f3ec 0% 50%) 50% / .7em .7em; }
 .flag-checkered { border-color: #f5f3ec; color: #f0c33c; }
