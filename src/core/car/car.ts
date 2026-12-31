@@ -171,7 +171,8 @@ export class Car {
   /** Works out every force for the coming step and hands the total to Rapier. */
   push(pedals: Readonly<Pedals>, help: number, tuning: Readonly<Tuning>, dt: number, engineLit = true, pushForce = 0): void {
     this.pedals = pedals
-    if (Math.abs(pedals.steer) > 0.05) this.steeredTo = Math.sign(pedals.steer)
+    if (Math.abs(pedals.steer) > 0.35) this.steeredTo = Math.sign(pedals.steer)
+    else if (Math.abs(pedals.steer) < 0.05 && Math.abs(this.lastSlide) < 0.04) this.steeredTo = 0
     const position = this.body.translation()
     const velocity = this.body.linvel()
     const turning = this.body.angvel()

@@ -340,3 +340,34 @@ it('does not swing the front wheels past straight when a turn is let go, with no
   expect(least).toBeGreaterThan(-0.02)
   simulation.dispose()
 })
+
+it('keeps brief key taps small and controlled at 0% and 10% steering help', () => {
+  for (const steeringHelp of [0, 0.1]) {
+    for (const side of ['left', 'right'] as const) {
+      const base = start({ steeringHelp })
+      driveTo(base, BACK_MIDDLE - 40, { out: 9, speed: 25 })
+      holdKeys(base, 0.5, { gas: true })
+      const plain: number[] = []
+      holdKeys(base, 1, { gas: true }, (car) => void plain.push(car.out))
+
+      const tapped = start({ steeringHelp })
+      driveTo(tapped, BACK_MIDDLE - 40, { out: 9, speed: 25 })
+      holdKeys(tapped, 0.5, { gas: true })
+      let biggestSlide = 0
+      let biggestMove = 0
+      let i = 0
+      holdKeys(
+        tapped,
+        1,
+        (time) => ({ gas: true, [side]: time < 0.1 - STEP / 2 }),
+        (car) => {
+          biggestSlide = Math.max(biggestSlide, Math.abs(car.slide) * DEGREES)
+          biggestMove = Math.max(biggestMove, (plain[i++]! - car.out) * (side === 'left' ? 1 : -1))
+        },
+      )
+      expect(biggestSlide, `help=${steeringHelp} ${side} slide`).toBeLessThan(6)
+      expect(biggestMove, `help=${steeringHelp} ${side} move`).toBeGreaterThan(0.05)
+      expect(biggestMove, `help=${steeringHelp} ${side} move`).toBeLessThan(0.75)
+    }
+  }
+})

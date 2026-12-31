@@ -59,12 +59,14 @@ export function wantedSteer(input: number, way: number, motion: Readonly<SlideMo
   const caught = rolling * (steadying + strength * slideGain * past(slide, slideLimit) + farCatch * past(slide, farLimit))
   const straightHold = Math.max(0.7, Math.min(1, strength))
   const own = input * reach + following * follow - caught + trim
-  // With little or no help, the driver's direction is obeyed. While held, caster may add to it but never takes any
-  // away. Let go in that turn, the wheels may straighten but not swing over to the other side.
+  // With little or no help, a deliberate turn is obeyed: while held, caster may add to it but never takes any
+  // away, and letting go in that turn lets the wheels straighten without swinging over to the other side.
+  // Small taps keep natural caster and damping so barely pressing a key feels like nudging a real wheel.
   const manual = 1 - Math.min(1, strength)
-  const steering = smoothStep(0, 0.05, Math.abs(input))
+  const steering = smoothStep(0.18, 0.45, Math.abs(input))
+  const release = way * slide > 0 ? smoothStep(0.06, 0.16, Math.abs(slide)) : 0
   const side = steering > 0 ? Math.sign(input) : way
-  const obey = manual * (steering > 0 || way * slide > 0 ? 1 : 0)
+  const obey = manual * Math.max(steering, release)
   const least = input * reach + trim
   const obeyed = side > 0 ? Math.max(own, least) : side < 0 ? Math.min(own, least) : own
   return clamp(mix(own, obeyed, obey) + straightHold * hands.steer, -lock, lock)
