@@ -9,6 +9,8 @@ export interface TireSpec {
   /** Slip where it holds best: metres rubbed for each metre rolled. */
   peakAlong: number
   peakAcross: number
+  /** Share of peak grip left far past the peak. */
+  slidingShare: number
 }
 
 /**
@@ -64,10 +66,15 @@ export class Tire {
 
     // Tires hold a smaller share of the load as it climbs, which is what makes load transfer matter.
     const mostForce = load * spec.grip * surface.grip * grip * Math.max(0.5, 1 - loadLoss * (load / ratedLoad - 1))
-    const share = slip > 1e-9 ? (mostForce * gripCurve(slip, slidingShare)) / slip : 0
+    const shareAlong = slip > 1e-9 ? (mostForce * gripCurve(slip, slidingShare)) / slip : 0
+    // On dirt, throttle wheelspin (along < 0) digs a groove rather than erasing side bite like ice,
+    // while hard braking lockup (along > 0) still breaks the rear loose.
+    const alongForLat = Math.max(-1.35, along)
+    const slipLat = Math.hypot(alongForLat, across)
+    const shareAcross = slipLat > 1e-9 ? (mostForce * gripCurve(slipLat, slidingShare)) / slipLat : 0
     const rubScale = rub * fadeOut(roll)
-    let fx = -along * share - rubScale * rubAlong
-    let fz = -across * share - rubScale * rubAcross
+    let fx = -along * shareAlong - rubScale * rubAlong
+    let fz = -across * shareAcross - rubScale * rubAcross
     const total = Math.hypot(fx, fz)
     if (total > mostForce) {
       const limit = mostForce / total

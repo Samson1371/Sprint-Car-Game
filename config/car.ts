@@ -90,8 +90,8 @@ export const carConfig = {
     /** Newtons a tire is rated at. Past that each newton of load adds a little less grip. */
     ratedLoad: 1900,
     loadLoss: 0.08,
-    front: { grip: 1.0, peakAlong: 0.18, peakAcross: 0.22 },
-    rear: { grip: 1.0, peakAlong: 0.24, peakAcross: 0.3 },
+    front: { grip: 1.0, peakAlong: 0.18, peakAcross: 0.22, slidingShare: 0.74 },
+    rear: { grip: 1.0, peakAlong: 0.24, peakAcross: 0.3, slidingShare: 0.8 },
     /** Share of peak grip left when a tire slides far past its peak. High on dirt, which is why slides can be held. */
     slidingShare: 0.8,
     /** Most slip that counts, in multiples of the slip at peak grip. */
@@ -101,26 +101,26 @@ export const carConfig = {
   wings: {
     airDensity: 1.2,
     top: {
-      at: { x: 0, y: 1.75, z: -0.5 },
+      at: { x: 0, y: 1.75, z: -0.53 },
       /** Square metres times lift coefficient, and times drag coefficient. */
       down: 3.7,
       drag: 1.15,
       /** Square metres times side coefficient of both side boards. In a slide they push the car into the turn. */
-      side: 2.2,
+      side: 2.7,
       /** Left board sits high, right board sits low: left slides get full side bite and clean air; right slides blanket the foil. */
       asymmetry: { rightDownLoss: 0.3, rightSideLoss: 0.25 },
     },
-    front: { at: { x: 0, y: 0.75, z: 1.3 }, down: 0.75, drag: 0.2, side: 0.3, asymmetry: { rightDownLoss: 0, rightSideLoss: 0 } },
+    front: { at: { x: 0, y: 0.75, z: 1.3 }, down: 0.75, drag: 0.2, side: 0.15, asymmetry: { rightDownLoss: 0, rightSideLoss: 0 } },
     /** Everything else in the wind. */
     bodyDrag: 0.75,
   },
 
   steering: {
     /** Front wheel angle at full steering when the car crawls, and at speed. */
-    slowReach: 0.42,
-    fastReach: 0.36,
+    slowReach: 0.4,
+    fastReach: 0.26,
     /** Speed where the steering has come all the way down to fastReach. */
-    fastAt: 25,
+    fastAt: 38,
     /**
      * Steering past the direction of travel at full steering, with steering help on: up to `slowAt` metres a second, and
      * at `fastAt`. More at low speed, so the car can still be thrown in there.

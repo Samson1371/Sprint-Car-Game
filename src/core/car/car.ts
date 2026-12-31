@@ -221,7 +221,7 @@ export class Car {
         this.force.z -= velocity.z * inv * dragForce
       }
     }
-    this.pushAir(position, velocity, forward, left, middle, tuning)
+    this.pushAir(position, velocity, forward, left, upTurning, middle, tuning)
     if (pushForce > 0) {
       this.force.x += axes.forward.x * pushForce
       this.force.y += axes.forward.y * pushForce
@@ -290,14 +290,15 @@ export class Car {
   /** Turns the wheels through one step. Both rear wheels share one axle, so stagger and wheelspin come out by themselves. */
   private turnWheels(brake: number, tuning: Readonly<Tuning>, dt: number, engineLit = true): void {
     const slice = dt / TIRE_SLICES
-    const slidingShare = clamp(1 - (1 - tires.slidingShare) * (2 - tuning.slideForgiveness), 0.3, 1)
     const [fl, fr, rl, rr] = this.corners as [Corner, Corner, Corner, Corner]
     const grab = (corner: Corner, spin: number): number => {
       const { tire, config } = corner
+      const spec = config.rear ? tires.rear : tires.front
+      const slidingShare = clamp(1 - (1 - spec.slidingShare) * (2 - tuning.slideForgiveness), 0.3, 1)
       const tread = spin * config.radius
       const grip = corner.grip * (config.rear ? tuning.rearGrip : tuning.frontGrip)
       tire.step(
-        config.rear ? tires.rear : tires.front,
+        spec,
         corner.surface,
         grip,
         slidingShare,
@@ -345,10 +346,11 @@ export class Car {
     )
   }
 
-  private pushAir(position: Vec3, velocity: Vec3, forward: number, left: number, middle: Vec3, tuning: Readonly<Tuning>): void {
+  private pushAir(position: Vec3, velocity: Vec3, forward: number, left: number, upTurning: number, middle: Vec3, tuning: Readonly<Tuning>): void {
     const { axes } = this
     for (const wing of [topWing, frontWing]) {
-      const push = wingForce(wing, forward, left, tuning.wingGrip, this.wing)
+      const wingLeft = left + upTurning * (wing.at.z - bodyConfig.center.z)
+      const push = wingForce(wing, forward, wingLeft, tuning.wingGrip, this.wing)
       const at = {
         x: position.x + axes.up.x * wing.at.y + axes.forward.x * wing.at.z,
         y: position.y + axes.up.y * wing.at.y + axes.forward.y * wing.at.z,

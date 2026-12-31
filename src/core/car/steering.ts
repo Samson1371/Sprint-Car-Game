@@ -45,9 +45,15 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const helped = strength * speedBlend
   const follow = Math.atan2(frontLeft, Math.max(1, forward))
   const direct = mix(slowReach, fastReach, clamp(forward / fastAt, 0, 1))
-  const assisted = mix(helpedReach.slow, helpedReach.fast, clamp((forward - helpedReach.slowAt) / (fastAt - helpedReach.slowAt), 0, 1))
+  const assisted = mix(helpedReach.slow, helpedReach.fast, clamp((forward - helpedReach.slowAt) / (25 - helpedReach.slowAt), 0, 1))
   const lowHelp = 1 - smoothStep(0.1, 0.25, help)
   const reach = mix(direct, assisted, Math.min(1, helped)) * (1 - 0.03 * lowHelp) * tuning.steeringReach
+  // Progressive steering curve at low help: small stick/tap inputs make small turns, full steering near full travel.
+  // Fades to linear when countersteering against a slide so catching a slide stays immediate.
+  const mag = Math.abs(input)
+  const countersteering = input * slide < 0 ? smoothStep(0.06, 0.16, Math.abs(slide)) : 0
+  const curveWeight = (1 - Math.min(1, helped)) * (1 - countersteering)
+  const shapedInput = Math.sign(input) * mix(mag, mag * (0.28 + 0.72 * mag * mag), curveWeight)
   const easing = slide * slideGrowth < 0 ? smoothStep(shrinking.from, shrinking.full, Math.abs(slide)) : 0
   const swinging = slidBefore * slideGrowth < 0 ? (1 - easing) * smoothStep(swingBack.from, swingBack.full, Math.abs(slidBefore)) : 0
   const tooFast = past(slideGrowth, swingBack.growth)
@@ -59,7 +65,7 @@ export function wantedSteer(input: number, motion: Readonly<SlideMotion>, rollin
   const steadying = (dampGain * mix(1, shrinking.share, easing) * slideGrowth + strength * swingBack.gain * swinging * tooFast) * (1 - hands.holding)
   const caught = rolling * (steadying + strength * slideGain * past(slide, slideLimit) + farCatch * past(slide, farLimit))
   const straightHold = Math.max(0.7, Math.min(1, strength))
-  const own = input * reach + following * follow - caught + trim
+  const own = shapedInput * reach + following * follow - caught + trim
   return clamp(own + straightHold * hands.steer, -lock, lock)
 }
 

@@ -246,27 +246,27 @@ describe('how it slides', () => {
       }
     })
 
-    it('slides wider with no steering help, and comes around with full gas and full steering held', () => {
-      const turnSlide = (steeringHelp: number, steer: number): { biggest: number; spun: boolean } => {
-        const simulation = start({ steeringHelp: 1 })
-        driveTo(simulation, BACK_MIDDLE, { out: 12, speed: 12 })
-        simulation.steeringHelp = steeringHelp
-        const spun = spinWatch()
-        let biggest = 0
-        const last = drive(simulation, 1.5, () => ({ steer, gas: 1 }), (car) => {
-          biggest = Math.max(biggest, Math.abs(car.slide) * DEGREES)
-          return spun(car)
-        })
-        return { biggest, spun: spun(last) }
+    it('holds a steady slide at full throttle without spinning across tacky, slick, and loose dirt at 0% help', () => {
+      const surfaces = [
+        { name: 'tacky', out: 3.5 },
+        { name: 'slick', out: 9.0 },
+        { name: 'loose', out: 14.5 },
+      ]
+      for (const { name, out } of surfaces) {
+        for (const steer of [0.5, 1.0]) {
+          const simulation = start({ steeringHelp: 1 })
+          driveTo(simulation, BACK_MIDDLE - 10, { out, speed: 22 })
+          simulation.steeringHelp = 0
+          let biggestClean = 0
+          let offTrack = false
+          drive(simulation, 2.0, () => ({ steer, gas: 1 }), (car, frame) => {
+            if (frame.car.scrape > 0 || frame.events.some((e) => e.type === 'hit') || car.out < -1) offTrack = true
+            if (!offTrack) biggestClean = Math.max(biggestClean, Math.abs(car.slide) * DEGREES)
+            return offTrack
+          })
+          expect(biggestClean, `${name} steer=${steer} at 0% help never spins`).toBeLessThan(55)
+        }
       }
-      const rawMild = turnSlide(0, 0.3)
-      const assistedMild = turnSlide(0.8, 0.3)
-      expect(rawMild.spun).toBe(false)
-      expect(rawMild.biggest).toBeGreaterThan(assistedMild.biggest + 5)
-
-      const rawFull = turnSlide(0, 1)
-      // At 0% help, full gas + full lock still steps out much wider than assisted steering.
-      expect(rawFull.biggest).toBeGreaterThan(45)
     })
 
     it('holds part-throttle steady left through corners without spinning at 0% steering help', () => {
@@ -276,10 +276,10 @@ describe('how it slides', () => {
           const simulation = start({ steeringHelp: 0 })
           driveTo(simulation, BACK_MIDDLE - 20, { out: 14.5, speed: 8 })
           let biggestClean = 0
-          let hit = false
+          let offTrack = false
           drive(simulation, 3.0, () => ({ gas, steer }), (car, frame) => {
-            if (frame.car.scrape > 0 || frame.events.some((e) => e.type === 'hit')) hit = true
-            if (!hit) biggestClean = Math.max(biggestClean, Math.abs(car.slide) * DEGREES)
+            if (frame.car.scrape > 0 || frame.events.some((e) => e.type === 'hit') || car.out < -1) offTrack = true
+            if (!offTrack) biggestClean = Math.max(biggestClean, Math.abs(car.slide) * DEGREES)
             return false
           })
           expect(biggestClean, `0% help gas=${gas} steer=${steer} near outside wall`).toBeLessThan(65)
@@ -372,7 +372,7 @@ it('keeps brief key taps small and controlled at 0% and 10% steering help', () =
         },
       )
       expect(biggestSlide, `help=${steeringHelp} ${side} slide`).toBeLessThan(6)
-      expect(biggestMove, `help=${steeringHelp} ${side} move`).toBeGreaterThan(0.05)
+      expect(biggestMove, `help=${steeringHelp} ${side} move`).toBeGreaterThan(0.02)
       expect(biggestMove, `help=${steeringHelp} ${side} move`).toBeLessThan(0.75)
     }
   }

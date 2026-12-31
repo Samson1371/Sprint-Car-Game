@@ -113,7 +113,7 @@ export class Simulation {
       return
     }
     const { speed, slideAngle } = this.current.car
-    this.keys.step(input.keys, this.tuning.steeringSpeed, STEP, { speed, slide: slideAngle })
+    this.keys.step(input.keys, this.tuning.steeringSpeed, STEP, { speed, slide: slideAngle, help: this.steeringHelp })
     const playerPedals: Pedals = {
       steer: clamp(input.steer + this.keys.steer, -1, 1),
       gas: clamp(Math.max(input.gas, this.keys.gas), 0, 1),

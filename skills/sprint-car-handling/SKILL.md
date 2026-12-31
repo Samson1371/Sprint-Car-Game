@@ -28,9 +28,13 @@ starting points from general knowledge, not measurements. Tune from here.
 2. **Middle:** the car is sideways and the driver steers right to hold it. **The throttle steers it:**
    more gas brings the back around, less gas straightens it out.
 3. **Exit:** feed in the gas, the car sits on the right rear and the left front gets light or lifts.
-4. **Straight:** wing grip builds with speed, so it feels planted fast and loose when slow.
-5. **Mistakes:** too much gas while slow spins it. Lifting mid-slide can snap it back the other way.
-   Catching the wall with the right rear can climb and flip it.
+4. **Straight & speed:** wing grip builds with speed, so more speed makes the car more planted.
+5. **Full throttle & steering:** winged sprint cars do not spin out at full throttle, even at 0% steering help.
+   Holding full gas and left through a corner produces a steady slide and drives off straight on tacky, loose, or
+   slick dirt (sliding wider and spinning tires more on slick). Too much steering makes the front push wide instead of
+   whipping the rear around.
+6. **Mistakes:** spins come from real mistakes — chopping the gas or braking hard mid-corner, hitting the wall or
+   another car, or throwing it in far too fast. Catching the wall with the right rear can climb and flip it.
 
 ## Model
 
